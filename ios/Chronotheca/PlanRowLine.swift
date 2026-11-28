@@ -75,7 +75,10 @@ struct PlanRowLine: View {
 
     /// Квадратики головы — в клетку листа (P797): на точку внутри клетки с
     /// каждой стороны.
-    static let badgeWidth: CGFloat = PageTexture.cell - 2
+    /// С плашкой по линиям (P1119, автор: «верхняя граница времени — по
+    /// верхнему контуру плашки») — ровно в клетку: верх и низ квадратиков
+    /// на краях плашки.
+    static let badgeWidth: CGFloat = PageTexture.cell
     static let timeWidth: CGFloat = 64
     /// Место за временем (P874): полторы клетки. В первой — колокольчик,
     /// если напоминание есть; нет — клетка пустая. Своего квадратика у
@@ -129,7 +132,8 @@ struct PlanRowLine: View {
         // Корешка «Детали» справа нет — название идёт до контура (P408).
         // Плашка уже с боков — и содержимое отступает вместе с ней (P413).
         .padding(.trailing, 14)
-        .padding(.leading, 18)
+        // Левый край номера — на левом крае плашки (P1119; было 18).
+        .padding(.leading, 10)
         // Плашка — только у поднятого дела (P793), и ложится на саму
         // запись, поровну над ней и под ней (P957): прежде она шла во всю
         // высоту строки, где нижняя клетка — пустой просвет, и запись
@@ -319,7 +323,7 @@ struct PlanRowLine: View {
         .accessibilityLabel(row.done ? T("Дело \(number): сделано", "Task \(number): done")
                                      : T("Дело \(number)", "Task \(number)"))
         .accessibilityAddTraits(onCheck != nil ? .isButton : [])
-        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above + 1 }
+        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above }
         .highPriorityGesture(onLift != nil || onCheck != nil ? handle : nil)
         // Жест оборвался сам (палец увела прокрутка) — дело опускается.
         .onChange(of: holding) { _, now in
@@ -381,7 +385,7 @@ struct PlanRowLine: View {
                                                height: PlanRowLine.reach)
                                          .offset(x: -PlanRowLine.gap / 2,
                                                  y: -(PlanRowLine.reach - PlanRowLine.badgeWidth) / 2))
-                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above + 1 }
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above }
         }
         .opacity(dim)
         .buttonStyle(.plain)
@@ -414,7 +418,7 @@ struct PlanRowLine: View {
             .contentShape(Rectangle().size(width: PageTexture.cell,
                                            height: PlanRowLine.reach)
                                      .offset(y: -(PlanRowLine.reach - PlanRowLine.badgeWidth) / 2))
-            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above + 1 }
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above }
         }
         .buttonStyle(.plain)
         .opacity(dim)
