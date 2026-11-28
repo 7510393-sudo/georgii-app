@@ -125,8 +125,15 @@ struct PlanRowLine: View {
                 // в 377).
                 Color.clear.frame(width: Self.menuSize, height: 1)
             }
-            .overlay(alignment: .topTrailing) {
-                menuButton.offset(y: Self.menuDrop)
+        }
+        // «⋯» — всегда в правом нижнем углу плашки (P1120): в клетке
+        // последней строки, у правого края.
+        .overlay {
+            GeometryReader { g in
+                menuButton.position(
+                    x: g.size.width - Self.menuSize / 2 + 3,
+                    y: Self.lines(g.size.height) * PageTexture.cell
+                        - PlanTitle.lead - PageTexture.cell / 2)
             }
         }
         // Корешка «Детали» справа нет — название идёт до контура (P408).
@@ -176,7 +183,7 @@ struct PlanRowLine: View {
         }
     }
 
-    /// «⋯» — у каждого дела всегда, справа от первой строки (P1116, автор:
+    /// «⋯» — у каждого дела всегда (P1116), в правом нижнем углу (P1120; автор:
     /// «ничто не должно менять размер и место; три точки — всегда, в
     /// неактивном состоянии полупрозрачные»; вместо «⋯» строкой ниже у
     /// одного правимого дела P1113). Место под неё есть и у пустой строки
@@ -201,8 +208,9 @@ struct PlanRowLine: View {
     /// В клетку, как номер и время (P1118): плашка теперь высотой в клетку.
     static let menuSize: CGFloat = PageTexture.cell - 2
     /// «⋯» — серединой на середине букв первой строки, а не на её верху.
-    static var menuDrop: CGFloat {
-        PlanTitle.baseline - PlanTitle.size * 0.35 - menuSize / 2
+    /// Сколько клеток занял текст дела: по ним — плашка и место «⋯».
+    static func lines(_ height: CGFloat) -> CGFloat {
+        max(1, ((height + PlanTitle.lead) / PageTexture.cell).rounded())
     }
 
     /// Плашка дела (P1113, вариант C; автор: «человек не понимает, что
@@ -219,7 +227,7 @@ struct PlanRowLine: View {
             // между делами остаётся бумагой. Строк столько, сколько клеток
             // занял текст; верх записи — на `PlanTitle.lead` ниже линии.
             GeometryReader { g in
-                let lines = max(1, ((g.size.height + PlanTitle.lead) / PageTexture.cell).rounded())
+                let lines = Self.lines(g.size.height)
                 let shape = RoundedRectangle(cornerRadius: 6)
                 shape
                     .fill(Look.planPlate(typing ? 1 : (row.done ? 0.35 : 0.6)))
