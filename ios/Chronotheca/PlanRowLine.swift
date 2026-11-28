@@ -141,7 +141,9 @@ struct PlanRowLine: View {
         // чтобы низ букв лёг на первую линию; строка в одну строчку — две
         // клетки, вторая — просвет до следующего дела.
         .padding(.top, PlanTitle.lead)
-        .padding(.bottom, 2)
+        // Снизу — на столько больше, на сколько строчка поднята над линией
+        // (P1118): дело остаётся в две клетки, пустая — между делами.
+        .padding(.bottom, 2 + PlanTitle.above - 4)
         .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
