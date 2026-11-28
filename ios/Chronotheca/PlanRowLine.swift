@@ -178,11 +178,13 @@ struct PlanRowLine: View {
     private var menuButton: some View {
         Button { onMenu?() } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Look.inkSoft)
                 .frame(width: Self.menuSize, height: Self.menuSize)
                 .background(Circle().fill(Look.inkFaint.opacity(0.18)))
                 .opacity(typing ? 1 : 0.45)
+                // Кружок в клетку, а палец ловится шире (P1118).
+                .contentShape(Rectangle().inset(by: -10))
         }
         .buttonStyle(.plain)
         .opacity(ghost ? 0 : 1)
@@ -190,7 +192,8 @@ struct PlanRowLine: View {
         .accessibilityLabel(T("Действия дела", "Task actions"))
     }
 
-    static let menuSize: CGFloat = 26
+    /// В клетку, как номер и время (P1118): плашка теперь высотой в клетку.
+    static let menuSize: CGFloat = PageTexture.cell - 2
     /// «⋯» — серединой на середине букв первой строки, а не на её верху.
     static var menuDrop: CGFloat {
         PlanTitle.baseline - PlanTitle.size * 0.35 - menuSize / 2
@@ -204,15 +207,22 @@ struct PlanRowLine: View {
     /// Поднятое — синей рамкой, как прежде (`contour`).
     @ViewBuilder private var plate: some View {
         if !lifted && !ghost {
-            let shape = RoundedRectangle(cornerRadius: 10)
-            shape
-                .fill(Look.planPlate(typing ? 1 : (row.done ? 0.35 : 0.6)))
-                .overlay(shape.strokeBorder(Look.inkFaint.opacity(typing ? 0.9 : 0.65), lineWidth: 0.75))
-                .padding(.leading, 10)
-                .padding(.trailing, 10)
-                .padding(.vertical, -Self.plateRoom)
-                .animation(.easeOut(duration: 0.2), value: typing)
-                .allowsHitTesting(false)
+            // Края — по линиям клетки (P1118, автор: «линии плашек должны
+            // соответствовать горизонтальным линиям разлиновки»): от линии
+            // над первой строкой до линии под последней. Пустая клетка
+            // между делами остаётся бумагой. Строк столько, сколько клеток
+            // занял текст; верх записи — на `PlanTitle.lead` ниже линии.
+            GeometryReader { g in
+                let lines = max(1, ((g.size.height + PlanTitle.lead) / PageTexture.cell).rounded())
+                let shape = RoundedRectangle(cornerRadius: 6)
+                shape
+                    .fill(Look.planPlate(typing ? 1 : (row.done ? 0.35 : 0.6)))
+                    .overlay(shape.strokeBorder(Look.inkFaint.opacity(typing ? 0.9 : 0.65), lineWidth: 0.75))
+                    .frame(width: max(0, g.size.width - 20), height: lines * PageTexture.cell)
+                    .offset(x: 10, y: -PlanTitle.lead)
+            }
+            .animation(.easeOut(duration: 0.2), value: typing)
+            .allowsHitTesting(false)
         }
     }
 
