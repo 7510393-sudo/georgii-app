@@ -384,7 +384,7 @@ struct BackupSheet: View {
     private func cancel() {
         pending?.0.close()
         pending = nil
-        stages[1] = .warn(T("Отменено — ничего не скопировано.", "Cancelled — nothing was copied."))
+        stages[1] = .warn(T("Остановили — ничего не скопировано, всё как было.", "Stopped — nothing was copied, everything is as it was."))
         running = false
     }
 
@@ -450,7 +450,7 @@ struct BackupSheet: View {
         if Backup.writeNote(inv, missing: missing, away: inv.away, in: target, device: device) {
             set(4, .done(Backup.noteName + T(" — её можно открыть и без приложения.", " — it opens without the app.")))
         } else {
-            set(4, .warn(T("Опись не записалась; сама копия цела.", "The note could not be written; the backup itself is fine.")))
+            set(4, .warn(T("Копия цела — не записался только список файлов к ней.", "The backup is fine — only its list of files wasn’t written.")))
         }
 
         Backup.record(size: Backup.size(of: root), complete: complete,
@@ -506,7 +506,7 @@ struct BackupReminder: ViewModifier {
             Backup.autoRun(archive: root)
             var say = Backup.reminder(size: Backup.size(of: root))
             if say != nil, let why = Backup.autoTrouble {
-                say = T("Копия сама не получилась: ", "The backup could not update itself: ") + why
+                say = T("Копия в этот раз не обновилась — попробуем снова позже. Причина: ", "The backup didn’t update this time — we’ll try again later. Reason: ") + why
             }
             DispatchQueue.main.async { if let say { message = say } }
         }

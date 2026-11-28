@@ -715,13 +715,13 @@ struct SearchView: View {
         case .pad(let h):
             Color.clear.frame(height: h)
         case .note:
-            message(T("Ничего не нашлось.", "Nothing found."),
+            message(T("Ничего не нашлось — попробуйте другое слово.", "Nothing found — try another word."),
                     T("По запросу «\(query)» \(whereNot)записей нет.",
                       "No entries \(whereNot)match “\(query)”."))
                 .frame(height: 160)
         case .hint(let side):
-            message(side == .past ? T("В прошлом не нашлось.", "Nothing in the past.")
-                                  : T("В будущих днях не нашлось.", "Nothing in the days ahead."),
+            message(side == .past ? T("В прошлых днях такого нет.", "Nothing like that in the past days.")
+                                  : T("В будущих днях такого нет.", "Nothing like that in the days ahead."),
                     side == .past ? T("Есть находки в будущих днях.", "There are matches in the days ahead.")
                                   : T("Есть находки в прошлом.", "There are matches in the past."))
                 .frame(height: 120)

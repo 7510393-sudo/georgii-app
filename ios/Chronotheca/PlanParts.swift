@@ -80,11 +80,11 @@ struct PlanEmpty: View {
     var body: some View {
         VStack(spacing: 4) {
             if inCloud {
-                Text(T("План этого дня ещё загружается из iCloud.", "This plan is still downloading from iCloud."))
-                Text(T("Как только придёт, он появится здесь.", "It will appear here as soon as it arrives."))
+                Text(T("План этого дня ещё едет из iCloud.", "This day’s plan is still on its way from iCloud."))
+                Text(T("Появится здесь, как только доедет.", "It will appear here once it arrives."))
             } else {
-                Text(T("На этот день ничего не запланировано.", "Nothing planned for this day."))
-                Text(T("Нажмите «+», чтобы вписать дело.", "Tap “+” to add a task."))
+                Text(T("День пока свободен.", "The day is free so far."))
+                Text(T("Нажмите «+» — и впишите дело.", "Tap “+” and write a task."))
             }
         }
         .font(Look.sans(14))

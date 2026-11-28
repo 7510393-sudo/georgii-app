@@ -50,7 +50,7 @@ enum Backup {
         let opened = url.startAccessingSecurityScopedResource()
         defer { if opened { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? url.bookmarkData() else {
-            return T("Система не дала запомнить эту папку.", "The system did not let the app remember this folder.")
+            return T("iPhone не запомнил эту папку — выберите её ещё раз.", "The iPhone didn’t remember this folder — please choose it again.")
         }
         UserDefaults.standard.set(data, forKey: bookmarkKey)
         UserDefaults.standard.set(Vault.friendly(url.path.removingPercentEncoding ?? url.path),
@@ -178,7 +178,7 @@ enum Backup {
             guard back == sample else { throw CocoaError(.fileWriteUnknown) }
         } catch {
             session.close()
-            return .failure(.text(T("В это место не получается записать: ", "Cannot write to this place: ")
+            return .failure(.text(T("Сюда записать не выходит — выберите другое место. Причина: ", "Can’t write here — please choose another place. Reason: ")
                                   + error.localizedDescription))
         }
         return .success(session)
@@ -549,7 +549,7 @@ enum Backup {
 
         var text: String {
             switch self {
-            case .noPlace: return T("Сначала выберите, куда копировать.", "First choose where to copy.")
+            case .noPlace: return T("Выберите, куда класть копию, — и начнём.", "Choose where to keep the backup, and we’ll begin.")
             case .text(let t): return t
             }
         }

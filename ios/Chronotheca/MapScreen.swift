@@ -453,7 +453,7 @@ struct MapScreen: View {
 
     /// Отдалить карту так, чтобы все свои места были видны разом.
     private func showAll() {
-        guard !places.isEmpty else { return shell.say(T("Своих мест на карте пока нет.", "You have no places on the map yet.")) }
+        guard !places.isEmpty else { return shell.say(T("Своих мест на карте пока нет — отметьте первое, и оно появится здесь.", "No places of your own on the map yet — mark the first one and it will appear here.")) }
         let lats = places.map(\.latitude), lons = places.map(\.longitude)
         guard let s = lats.min(), let n = lats.max(), let w = lons.min(), let e = lons.max() else { return }
         let center = CLLocationCoordinate2D(latitude: (s + n) / 2, longitude: (w + e) / 2)

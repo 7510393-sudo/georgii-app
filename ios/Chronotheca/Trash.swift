@@ -278,7 +278,7 @@ struct TrashSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button(T("Готово", "Done")) { dismiss() } }
             }
-            .confirmationDialog(T("Удалить день навсегда?", "Delete the day forever?"), isPresented: Binding(
+            .confirmationDialog(T("Стереть день совсем?", "Erase the day for good?"), isPresented: Binding(
                 get: { doomed != nil }, set: { if !$0 { doomed = nil } }), titleVisibility: .visible) {
                 Button(T("Удалить навсегда", "Delete forever"), role: .destructive) {
                     if let doomed { Trash.purge(doomed, in: vault) }
@@ -337,7 +337,7 @@ struct TrashSheet: View {
             }
         }
         .padding(.vertical, 4)
-        .confirmationDialog(T("Удалить файл навсегда?", "Delete the file forever?"),
+        .confirmationDialog(T("Стереть файл совсем?", "Erase the file for good?"),
                             isPresented: Binding(get: { doomedFile == entry },
                                                  set: { if !$0 { doomedFile = nil } }),
                             titleVisibility: .visible) {
@@ -347,7 +347,7 @@ struct TrashSheet: View {
                 reload()
             }
         } message: {
-            Text(T("Файл будет стёрт, вернуть его будет нельзя.", "The file will be erased and cannot be restored."))
+            Text(T("Вернуть его уже не получится.", "It can’t be brought back after that."))
         }
     }
 

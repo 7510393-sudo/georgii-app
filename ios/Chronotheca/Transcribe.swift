@@ -29,16 +29,16 @@ enum Transcribe {
         SFSpeechRecognizer.requestAuthorization { status in
             guard status == .authorized else {
                 return DispatchQueue.main.async {
-                    done(nil, T("Нет разрешения на распознавание речи — его можно дать в Настройках iPhone.",
-                                "No permission for speech recognition — you can allow it in iPhone Settings."))
+                    done(nil, T("Чтобы превращать голос в текст, разрешите распознавание речи: Настройки iPhone → RollingDays. Запись остаётся как есть.",
+                                "To turn your voice into text, allow speech recognition: iPhone Settings → RollingDays. The recording stays as it is."))
                 }
             }
             DispatchQueue.global(qos: .userInitiated).async {
                 let local = Attachment.fetch(url) ?? url
                 DispatchQueue.main.async {
                     guard let r = recognizer(), r.isAvailable else {
-                        return done(nil, T("Распознавание речи для этого языка сейчас недоступно.",
-                                           "Speech recognition for this language is not available right now."))
+                        return done(nil, T("Этот язык iPhone пока не распознаёт — запись остаётся, её можно послушать.",
+                                           "The iPhone can’t recognise this language yet — the recording stays, and you can listen to it."))
                     }
                     let request = SFSpeechURLRecognitionRequest(url: local)
                     // Промежуточные ответы нужны: после каждой паузы iPhone
@@ -57,7 +57,7 @@ enum Transcribe {
                             let text = pieces.text
                             DispatchQueue.main.async {
                                 text.isEmpty
-                                    ? done(nil, T("Речи в записи не нашлось.", "No speech was found in the recording."))
+                                    ? done(nil, T("В записи не слышно слов — сама запись осталась.", "No words could be heard in the recording — the recording itself is still here."))
                                     : done(text, nil)
                             }
                         } else if let error {

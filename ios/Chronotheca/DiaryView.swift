@@ -388,8 +388,8 @@ struct DiaryPage: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 if inCloud {
-                    Text(T("Запись этого дня ещё загружается из iCloud. Как только придёт, она появится здесь.",
-                   "This day is still downloading from iCloud. It will appear here as soon as it arrives."))
+                    Text(T("Запись этого дня ещё едет из iCloud — появится, как только доедет.",
+                   "This day’s entry is still on its way from iCloud — it will appear once it arrives."))
                         .font(Look.serif(size - 1))
                         .foregroundStyle(Look.inkFaint)
                         .padding(.bottom, 12)

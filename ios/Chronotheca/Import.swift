@@ -39,7 +39,7 @@ enum DayOneImport {
                 return T("В этой папке нет выгрузки Day One. Выберите папку, в которой лежит файл .json и папка photos.",
                          "There is no Day One export in this folder. Choose the folder with the .json file and the photos folder.")
             case .unreadable(let why):
-                return T("Выгрузку не удалось прочитать: ", "The export could not be read: ") + why
+                return T("Эта выгрузка не открылась — проверьте, тот ли это файл. Причина: ", "This export didn’t open — check that it’s the right file. Reason: ") + why
             }
         }
     }

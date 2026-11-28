@@ -637,7 +637,7 @@ struct AttachBar: View {
                             shell.say(T("В папку снимок не лёг — он есть в «Фото» iPhone",
                                         "The photo did not reach your folder — it is in iPhone Photos"))
                         } else {
-                            shell.say(T("Снимок не сохранился", "The photo was not saved"))
+                            shell.say(T("Снимок не сохранился — попробуйте ещё раз.", "The photo wasn’t saved — please try again."))
                         }
                     }
                 }
@@ -664,14 +664,14 @@ struct AttachBar: View {
         recording = false
         defer { try? FileManager.default.removeItem(at: url) }
         guard let data = try? Data(contentsOf: url), !data.isEmpty
-        else { return shell.say(T("Запись не сохранилась.", "The recording was not saved.")) }
+        else { return shell.say(T("Голосовая запись не сохранилась — попробуйте ещё раз.", "The voice note wasn’t saved — please try again.")) }
         let name = Vault.moment(store.date) + ".m4a"
         guard store.addAttachment(data, to: .audio, name: name) else {
             // Не лёг в папку — голос остаётся у приложения и дойдёт сам (P904).
             return shell.say(store.keepForLater(data, kind: .audio, name: name)
                 ? T("Голос пока не лёг в папку — приложение хранит его и доложит само",
                     "The voice note has not reached your folder yet — the app is keeping it and will add it")
-                : T("Запись не сохранилась.", "The recording was not saved."))
+                : T("Голосовая запись не сохранилась — попробуйте ещё раз.", "The voice note wasn’t saved — please try again."))
         }
         shell.say(T("Голос положен в папку «", "Voice note saved to the “") + vault.name(.audio) + T("»", "” folder"))
     }

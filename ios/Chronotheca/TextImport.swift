@@ -205,7 +205,7 @@ struct TextImportView: View {
             DispatchQueue.main.async {
                 progress = nil
                 guard let r = outcome else {
-                    problem = T("В этой папке нет файлов .md или .txt.", "There are no .md or .txt files in this folder.")
+                    problem = T("В этой папке нет записей для переноса (файлов .md или .txt). Может быть, они в соседней?", "There are no entries to bring over in this folder (.md or .txt files). Perhaps they’re in the next one?")
                     return
                 }
                 Feel.done()

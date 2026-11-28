@@ -241,7 +241,7 @@ struct PurchaseSheet: View {
 
     private var headline: String {
         switch purchase.state {
-        case .owned: return T("Куплено. Спасибо!", "Purchased. Thank you!")
+        case .owned: return T("RollingDays — ваш навсегда. Спасибо.", "RollingDays is yours for good. Thank you.")
         case .expired: return T("Месяц пролетел", "The month flew by")
         case .trial(let n): return T("Пробный месяц: впереди дней — \(n)", "Trial month: \(n) days ahead")
         default: return T("Месяц — в подарок", "A month on us")

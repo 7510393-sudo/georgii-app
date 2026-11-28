@@ -113,7 +113,7 @@ struct RootView: View {
 
     /// План и дневник — одна страница (P408): в корзину уходит весь день.
     private var trashTitle: String {
-        T("Убрать этот день в корзину?", "Move this day to the trash?")
+        T("Убрать день в корзину? 30 дней его можно вернуть.", "Move the day to the trash? You can bring it back for 30 days.")
     }
 
     private var trashMessage: String {
@@ -495,7 +495,7 @@ struct RootView: View {
                     store.load()
                     archive.reload()
                     store.syncUpcomingReminders()
-                    shell.say(T("День в корзине. Вернуть — Настройки → Корзина.", "The day is in the trash. Restore it in Settings → Trash."))
+                    shell.say(T("День в корзине — 30 дней его можно вернуть: Настройки → «Корзина».", "The day is in the trash — you can bring it back for 30 days: Settings → Trash."))
                 } else {
                     shell.say(T("Здесь пока пусто — убирать нечего.", "Nothing here yet — nothing to remove."))
                 }

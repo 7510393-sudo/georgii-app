@@ -763,7 +763,7 @@ struct PlanView: View {
     /// Событие в окне Календаря: посмотреть, поправить, напоминание.
     private func open(_ e: DayEvents.Shown) {
         guard let event = DayEvents.event(e.key, on: store.date) else {
-            return shell.say(T("Этого события уже нет в Календаре.", "This event is no longer in Calendar."))
+            return shell.say(T("Это событие уже убрали из Календаря.", "This event has already been removed from Calendar."))
         }
         hideKeyboard()
         openedEvent = OpenedEvent(event: event)
@@ -1078,7 +1078,7 @@ struct PlanView: View {
             try DayEvents.store.remove(event, span: span, commit: true)
             Feel.light()
         } catch {
-            shell.say(T("Календарь не дал удалить событие: ", "Calendar did not let the event be deleted: ")
+            shell.say(T("Календарь не стал удалять событие — его можно удалить в самом Календаре. Причина: ", "Calendar didn’t delete the event — you can delete it in Calendar itself. Reason: ")
                       + error.localizedDescription)
         }
         reloadEvents()

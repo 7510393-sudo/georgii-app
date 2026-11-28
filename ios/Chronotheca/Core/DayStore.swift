@@ -1532,7 +1532,7 @@ final class DayStore: ObservableObject {
             // иначе она пропадёт: пусть остаётся на экране до следующей попытки.
             guard let name = vault.writeAside(ours, folder: folder, for: date) else {
                 // И рядом не легла — в страховку (P900).
-                failed[folder] = vault.problem ?? T("папка сейчас недоступна", "the folder is unavailable right now")
+                failed[folder] = vault.problem ?? T("папка сейчас не открывается", "the folder won’t open right now")
                 if let root = vault.root {
                     Pending.keep(ours, base: seen[folder] ?? "", folder: folder, date: date, root: root)
                 }
@@ -1600,7 +1600,7 @@ final class DayStore: ObservableObject {
         if Pending.settle(vault, except: date) > 0 { settledNotice += 1 }
         let left = media || Pending.all(root: root).contains { $0.stamp != Vault.stamp(date) }
         let why = left ? (owedElsewhere ?? vault.problem
-                          ?? T("папка сейчас недоступна", "the folder is unavailable right now")) : nil
+                          ?? T("папка сейчас не открывается", "the folder won’t open right now")) : nil
         if why != owedElsewhere { owedElsewhere = why }
     }
 
@@ -1614,7 +1614,7 @@ final class DayStore: ObservableObject {
               PendingMedia.keep(data, kind: kind, name: name, date: date,
                                 tab: "diary", root: root)
         else { return false }
-        owedElsewhere = vault.problem ?? T("папка сейчас недоступна", "the folder is unavailable right now")
+        owedElsewhere = vault.problem ?? T("папка сейчас не открывается", "the folder won’t open right now")
         retryIfUnsaved()
         return true
     }

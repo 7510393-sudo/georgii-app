@@ -689,7 +689,7 @@ struct CalendarView: View {
                 }
                 let tasks = entries(stamp, date)
                 if tasks.isEmpty {
-                    Text(T("Дел на этот день нет.", "No tasks on this day."))
+                    Text(T("На этот день дел нет — он свободен.", "No tasks on this day — it’s free."))
                         .font(Look.sans(13))
                         .foregroundStyle(Look.inkFaint)
                 } else {

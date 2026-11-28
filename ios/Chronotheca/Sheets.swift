@@ -487,7 +487,7 @@ struct SettingsSticker: View {
             LockView.check(reason: want ? T("Закрыть записи замком", "Lock your entries")
                                         : T("Снять замок с записей", "Unlock your entries")) { ok in
                 if ok { locked = want } else {
-                    shell.say(T("Телефон не подтвердил владельца — замок не изменён.", "The phone did not confirm the owner — the lock was not changed."))
+                    shell.say(T("iPhone не узнал вас — замок остался как был.", "The iPhone didn’t recognise you — the lock stays as it was."))
                 }
             }
         })

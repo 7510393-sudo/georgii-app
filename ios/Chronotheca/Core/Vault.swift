@@ -583,7 +583,7 @@ final class Vault: ObservableObject {
         // Прежнюю папку пересчитываем, пока доступ к ней ещё открыт.
         let before = root.map { (root: $0, records: Transfer.records(in: $0)) }
         guard begin(url) else {
-            problem = T("Система не дала доступ к этой папке.", "The system did not give access to this folder.")
+            problem = T("iPhone не открыл эту папку — выберите её ещё раз.", "The iPhone didn’t open this folder — please choose it again.")
             return
         }
         leaving = before
@@ -815,7 +815,7 @@ final class Vault: ObservableObject {
                              bookmarkDataIsStale: &stale)
         }
         guard let grantedOld = found else {
-            problem = T("Прежняя папка больше недоступна. Записи в ней целы.", "The previous folder is no longer available. The entries in it are safe.")
+            problem = T("Прежняя папка сейчас не открывается. Записи в ней целы — укажите её заново: Настройки → «Хранилище».", "The previous folder won’t open right now. The entries in it are safe — point to it again in Settings → Storage.")
             return
         }
         let subpath = defaults.string(forKey: Vault.previousSubpathKey) ?? ""
@@ -859,7 +859,7 @@ final class Vault: ObservableObject {
             let url = try URL(resolvingBookmarkData: data, options: [],
                               relativeTo: nil, bookmarkDataIsStale: &stale)
             guard begin(url) else {
-                problem = T("Прежняя папка больше недоступна.", "The previous folder is no longer available.")
+                problem = T("Прежняя папка сейчас не открывается.", "The previous folder won’t open right now.")
                 return
             }
             let subpath = UserDefaults.standard.string(forKey: Vault.previousSubpathKey) ?? ""
