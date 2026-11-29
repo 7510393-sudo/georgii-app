@@ -1,59 +1,189 @@
-    2 Thread_50423   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 2 start  (in dyld) + 6992  [0x102c944e4]
-    +   2 start_sim  (in dyld_sim) + 20  [0x102b5b0e4]
-    +     2 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104d87ec4]  ChronothecaApp.swift:0
-    +       2 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104d87e18]  /<compiler-generated>:0
-    +         2 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           2 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             2 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               2 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 2 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   2 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     2 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       2 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                         2 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                           2 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102a10ef0]
-    +                             2 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102a18c44]
-    +                               2 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102a21e84]
-    +                                 2 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102a10b70]
+    243 Thread_66530   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 243 start  (in dyld) + 6992  [0x1030fc4e4]
+    +   243 start_sim  (in dyld_sim) + 20  [0x102f030e4]
+    +     243 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1051f3ec4]  ChronothecaApp.swift:0
+    +       243 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x1051f3e18]  /<compiler-generated>:0
+    +         243 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    +           243 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x1051f3eb0]  /<compiler-generated>:0
+    +             243 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x1051efd5c]  ChronothecaApp.swift:33
+    +               243 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x105895cbc]  Vault.swift:0
+    +                 243 Vault.init()  (in Chronotheca.debug.dylib) + 1688  [0x105896360]  Vault.swift:219
+    +                   243 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x105896c9c]  Vault.swift:258
+    +                     243 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1576  [0x105899808]  Vault.swift:310
+    +                       243 static Photo.sample()  (in Chronotheca.debug.dylib) + 1164  [0x105557b98]  Pictures.swift:139
+    +                         243 UIGraphicsImageRenderer.__allocating_init(size:)  (in Chronotheca.debug.dylib) + 52  [0x1051fcd80]  UIGraphicsImageRenderer.h:0
+    +                           243 @nonobjc UIGraphicsImageRenderer.init(size:)  (in Chronotheca.debug.dylib) + 36  [0x1051fd324]  /<compiler-generated>:0
+    +                             243 -[UIGraphicsImageRenderer initWithSize:]  (in UIKitCore) + 40  [0x185f8f2c0]
+    +                               243 +[UIGraphicsImageRendererFormat defaultFormat]  (in UIKitCore) + 44  [0x185f8e4a8]
+    +                                 243 +[UIGraphicsRendererFormat defaultFormat]  (in UIKitCore) + 12  [0x185f95af8]
+    +                                   243 -[UIGraphicsImageRendererFormat init]  (in UIKitCore) + 76  [0x185f8e744]
+    +                                     243 _UIScreenForcedMainScreenScale  (in UIKitCore) + 40  [0x185fe7a50]
+    +                                       243 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    +                                         243 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    +                                           243 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
+    +                                             243 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+    +                                               243 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
+    +                                                 243 +[UIScreen initialize]  (in UIKitCore) + 216  [0x185fe19f8]
+    +                                                   239 +[UIScreen _FBSDisplayConfigurationConnected:forInitialDisplayContext:andNotify:forceMain:]  (in UIKitCore) + 188  [0x185fe3344]
+    +                                                   ! 239 -[UIScreen initWithDisplayConfiguration:forceMainScreen:]  (in UIKitCore) + 132  [0x185fe3a7c]
+    +                                                   !   239 _UIScreenWriteDisplayConfiguration  (in UIKitCore) + 240  [0x185fe4040]
+    +                                                   !     239 BSDispatchMain  (in BaseBoard) + 56  [0x18407b7b4]
+    +                                                   !       239 ___UIScreenWriteDisplayConfiguration_block_invoke  (in UIKitCore) + 36  [0x185fed9b0]
+    +                                                   !         238 -[UIScreen _evaluateCapturedStateForReason:]  (in UIKitCore) + 540  [0x185fe456c]
+    +                                                   !         : 237 __UILogGetCategoryImpl  (in UIKitCore) + 812  [0x18690a508]
+    +                                                   !         : | 237 _UIKitUserDefaults  (in UIKitCore) + 76  [0x18691c4bc]
+    +                                                   !         : |   237 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                                                   !         : |     237 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                                   !         : |       237 ___UIKitUserDefaults_block_invoke  (in UIKitCore) + 56  [0x18691c4f8]
+    +                                                   !         : |         237 _os_feature_enabled_SLOWPATH  (in libsystem_featureflags.dylib) + 1088  [0x1cc2c1ed8]
+    +                                                   !         : |           237 _os_feature_enabled_load  (in libsystem_featureflags.dylib) + 248  [0x1cc2c2380]
+    +                                                   !         : |             237 pread  (in libsystem_kernel.dylib) + 8  [0x102dba34c]
+    +                                                   !         : 1 __UILogGetCategoryImpl  (in UIKitCore) + 876  [0x18690a548]
+    +                                                   !         :   1 __associateFlagWithPreferencesKeyLocked  (in UIKitCore) + 56  [0x18690a854]
+    +                                                   !         :     1 -[NSUserDefaults(NSUserDefaults) objectForKey:]  (in Foundation) + 56  [0x181167208]
+    +                                                   !         :       1 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 108  [0x18052b3dc]
+    +                                                   !         :         1 -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation) + 128  [0x1805289f8]
+    +                                                   !         :           1 -[_CFXPreferences withSearchListForIdentifier:container:cloudConfigurationURL:perform:]  (in CoreFoundation) + 136  [0x18054bee4]
+    +                                                   !         :             1 normalizeQuintuplet  (in CoreFoundation) + 396  [0x1804ee91c]
+    +                                                   !         :               1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 348  [0x1804ef088]
+    +                                                   !         :                 1 __76-[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]_block_invoke  (in CoreFoundation) + 28  [0x180528a70]
+    +                                                   !         :                   1 -[CFPrefsSource copyValueForKey:]  (in CoreFoundation) + 40  [0x18047a678]
+    +                                                   !         :                     1 -[CFPrefsSearchListSource alreadylocked_copyValueForKey:]  (in CoreFoundation) + 144  [0x1804ec2e8]
+    +                                                   !         :                       1 -[CFPrefsSearchListSource alreadylocked_getDictionary:]  (in CoreFoundation) + 384  [0x18054b7f8]
+    +                                                   !         :                         1 -[CFPrefsSearchListSource alreadylocked_generationCountFromListOfSources:count:]  (in CoreFoundation) + 236  [0x18054bd14]
+    +                                                   !         :                           1 -[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]  (in CoreFoundation) + 268  [0x18054b324]
+    +                                                   !         :                             1 CFPREFERENCES_IS_WAITING_FOR_USER_CFPREFSD  (in CoreFoundation) + 92  [0x1804ed558]
+    +                                                   !         :                               1 __103-[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]_block_invoke  (in CoreFoundation) + 112  [0x1804ed66c]
+    +                                                   !         :                                 1 -[_CFXPreferences withConnectionForRole:andUserIdentifier:performBlock:]  (in CoreFoundation) + 44  [0x18054fe64]
+    +                                                   !         :                                   1 __103-[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]_block_invoke_2  (in CoreFoundation) + 40  [0x1804ed6bc]
+    +                                                   !         :                                     1 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) + 252  [0x1800cf918]
+    +                                                   !         :                                       1 dispatch_mach_send_with_result_and_wait_for_reply  (in libdispatch.dylib) + 56  [0x1801a2adc]
+    +                                                   !         :                                         1 _dispatch_mach_send_and_wait_for_reply  (in libdispatch.dylib) + 564  [0x1801a2740]
+    +                                                   !         :                                           1 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102db8ef0]
+    +                                                   !         :                                             1 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102dc0c44]
+    +                                                   !         :                                               1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102dc9e84]
+    +                                                   !         :                                                 1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102db8b70]
+    +                                                   !         1 -[UIScreen _evaluateCapturedStateForReason:]  (in UIKitCore) + 88  [0x185fe43a8]
+    +                                                   !           1 -[FBSDisplayConfiguration CADisplay]  (in FrontBoardServices) + 112  [0x188806cfc]
+    +                                                   !             1 getCADisplayClass  (in FrontBoardServices) + 108  [0x1888426c0]
+    +                                                   !               1 __getCADisplayClass_block_invoke  (in FrontBoardServices) + 20  [0x188842718]
+    +                                                   !                 1 QuartzCoreLibrary  (in FrontBoardServices) + 28  [0x188842550]
+    +                                                   !                   1 QuartzCoreLibraryCore  (in FrontBoardServices) + 104  [0x1888424d0]
+    +                                                   !                     1 _sl_dlopen  (in SoftLinking) + 88  [0x23206b550]
+    +                                                   !                       1 dyld4::APIs::dlopen_from(char const*, int, void*)  (in dyld_sim) + 344  [0x102efbb1c]
+    +                                                   !                         1 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 184  [0x102f00390]
+    +                                                   !                           1 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 280  [0x102f00bc0]
+    +                                                   !                             1 dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 828  [0x102f15a70]
+    +                                                   !                               1 dyld4::Loader::forEachPath(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 236  [0x102f15378]
+    +                                                   !                                 1 dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 356  [0x102f085d0]
+    +                                                   !                                   1 dyld4::ProcessConfig::PathOverrides::forEachInColonList(char const*, char const*, bool&, void (char const*, bool&) block_pointer)  (in dyld_sim) + 224  [0x102f07860]
+    +                                                   !                                     1 invocation function for block in dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 164  [0x102f08dfc]
+    +                                                   !                                       1 dyld4::Loader::forEachResolvedAtPathVar(dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, dyld4::ProcessConfig::PathOverrides::Type, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 468  [0x102f156f4]
+    +                                                   !                                         1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 1408  [0x102f16384]
+    +                                                   !                                           1 dyld4::SyscallDelegate::fileExists(char const*, dyld4::FileID*, int*) const  (in dyld_sim) + 36  [0x102f025cc]
+    +                                                   !                                             1 dyld3::stat(char const*, stat*)  (in dyld_sim) + 24  [0x102f246a0]
+    +                                                   !                                               1 stat_with_subsystem  (in dyld_sim) + 52  [0x102f2d304]
+    +                                                   !                                                 1 <deduplicated_symbol>  (in dyld) + 8  [0x1030dec48]
+    +                                                   3 +[UIScreen _FBSDisplayConfigurationConnected:forInitialDisplayContext:andNotify:forceMain:]  (in UIKitCore) + 232  [0x185fe3370]
+    +                                                   ! 2 -[UIScreen _connectScreen]  (in UIKitCore) + 20  [0x185fe7d44]
+    +                                                   ! : 1 -[UIScreen _setUserInterfaceIdiom:]  (in UIKitCore) + 60  [0x185fe85a8]
+    +                                                   ! : | 1 +[UIView _performInitializationForIdiomIfNeccessary:]  (in UIKitCore) + 52  [0x186aaa3fc]
+    +                                                   ! : |   1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    +                                                   ! : |     1 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    +                                                   ! : |       1 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
+    +                                                   ! : |         1 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+    +                                                   ! : |           1 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
+    +                                                   ! : |             1 +[UIView initialize]  (in UIKitCore) + 304  [0x186a80f38]
+    +                                                   ! : |               1 CGColorSpaceCreateWithName  (in CoreGraphics) + 348  [0x18d2bef24]
+    +                                                   ! : |                 1 CGColorSpaceExtendedSRGB  (in CoreGraphics) + 84  [0x18d2bffc4]
+    +                                                   ! : |                   1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                                                   ! : |                     1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                                   ! : |                       1 __CGColorSpaceExtendedSRGB_block_invoke  (in CoreGraphics) + 68  [0x18d2c0858]
+    +                                                   ! : |                         1 create_sRGBProfile  (in ColorSync) + 56  [0x1cd218308]
+    +                                                   ! : |                           1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                                                   ! : |                             1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                                   ! : |                               1 __create_sRGBProfile_block_invoke  (in ColorSync) + 108  [0x1cd218750]
+    +                                                   ! : |                                 1 ColorSyncProfileCreateSingleton  (in ColorSync) + 48  [0x1cd1db61c]
+    +                                                   ! : |                                   1 create  (in ColorSync) + 120  [0x1cd1d9de8]
+    +                                                   ! : 1 -[UIScreen _updateUserInterfaceIdiom]  (in UIKitCore) + 60  [0x185fe846c]
+    +                                                   ! :   1 -[UIDevice userInterfaceIdiom]  (in UIKitCore) + 56  [0x185fdf818]
+    +                                                   ! :     1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                                                   ! :       1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                                   ! :         1 __initializeActiveUserInterfaceIdiom_block_invoke  (in UIKitCore) + 64  [0x185fe0e9c]
+    +                                                   ! :           1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                                                   ! :             1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                                   ! :               1 ___UIDeviceNativeUserInterfaceIdiom_block_invoke  (in UIKitCore) + 264  [0x185fdeea0]
+    +                                                   ! :                 1 +[UIDevice _isWatch]  (in UIKitCore) + 56  [0x185fdeb78]
+    +                                                   ! :                   1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                                                   ! :                     1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                                   ! :                       1 __20+[UIDevice _isWatch]_block_invoke  (in UIKitCore) + 32  [0x185fdeba0]
+    +                                                   ! :                         1 ???  (in libMobileGestalt.dylib)  load address 0x182308000 + 0x4b98  [0x18230cb98]
+    +                                                   ! :                           1 ???  (in libMobileGestalt.dylib)  load address 0x182308000 + 0x2d9d0  [0x1823359d0]
+    +                                                   ! :                             1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                                                   ! :                               1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                                   ! :                                 1 ???  (in libMobileGestalt.dylib)  load address 0x182308000 + 0x2da14  [0x182335a14]
+    +                                                   ! :                                   1 ???  (in libMobileGestalt.dylib)  load address 0x182308000 + 0xd30  [0x182308d30]
+    +                                                   ! :                                     1 read  (in libsystem_kernel.dylib) + 8  [0x102db96cc]
+    +                                                   ! 1 -[UIScreen _connectScreen]  (in UIKitCore) + 80  [0x185fe7d80]
+    +                                                   !   1 -[UIScreen _updateTraits]  (in UIKitCore) + 36  [0x185fe988c]
+    +                                                   !     1 -[UIScreen _defaultTraitCollectionForInterfaceOrientation:inBounds:]  (in UIKitCore) + 132  [0x185fe9160]
+    +                                                   !       1 +[UITraitCollection _traitCollectionWithTintColor:]  (in UIKitCore) + 96  [0x185ffeb04]
+    +                                                   !         1 -[NSConcreteMapTable objectForKey:]  (in Foundation) + 64  [0x1810d9530]
+    +                                                   !           1 probeGC  (in Foundation) + 124  [0x1810d8c84]
+    +                                                   !             1 -[UIDynamicCatalogSystemColor hash]  (in UIKitCore) + 16  [0x185f75b88]
+    +                                                   !               1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    +                                                   !                 1 lookUpImpOrForward  (in libobjc.A.dylib) + 472  [0x1800534ac]
+    +                                                   !                   1 method_t::imp(bool) const  (in libobjc.A.dylib) + 120  [0x180045e34]
+    +                                                   !                     1 method_t_remappedImp_nolock(method_t const*)  (in libobjc.A.dylib) + 40  [0x180040530]
+    +                                                   !                       1 objc::DenseMapBase<objc::DenseMap<method_t const*, void*, objc::DenseMapValueInfo<void*>, objc::DenseMapInfo<method_t const*>, objc::detail::DenseMapPair<method_t const*, void*>>, method_t const*, void*, objc::DenseMapValueInfo<void*>, objc::DenseMapInfo<method_t const*>, objc::detail::DenseMapPair<method_t const*, void*>>::LookupBucketFor<method_t const*>(method_t const* const&, objc::detail::DenseMapPair<method_t const*, void*> const*&) const  (in libobjc.A.dylib) + 72  [0x1800405bc]
+    +                                                   1 +[UIScreen _FBSDisplayConfigurationConnected:forInitialDisplayContext:andNotify:forceMain:]  (in UIKitCore) + 224  [0x185fe3368]
+    +                                                     1 _UIScreenAddScreen  (in UIKitCore) + 160  [0x185fe1b30]
+    +                                                       1 ___UIScreenAddScreen_block_invoke  (in UIKitCore) + 484  [0x185fed4e8]
+    +                                                         1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                                                           1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                                             1 ___UIScreenSupportsDynamicMainScreen_block_invoke  (in UIKitCore) + 32  [0x185fed540]
+    +                                                               1 _os_feature_enabled_SLOWPATH  (in libsystem_featureflags.dylib) + 708  [0x1cc2c1d5c]
+    +                                                                 1 _os_feature_enabled_load  (in libsystem_featureflags.dylib) + 172  [0x1cc2c2334]
+    +                                                                   1 open  (in libsystem_kernel.dylib) + 60  [0x102dc3984]
+    +                                                                     1 __open  (in libsystem_kernel.dylib) + 8  [0x102db9588]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        20
+        __workq_kernreturn  (in libsystem_kernel.dylib)        728
+        pread  (in libsystem_kernel.dylib)        237
 
 Binary Images:
-       0x1029fc000 -        0x1029ff507 +com.kobiashvili.diary (1.0 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/C8981DAD-C339-4C50-BF11-8CF0A0FD957A/Chronotheca.app/Chronotheca
-       0x102a10000 -        0x102a4aee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x102a90000 -        0x102a983d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x102b50000 -        0x102b9ee9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x102c0c000 -        0x102c1810b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x102c74000 -        0x102d27523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x102dcc000 -        0x102e0f65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x102f20000 -        0x102fb92af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x1036d8000 -        0x1036d8b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x1036ec000 -        0x1036f403f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x103800000 -        0x10380b39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x103824000 -        0x103826dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x103844000 -        0x10384d49f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x103868000 -        0x10386eb7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x103888000 -        0x10388f2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x1038b4000 -        0x1038b7e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x103d78000 -        0x103d9127f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x103dc8000 -        0x103dcd407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x103e40000 -        0x10409bbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x10472c000 -        0x10477f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x104c00000 -        0x104c22cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x104c98000 -        0x105570267 +Chronotheca.debug.dylib (0) <D0F564BB-B7CF-3896-9E6F-0B14FD21F22A> /Users/*/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/C8981DAD-C339-4C50-BF11-8CF0A0FD957A/Chronotheca.app/Chronotheca.debug.dylib
-       0x106370000 -        0x106396f5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x108ed0000 -        0x108f3fcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
-       0x108fb4000 -        0x108fb76bf  com.apple.TemplateKit.axbundle (1.0 - 1.0) <C38F403D-BFC7-3536-8729-1AF2DF6907CF> /Volumes/*/TemplateKit
-       0x10942c000 -        0x1094306ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x109728000 -        0x109729a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
-       0x109804000 -        0x1098071ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x10b0e0000 -        0x10b11a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
-       0x1117e0000 -        0x1117e1e9f  com.apple.PhotoLibraryServices.axbundle (1.0 - 1.0) <17CE1275-E674-3FF1-A161-10F3E2FF7831> /Volumes/*/PhotoLibraryServices
-       0x1124b4000 -        0x1124bd83f  com.apple.PhotoLibraryFramework.axbundle (1.0 - 1.0) <EDD3993D-9B73-3328-874D-BD7D4EEA743F> /Volumes/*/PhotoLibraryFramework
-       0x112508000 -        0x11250979f  com.apple.SharedWithYouFramework.axbundle (1.0 - 1.0) <A373B76E-810F-3771-9AD4-DA77B8C503B6> /Volumes/*/SharedWithYouFramework
-       0x11251c000 -        0x11251da5f  com.apple.SocialLayer.axbundle (1.0 - 1.0) <EB01467F-2509-3BC8-8E1E-81AA88421FF8> /Volumes/*/SocialLayer
-       0x112530000 -        0x112534bbf  com.apple.ShareSheet.axbundle (1.0 - 1.0) <C5BE704E-C3B6-38E3-9E48-286503E9EF24> /Volumes/*/ShareSheet
-       0x11255c000 -        0x11255f9ff  com.apple.RemoteUIFramework.axbundle (1.0 - 1.0) <4A54E5B6-2B65-3313-92EA-30DB28351F4D> /Volumes/*/RemoteUIFramework
-       0x112574000 -        0x11257539f  com.apple.MapKitSwiftUI.axbundle (1.0 - 1.0) <D539F27B-D985-3AE1-929B-7B12F73A5DE5> /Volumes/*/MapKitSwiftUI
+       0x102da4000 -        0x102da7507 +Chronotheca (1.0 - 0) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/C3884E00-7AF9-48CE-93BC-EC981973FB4C/Chronotheca.app/Chronotheca
+       0x102db8000 -        0x102df2ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x102e38000 -        0x102e403d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x102ef8000 -        0x102f46e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x102fb4000 -        0x102fc010b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x1030c8000 -        0x1030d003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x1030dc000 -        0x10318f523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x103234000 -        0x10327765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x103388000 -        0x1034212af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x103b94000 -        0x103b96dff +SpeakTypingServices (3191.35) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x103bb0000 -        0x103bb0b99 +AXGuestPassServices (3191.35) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x103bc0000 -        0x103bcb39f +AXFrontBoardUtils (3191.35) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x103be4000 -        0x103be7e5f +SpeakThisServices (3191.35) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x103c04000 -        0x103c0d49f +AccessibilityUI (3191.35) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x103c28000 -        0x103c2eb7f +AccessibilityUIShared (3191.35) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x103c48000 -        0x103c4f2df +AutomationMode (31) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x103e28000 -        0x103e2b1ff +iCloudDriveFileProviderOverride (4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x1041a0000 -        0x1041b927f +AccessibilitySettingsLoader (3191.35) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x1041f0000 -        0x1041f5407 +XCTestSupport (24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x10420c000 -        0x1042106ff +FileProviderOverride (4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x1042a8000 -        0x104503bbf +_StoreKit_SwiftUI (1.0 - 815.5.6) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x104b5c000 -        0x104b9615f +AccessibilityAudit (187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x105000000 -        0x1050537bf +XCTAutomationSupport (24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x1050b4000 -        0x1050daf5f +DTXConnectionServices (64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x105104000 -        0x1059ddedf +Chronotheca.debug.dylib (0) <9749D8FA-D32B-3CC5-B014-3024086DDAEA> /Users/*/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/C3884E00-7AF9-48CE-93BC-EC981973FB4C/Chronotheca.app/Chronotheca.debug.dylib
+       0x1091d0000 -        0x1091f2cff +AccessibilityPlatformTranslation (545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x109314000 -        0x109383cbf +UIUnderstanding (2.8) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x109800000 -        0x1099f3d3f +UIKit (3005.28) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x1129e8000 -        0x1129ed7df +LinkPresentation (3005.28) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
+       0x11bd80000 -        0x11bd8129f +DocumentManager (3005.28) <58EF3BA3-E06C-3BD1-ACBE-35B08C6967F7> /Volumes/*/DocumentManager
+       0x11bdb0000 -        0x11bdb2bdf +GeoServices (3005.28) <69D2FB7A-6D7C-3EDE-9495-629B7904ED32> /Volumes/*/GeoServices
+       0x11bdf8000 -        0x11bdf9a7f +HelpKit (3005.28) <3F1536BC-DF40-3D0F-8E19-B92C404586C7> /Volumes/*/HelpKit
+       0x11bed0000 -        0x11bede53f +MessageUIFramework (3005.28) <162F15AD-997D-3118-9693-16117C01F217> /Volumes/*/MessageUIFramework
+       0x11bf0c000 -        0x11bf1185f +TelephonyUIFramework (3005.28) <3B6B5DA7-09A6-3441-8C4B-A04351314E29> /Volumes/*/TelephonyUIFramework
+       0x11bf2c000 -        0x11bf2e33f +ProxCardKit (3005.28) <DF7682D0-F89F-3EE7-99D4-43C15939E707> /Volumes/*/ProxCardKit
