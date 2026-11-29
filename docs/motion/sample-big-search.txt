@@ -1,441 +1,148 @@
-    1774 Thread_80750   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 1774 start  (in dyld) + 6992  [0x1028704e4]
-    +   1774 start_sim  (in dyld_sim) + 20  [0x1029b30e4]
-    +     1774 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104a03ec4]  ChronothecaApp.swift:0
-    +       1774 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104a03e18]  /<compiler-generated>:0
-    +         1774 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           1774 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             1774 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               1774 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 1774 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   1774 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     1774 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       1448 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                       ! 1448 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                       !   1448 mach_msg  (in libsystem_kernel.dylib) + 20  [0x10265cef0]
-    +                       !     1448 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102664c44]
-    +                       !       1448 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x10266de84]
-    +                       !         1448 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x10265cb70]
-    +                       123 __CFRunLoopRun  (in CoreFoundation) + 2100  [0x180421d44]
-    +                       ! 123 __CFRunLoopDoSource1  (in CoreFoundation) + 476  [0x180422c78]
-    +                       !   123 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__  (in CoreFoundation) + 56  [0x180423628]
-    +                       !     123 __CFMachPortPerform  (in CoreFoundation) + 164  [0x1803e6c50]
-    +                       !       123 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
-    +                       !         123 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
-    +                       !           123 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
-    +                       !             123 CA::Display::DisplayLink::dispatch_deferred_display_links(unsigned int)  (in QuartzCore) + 340  [0x18cdefee4]
-    +                       !               123 CA::Display::DisplayLink::dispatch_items(unsigned long long, unsigned long long, unsigned long long)  (in QuartzCore) + 804  [0x18cde87dc]
-    +                       !                 123 CA::Display::DisplayLinkItem::dispatch_(CA::SignPost::Interval<(CA::SignPost::CAEventCode)835322056>&)  (in QuartzCore) + 56  [0x18cdecdf8]
-    +                       !                   123 @objc ViewGraphDisplayLink.displayLinkTimer(_:)  (in SwiftUICore) + 56  [0x1d3a4bf20]
-    +                       !                     123 ViewGraphDisplayLink.displayLinkTimer(_:)  (in SwiftUICore) + 288  [0x1d3a4ba34]
-    +                       !                       123 ViewGraphHost.displayLinkTimer(timestamp:targetTimestamp:isAsyncThread:)  (in SwiftUICore) + 336  [0x1d3a49c34]
-    +                       !                         123 ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 460  [0x1d43be2c0]
-    +                       !                           120 closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 712  [0x1d43bfbc0]
-    +                       !                           : 119 ViewGraph.updateOutputs(at:)  (in SwiftUICore) + 156  [0x1d43c5ac0]
-    +                       !                           : | 119 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 324  [0x1d3f37cfc]
-    +                       !                           : |   119 AG::Subgraph::update(unsigned int)  (in AttributeGraph) + 952  [0x1c42da590]
-    +                       !                           : |     119 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 488  [0x1c42cb6c0]
-    +                       !                           : |       112 partial apply for implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 28  [0x1d3a882d4]
-    +                       !                           : |       + 76 ForEachChild.updateValue()  (in SwiftUICore) + 1152  [0x1d42eb12c]
-    +                       !                           : |       + ! 76 <deduplicated_symbol>  (in SwiftUICore) + 72  [0x1d3a7a600]
-    +                       !                           : |       + !   76 <deduplicated_symbol>  (in SwiftUICore) + 12  [0x1d3f57390]
-    +                       !                           : |       + !     76 partial apply for closure #1 in ObservationCenter._withObservation<A>(do:)  (in SwiftUICore) + 24  [0x1d398a798]
-    +                       !                           : |       + !       76 closure #1 in ObservationCenter._withObservation<A>(do:)  (in SwiftUICore) + 84  [0x1d3f557a0]
-    +                       !                           : |       + !         76 partial apply for closure #1 in ForEachChild.updateValue()  (in SwiftUICore) + 16  [0x1d42efdfc]
-    +                       !                           : |       + !           72 closure #1 in ForEachChild.updateValue()  (in SwiftUICore) + 532  [0x1d42eb768]
-    +                       !                           : |       + !           : 65 closure #1 in closure #1 in closure #1 in closure #5 in SearchView.ribbonList.getter  (in Chronotheca.debug.dylib) + 664  [0x104f54f40]  SearchView.swift:294
-    +                       !                           : |       + !           : | 24 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 5796  [0x104f56974]  SearchView.swift:731
-    +                       !                           : |       + !           : | + 20 static Search.stamp(_:)  (in Chronotheca.debug.dylib) + 704  [0x104f620a0]  SearchView.swift:1120
-    +                       !                           : |       + !           : | + ! 17 static Ru.monthNames.getter  (in Chronotheca.debug.dylib) + 52  [0x104a0e1f8]  Dates.swift:40
-    +                       !                           : |       + !           : | + ! : 11 static Ru.own.getter  (in Chronotheca.debug.dylib) + 16  [0x104a0dd68]  Dates.swift:20
-    +                       !                           : |       + !           : | + ! : | 11 static Lang.code.getter  (in Chronotheca.debug.dylib) + 12  [0x104bffa8c]  Lang.swift:19
-    +                       !                           : |       + !           : | + ! : |   7 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 64  [0x104bffad4]  Lang.swift:23
-    +                       !                           : |       + !           : | + ! : |   + 2 static Locale.preferredLanguages.getter  (in Foundation) + 120  [0x180be6adc]
-    +                       !                           : |       + !           : | + ! : |   + ! 2 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 108  [0x18052b3dc]
-    +                       !                           : |       + !           : | + ! : |   + !   2 -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation) + 128  [0x1805289f8]
-    +                       !                           : |       + !           : | + ! : |   + !     2 -[_CFXPreferences withSearchListForIdentifier:container:cloudConfigurationURL:perform:]  (in CoreFoundation) + 136  [0x18054bee4]
-    +                       !                           : |       + !           : | + ! : |   + !       2 normalizeQuintuplet  (in CoreFoundation) + 396  [0x1804ee91c]
-    +                       !                           : |       + !           : | + ! : |   + !         1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 272  [0x1804ef03c]
-    +                       !                           : |       + !           : | + ! : |   + !         : 1 -[_CFXPreferences withSearchLists:]  (in CoreFoundation) + 64  [0x18054be40]
-    +                       !                           : |       + !           : | + ! : |   + !         :   1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke_2  (in CoreFoundation) + 60  [0x1804ef1a4]
-    +                       !                           : |       + !           : | + ! : |   + !         :     1 objc_msgSend  (in libobjc.A.dylib) + 0  [0x18003ac00]
-    +                       !                           : |       + !           : | + ! : |   + !         1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 348  [0x1804ef088]
-    +                       !                           : |       + !           : | + ! : |   + !           1 __76-[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]_block_invoke  (in CoreFoundation) + 28  [0x180528a70]
-    +                       !                           : |       + !           : | + ! : |   + !             1 -[CFPrefsSource copyValueForKey:]  (in CoreFoundation) + 40  [0x18047a678]
-    +                       !                           : |       + !           : | + ! : |   + !               1 -[CFPrefsSearchListSource alreadylocked_copyValueForKey:]  (in CoreFoundation) + 144  [0x1804ec2e8]
-    +                       !                           : |       + !           : | + ! : |   + !                 1 -[CFPrefsSearchListSource alreadylocked_getDictionary:]  (in CoreFoundation) + 68  [0x18054b6bc]
-    +                       !                           : |       + !           : | + ! : |   + !                   1 os_unfair_lock_assert_owner  (in libsystem_platform.dylib) + 0  [0x102a64ad4]
-    +                       !                           : |       + !           : | + ! : |   + 1 static Locale.preferredLanguages.getter  (in Foundation) + 200  [0x180be6b2c]
-    +                       !                           : |       + !           : | + ! : |   + ! 1 swift_dynamicCast  (in libswiftCore.dylib) + 92  [0x19818405c]
-    +                       !                           : |       + !           : | + ! : |   + !   1 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 1476  [0x1981848a4]
-    +                       !                           : |       + !           : | + ! : |   + !     1 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 2184  [0x198184b68]
-    +                       !                           : |       + !           : | + ! : |   + !       1 tryCastFromClassToObjCBridgeable(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool)  (in libswiftCore.dylib) + 336  [0x198184e38]
-    +                       !                           : |       + !           : | + ! : |   + !         1 static Array._conditionallyBridgeFromObjectiveC(_:result:)  (in Foundation) + 64  [0x1808a8cbc]
-    +                       !                           : |       + !           : | + ! : |   + !           1 _bridgeCocoaArray<A>(_:)  (in libswiftCore.dylib) + 0  [0x198266730]
-    +                       !                           : |       + !           : | + ! : |   + 1 static Locale.preferredLanguages.getter  (in Foundation) + 284  [0x180be6b80]
-    +                       !                           : |       + !           : | + ! : |   + ! 1 String._bridgeToObjectiveCImpl()  (in libswiftCore.dylib) + 208  [0x1982feae4]
-    +                       !                           : |       + !           : | + ! : |   + !   1 _CFStringCreateTaggedPointerString  (in CoreFoundation) + 32  [0x18044c710]
-    +                       !                           : |       + !           : | + ! : |   + 1 static Locale.preferredLanguages.getter  (in Foundation) + 308  [0x180be6b98]
-    +                       !                           : |       + !           : | + ! : |   + ! 1 CFLocaleCreateCanonicalLanguageIdentifierFromString  (in CoreFoundation) + 436  [0x1803e1d8c]
-    +                       !                           : |       + !           : | + ! : |   + !   1 _RemoveSubstringsIfPresent  (in CoreFoundation) + 48  [0x1803e2508]
-    +                       !                           : |       + !           : | + ! : |   + 1 static Locale.preferredLanguages.getter  (in Foundation) + 412  [0x180be6c00]
-    +                       !                           : |       + !           : | + ! : |   + ! 1 String.init(unsafeUninitializedCapacity:initializingUTF8With:)  (in libswiftCore.dylib) + 76  [0x1983e08d0]
-    +                       !                           : |       + !           : | + ! : |   + !   1 partial apply for closure #1 in static String._unconditionallyBridgeFromObjectiveC(_:)  (in Foundation) + 16  [0x18084579c]
-    +                       !                           : |       + !           : | + ! : |   + !     1 closure #1 in static String._unconditionallyBridgeFromObjectiveC(_:)  (in Foundation) + 32  [0x180e38e08]
-    +                       !                           : |       + !           : | + ! : |   + !       1 DYLD-STUB$$_NSTaggedPointerStringGetBytes  (in Foundation) + 4  [0x18123e820]
-    +                       !                           : |       + !           : | + ! : |   + 1 static Locale.preferredLanguages.getter  (in Foundation) + 0  [0x180be6a64]
-    +                       !                           : |       + !           : | + ! : |   2 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 500  [0x104bffc88]  Lang.swift:25
-    +                       !                           : |       + !           : | + ! : |   + 2 Sequence.contains(where:)  (in libswiftCore.dylib) + 368  [0x1983bc238]
-    +                       !                           : |       + !           : | + ! : |   +   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 308  [0x1982b03d8]
-    +                       !                           : |       + !           : | + ! : |   +   ! 1 Array.subscript.read  (in libswiftCore.dylib) + 192  [0x19825c710]
-    +                       !                           : |       + !           : | + ! : |   +   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 392  [0x1982b042c]
-    +                       !                           : |       + !           : | + ! : |   +     1 <deduplicated_symbol>  (in libswiftCore.dylib) + 28  [0x198491b4c]
-    +                       !                           : |       + !           : | + ! : |   +       1 _xzm_free  (in libsystem_malloc.dylib) + 36  [0x1801ea434]
-    +                       !                           : |       + !           : | + ! : |   1 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 168  [0x104bffb3c]  Lang.swift:0
-    +                       !                           : |       + !           : | + ! : |   + 1 IndexingIterator.next()  (in libswiftCore.dylib) + 192  [0x19824d180]
-    +                       !                           : |       + !           : | + ! : |   +   1 ???  (in libswiftCore.dylib)  load address 0x198171000 + 0x109ac8  [0x19827aac8]
-    +                       !                           : |       + !           : | + ! : |   1 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 300  [0x104bffbc0]  Lang.swift:24
-    +                       !                           : |       + !           : | + ! : |     1 Collection.prefix(while:)  (in libswiftCore.dylib) + 1128  [0x1982b314c]
-    +                       !                           : |       + !           : | + ! : |       1 swift_bridgeObjectRetain  (in libswiftCore.dylib) + 0  [0x1981dc778]
-    +                       !                           : |       + !           : | + ! : 5 static Ru.own.getter  (in Chronotheca.debug.dylib) + 128  [0x104a0ddd8]  Dates.swift:20
-    +                       !                           : |       + !           : | + ! : | 5 static Lang.code.getter  (in Chronotheca.debug.dylib) + 12  [0x104bffa8c]  Lang.swift:19
-    +                       !                           : |       + !           : | + ! : |   5 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 64  [0x104bffad4]  Lang.swift:23
-    +                       !                           : |       + !           : | + ! : |     2 static Locale.preferredLanguages.getter  (in Foundation) + 120  [0x180be6adc]
-    +                       !                           : |       + !           : | + ! : |     + 2 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 108  [0x18052b3dc]
-    +                       !                           : |       + !           : | + ! : |     +   2 -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation) + 128  [0x1805289f8]
-    +                       !                           : |       + !           : | + ! : |     +     2 -[_CFXPreferences withSearchListForIdentifier:container:cloudConfigurationURL:perform:]  (in CoreFoundation) + 136  [0x18054bee4]
-    +                       !                           : |       + !           : | + ! : |     +       2 normalizeQuintuplet  (in CoreFoundation) + 396  [0x1804ee91c]
-    +                       !                           : |       + !           : | + ! : |     +         2 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 348  [0x1804ef088]
-    +                       !                           : |       + !           : | + ! : |     +           2 __76-[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]_block_invoke  (in CoreFoundation) + 28  [0x180528a70]
-    +                       !                           : |       + !           : | + ! : |     +             2 -[CFPrefsSource copyValueForKey:]  (in CoreFoundation) + 40  [0x18047a678]
-    +                       !                           : |       + !           : | + ! : |     +               2 -[CFPrefsSearchListSource alreadylocked_copyValueForKey:]  (in CoreFoundation) + 144  [0x1804ec2e8]
-    +                       !                           : |       + !           : | + ! : |     +                 2 -[CFPrefsSearchListSource alreadylocked_getDictionary:]  (in CoreFoundation) + 736  [0x18054b958]
-    +                       !                           : |       + !           : | + ! : |     +                   2 __57-[CFPrefsSearchListSource alreadylocked_copyValueForKey:]_block_invoke  (in CoreFoundation) + 36  [0x1804ec5a8]
-    +                       !                           : |       + !           : | + ! : |     +                     2 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +                       !                           : |       + !           : | + ! : |     +                       1 -[__NSCFString isEqual:]  (in CoreFoundation) + 336  [0x1803f2e08]
-    +                       !                           : |       + !           : | + ! : |     +                       ! 1 -[NSString(NSKindOfAdditions) isNSString__]  (in Foundation) + 0  [0x181111b84]
-    +                       !                           : |       + !           : | + ! : |     +                       1 -[__NSCFString isEqual:]  (in CoreFoundation) + 376  [0x1803f2e30]
-    +                       !                           : |       + !           : | + ! : |     +                         1 objc_opt_class  (in libobjc.A.dylib) + 16  [0x180061ee4]
-    +                       !                           : |       + !           : | + ! : |     2 static Locale.preferredLanguages.getter  (in Foundation) + 308  [0x180be6b98]
-    +                       !                           : |       + !           : | + ! : |     + 1 CFLocaleCreateCanonicalLanguageIdentifierFromString  (in CoreFoundation) + 640  [0x1803e1e58]
-    +                       !                           : |       + !           : | + ! : |     + ! 1 _UpdateFullLocaleString  (in CoreFoundation) + 96  [0x1803e1f90]
-    +                       !                           : |       + !           : | + ! : |     + !   1 bsearch  (in libsystem_c.dylib) + 64  [0x18015c810]
-    +                       !                           : |       + !           : | + ! : |     + !     1 _CompareLowerTestEntryPrefixToTableEntryKey  (in CoreFoundation) + 32  [0x1803e3428]
-    +                       !                           : |       + !           : | + ! : |     + !       1 __tolower  (in libsystem_c.dylib) + 68  [0x180139be8]
-    +                       !                           : |       + !           : | + ! : |     + !         1 DYLD-STUB$$pthread_getspecific  (in libsystem_c.dylib) + 4  [0x18017cb10]
-    +                       !                           : |       + !           : | + ! : |     + 1 CFLocaleCreateCanonicalLanguageIdentifierFromString  (in CoreFoundation) + 788  [0x1803e1eec]
-    +                       !                           : |       + !           : | + ! : |     +   1 __CFStringCreateImmutableFunnel3  (in CoreFoundation) + 1440  [0x180448474]
-    +                       !                           : |       + !           : | + ! : |     +     1 __memmove_chk  (in libsystem_c.dylib) + 0  [0x180179c6c]
-    +                       !                           : |       + !           : | + ! : |     1 static Locale.preferredLanguages.getter  (in Foundation) + 200  [0x180be6b2c]
-    +                       !                           : |       + !           : | + ! : |       1 swift_dynamicCast  (in libswiftCore.dylib) + 152  [0x198184098]
-    +                       !                           : |       + !           : | + ! : |         1 _CFRelease  (in CoreFoundation) + 172  [0x180424ca0]
-    +                       !                           : |       + !           : | + ! : 1 static Ru.own.getter  (in Chronotheca.debug.dylib) + 0  [0x104a0dd58]  Dates.swift:20
-    +                       !                           : |       + !           : | + ! 3 static Ru.monthNames.getter  (in Chronotheca.debug.dylib) + 64  [0x104a0e204]  Dates.swift:40
-    +                       !                           : |       + !           : | + !   3 static Lang.isRussian.getter  (in Chronotheca.debug.dylib) + 16  [0x104c00000]  Lang.swift:30
-    +                       !                           : |       + !           : | + !     3 static Lang.code.getter  (in Chronotheca.debug.dylib) + 12  [0x104bffa8c]  Lang.swift:19
-    +                       !                           : |       + !           : | + !       3 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 64  [0x104bffad4]  Lang.swift:23
-    +                       !                           : |       + !           : | + !         2 static Locale.preferredLanguages.getter  (in Foundation) + 308  [0x180be6b98]
-    +                       !                           : |       + !           : | + !         | 1 CFLocaleCreateCanonicalLanguageIdentifierFromString  (in CoreFoundation) + 420  [0x1803e1d7c]
-    +                       !                           : |       + !           : | + !         | + 1 bsearch  (in libsystem_c.dylib) + 64  [0x18015c810]
-    +                       !                           : |       + !           : | + !         | +   1 _CompareTestEntryPrefixToTableEntryKey  (in CoreFoundation) + 64  [0x1803e24bc]
-    +                       !                           : |       + !           : | + !         | 1 CFLocaleCreateCanonicalLanguageIdentifierFromString  (in CoreFoundation) + 640  [0x1803e1e58]
-    +                       !                           : |       + !           : | + !         |   1 _UpdateFullLocaleString  (in CoreFoundation) + 96  [0x1803e1f90]
-    +                       !                           : |       + !           : | + !         |     1 bsearch  (in libsystem_c.dylib) + 64  [0x18015c810]
-    +                       !                           : |       + !           : | + !         |       1 _CompareLowerTestEntryPrefixToTableEntryKey  (in CoreFoundation) + 32  [0x1803e3428]
-    +                       !                           : |       + !           : | + !         |         1 __tolower  (in libsystem_c.dylib) + 68  [0x180139be8]
-    +                       !                           : |       + !           : | + !         |           1 DYLD-STUB$$pthread_getspecific  (in libsystem_c.dylib) + 4  [0x18017cb10]
-    +                       !                           : |       + !           : | + !         1 static Locale.preferredLanguages.getter  (in Foundation) + 120  [0x180be6adc]
-    +                       !                           : |       + !           : | + !           1 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 108  [0x18052b3dc]
-    +                       !                           : |       + !           : | + !             1 -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation) + 128  [0x1805289f8]
-    +                       !                           : |       + !           : | + !               1 -[_CFXPreferences withSearchListForIdentifier:container:cloudConfigurationURL:perform:]  (in CoreFoundation) + 136  [0x18054bee4]
-    +                       !                           : |       + !           : | + !                 1 normalizeQuintuplet  (in CoreFoundation) + 396  [0x1804ee91c]
-    +                       !                           : |       + !           : | + !                   1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 348  [0x1804ef088]
-    +                       !                           : |       + !           : | + !                     1 __76-[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]_block_invoke  (in CoreFoundation) + 28  [0x180528a70]
-    +                       !                           : |       + !           : | + !                       1 -[CFPrefsSource copyValueForKey:]  (in CoreFoundation) + 52  [0x18047a684]
-    +                       !                           : |       + !           : | + !                         1 _os_unfair_lock_unlock_slow  (in libsystem_platform.dylib) + 52  [0x102a65350]
-    +                       !                           : |       + !           : | + !                           1 __ulock_wake  (in libsystem_kernel.dylib) + 8  [0x10265e844]
-    +                       !                           : |       + !           : | + 2 static Search.stamp(_:)  (in Chronotheca.debug.dylib) + 428  [0x104f61f8c]  SearchView.swift:1118
-    +                       !                           : |       + !           : | + ! 2 Calendar.dateComponents(_:from:)  (in Foundation) + 116  [0x180a40554]
-    +                       !                           : |       + !           : | + !   2 Calendar._dateComponents(_:from:)  (in Foundation) + 140  [0x180a4060c]
-    +                       !                           : |       + !           : | + !     2 protocol witness for _CalendarProtocol.dateComponents(_:from:) in conformance _CalendarGregorian  (in Foundation) + 80  [0x180a7ca08]
-    +                       !                           : |       + !           : | + !       2 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 108  [0x180a700a8]
-    +                       !                           : |       + !           : | + !         1 protocol witness for _TimeZoneProtocol.secondsFromGMT(for:) in conformance _TimeZoneICU  (in Foundation) + 40  [0x180d98294]
-    +                       !                           : |       + !           : | + !         : 1 os_unfair_lock_lock  (in libsystem_platform.dylib) + 24  [0x102a64ac4]
-    +                       !                           : |       + !           : | + !         1 protocol witness for _TimeZoneProtocol.secondsFromGMT(for:) in conformance _TimeZoneICU  (in Foundation) + 60  [0x180d982a8]
-    +                       !                           : |       + !           : | + !           1 icu::OlsonTimeZone::getHistoricalOffset(double, signed char, int, int, int&, int&) const  (in libicucore.A.dylib) + 680  [0x18255ff44]
-    +                       !                           : |       + !           : | + 1 static Search.stamp(_:)  (in Chronotheca.debug.dylib) + 204  [0x104f61eac]  SearchView.swift:1118
-    +                       !                           : |       + !           : | + ! 1 _allocateUninitializedArray<A>(_:)  (in libswiftCore.dylib) + 40  [0x198267e50]
-    +                       !                           : |       + !           : | + !   1 getContiguousArrayStorageType<A>(for:)  (in libswiftCore.dylib) + 24  [0x198267ef0]
-    +                       !                           : |       + !           : | + !     1 swift_isClassType  (in libswiftCore.dylib) + 0  [0x19817fc34]
-    +                       !                           : |       + !           : | + 1 static Search.stamp(_:)  (in Chronotheca.debug.dylib) + 412  [0x104f61f7c]  SearchView.swift:1118
-    +                       !                           : |       + !           : | +   1 Set.init(arrayLiteral:)  (in libswiftCore.dylib) + 52  [0x198287e40]
-    +                       !                           : |       + !           : | +     1 specialized Set.init(_nonEmptyArrayLiteral:)  (in libswiftCore.dylib) + 728  [0x1984f4020]
-    +                       !                           : |       + !           : | 17 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 5828  [0x104f56994]  SearchView.swift:731
-    +                       !                           : |       + !           : | + 16 static Search.weekday(_:)  (in Chronotheca.debug.dylib) + 32  [0x104f62374]  SearchView.swift:1114
-    +                       !                           : |       + !           : | + ! 14 static Ru.weekdayShort(_:)  (in Chronotheca.debug.dylib) + 28  [0x104a0f514]  Dates.swift:76
-    +                       !                           : |       + !           : | + ! : 11 static Ru.weekdaysShort.getter  (in Chronotheca.debug.dylib) + 68  [0x104a0e7ec]  Dates.swift:51
-    +                       !                           : |       + !           : | + ! : | 6 static Ru.own.getter  (in Chronotheca.debug.dylib) + 128  [0x104a0ddd8]  Dates.swift:20
-    +                       !                           : |       + !           : | + ! : | + 6 static Lang.code.getter  (in Chronotheca.debug.dylib) + 12  [0x104bffa8c]  Lang.swift:19
-    +                       !                           : |       + !           : | + ! : | +   4 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 64  [0x104bffad4]  Lang.swift:23
-    +                       !                           : |       + !           : | + ! : | +   ! 4 static Locale.preferredLanguages.getter  (in Foundation) + 308  [0x180be6b98]
-    +                       !                           : |       + !           : | + ! : | +   !   4 CFLocaleCreateCanonicalLanguageIdentifierFromString  (in CoreFoundation) + 640  [0x1803e1e58]
-    +                       !                           : |       + !           : | + ! : | +   !     3 _UpdateFullLocaleString  (in CoreFoundation) + 96  [0x1803e1f90]
-    +                       !                           : |       + !           : | + ! : | +   !     : 3 bsearch  (in libsystem_c.dylib) + 64  [0x18015c810]
-    +                       !                           : |       + !           : | + ! : | +   !     :   3 _CompareLowerTestEntryPrefixToTableEntryKey  (in CoreFoundation) + 92  [0x1803e3464]
-    +                       !                           : |       + !           : | + ! : | +   !     :     2 __tolower  (in libsystem_c.dylib) + 44  [0x180139bd0]
-    +                       !                           : |       + !           : | + ! : | +   !     :     1 __tolower  (in libsystem_c.dylib) + 68  [0x180139be8]
-    +                       !                           : |       + !           : | + ! : | +   !     :       1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x102b0daa4]
-    +                       !                           : |       + !           : | + ! : | +   !     1 _UpdateFullLocaleString  (in CoreFoundation) + 380  [0x1803e20ac]
-    +                       !                           : |       + !           : | + ! : | +   !       1 __tolower  (in libsystem_c.dylib) + 68  [0x180139be8]
-    +                       !                           : |       + !           : | + ! : | +   !         1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x102b0daa4]
-    +                       !                           : |       + !           : | + ! : | +   2 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 300  [0x104bffbc0]  Lang.swift:24
-    +                       !                           : |       + !           : | + ! : | +     1 Collection.prefix(while:)  (in libswiftCore.dylib) + 648  [0x1982b2f6c]
-    +                       !                           : |       + !           : | + ! : | +     : 1 closure #1 in static Lang.phone.getter  (in Chronotheca.debug.dylib) + 276  [0x104bffeac]  Lang.swift:0
-    +                       !                           : |       + !           : | + ! : | +     1 Collection.prefix(while:)  (in libswiftCore.dylib) + 1172  [0x1982b3178]
-    +                       !                           : |       + !           : | + ! : | +       1 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned long long, 8ul, 8ul, 8ul>>::destroy(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 0  [0x198190970]
-    +                       !                           : |       + !           : | + ! : | 5 static Ru.own.getter  (in Chronotheca.debug.dylib) + 16  [0x104a0dd68]  Dates.swift:20
-    +                       !                           : |       + !           : | + ! : |   5 static Lang.code.getter  (in Chronotheca.debug.dylib) + 12  [0x104bffa8c]  Lang.swift:19
-    +                       !                           : |       + !           : | + ! : |     4 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 64  [0x104bffad4]  Lang.swift:23
-    +                       !                           : |       + !           : | + ! : |     ! 3 static Locale.preferredLanguages.getter  (in Foundation) + 120  [0x180be6adc]
-    +                       !                           : |       + !           : | + ! : |     ! : 2 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 108  [0x18052b3dc]
-    +                       !                           : |       + !           : | + ! : |     ! : | 2 -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation) + 128  [0x1805289f8]
-    +                       !                           : |       + !           : | + ! : |     ! : |   2 -[_CFXPreferences withSearchListForIdentifier:container:cloudConfigurationURL:perform:]  (in CoreFoundation) + 136  [0x18054bee4]
-    +                       !                           : |       + !           : | + ! : |     ! : |     1 normalizeQuintuplet  (in CoreFoundation) + 396  [0x1804ee91c]
-    +                       !                           : |       + !           : | + ! : |     ! : |     + 1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 272  [0x1804ef03c]
-    +                       !                           : |       + !           : | + ! : |     ! : |     +   1 -[_CFXPreferences withSearchLists:]  (in CoreFoundation) + 64  [0x18054be40]
-    +                       !                           : |       + !           : | + ! : |     ! : |     +     1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke_2  (in CoreFoundation) + 60  [0x1804ef1a4]
-    +                       !                           : |       + !           : | + ! : |     ! : |     +       1 CFDictionaryGetValue  (in CoreFoundation) + 0  [0x1803d6d78]
-    +                       !                           : |       + !           : | + ! : |     ! : |     1 normalizeQuintuplet  (in CoreFoundation) + 212  [0x1804ee864]
-    +                       !                           : |       + !           : | + ! : |     ! : 1 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 12  [0x18052b37c]
-    +                       !                           : |       + !           : | + ! : |     ! 1 static Locale.preferredLanguages.getter  (in Foundation) + 200  [0x180be6b2c]
-    +                       !                           : |       + !           : | + ! : |     !   1 swift_dynamicCast  (in libswiftCore.dylib) + 92  [0x19818405c]
-    +                       !                           : |       + !           : | + ! : |     !     1 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 1476  [0x1981848a4]
-    +                       !                           : |       + !           : | + ! : |     !       1 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 2184  [0x198184b68]
-    +                       !                           : |       + !           : | + ! : |     !         1 tryCastFromClassToObjCBridgeable(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool)  (in libswiftCore.dylib) + 336  [0x198184e38]
-    +                       !                           : |       + !           : | + ! : |     !           1 static Array._conditionallyBridgeFromObjectiveC(_:result:)  (in Foundation) + 88  [0x1808a8cd4]
-    +                       !                           : |       + !           : | + ! : |     !             1 specialized _arrayConditionalCast<A, B>(_:)  (in Foundation) + 340  [0x18089806c]
-    +                       !                           : |       + !           : | + ! : |     !               1 swift_dynamicCast  (in libswiftCore.dylib) + 92  [0x19818405c]
-    +                       !                           : |       + !           : | + ! : |     !                 1 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 1476  [0x1981848a4]
-    +                       !                           : |       + !           : | + ! : |     !                   1 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 796  [0x1981845fc]
-    +                       !                           : |       + !           : | + ! : |     !                     1 ObjCBridgeMemo::tryBridge(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool)  (in libswiftCore.dylib) + 304  [0x198186664]
-    +                       !                           : |       + !           : | + ! : |     !                       1 protocol witness for static _ObjectiveCBridgeable._conditionallyBridgeFromObjectiveC(_:result:) in conformance String  (in Foundation) + 12  [0x180e38f00]
-    +                       !                           : |       + !           : | + ! : |     !                         1 static String._conditionallyBridgeFromObjectiveC(_:result:)  (in Foundation) + 88  [0x180e38b28]
-    +                       !                           : |       + !           : | + ! : |     !                           1 _objc_getTaggedPointerTag  (in Foundation) + 68  [0x180845770]
-    +                       !                           : |       + !           : | + ! : |     1 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 500  [0x104bffc88]  Lang.swift:25
-    +                       !                           : |       + !           : | + ! : |       1 Sequence.contains(where:)  (in libswiftCore.dylib) + 128  [0x1983bc148]
-    +                       !                           : |       + !           : | + ! : |         1 __swift_instantiateCanonicalPrespecializedGenericMetadata  (in libswiftCore.dylib) + 36  [0x1985279f0]
-    +                       !                           : |       + !           : | + ! : |           1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 260  [0x198198e88]
-    +                       !                           : |       + !           : | + ! : |             1 swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 84  [0x1981a97ac]
-    +                       !                           : |       + !           : | + ! : |               1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 184  [0x1981a9af4]
-    +                       !                           : |       + !           : | + ! : |                 1 swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::find<swift::MetadataCacheKey>(swift::MetadataCacheKey const&, swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::IndexStorage, unsigned long, swift::HashMapElementWrapper<swift::GenericCacheEntry>*)  (in libswiftCore.dylib) + 208  [0x1981a7edc]
-    +                       !                           : |       + !           : | + ! : 3 static Ru.weekdaysShort.getter  (in Chronotheca.debug.dylib) + 80  [0x104a0e7f8]  Dates.swift:52
-    +                       !                           : |       + !           : | + ! :   3 static Lang.isRussian.getter  (in Chronotheca.debug.dylib) + 16  [0x104c00000]  Lang.swift:30
-    +                       !                           : |       + !           : | + ! :     3 static Lang.code.getter  (in Chronotheca.debug.dylib) + 12  [0x104bffa8c]  Lang.swift:19
-    +                       !                           : |       + !           : | + ! :       3 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 64  [0x104bffad4]  Lang.swift:23
-    +                       !                           : |       + !           : | + ! :         3 static Locale.preferredLanguages.getter  (in Foundation) + 120  [0x180be6adc]
-    +                       !                           : |       + !           : | + ! :           3 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 108  [0x18052b3dc]
-    +                       !                           : |       + !           : | + ! :             3 -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation) + 128  [0x1805289f8]
-    +                       !                           : |       + !           : | + ! :               3 -[_CFXPreferences withSearchListForIdentifier:container:cloudConfigurationURL:perform:]  (in CoreFoundation) + 136  [0x18054bee4]
-    +                       !                           : |       + !           : | + ! :                 2 normalizeQuintuplet  (in CoreFoundation) + 228  [0x1804ee874]
-    +                       !                           : |       + !           : | + ! :                 + 1 CFStringFindWithOptionsAndLocale  (in CoreFoundation) + 468  [0x180452f98]
-    +                       !                           : |       + !           : | + ! :                 + ! 1 CFStringGetCharactersPtr  (in CoreFoundation) + 124  [0x18044e89c]
-    +                       !                           : |       + !           : | + ! :                 + 1 CFStringHasSuffix  (in CoreFoundation) + 24  [0x180456eb4]
-    +                       !                           : |       + !           : | + ! :                 +   1 CFStringGetLength  (in CoreFoundation) + 124  [0x18044c9ac]
-    +                       !                           : |       + !           : | + ! :                 +     1 __CF_IS_OBJC  (in CoreFoundation) + 0  [0x180423bc0]
-    +                       !                           : |       + !           : | + ! :                 1 normalizeQuintuplet  (in CoreFoundation) + 396  [0x1804ee91c]
-    +                       !                           : |       + !           : | + ! :                   1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 272  [0x1804ef03c]
-    +                       !                           : |       + !           : | + ! :                     1 -[_CFXPreferences withSearchLists:]  (in CoreFoundation) + 48  [0x18054be30]
-    +                       !                           : |       + !           : | + ! :                       1 OUTLINED_FUNCTION_21  (in CoreFoundation) + 0  [0x1804effa8]
-    +                       !                           : |       + !           : | + ! 2 static Ru.weekdayShort(_:)  (in Chronotheca.debug.dylib) + 44  [0x104a0f524]  Dates.swift:76
-    +                       !                           : |       + !           : | + !   2 static Ru.index(_:)  (in Chronotheca.debug.dylib) + 200  [0x104a0f43c]  Dates.swift:72
-    +                       !                           : |       + !           : | + !     2 Calendar.component(_:from:)  (in Foundation) + 460  [0x180a41000]
-    +                       !                           : |       + !           : | + !       2 Calendar._dateComponents(_:from:)  (in Foundation) + 140  [0x180a4060c]
-    +                       !                           : |       + !           : | + !         2 protocol witness for _CalendarProtocol.dateComponents(_:from:) in conformance _CalendarGregorian  (in Foundation) + 80  [0x180a7ca08]
-    +                       !                           : |       + !           : | + !           1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 148  [0x180a700d0]
-    +                       !                           : |       + !           : | + !           | 1 remainder  (in libsystem_m.dylib) + 264  [0x1cc2eac6c]
-    +                       !                           : |       + !           : | + !           1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 288  [0x180a7015c]
-    +                       !                           : |       + !           : | + !             1 DYLD-STUB$$fmod  (in Foundation) + 4  [0x18123f21c]
-    +                       !                           : |       + !           : | + 1 static Search.weekday(_:)  (in Chronotheca.debug.dylib) + 76  [0x104f623a0]  SearchView.swift:1114
-    +                       !                           : |       + !           : | +   1 Collection.prefix(_:)  (in libswiftCore.dylib) + 208  [0x198285974]
-    +                       !                           : |       + !           : | +     1 __swift_instantiateCanonicalPrespecializedGenericMetadata  (in libswiftCore.dylib) + 36  [0x1985279f0]
-    +                       !                           : |       + !           : | +       1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 260  [0x198198e88]
-    +                       !                           : |       + !           : | +         1 swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 84  [0x1981a97ac]
-    +                       !                           : |       + !           : | +           1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 0  [0x1981a9a3c]
-    +                       !                           : |       + !           : | 10 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 7044  [0x104f56e54]  SearchView.swift:736
-    +                       !                           : |       + !           : | + 7 static Ru.isPast(_:)  (in Chronotheca.debug.dylib) + 268  [0x104f3e238]  Ru.swift:38
-    +                       !                           : |       + !           : | + ! 7 static DayStore.today(_:)  (in Chronotheca.debug.dylib) + 128  [0x104a88af0]  DayStore.swift:301
-    +                       !                           : |       + !           : | + !   7 Calendar.startOfDay(for:)  (in Foundation) + 132  [0x180a410c8]
-    +                       !                           : |       + !           : | + !     3 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 100  [0x180a6c640]
-    +                       !                           : |       + !           : | + !     : 3 _CalendarGregorian.firstInstant(of:at:)  (in Foundation) + 136  [0x180a71450]
-    +                       !                           : |       + !           : | + !     :   1 _CalendarGregorian._firstInstant(of:at:)  (in Foundation) + 136  [0x180a71818]
-    +                       !                           : |       + !           : | + !     :   | 1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 288  [0x180a7015c]
-    +                       !                           : |       + !           : | + !     :   |   1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 424  [0x180a701e4]
-    +                       !                           : |       + !           : | + !     :   1 _CalendarGregorian._firstInstant(of:at:)  (in Foundation) + 1968  [0x180a71f40]
-    +                       !                           : |       + !           : | + !     :   | 1 _CalendarGregorian.dateComponent(_:from:)  (in Foundation) + 100  [0x180a6d77c]
-    +                       !                           : |       + !           : | + !     :   |   1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 3892  [0x180a70f70]
-    +                       !                           : |       + !           : | + !     :   |     1 _CalendarGregorian.weekNumber(desiredDay:dayOfPeriod:weekday:)  (in Foundation) + 348  [0x180a77394]
-    +                       !                           : |       + !           : | + !     :   |       1 DYLD-STUB$$swift_unknownObjectRetain  (in Foundation) + 4  [0x181240794]
-    +                       !                           : |       + !           : | + !     :   1 _CalendarGregorian._firstInstant(of:at:)  (in Foundation) + 2248  [0x180a72058]
-    +                       !                           : |       + !           : | + !     :     1 outlined destroy of DateComponents  (in Foundation) + 36  [0x18087b90c]
-    +                       !                           : |       + !           : | + !     :       1 swift_cvw_destroyImpl(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 232  [0x198177db4]
-    +                       !                           : |       + !           : | + !     :         1 swift_unknownObjectRelease  (in libswiftCore.dylib) + 0  [0x1981dc618]
-    +                       !                           : |       + !           : | + !     2 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 664  [0x180a6c874]
-    +                       !                           : |       + !           : | + !     : 2 _CalendarGregorian.add(_:to:amount:inTimeZone:)  (in Foundation) + 456  [0x180a6e904]
-    +                       !                           : |       + !           : | + !     :   1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 3008  [0x180a70bfc]
-    +                       !                           : |       + !           : | + !     :   | 1 <deduplicated_symbol>  (in Foundation) + 92  [0x180a6bc8c]
-    +                       !                           : |       + !           : | + !     :   |   1 <deduplicated_symbol>  (in Foundation) + 56  [0x180d6d3a0]
-    +                       !                           : |       + !           : | + !     :   |     1 closure #1 in _LocaleICU.firstDayOfWeek.getter  (in Foundation) + 544  [0x180d6ae2c]
-    +                       !                           : |       + !           : | + !     :   1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 3892  [0x180a70f70]
-    +                       !                           : |       + !           : | + !     :     1 _CalendarGregorian.weekNumber(desiredDay:dayOfPeriod:weekday:)  (in Foundation) + 348  [0x180a77394]
-    +                       !                           : |       + !           : | + !     :       1 DYLD-STUB$$swift_unknownObjectRetain  (in Foundation) + 4  [0x181240794]
-    +                       !                           : |       + !           : | + !     1 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 760  [0x180a6c8d4]
-    +                       !                           : |       + !           : | + !     : 1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 108  [0x180a700a8]
-    +                       !                           : |       + !           : | + !     :   1 protocol witness for _TimeZoneProtocol.secondsFromGMT(for:) in conformance _TimeZoneICU  (in Foundation) + 60  [0x180d982a8]
-    +                       !                           : |       + !           : | + !     :     1 closure #1 in _TimeZoneICU.secondsFromGMT(for:)  (in Foundation) + 176  [0x180d96a5c]
-    +                       !                           : |       + !           : | + !     :       1 icu::OlsonTimeZone::getOffset(double, signed char, int&, int&, UErrorCode&) const  (in libicucore.A.dylib) + 0  [0x18255ff5c]
-    +                       !                           : |       + !           : | + !     1 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 896  [0x180a6c95c]
-    +                       !                           : |       + !           : | + !       1 _CalendarGregorian.timeZoneTransitionInterval(at:timeZone:)  (in Foundation) + 124  [0x180a75c5c]
-    +                       !                           : |       + !           : | + !         1 _TimeZoneICU.nextDaylightSavingTimeTransition(after:)  (in Foundation) + 144  [0x180d9748c]
-    +                       !                           : |       + !           : | + !           1 uatimezone_getTimeZoneTransitionDate  (in libicucore.A.dylib) + 8  [0x1825c497c]
-    +                       !                           : |       + !           : | + 3 static Ru.isPast(_:)  (in Chronotheca.debug.dylib) + 236  [0x104f3e218]  Ru.swift:38
-    +                       !                           : |       + !           : | +   3 Calendar.startOfDay(for:)  (in Foundation) + 132  [0x180a410c8]
-    +                       !                           : |       + !           : | +     2 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 100  [0x180a6c640]
-    +                       !                           : |       + !           : | +     : 2 _CalendarGregorian.firstInstant(of:at:)  (in Foundation) + 136  [0x180a71450]
-    +                       !                           : |       + !           : | +     :   1 _CalendarGregorian._firstInstant(of:at:)  (in Foundation) + 1968  [0x180a71f40]
-    +                       !                           : |       + !           : | +     :   | 1 _CalendarGregorian.dateComponent(_:from:)  (in Foundation) + 100  [0x180a6d77c]
-    +                       !                           : |       + !           : | +     :   |   1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 288  [0x180a7015c]
-    +                       !                           : |       + !           : | +     :   |     1 fmod  (in libsystem_m.dylib) + 396  [0x1cc2e94b8]
-    +                       !                           : |       + !           : | +     :   1 _CalendarGregorian._firstInstant(of:at:)  (in Foundation) + 2112  [0x180a71fd0]
-    +                       !                           : |       + !           : | +     :     1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 108  [0x180a700a8]
-    +                       !                           : |       + !           : | +     :       1 protocol witness for _TimeZoneProtocol.secondsFromGMT(for:) in conformance _TimeZoneICU  (in Foundation) + 60  [0x180d982a8]
-    +                       !                           : |       + !           : | +     :         1 closure #1 in _TimeZoneICU.secondsFromGMT(for:)  (in Foundation) + 172  [0x180d96a58]
-    +                       !                           : |       + !           : | +     1 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 760  [0x180a6c8d4]
-    +                       !                           : |       + !           : | +       1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 148  [0x180a700d0]
-    +                       !                           : |       + !           : | +         1 remainder  (in libsystem_m.dylib) + 272  [0x1cc2eac74]
-    +                       !                           : |       + !           : | 5 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 5860  [0x104f569b4]  SearchView.swift:732
-    +                       !                           : |       + !           : | + 3 static Ru.isPast(_:)  (in Chronotheca.debug.dylib) + 236  [0x104f3e218]  Ru.swift:38
-    +                       !                           : |       + !           : | + ! 3 Calendar.startOfDay(for:)  (in Foundation) + 132  [0x180a410c8]
-    +                       !                           : |       + !           : | + !   2 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 664  [0x180a6c874]
-    +                       !                           : |       + !           : | + !   : 1 _CalendarGregorian.add(_:to:amount:inTimeZone:)  (in Foundation) + 456  [0x180a6e904]
-    +                       !                           : |       + !           : | + !   : | 1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 288  [0x180a7015c]
-    +                       !                           : |       + !           : | + !   : |   1 fmod  (in libsystem_m.dylib) + 32  [0x1cc2e934c]
-    +                       !                           : |       + !           : | + !   : 1 _CalendarGregorian.add(_:to:amount:inTimeZone:)  (in Foundation) + 964  [0x180a6eb00]
-    +                       !                           : |       + !           : | + !   :   1 _CalendarGregorian.timeZoneTransitionInterval(at:timeZone:)  (in Foundation) + 124  [0x180a75c5c]
-    +                       !                           : |       + !           : | + !   :     1 _TimeZoneICU.nextDaylightSavingTimeTransition(after:)  (in Foundation) + 144  [0x180d9748c]
-    +                       !                           : |       + !           : | + !   :       1 uatimezone_getTimeZoneTransitionDate  (in libicucore.A.dylib) + 192  [0x1825c4a34]
-    +                       !                           : |       + !           : | + !   1 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 100  [0x180a6c640]
-    +                       !                           : |       + !           : | + !     1 _CalendarGregorian.firstInstant(of:at:)  (in Foundation) + 136  [0x180a71450]
-    +                       !                           : |       + !           : | + !       1 _CalendarGregorian._firstInstant(of:at:)  (in Foundation) + 1968  [0x180a71f40]
-    +                       !                           : |       + !           : | + !         1 _CalendarGregorian.dateComponent(_:from:)  (in Foundation) + 100  [0x180a6d77c]
-    +                       !                           : |       + !           : | + !           1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 148  [0x180a700d0]
-    +                       !                           : |       + !           : | + !             1 remainder  (in libsystem_m.dylib) + 332  [0x1cc2eacb0]
-    +                       !                           : |       + !           : | + 2 static Ru.isPast(_:)  (in Chronotheca.debug.dylib) + 268  [0x104f3e238]  Ru.swift:38
-    +                       !                           : |       + !           : | +   2 static DayStore.today(_:)  (in Chronotheca.debug.dylib) + 128  [0x104a88af0]  DayStore.swift:301
-    +                       !                           : |       + !           : | +     2 Calendar.startOfDay(for:)  (in Foundation) + 132  [0x180a410c8]
-    +                       !                           : |       + !           : | +       1 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 664  [0x180a6c874]
-    +                       !                           : |       + !           : | +       : 1 _CalendarGregorian.add(_:to:amount:inTimeZone:)  (in Foundation) + 456  [0x180a6e904]
-    +                       !                           : |       + !           : | +       :   1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 3196  [0x180a70cb8]
-    +                       !                           : |       + !           : | +       :     1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 3220  [0x180a70cd0]
-    +                       !                           : |       + !           : | +       1 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 784  [0x180a6c8ec]
-    +                       !                           : |       + !           : | +         1 _platform_memmove  (in libsystem_platform.dylib) + 224  [0x102a67190]
-    +                       !                           : |       + !           : | 2 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 5920  [0x104f569f0]  SearchView.swift:732
-    +                       !                           : |       + !           : | + 2 static DayStore.today(_:)  (in Chronotheca.debug.dylib) + 128  [0x104a88af0]  DayStore.swift:301
-    +                       !                           : |       + !           : | +   2 Calendar.startOfDay(for:)  (in Foundation) + 132  [0x180a410c8]
-    +                       !                           : |       + !           : | +     2 _CalendarGregorian.dateInterval(of:for:)  (in Foundation) + 100  [0x180a6c640]
-    +                       !                           : |       + !           : | +       2 _CalendarGregorian.firstInstant(of:at:)  (in Foundation) + 136  [0x180a71450]
-    +                       !                           : |       + !           : | +         1 _CalendarGregorian._firstInstant(of:at:)  (in Foundation) + 136  [0x180a71818]
-    +                       !                           : |       + !           : | +         ! 1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 108  [0x180a700a8]
-    +                       !                           : |       + !           : | +         !   1 protocol witness for _TimeZoneProtocol.secondsFromGMT(for:) in conformance _TimeZoneICU  (in Foundation) + 40  [0x180d98294]
-    +                       !                           : |       + !           : | +         !     1 os_unfair_lock_lock  (in libsystem_platform.dylib) + 4  [0x102a64ab0]
-    +                       !                           : |       + !           : | +         1 _CalendarGregorian._firstInstant(of:at:)  (in Foundation) + 2112  [0x180a71fd0]
-    +                       !                           : |       + !           : | +           1 _CalendarGregorian.dateComponents(_:from:in:)  (in Foundation) + 3228  [0x180a70cd8]
-    +                       !                           : |       + !           : | +             1 protocol witness for _LocaleProtocol.minimumDaysInFirstWeek.getter in conformance _LocaleICU  (in Foundation) + 56  [0x180d6d340]
-    +                       !                           : |       + !           : | +               1 DYLD-STUB$$os_unfair_lock_unlock  (in Foundation) + 0  [0x18123fc98]
-    +                       !                           : |       + !           : | 1 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 7384  [0x104f56fa8]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | + 1 ???  (in Chronotheca.debug.dylib)  load address 0x104914000 + 0x672f00  [0x104f86f00]
-    +                       !                           : |       + !           : | 1 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 7800  [0x104f57148]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | + 1 static ViewBuilder.buildExpression<A>(_:)  (in Chronotheca.debug.dylib) + 0  [0x1049447ec]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | 1 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 8024  [0x104f57228]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | + 1 ???  (in Chronotheca.debug.dylib)  load address 0x104914000 + 0x67351c  [0x104f8751c]
-    +                       !                           : |       + !           : | +   1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : | +     1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : | +       1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : | +         1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : | +           1 destroy for SearchCard  (in Chronotheca.debug.dylib) + 52  [0x104f96c04]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | +             1 swift_getEnumCaseMultiPayload  (in libswiftCore.dylib) + 0  [0x198187960]
-    +                       !                           : |       + !           : | 1 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 376  [0x104f55448]  <stdin>:0
-    +                       !                           : |       + !           : | 1 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 6412  [0x104f56bdc]  SearchView.swift:0
-    +                       !                           : |       + !           : | + 1 outlined init with copy of SearchView  (in Chronotheca.debug.dylib) + 0  [0x104f4dff0]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | 1 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 6424  [0x104f56be8]  SearchView.swift:0
-    +                       !                           : |       + !           : | + 1 outlined init with copy of Archive.Day  (in Chronotheca.debug.dylib) + 88  [0x104924018]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | 1 SearchView.piece(_:sample:)  (in Chronotheca.debug.dylib) + 7144  [0x104f56eb8]  SearchView.swift:736
-    +                       !                           : |       + !           : |   1 View.modifier<A>(_:)  (in SwiftUICore) + 176  [0x1d425112c]
-    +                       !                           : |       + !           : |     1 __swift_instantiateGenericMetadata  (in SwiftUICore) + 32  [0x1d390955c]
-    +                       !                           : |       + !           : |       1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 260  [0x198198e88]
-    +                       !                           : |       + !           : |         1 swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 84  [0x1981a97ac]
-    +                       !                           : |       + !           : |           1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 184  [0x1981a9af4]
-    +                       !                           : |       + !           : |             1 swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::find<swift::MetadataCacheKey>(swift::MetadataCacheKey const&, swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::IndexStorage, unsigned long, swift::HashMapElementWrapper<swift::GenericCacheEntry>*)  (in libswiftCore.dylib) + 260  [0x1981a7f10]
-    +                       !                           : |       + !           : |               1 swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCore.dylib) + 640  [0x1981a7e04]
-    +                       !                           : |       + !           : 1 closure #1 in closure #1 in closure #1 in closure #5 in SearchView.ribbonList.getter  (in Chronotheca.debug.dylib) + 956  [0x104f55064]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | 1 ???  (in Chronotheca.debug.dylib)  load address 0x104914000 + 0x671d34  [0x104f85d34]
-    +                       !                           : |       + !           : |   1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : |     1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : |       1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : |         1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : |           1 destroy for SearchCard  (in Chronotheca.debug.dylib) + 76  [0x104f96c1c]  /<compiler-generated>:0
-    +                       !                           : |       + !           : |             1 swift_release  (in libswiftCore.dylib) + 56  [0x19818c844]
-    +                       !                           : |       + !           : 1 closure #1 in closure #1 in closure #1 in closure #5 in SearchView.ribbonList.getter  (in Chronotheca.debug.dylib) + 976  [0x104f55078]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | 1 outlined init with copy of SearchView.Entry  (in Chronotheca.debug.dylib) + 440  [0x104fabd28]  /<compiler-generated>:0
-    +                       !                           : |       + !           : 1 closure #1 in closure #1 in closure #1 in closure #5 in SearchView.ribbonList.getter  (in Chronotheca.debug.dylib) + 1508  [0x104f5528c]  /<compiler-generated>:0
-    +                       !                           : |       + !           : | 1 ???  (in Chronotheca.debug.dylib)  load address 0x104914000 + 0x69b3dc  [0x104faf3dc]
-    +                       !                           : |       + !           : |   1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : |     1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : |       1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : |         1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d39dd524]
-    +                       !                           : |       + !           : |           1 destroy for SearchCard  (in Chronotheca.debug.dylib) + 136  [0x104f96c58]  /<compiler-generated>:0
-    +                       !                           : |       + !           : |             1 swift_bridgeObjectRelease  (in libswiftCore.dylib) + 0  [0x1981dcc54]
-    +                       !                           : |       + !           : 1 closure #1 in closure #1 in closure #1 in closure #5 in SearchView.ribbonList.getter  (in Chronotheca.debug.dylib) + 696  [0x104f54f60]  SearchView.swift:0
-    +                       !                           : |       + !           : | 1 closure #1 in closure #1 in closure #1 in closure #5 in SearchView.ribbonList.getter  (in Chronotheca.debug.dylib) + 696  [0x104f54f60]  SearchView.swift:0
-    +                       !                           : |       + !           : |   1 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::incrementSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)  (in libswiftCore.dylib) + 132  [0x1981d5d28]
-    +                       !                           : |       + !           : 1 closure #1 in closure #1 in closure #1 in closure #5 in SearchView.ribbonList.getter  (in Chronotheca.debug.dylib) + 1096  [0x104f550f0]  SearchView.swift:306
+    3144 Thread_59050   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 3144 start  (in dyld) + 6992  [0x104b744e4]
+    +   3144 start_sim  (in dyld_sim) + 20  [0x1048fb0e4]
+    +     3144 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x106b13ec4]  ChronothecaApp.swift:0
+    +       3144 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x106b13e18]  /<compiler-generated>:0
+    +         3144 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           3144 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             3144 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               3144 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 3144 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   3144 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     3144 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       3133 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                       ! 3133 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                       !   3133 mach_msg  (in libsystem_kernel.dylib) + 20  [0x1047b0ef0]
+    +                       !     3133 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1047b8c44]
+    +                       !       3133 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1047c1e84]
+    +                       !         3133 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1047b0b70]
+    +                       4 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
+    +                       ! 4 __CFRunLoopDoSources0  (in CoreFoundation) + 220  [0x180422634]
+    +                       !   4 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
+    +                       !     4 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
+    +                       !       4 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
+    +                       !         4 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
+    +                       !           4 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
+    +                       !             3 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 372  [0x1863b5c0c]
+    +                       !             : 3 _UIApplicationFlushCATransaction  (in UIKitCore) + 48  [0x1864a3b50]
+    +                       !             :   3 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 68  [0x18cefa1a4]
+    +                       !             :     3 CA::Transaction::commit()  (in QuartzCore) + 632  [0x18cef88f0]
+    +                       !             :       2 CA::Context::commit_transaction(CA::Transaction*, double, double*)  (in QuartzCore) + 560  [0x18cecacc8]
+    +                       !             :       | 2 CA::Layer::layout_and_display_if_needed(CA::Transaction*)  (in QuartzCore) + 156  [0x18cfb2978]
+    +                       !             :       |   2 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore) + 600  [0x18cfa6d94]
+    +                       !             :       |     2 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReason, CA::Transaction*)  (in QuartzCore) + 456  [0x18cfa7548]
+    +                       !             :       |       2 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 2648  [0x186ab0548]
+    +                       !             :       |         2 ???  (in UIKitCore)  load address 0x185289000 + 0x3c511c  [0x18564e11c]
+    +                       !             :       |           2 ???  (in UIKitCore)  load address 0x185289000 + 0x3c4d74  [0x18564dd74]
+    +                       !             :       |             2 @objc _UIHostingView.layoutSubviews()  (in SwiftUI) + 32  [0x1d3474ac0]
+    +                       !             :       |               2 _UIHostingView.layoutSubviews()  (in SwiftUI) + 80  [0x1d3474a8c]
+    +                       !             :       |                 1 ???  (in UIKitCore)  load address 0x185289000 + 0x14c1fc  [0x1853d51fc]
+    +                       !             :       |                 + 1 ViewGraphHost.nextRenderInterval(interval:)  (in SwiftUICore) + 60  [0x1d3a49260]
+    +                       !             :       |                 +   1 ???  (in UIKitCore)  load address 0x185289000 + 0x153438  [0x1853dc438]
+    +                       !             :       |                 1 ???  (in UIKitCore)  load address 0x185289000 + 0x14c250  [0x1853d5250]
+    +                       !             :       |                   1 ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 460  [0x1d43be2c0]
+    +                       !             :       |                     1 closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 712  [0x1d43bfbc0]
+    +                       !             :       |                       1 ViewGraph.updateOutputs(at:)  (in SwiftUICore) + 156  [0x1d43c5ac0]
+    +                       !             :       |                         1 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 324  [0x1d3f37cfc]
+    +                       !             :       |                           1 AG::Subgraph::update(unsigned int)  (in AttributeGraph) + 592  [0x1c42da428]
+    +                       !             :       1 CA::Context::commit_transaction(CA::Transaction*, double, double*)  (in QuartzCore) + 13572  [0x18cecdf9c]
+    +                       !             :         1 CA::Render::Encoder::send_message(unsigned int, unsigned int, unsigned int*, unsigned long)  (in QuartzCore) + 1048  [0x18cfb7f10]
+    +                       !             :           1 CA::Render::Message::send_message()  (in QuartzCore) + 80  [0x18cfb5b58]
+    +                       !             :             1 mach_msg  (in libsystem_kernel.dylib) + 20  [0x1047b0ef0]
+    +                       !             :               1 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1047b8c44]
+    +                       !             :                 1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1047c1e84]
+    +                       !             :                   1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1047b0b70]
+    +                       !             1 ???  (in UIKitCore)  load address 0x185289000 + 0x169788  [0x1853f2788]
+    +                       !               1 ???  (in UIKitCore)  load address 0x185289000 + 0x169c88  [0x1853f2c88]
+    +                       !                 1 static ViewGraphHostUpdate.dispatchImmediately<A>(_:)  (in SwiftUICore) + 40  [0x1d3a49218]
+    +                       !                   1 static Update.dispatchImmediately<A>(reason:_:)  (in SwiftUICore) + 332  [0x1d3d0a8c4]
+    +                       !                     1 ???  (in UIKitCore)  load address 0x185289000 + 0x1ea30  [0x1852a7a30]
+    +                       !                       1 ???  (in UIKitCore)  load address 0x185289000 + 0x169994  [0x1853f2994]
+    +                       !                         1 ???  (in UIKitCore)  load address 0x185289000 + 0xac264  [0x185335264]
+    +                       !                           1 partial apply for closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 64  [0x1d295e28c]
+    +                       !                             1 static Update.ensure<A>(_:)  (in SwiftUICore) + 96  [0x1d3d0a2f0]
+    +                       !                               1 closure #1 in static Update.ensure<A>(_:)  (in SwiftUICore) + 48  [0x1d3d0b718]
+    +                       !                                 1 partial apply for closure #1 in closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 20  [0x1d295e2b0]
+    +                       !                                   1 closure #1 in closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 144  [0x1d2954830]
+    +                       !                                     1 ViewGraphRootValueUpdater.updateGraph<A>(body:)  (in SwiftUICore) + 136  [0x1d43bf084]
+    +                       !                                       1 ViewGraphRootValueUpdater._updateViewGraph<A>(body:)  (in SwiftUICore) + 200  [0x1d43c079c]
+    +                       !                                         1 <deduplicated_symbol>  (in SwiftUICore) + 20  [0x1d41904c0]
+    +                       !                                           1 <deduplicated_symbol>  (in SwiftUI) + 20  [0x1d2954860]
+    +                       !                                             1 GraphHost.flushTransactions()  (in SwiftUICore) + 176  [0x1d3f322dc]
+    +                       !                                               1 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 164  [0x1d3f4c994]
+    +                       !                                                 1 implicit closure #2 in implicit closure #1 in GraphHost.flushTransactions()  (in SwiftUICore) + 336  [0x1d3f38828]
+    +                       !                                                   1 StoredLocationBase.BeginUpdate.apply()  (in SwiftUICore) + 32  [0x1d4166628]
+    +                       !                                                     1 StoredLocationBase.beginUpdate()  (in SwiftUICore) + 236  [0x1d4166730]
+    +                       !                                                       1 AG::Graph::value_mark(AG::data::ptr<AG::Node>)  (in AttributeGraph) + 256  [0x1c42d300c]
+    +                       !                                                         1 AG::Graph::mark_changed(AG::data::ptr<AG::Node>, AG::AttributeType const*, void const*, void const*)  (in AttributeGraph) + 120  [0x1c42ca428]
+    +                       3 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
+    +                       ! 3 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
+    +                       !   3 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
+    +                       !     3 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
+    +                       !       3 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
+    +                       !         3 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                       !           2 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
+    +                       !           : 1 thunk for @escaping @callee_guaranteed () -> ()  (in Chronotheca.debug.dylib) + 48  [0x106a3009c]  /<compiler-generated>:0
+    +                       !           : | 1 closure #1 in closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 188  [0x10714ecd8]  Shell.swift:298
+    +                       !           : |   1 _dispatch_semaphore_signal_slow  (in libdispatch.dylib) + 48  [0x1801882f4]
+    +                       !           : |     1 _dispatch_sema4_signal  (in libdispatch.dylib) + 28  [0x180187d14]
+    +                       !           : |       1 semaphore_signal_trap  (in libsystem_kernel.dylib) + 8  [0x1047b0ac8]
+    +                       !           : 1 thunk for @escaping @callee_guaranteed () -> ()  (in Chronotheca.debug.dylib) + 0  [0x106a3006c]  /<compiler-generated>:0
+    +                       !           1 _Block_release  (in libsystem_blocks.dylib) + 280  [0x180106b34]
+    +                       !             1 _call_dispose_helpers_excp  (in libsystem_blocks.dylib) + 44  [0x180105c60]
+    +                       !               1 block_destroy_helper.80  (in Chronotheca.debug.dylib) + 16  [0x107151f8c]  /<compiler-generated>:0
+    +                       !                 1 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)  (in libswiftCore.dylib) + 164  [0x19818faec]
+    +                       !                   1 _swift_release_dealloc  (in libswiftCore.dylib) + 44  [0x19818efc8]
+    +                       !                     1 ???  (in Chronotheca.debug.dylib)  load address 0x106a24000 + 0x72df20  [0x107151f20]
+    +                       !                       1 _xzm_free  (in libsystem_malloc.dylib) + 984  [0x1801ea7e8]
+    +                       2 __CFRunLoopRun  (in CoreFoundation) + 864  [0x180421870]
+    +                       ! 2 __CFRunLoopDoObservers  (in CoreFoundation) + 556  [0x180421430]
+    +                       !   2 __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__  (in CoreFoundation) + 32  [0x180421f4c]
+    +                       !     1 CA::Transaction::observer_callback(__CFRunLoopObserver*, unsigned long, void*)  (in QuartzCore) + 24  [0x18cefa134]
+    +                       !     : 1 DYLD-STUB$$pthread_getspecific  (in QuartzCore) + 0  [0x18d087de4]
+    +                       !     1 _beforeCACommitHandler  (in UIKitCore) + 0  [0x1864cf7c4]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1528  [0x180421b08]
+    +                       ! 1 __CFRunLoopDoObservers  (in CoreFoundation) + 100  [0x180421268]
+    +                       !   1 objc_msgSend  (in libobjc.A.dylib) + 0  [0x18003ac00]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1268  [0x180421a04]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        6078
-        mach_msg2_trap  (in libsystem_kernel.dylib)        3223
-        __semwait_signal  (in libsystem_kernel.dylib)        1453
-        semaphore_wait_trap  (in libsystem_kernel.dylib)        318
-        pthread_getspecific  (in libsystem_pthread.dylib)        97
-        generationCountFromListOfSources  (in CoreFoundation)        91
-        __ulock_wait2  (in libsystem_kernel.dylib)        63
-        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        59
-        objc_msgSend  (in libobjc.A.dylib)        54
-        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        50
-        Array.subscript.getter  (in libswiftCore.dylib)        43
-        __CF_IS_OBJC  (in CoreFoundation)        39
-        Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib)        37
-        _xzm_free  (in libsystem_malloc.dylib)        36
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        33
-        at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        29
-        <deduplicated_symbol>  (in libswiftCore.dylib)        25
-        _platform_memmove  (in libsystem_platform.dylib)        23
-        static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        21
-        static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib)        21
-        swift::LockingConcurrentMap<(anonymous namespace)::TupleCacheEntry, (anonymous namespace)::TupleCacheStorage>::getOrInsert<(anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&>((anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&)  (in libswiftCore.dylib)        21
-        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        20
-        _platform_memset  (in libsystem_platform.dylib)        20
-        min<A>(_:_:)  (in libswiftCore.dylib)        20
-        protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib)        19
-        _CFStringGetCStringPtrInternal  (in CoreFoundation)        18
-        __ulock_wake  (in libsystem_kernel.dylib)        18
-        swift_beginAccess  (in libswiftCore.dylib)        18
-        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        17
-        getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)  (in libswiftCore.dylib)        17
-        os_unfair_lock_lock  (in libsystem_platform.dylib)        17
-        pthread_setspecific  (in libsystem_pthread.dylib)        17
-        <deduplicated_symbol>  (in libsystem_malloc.dylib)        16
-        swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCore.dylib)        16
-        swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib)        16
-        swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        16
-        swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)  (in libswiftCore.dylib)        16
-        swift_endAccess  (in libswiftCore.dylib)        16
-        IndexingIterator.next()  (in libswiftCore.dylib)        15
+        __workq_kernreturn  (in libsystem_kernel.dylib)        6287
+        mach_msg2_trap  (in libsystem_kernel.dylib)        6283
+        __semwait_signal  (in libsystem_kernel.dylib)        3117
+        generationCountFromListOfSources  (in CoreFoundation)        167
+        pthread_getspecific  (in libsystem_pthread.dylib)        153
+        objc_msgSend  (in libobjc.A.dylib)        105
+        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        75
+        __CF_IS_OBJC  (in CoreFoundation)        68
+        at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        64
+        _xzm_free  (in libsystem_malloc.dylib)        61
+        Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib)        58
+        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        54
+        protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib)        47
+        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        47
+        static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        45
+        swift::LockingConcurrentMap<(anonymous namespace)::TupleCacheEntry, (anonymous namespace)::TupleCacheStorage>::getOrInsert<(anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&>((anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&)  (in libswiftCore.dylib)        44
+        <deduplicated_symbol>  (in libswiftCore.dylib)        43
+        pthread_setspecific  (in libsystem_pthread.dylib)        43
+        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        40
+        _CFStringGetCStringPtrInternal  (in CoreFoundation)        40
+        Array.subscript.getter  (in libswiftCore.dylib)        39
+        min<A>(_:_:)  (in libswiftCore.dylib)        36
+        os_unfair_lock_lock  (in libsystem_platform.dylib)        34
+        static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib)        34
+        _platform_memmove  (in libsystem_platform.dylib)        31
+        objc_retain_x8  (in libobjc.A.dylib)        30
+        os_unfair_lock_unlock  (in libsystem_platform.dylib)        30
+        swift_beginAccess  (in libswiftCore.dylib)        30
+        swift_getTupleTypeMetadata  (in libswiftCore.dylib)        30
+        __CFStringHash  (in CoreFoundation)        29
+        _xzm_xzone_malloc  (in libsystem_malloc.dylib)        27
+        specialized Collection._failEarlyRangeCheck(_:bounds:)  (in libswiftCore.dylib)        27
+        static PageTexture.grey.getter  (in Chronotheca.debug.dylib)        27
+        swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)  (in libswiftCore.dylib)        26
+        swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        25
+        malloc_type_malloc  (in libsystem_malloc.dylib)        24
+        swift_getAssociatedTypeWitness  (in libswiftCore.dylib)        24
+        DYLD-STUB$$Array.subscript.getter  (in Chronotheca.debug.dylib)        23
+        os_log_type_enabled  (in libsystem_trace.dylib)        23
