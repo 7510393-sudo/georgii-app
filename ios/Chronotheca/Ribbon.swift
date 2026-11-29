@@ -1246,12 +1246,28 @@ struct FollowRibbon: ViewModifier {
         // Отпущенный лист складывается с того места, где его отпустили
         // (P1015): с первого же кадра, ещё до того, как посадка его запомнит.
         let y = live || ribbon.deck.isLanding ? ribbon.y : 0
+        let off = fold.at ?? FollowRibbon.shown(y, height: ribbon.height, stick: ribbon.stick)
         content
-            .offset(y: fold.at ?? FollowRibbon.shown(y, height: ribbon.height, stick: ribbon.stick))
+            // Запас бумаги под калькой (P1124, `DayPage.reach`) уходит, пока
+            // лист поднимается к верху (P1131): у верха он торчал пустой
+            // полосой под «Сегодня» и закрывал завтрашнюю карточку.
+            .mask(alignment: .top) {
+                Rectangle().frame(width: 10_000, height: FollowRibbon.paper(off, height: ribbon.height))
+            }
+            .offset(y: off)
             // Лист всегда поверх картотеки (P860, вместо ухода под неё за
             // верхней четвертью P831): карточки будущего выходят из-под его
             // низа, а он остаётся у верха.
             .zIndex(1)
+    }
+
+    /// Сколько бумаги листа видно сверху вниз (P1131): в покое — с запасом
+    /// под калькой (`reach`), у верха — только до конца поля под «Сегодня»
+    /// (`under`); между ними — по ходу листа, без скачка.
+    static func paper(_ off: CGFloat, height: CGFloat) -> CGFloat {
+        guard height > 0 else { return 100_000 }
+        let lift = off < 0 ? min(1, off / topClamp(height)) : 0
+        return height + DayPage.under + (DayPage.reach - DayPage.under) * (1 - lift)
     }
 
     /// Сколько листа видно внизу: корешок с именем дня и датой (P860).
