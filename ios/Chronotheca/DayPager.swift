@@ -604,7 +604,7 @@ struct AttachBar: View {
         // галерею — оно получает только те снимки, которые выбрал человек.
         // Снимки и видео вместе, без предела на число (P214).
         .sheet(isPresented: $choosing) {
-            LibraryPicker { results in
+            LibraryPicker(limit: Plus.open ? 0 : 1) { results in
                 choosing = false
                 if !results.isEmpty { take(results) }
             }
@@ -659,6 +659,9 @@ struct AttachBar: View {
     /// будущем дне тоже (P961). В закрытый день — нельзя, и об этом говорится.
     private func open(_ show: () -> Void) {
         guard store.canEditStrip else { return shell.closed(store.closedReason) }
+        // Бесплатная часть (P1134): одно вложение в сутки — второе открывает
+        // окно пробы и покупки.
+        guard store.canAttach else { return Purchase.shared.asking = true }
         show()
     }
 

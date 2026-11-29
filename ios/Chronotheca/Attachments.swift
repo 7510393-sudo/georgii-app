@@ -430,6 +430,9 @@ struct AttachmentViewer: View {
 /// следом за уходящим рядом галереи (P525).
 struct LibraryPicker: UIViewControllerRepresentable {
 
+    /// Сколько можно выбрать; 0 — сколько угодно. В бесплатной части — одно
+    /// (P1134).
+    var limit = 0
     let done: ([PHPickerResult]) -> Void
 
     func makeUIViewController(context: Context) -> PHPickerViewController {
@@ -437,7 +440,7 @@ struct LibraryPicker: UIViewControllerRepresentable {
         // взятое больше не предлагается в ленте (P538). Разрешения на всю
         // галерею это не просит.
         var config = PHPickerConfiguration(photoLibrary: .shared())
-        config.selectionLimit = 0
+        config.selectionLimit = limit
         config.filter = .any(of: [.images, .videos])
         config.preferredAssetRepresentationMode = .current
         let picker = PHPickerViewController(configuration: config)

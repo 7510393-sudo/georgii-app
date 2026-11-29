@@ -12,7 +12,7 @@ Connect 19.11. Исправлено: управление планом (номе
 
 **Сверено 14.11 с приложением после сборки 289** (P950): цена по P908
 (£14,99 — цена первого года, £24,99 с iPad; одна покупка на все
-устройства Apple), проба — с нажатия «Начать бесплатный месяц» (P908),
+устройства Apple), проба — с нажатия «Дайте попробовать — две недели бесплатно» (P1134; прежде месяц, P908),
 копия сама раз в неделю (P902), снимок с камеры — и в «Фото» (P903),
 места в корзине (P904). Убранного в тексте не было: граница суток (P915)
 и перевод папок (P920) нигде не упоминались. Письмо тестировщикам и
@@ -94,7 +94,7 @@ MOVE IN, MOVE OUT
 Import from Day One, Diarium, Journey, Markdown and text files. Because your entries are files, leaving is as easy.
 
 FAIR PRICE
-Start a free month - the whole app, from the day you choose. After that, one purchase, like a notebook. No subscription. One purchase for all your Apple devices: when the iPad version comes, it is included. Without the purchase you can always read, search and take your entries with you.
+The diary is free, always: write every day, one photo or voice note a day, places on the map. The full version - the day plan with tasks and "How did it go?", unlimited attachments, steps and Health, directions and notes on places - try it free for two weeks, from the day you choose. After that, one purchase, like a notebook. No subscription. One purchase for all your Apple devices: when the iPad version comes, it is included. Whatever you choose, everything you wrote stays yours: you can always read, search and take your entries with you.
 
 Eleven languages: English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese, Dutch, Japanese, Georgian.
 
@@ -149,7 +149,7 @@ RollingDays — дневник и планировщик дня на одной 
 Перенос из Day One, Diarium, Journey, Markdown и текстовых файлов. А уйти так же просто — записи и так файлы.
 
 ЧЕСТНАЯ ЦЕНА
-Бесплатный месяц всего приложения — с того дня, когда вы его начнёте. Дальше разовая покупка, как блокнот. Без подписки. Одна покупка на все ваши устройства Apple: выйдет версия для iPad — она уже ваша. Это цена первого года; с версией для iPad она вырастет. Без покупки всегда можно читать, искать и забрать записи с собой.
+Дневник — бесплатно, всегда: писать каждый день, одно фото или голос в день, точки на карте. Полная версия — план дня с делами и «Как прошло?», вложения без счёта, шаги и «Здоровье», навигатор и описание мест — две недели бесплатно, с того дня, когда вы начнёте. Дальше разовая покупка, как блокнот. Без подписки. Одна покупка на все ваши устройства Apple: выйдет версия для iPad — она уже ваша. Это цена первого года; с версией для iPad она вырастет. Что бы вы ни выбрали, написанное — ваше: его всегда можно читать, искать и забрать с собой.
 
 Одиннадцать языков: English, Русский, Українська, Deutsch, Français, Español, Italiano, Português, Nederlands, 日本語, ქართული.
 
@@ -158,12 +158,12 @@ RollingDays — дневник и планировщик дня на одной 
 Коды покупок **не меняются** — приложение обращается к ним по коду. Меняются
 только названия, которые видит человек:
 
-1. **Пробный месяц** — Non-Consumable
-   - Reference Name: `30-day Trial`
-   - Product ID: `com.kobiashvili.diary.trial30`
+1. **Проба, 14 дней** (P1134; прежде месяц) — Non-Consumable
+   - Reference Name: `14-day Trial`
+   - Product ID: `com.kobiashvili.diary.trial30` (код прежний — не менять)
    - Price: Free
-   - Display Name: `30-day Trial` / «Пробный месяц»
-   - Description: `A month of the whole app for free.` / «Месяц всего приложения бесплатно.»
+   - Display Name: `14-day Trial` / «Проба на 14 дней» (срок в названии требует Apple, 3.1.1)
+   - Description: `Two weeks of the full version for free.` / «Две недели полной версии бесплатно.»
 2. **Полная версия** — Non-Consumable
    - Reference Name: `RollingDays Full`
    - Product ID: `com.kobiashvili.diary.full`
@@ -210,9 +210,12 @@ RollingDays is a diary and day planner. No account is needed.
 On first launch a short animation shows the gestures (tap "Close").
 Then tap "Start" to create a folder (iCloud Drive or On My iPhone).
 Sample days are added so every screen can be seen.
-To write, tap "Start the free month" on the first sheet
-(non-consumable "30-day Trial", free). After 30 days a one-time
-purchase "RollingDays for good" keeps writing open.
+The diary, one attachment a day and places on the map are free.
+The full version (plan, unlimited attachments, Health, directions,
+notes on places) starts with "Let me try - two weeks free" on the
+purchase sheet (non-consumable "14-day Trial", free). After 14 days
+a one-time purchase "RollingDays for good" keeps it open; without it
+the app returns to the free part.
 Reading, search, import and moving the folder never need a purchase.
 Permissions (camera, adding to Photos, microphone, speech recognition,
 location, calendar, Health, notifications, Face ID) are optional and

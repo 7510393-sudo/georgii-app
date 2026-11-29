@@ -40,17 +40,25 @@ struct PointPanel: View {
                 get: { place.name == Geo.text(place.coordinate) ? "" : place.name },
                 set: { place.name = $0 }))
                 .focused($focused, equals: .name)
-                .submitLabel(.next)
-                .onSubmit { focused = .text }
+                .submitLabel(Plus.open ? .next : .done)
+                .onSubmit { if Plus.open { focused = .text } else { done(place) } }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .background(Look.planBg, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(Look.inkFaint.opacity(0.6), lineWidth: 1))
             // Не выше шести строк; длиннее — прокручивается внутри.
+            // Описание — в полной части (P1134): в бесплатной написанное
+            // видно, а касание открывает окно пробы и покупки.
             TextField(T("Что здесь было", "What happened here"), text: $place.text, axis: .vertical)
                 .focused($focused, equals: .text)
                 .lineLimit(1...6)
+                .disabled(!Plus.open)
+                .overlay {
+                    if !Plus.open {
+                        Color.black.opacity(0.001).onTapGesture { Purchase.shared.asking = true }
+                    }
+                }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .background(Look.planBg, in: RoundedRectangle(cornerRadius: 8))
@@ -61,20 +69,24 @@ struct PointPanel: View {
             // «Поделиться · Отметить»; у записанной точки слева внизу —
             // корзина «Удалить» (P1018).
             HStack(spacing: 6) {
-                key(T("В навигатор", "Directions")) { navigate(place) }
+                key(T("В навигатор", "Directions")) { if full() { navigate(place) } }
                 // «В дневник» (P984): точка — в сегодняшний день или в
                 // другой; отправили — плашка закрыта (P996).
-                Menu {
-                    Button(T("В сегодня", "To today")) { save(place, DayStore.today()) }
-                    Button(T("В другой день…", "To another day…")) {
-                        day = DayStore.today()
-                        choosing = true
+                if Plus.open {
+                    Menu {
+                        Button(T("В сегодня", "To today")) { save(place, DayStore.today()) }
+                        Button(T("В другой день…", "To another day…")) {
+                            day = DayStore.today()
+                            choosing = true
+                        }
+                    } label: {
+                        label(T("В дневник", "To diary"))
                     }
-                } label: {
-                    label(T("В дневник", "To diary"))
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Look.accent)
+                } else {
+                    key(T("В дневник", "To diary")) { _ = full() }
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(Look.accent)
             }
             HStack(spacing: 6) {
                 if let remove {
@@ -89,6 +101,7 @@ struct PointPanel: View {
                     .accessibilityLabel(T("Удалить", "Delete"))
                 }
                 key(T("Поделиться", "Share")) {
+                    guard full() else { return }
                     MapActions.share(GeoPoint(title: place.name, at: place.coordinate))
                 }
                 // «Отметить» со стрелкой точки карты (P989).
@@ -115,6 +128,15 @@ struct PointPanel: View {
             guard typeAtOnce else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { focused = .name }
         }
+    }
+
+    /// «В навигатор», «В дневник», «Поделиться» — в полной части (P1134):
+    /// в бесплатной точку ставят и называют, а кнопка открывает окно пробы
+    /// и покупки.
+    private func full() -> Bool {
+        guard !Plus.open else { return true }
+        Purchase.shared.asking = true
+        return false
     }
 
     /// Кнопка плашки (P813): у всех один вид — надпись в окантовке, одна

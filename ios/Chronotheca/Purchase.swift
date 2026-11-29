@@ -1,19 +1,21 @@
 import StoreKit
 import SwiftUI
 
-/// Покупка (M14, P432): месяц всё целиком, дальше — разовая покупка.
+/// Покупка (P1132, P1134; прежде M14, P432 — «месяц всё целиком»):
+/// бесплатная часть всегда, полная — на пробу 14 дней, дальше разовая
+/// покупка.
 ///
-/// Проба по правилам Apple (3.1.1) — бесплатная покупка «30-day Trial»:
-/// человек сам её «покупает» за 0, и с этой минуты идёт месяц. Дата пробы
-/// и полная покупка живут у Apple, привязаны к Apple ID и переживают
-/// переустановку и новый телефон.
+/// Проба по правилам Apple (3.1.1) — бесплатная покупка «14-day Trial»
+/// (номер товара прежний, `trial30`): человек сам её «покупает» за 0, и с
+/// этой минуты идут две недели. Дата пробы и полная покупка живут у Apple,
+/// привязаны к Apple ID и переживают переустановку и новый телефон.
 ///
-/// Месяц кончился, а покупки нет — **написанное читается всегда**, нельзя
-/// только писать новое (M14). Импорт бесплатен всегда.
+/// Проба кончилась, а покупки нет — бесплатная часть (`Plus`): дневник,
+/// одно вложение в день, точки на карте; **всё написанное видно всегда**.
+/// Импорт бесплатен всегда.
 ///
 /// Никого не запирать по ошибке: если товары у Apple не нашлись (их ещё не
-/// завели, нет сети, тесты), приложение работает целиком. Запирается только
-/// тот, кому покупка действительно доступна.
+/// завели, нет сети, тесты), приложение работает целиком.
 ///
 /// Подарок — код предложения в App Store (`docs/41`): погашенный код
 /// приходит сюда же обычной покупкой.
@@ -24,7 +26,9 @@ final class Purchase: ObservableObject {
 
     static let trialID = "com.kobiashvili.diary.trial30"
     static let fullID = "com.kobiashvili.diary.full"
-    static let trialDays = 30
+    static let trialDays = 14
+    /// О каком состоянии уже сказали окном: «notStarted» или «expired» (P1134).
+    static let offeredKey = "purchase.offered"
 
     @Published private(set) var full: Product?
     @Published private(set) var trial: Product?
@@ -87,8 +91,14 @@ final class Purchase: ObservableObject {
             trial = nil
         }
         await refresh()
-        // Первый запуск — предложить начать месяц; месяц кончился — сказать.
-        if state == .notStarted || state == .expired { asking = true }
+        // Первый запуск — предложить пробу; проба кончилась — сказать. По
+        // разу (P1134): бесплатная часть работает и без окна, оно не
+        // приходит при каждом запуске.
+        let now = state == .notStarted ? "notStarted" : state == .expired ? "expired" : ""
+        if !now.isEmpty, UserDefaults.standard.string(forKey: Self.offeredKey) != now {
+            UserDefaults.standard.set(now, forKey: Self.offeredKey)
+            asking = true
+        }
     }
 
     func refresh() async {
@@ -143,16 +153,17 @@ final class Purchase: ObservableObject {
     var summary: String {
         switch state {
         case .owned: return T("куплено — навсегда", "purchased — for good")
-        case .trial(let n): return T("пробный месяц: впереди дней — \(n)", "trial month: \(n) days ahead")
-        case .notStarted: return T("пробный месяц не начат", "trial month not started")
-        case .expired: return T("месяц позади — всё читается, писать дальше — после покупки",
-                                "the month is over — everything reads; writing on needs the purchase")
+        case .trial(let n): return T("проба: впереди дней — \(n)", "trial: \(n) days ahead")
+        case .notStarted: return T("бесплатная часть: дневник, одно вложение в день, точки на карте",
+                                   "free part: the diary, one attachment a day, places on the map")
+        case .expired: return T("проба позади — бесплатная часть; всё написанное видно",
+                                "trial over — the free part; everything you wrote stays visible")
         case .unavailable: return T("покупка пока недоступна — всё открыто", "purchase not available yet — everything is open")
         }
     }
 }
 
-/// Листок покупки: что даёт месяц, что будет после, сколько стоит —
+/// Листок покупки: что бесплатно, что даёт проба, что будет после, сколько стоит —
 /// всё сказано до начала пробы, как требует Apple.
 struct PurchaseSheet: View {
     @ObservedObject var purchase: Purchase
@@ -168,26 +179,27 @@ struct PurchaseSheet: View {
                         .foregroundStyle(Look.ink)
                     // Тон — на одной стороне с человеком (P1112, `docs/91`).
                     if purchase.state == .expired {
-                        Text(T("Надеемся, он был хорошим. Всё написанное — ваше и читается как прежде. Чтобы писать дальше — одна покупка, навсегда.",
-                               "We hope it was a good one. Everything you wrote is yours and reads as before. To keep writing — one purchase, for good."))
-                    } else {
-                        Text(T("Попробуйте всё целиком, месяц, без урезаний. Понравится — одна покупка за \(purchase.priceText), навсегда и без подписки.",
-                               "Try the whole app for a month, nothing held back. If you like it — one purchase of \(purchase.priceText), for good, no subscription."))
-                        Text(T("Решите не покупать — ничего не потеряете: всё написанное остаётся вашим, в вашей папке, и читается всегда.",
-                               "Decide not to buy and you lose nothing: everything you wrote stays yours, in your folder, readable forever."))
+                        Text(T("Надеемся, они были хорошими. Всё написанное — ваше и видно как прежде, дневник пишется и дальше. План, вложения без счёта и остальное — одна покупка, навсегда.",
+                               "We hope they were good ones. Everything you wrote is yours and stays visible, and the diary keeps going. The plan, unlimited attachments and the rest — one purchase, for good."))
+                    } else if purchase.state != .owned {
+                        // Что бесплатно и что в полной версии (P1134).
+                        Text(T("Дневник, одно вложение в день и точки на карте — бесплатно, всегда. План с делами и «Как прошло?», вложения без счёта, шаги и «Здоровье», навигатор и описание мест — в полной версии.",
+                               "The diary, one attachment a day and places on the map are free, always. The plan with tasks and “How did it go?”, unlimited attachments, steps and Health, directions and notes on places — in the full version."))
+                        Text(T("Попробуйте полную версию две недели, без урезаний. Понравится — одна покупка за \(purchase.priceText), навсегда и без подписки.",
+                               "Try the full version for two weeks, nothing held back. If you like it — one purchase of \(purchase.priceText), for good, no subscription."))
+                        Text(T("Решите не покупать — ничего не потеряете: всё написанное остаётся вашим, в вашей папке, и видно всегда.",
+                               "Decide not to buy and you lose nothing: everything you wrote stays yours, in your folder, and always visible."))
                             .foregroundStyle(Look.inkSoft)
                     }
                     if purchase.state == .notStarted {
-                        // P1108 (тестировщик закрыл окно на первом запуске и
-                        // не понял, почему не пишется).
-                        Text(T("Чтобы писать, начните месяц — он ни к чему не обязывает. Читать можно и без него.",
-                               "To write, start the month — it commits you to nothing. Reading works without it."))
+                        Text(T("Начать пробу можно в любой день — она ни к чему не обязывает.",
+                               "You can start the trial any day — it commits you to nothing."))
                             .font(Look.sans(15, weight: .semibold))
                             .foregroundStyle(Look.ink)
                         Button {
                             Task { await purchase.buy(purchase.trial) }
                         } label: {
-                            Text(T("Дайте попробовать — месяц бесплатно", "Let me try — a month free")).frame(maxWidth: .infinity)
+                            Text(T("Дайте попробовать — две недели бесплатно", "Let me try — two weeks free")).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(purchase.busy || purchase.trial == nil)
@@ -236,7 +248,7 @@ struct PurchaseSheet: View {
 
     private var closeTitle: String {
         switch purchase.state {
-        case .expired: return T("Пока только читать", "Just reading for now")
+        case .expired: return T("Пока бесплатно", "Free for now")
         case .notStarted: return T("Не сейчас", "Not now")
         default: return T("Закрыть", "Close")
         }
@@ -245,9 +257,9 @@ struct PurchaseSheet: View {
     private var headline: String {
         switch purchase.state {
         case .owned: return T("RollingDays — ваш навсегда. Спасибо.", "RollingDays is yours for good. Thank you.")
-        case .expired: return T("Месяц пролетел", "The month flew by")
-        case .trial(let n): return T("Пробный месяц: впереди дней — \(n)", "Trial month: \(n) days ahead")
-        default: return T("Месяц — в подарок", "A month on us")
+        case .expired: return T("Две недели пролетели", "Two weeks flew by")
+        case .trial(let n): return T("Проба: впереди дней — \(n)", "Trial: \(n) days ahead")
+        default: return T("Две недели — в подарок", "Two weeks on us")
         }
     }
 }

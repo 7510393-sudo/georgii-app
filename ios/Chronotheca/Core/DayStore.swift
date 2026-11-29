@@ -48,6 +48,18 @@ final class DayStore: ObservableObject {
     /// ложились рядом в конец файла плана (P203).
     var canEditStrip: Bool { !away.contains(.diary) && !Vault.newer }
 
+    /// Файлов-вложений у дня: ряд внизу и вложения в тексте, без точек
+    /// (P1134) — считается по самому файлу дня, без своих счётчиков.
+    var fileCount: Int {
+        var links = photos
+        for link in Self.attachmentLinks(in: diaryText) where !links.contains(link) { links.append(link) }
+        return links.filter { !Diary.isPoint($0) }.count
+    }
+
+    /// Можно положить ещё одно вложение: в полной части — сколько угодно, в
+    /// бесплатной — одно в сутки (P1134).
+    var canAttach: Bool { canEditStrip && (Plus.open || fileCount == 0) }
+
     /// Файлы дня, которые лежат, но не прочитались — чаще всего ещё не
     /// скачаны из iCloud. Писать в такой день нельзя: пустая страница на
     /// экране не значит пустой файл на диске (решение P182).
@@ -701,7 +713,7 @@ final class DayStore: ObservableObject {
     /// положить (P182, P200).
     @discardableResult
     func addPhoto(_ data: Data, camera: Bool = false) -> Bool {
-        guard canEditStrip, let link = vault.addPhoto(data, for: date) else { return false }
+        guard canAttach, let link = vault.addPhoto(data, for: date) else { return false }
         if camera { CameraShots.mark(link) }
         attach(link)
         NotificationCenter.default.post(name: DayStore.photoAdded, object: nil)
@@ -712,7 +724,7 @@ final class DayStore: ObservableObject {
     /// дня — там же, где лежат фотографии (P209).
     @discardableResult
     func addAttachment(_ data: Data, to kind: Vault.Folder, name: String) -> Bool {
-        guard canEditStrip,
+        guard canAttach,
               let link = vault.addAttachment(data, to: kind, name: name, for: date)
         else { return false }
         attach(link)
