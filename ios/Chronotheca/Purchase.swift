@@ -29,6 +29,10 @@ final class Purchase: ObservableObject {
     static let trialDays = 14
     /// О каком состоянии уже сказали окном: «notStarted» или «expired» (P1134).
     static let offeredKey = "purchase.offered"
+    /// Показать бесплатную часть, хотя проба или покупка есть, — переключатель
+    /// в «Замерах», только в TestFlight (P1135): автору с начатой пробой
+    /// иначе её не увидеть.
+    static let pretendFreeKey = "purchase.pretendFree"
 
     @Published private(set) var full: Product?
     @Published private(set) var trial: Product?
@@ -113,7 +117,8 @@ final class Purchase: ObservableObject {
         trialStart = started
         // Бесплатная часть (P1132, вместо запрета писать P908): проба не
         // начата или кончилась. Строка «Здоровья» считается заново.
-        let free = state == .expired || state == .notStarted
+        let pretend = Build.testing && UserDefaults.standard.bool(forKey: Self.pretendFreeKey)
+        let free = state == .expired || state == .notStarted || pretend
         let was = !Plus.open
         UserDefaults.standard.set(free, forKey: Plus.key)
         if was != free { HealthDay.changed() }

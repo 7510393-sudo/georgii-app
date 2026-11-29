@@ -1206,6 +1206,7 @@ private struct SpeedSheet: View {
     /// проба уже идёт.
     var trial: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(Purchase.pretendFreeKey) private var pretendFree = false
 
     private var text: String {
         var out = Build.label + "\n"
@@ -1230,6 +1231,19 @@ private struct SpeedSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
+                // Бесплатная часть на этом телефоне (P1135) — только в
+                // TestFlight: в App Store её не подделать.
+                if Build.testing {
+                    Toggle(T("Показать бесплатную часть (только TestFlight)", "Show the free part (TestFlight only)"),
+                           isOn: Binding(get: { pretendFree }, set: { on in
+                               pretendFree = on
+                               Task { await Purchase.shared.refresh() }
+                           }))
+                        .font(Look.sans(15))
+                        .tint(Look.accent)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
+                }
                 Text(text)
                     .font(Look.mono(13))
                     .foregroundStyle(Look.ink)
