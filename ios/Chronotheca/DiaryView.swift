@@ -362,7 +362,7 @@ struct DiaryPage: View {
                     .padding(.trailing, 16 + KeyboardBar.attachHeight)
                     .padding(.top, 6)
             }
-            if let health {
+            if let health = shownHealth {
                 Label(health, systemImage: "heart")
                     .font(Look.sans(12))
                     .foregroundStyle(Look.inkFaint)
@@ -476,7 +476,16 @@ struct DiaryPage: View {
     /// И при ряде вложений над ними (P673): прежде с вложениями погода
     /// оставалась над местом «＋», и под ней стояла пустая строка.
     private var dropsFooter: Bool {
-        health != nil || (weather != nil && Prefs.weatherOn)
+        shownHealth != nil || (weather != nil && Prefs.weatherOn)
+    }
+
+    /// Строка «Здоровья» вверху — пока её нет в тексте записи (P1136):
+    /// касание кладёт её в текст строкой «♥ …», и вверху она уходит, чтобы не
+    /// было двух одинаковых. Стёрли строку из текста — вернулась.
+    private var shownHealth: String? {
+        guard let health else { return nil }
+        let kept = text.components(separatedBy: "\n").contains { $0.hasPrefix("♥ ") }
+        return kept ? nil : health
     }
 
     /// Сколько места оставить под последними словами записи до ленты: пять

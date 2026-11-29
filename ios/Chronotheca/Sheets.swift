@@ -1045,15 +1045,17 @@ struct WelcomeView: View {
                 .font(Look.serif(32, weight: .semibold))
                 .foregroundStyle(Look.ink)
 
-            Text(T("Тетрадь дня: утром — план, вечером — итоги. Записи — ваши файлы.",
-                   "A notebook for your day: a plan in the morning, the outcome in the evening. Your entries are your files."))
+            // Просто приветствие и что это (P1136, автор: «первую фразу —
+            // менее сложной»).
+            Text(T("Здравствуйте! Это RollingDays — дневник и план на каждый день.",
+                   "Hello! This is RollingDays — a diary and a plan for every day."))
                 .font(Look.serif(19))
                 .foregroundStyle(Look.ink)
                 .multilineTextAlignment(.center)
 
             // Одна кнопка (P452): своя папка в iCloud Drive заводится сама,
             // без системного окна выбора.
-            if trial || (cloud && !manual) {
+            if (trial || cloud) && !manual {
                 Button(action: start) {
                     Group {
                         if starting { ProgressView().tint(Look.planBg) } else { Text(T("Начать", "Start")) }
@@ -1064,28 +1066,33 @@ struct WelcomeView: View {
                 .disabled(starting)
                 .padding(.top, 8)
 
-                Text(trial
-                     ? T("Проба: записи лягут в отдельную пробную папку. Ваши настоящие записи останутся на месте.",
-                         "A trial: entries go into a separate trial folder. Your real entries stay where they are.")
-                     : T("Записи лягут в iCloud Drive › RollingDays. Их видно в «Файлах», они есть на iPad и Mac и остаются, даже если удалить приложение.",
-                         "Entries go to iCloud Drive › RollingDays. You can see them in Files, they are on your iPad and Mac, and they stay even if you delete the app."))
+                // В пробе первого запуска — те же слова и тот же выбор, что у
+                // нового человека (P1136, автор: «не видел ни одного варианта,
+                // куда сохранять»); любой путь ведёт в пробную папку.
+                Text(T("Записи лягут в iCloud Drive › RollingDays. Их видно в «Файлах», они есть на iPad и Mac и остаются, даже если удалить приложение.",
+                       "Entries go to iCloud Drive › RollingDays. You can see them in Files, they are on your iPad and Mac, and they stay even if you delete the app."))
                     .font(Look.sans(13))
                     .foregroundStyle(Look.inkSoft)
                     .multilineTextAlignment(.center)
 
+                Button(T("Выбрать папку самому", "Choose a folder myself")) {
+                    withAnimation { manual = true }
+                }
+                .font(Look.sans(14, weight: .medium))
+                .foregroundStyle(Look.accent)
+
                 if trial {
+                    Text(T("Проба: записи лягут в отдельную пробную папку. Ваши настоящие записи останутся на месте.",
+                           "A trial: entries go into a separate trial folder. Your real entries stay where they are."))
+                        .font(Look.sans(12))
+                        .foregroundStyle(Look.inkFaint)
+                        .multilineTextAlignment(.center)
                     Button(T("Отмена", "Cancel")) { shell.overlays.trialWelcome = false }
                         .font(Look.sans(14, weight: .medium))
-                    .foregroundStyle(Look.accent)
-                } else {
-                    Button(T("Выбрать папку самому", "Choose a folder myself")) {
-                        withAnimation { manual = true }
-                    }
-                    .font(Look.sans(14, weight: .medium))
-                    .foregroundStyle(Look.accent)
+                        .foregroundStyle(Look.accent)
                 }
             } else {
-                if !cloud {
+                if !cloud && !trial {
                     Text(T("iCloud Drive на этом iPhone недоступен — выберите, где хранить записи.",
                            "iCloud Drive is not available on this iPhone — choose where to keep your entries."))
                         .font(Look.sans(15))
@@ -1147,7 +1154,7 @@ struct WelcomeView: View {
             // пропали бы от одного неосторожного касания. Своя папка
             // остаётся, что бы ни случилось с приложением.
             Button {
-                shell.overlays.picking = true
+                if trial { start() } else { shell.overlays.picking = true }
             } label: {
                 Text(T("Папка в iCloud Drive", "A folder in iCloud Drive")).frame(maxWidth: .infinity)
             }
@@ -1162,7 +1169,7 @@ struct WelcomeView: View {
                     + "only your own devices can read it."))
 
             Button {
-                shell.overlays.picking = true
+                if trial { start() } else { shell.overlays.picking = true }
             } label: {
                 Text(T("Папка на этом iPhone", "A folder on this iPhone")).frame(maxWidth: .infinity)
             }
@@ -1182,7 +1189,7 @@ struct WelcomeView: View {
                 .foregroundStyle(Look.inkSoft)
                 .multilineTextAlignment(.center)
 
-            if cloud {
+            if cloud || trial {
                 Button(T("Назад", "Back")) { withAnimation { manual = false } }
                     .font(Look.sans(14, weight: .medium))
                     .foregroundStyle(Look.accent)
