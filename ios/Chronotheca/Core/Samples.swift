@@ -179,6 +179,7 @@ enum Samples {
               Коснитесь ещё раз — снова не сделано.
         - [ ] Подержите номер и ведите пальцем
               Вверх или вниз — переставить. Вправо — на другой день. Влево — удалить.
+              Или «⋯» в углу дела — меню: сделано, время, на другой день, удалить.
         - [ ] 10:00 Коснитесь времени слева — время и повтор
               Повторять можно каждый день, неделю, месяц или год. Колокольчик — напоминание.
         """, """
@@ -186,6 +187,7 @@ enum Samples {
               Tap again — not done.
         - [ ] Hold the number and move your finger
               Up or down to reorder. Right to move it to another day. Left to delete.
+              Or “⋯” in the task’s corner — a menu: done, time, another day, delete.
         - [ ] 10:00 Tap the time on the left for the time and repeats
               Repeat every day, week, month or year. The bell is a reminder.
         """)

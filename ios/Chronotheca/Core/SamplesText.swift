@@ -69,6 +69,7 @@ enum SamplesText {
               Noch einmal tippen — wieder offen.
         - [ ] Halten Sie die Nummer und bewegen Sie den Finger
               Hoch oder runter zum Umsortieren. Nach rechts auf einen anderen Tag. Nach links löschen.
+              Oder „⋯“ in der Ecke der Aufgabe — Menü: erledigt, Zeit, anderer Tag, löschen.
         - [ ] 10:00 Tippen Sie links auf die Uhrzeit — Zeit und Wiederholung
               Wiederholen täglich, wöchentlich, monatlich oder jährlich. Die Glocke ist eine Erinnerung.
         """,
@@ -144,6 +145,7 @@ enum SamplesText {
               Tócalo otra vez: sin hacer.
         - [ ] Mantén pulsado el número y mueve el dedo
               Arriba o abajo para reordenar. A la derecha, a otro día. A la izquierda, eliminar.
+              O «⋯» en la esquina de la tarea: menú con hecha, hora, otro día, eliminar.
         - [ ] 10:00 Toca la hora de la izquierda: hora y repetición
               Repetir cada día, semana, mes o año. La campana es un recordatorio.
         """,
@@ -219,6 +221,7 @@ enum SamplesText {
               Touchez encore : pas faite.
         - [ ] Maintenez le numéro et déplacez le doigt
               Haut ou bas pour réordonner. À droite, vers un autre jour. À gauche, supprimer.
+              Ou « ⋯ » dans le coin de la tâche : menu faite, heure, autre jour, supprimer.
         - [ ] 10:00 Touchez l’heure à gauche : heure et répétition
               Répéter chaque jour, semaine, mois ou année. La cloche est un rappel.
         """,
@@ -294,6 +297,7 @@ enum SamplesText {
               Toccalo di nuovo: non fatto.
         - [ ] Tieni premuto il numero e muovi il dito
               Su o giù per riordinare. A destra, a un altro giorno. A sinistra, eliminare.
+              Oppure «⋯» nell’angolo dell’impegno: menu fatto, ora, altro giorno, eliminare.
         - [ ] 10:00 Tocca l’ora a sinistra: ora e ripetizione
               Ripeti ogni giorno, settimana, mese o anno. La campanella è un promemoria.
         """,
@@ -369,6 +373,7 @@ enum SamplesText {
               Nog eens tikken: niet klaar.
         - [ ] Houd het nummer vast en beweeg je vinger
               Omhoog of omlaag om te ordenen. Naar rechts naar een andere dag. Naar links verwijderen.
+              Of „⋯” in de hoek van de taak: menu klaar, tijd, andere dag, verwijderen.
         - [ ] 10:00 Tik links op de tijd: tijd en herhaling
               Herhaal elke dag, week, maand of jaar. Het belletje is een herinnering.
         """,
@@ -444,6 +449,7 @@ enum SamplesText {
               Toque outra vez: por fazer.
         - [ ] Mantenha premido o número e mova o dedo
               Para cima ou para baixo para reordenar. Para a direita, para outro dia. Para a esquerda, apagar.
+              Ou «⋯» no canto da tarefa: menu feita, hora, outro dia, apagar.
         - [ ] 10:00 Toque na hora à esquerda: hora e repetição
               Repetir todos os dias, semanas, meses ou anos. O sino é um lembrete.
         """,
@@ -519,6 +525,7 @@ enum SamplesText {
               Торкніться ще раз — знову не зроблено.
         - [ ] Притримайте номер і ведіть пальцем
               Угору чи вниз — переставити. Праворуч — на інший день. Ліворуч — видалити.
+              Або «⋯» у куті справи — меню: зроблено, час, інший день, видалити.
         - [ ] 10:00 Торкніться часу ліворуч — час і повтор
               Повторювати щодня, щотижня, щомісяця чи щороку. Дзвіночок — нагадування.
         """,
@@ -594,6 +601,7 @@ enum SamplesText {
               კიდევ ერთხელ შეხება — ისევ შეუსრულებელი.
         - [ ] დააჭირეთ ნომერს და გადაიტანეთ თითით
               ზემოთ ან ქვემოთ — გადალაგება. მარჯვნივ — სხვა დღეზე. მარცხნივ — წაშლა.
+              ან «⋯» საქმის კუთხეში — მენიუ: შესრულებული, დრო, სხვა დღე, წაშლა.
         - [ ] 10:00 შეეხეთ დროს მარცხნივ — დრო და გამეორება
               გამეორება ყოველდღე, ყოველკვირა, ყოველთვე ან ყოველწლიურად. ზარი — შეხსენებაა.
         """,
@@ -669,6 +677,7 @@ enum SamplesText {
               もう一度タップ — 未完了に戻ります。
         - [ ] 番号を長押しして指を動かす
               上下で並べ替え。右で別の日へ。左で削除。
+              または予定の隅の「⋯」— メニュー：完了・時刻・別の日へ・削除。
         - [ ] 10:00 左の時刻をタップ — 時刻と繰り返し
               毎日・毎週・毎月・毎年の繰り返し。ベルはリマインダーです。
         """,
