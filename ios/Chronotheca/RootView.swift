@@ -902,8 +902,11 @@ struct RootView: View {
     /// смах «домой» задевал их. Ещё на 8 выше (P761: «чтобы пальцем не
     /// захватывать нижнюю кнопку айфона») — кожа под значками шире.
     private var homeLift: CGFloat {
+        // Калька — ниже, как строка разделов Телеграма (P1125, автор: «по
+        // габаритам ориентироваться на Телеграм»): низ кальки — около 20
+        // точек над краем экрана; отменяет подъём P686, P761.
         let bar = max(homeBar, windowBottom)
-        return bar > 0 ? bar + 12 : 0
+        return bar > 0 ? bar - 10 : 14
     }
 
     /// Замер большого архива без робота (P911): приложение само открывает
@@ -1083,12 +1086,13 @@ struct RootView: View {
             // Окантовка открытого раздела (P414) — тонкая рамка его цвета.
             // На кальке (P1123): прочие — карандашом, открытый — чернилами,
             // на светлой подушке с окантовкой.
+            // Подушка — полукругом, как калька под ней (P1125).
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                Capsule(style: .continuous)
                     .fill(on ? BarInk.pad : .clear)
-                    .overlay(RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(on ? BarInk.frame : .clear, lineWidth: 1.3))
-                    .padding(.horizontal, -16)
+                    .overlay(Capsule(style: .continuous)
+                        .strokeBorder(on ? BarInk.frame : .clear, lineWidth: 1))
+                    .padding(.horizontal, -18)
                     .padding(.vertical, -3))
             .frame(maxWidth: .infinity)
             .foregroundStyle(on ? BarInk.lit : BarInk.ink)
