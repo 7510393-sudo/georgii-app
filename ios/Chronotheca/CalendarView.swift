@@ -24,6 +24,9 @@ struct CalendarView: View {
     @EnvironmentObject private var archive: Archive
     @EnvironmentObject private var vault: Vault
     @EnvironmentObject private var shell: Shell
+    /// Высота нижней строки под календарём (P1130): стол и дела дня уходят
+    /// под кальку. Читается здесь: внутрь рамки `PageHost` окружение не идёт.
+    @Environment(\.barBelow) private var below
 
     /// Вид запоминается между заходами. Оставленный прежде «Список» (его
     /// больше нет, P773) открывается «Месяцем».
@@ -146,19 +149,24 @@ struct CalendarView: View {
                 if kind == .month {
                     Rectangle().fill(Look.rule).frame(height: 1).padding(.vertical, 8)
                     // Дела дня — своей прокруткой в остатке экрана (P792).
+                    // До низа экрана, под кальку (P1130): в покое конец
+                    // списка — над ней, при прокрутке он уходит под неё.
                     ZStack(alignment: .top) {
                         if listHere(period(shown)) {
-                            ScrollView { dayList.padding(.bottom, 12) }
+                            ScrollView { dayList.padding(.bottom, 12 + below) }
                                 .transition(.opacity)
                         }
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.bottom, -below)
                     .animation(.easeOut(duration: 0.2), value: period(shown))
                 }
             }
         }
-        // Тот же тёплый стол, что под поиском (P755).
-        .background(Desk())
+        // Тот же тёплый стол, что под поиском (P755) — и под калькой до
+        // низа экрана (P1130): прежде он кончался по верху прежней нижней
+        // строки, ниже был другой цвет и черта у левого края.
+        .background(alignment: .top) { Desk().padding(.bottom, -below) }
     }
 
     /// Высота полосы «Месяца»: шесть недель квадратных клеток, строка дней
