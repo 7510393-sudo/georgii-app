@@ -379,7 +379,17 @@ struct TodayPeek: View {
         let bottomEdge = shown + size.height + DayPage.under
         let topY = aloneTop ? 0 : bottomEdge - FollowRibbon.peekTop
         let topShown: Double = aloneTop ? (lifting ? 0 : 1) : rising ? Double(min(1, -ribbon.y / 80)) : 0
+        // Насколько лист поднят к верху (P1131): к концу хода под надписью
+        // проступает своя бумага с краем. Лист под калькой длиннее (P1124),
+        // и его текст со снимками заходил на поле под «Сегодня».
+        let lift = rising ? Double(min(1, max(0, shown / FollowRibbon.topClamp(size.height)))) : 0
         ZStack(alignment: .topLeading) {
+            TodayTop(paperOnly: true)
+                .frame(width: size.width, height: FollowRibbon.peekTop)
+                .offset(y: topY)
+                .opacity(aloneTop ? 0 : lift * lift * lift)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             TodayTab()
                 .frame(width: size.width)
                 .offset(y: low)
@@ -417,12 +427,16 @@ struct TodayPeek: View {
 struct TodayTop: View {
     /// Только надпись — бумага и край под ней свои, у листа.
     var bare = false
+    /// Только бумага и край, без надписи (P1131): подложка под надписью у
+    /// поднятого листа.
+    var paperOnly = false
 
     var body: some View {
         let today = DayStore.today()
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 16, bottomTrailingRadius: 16)
         ZStack(alignment: .bottomLeading) {
             if bare { Color.clear } else { Ru.tint(today) }
+            if !paperOnly {
             VStack(alignment: .leading, spacing: 0) {
                 Text(DayPage.title(for: today))
                     .font(.system(size: 19, weight: .semibold))
@@ -441,6 +455,7 @@ struct TodayTop: View {
             }
             .padding(.leading, 22)
             .padding(.bottom, 7)
+            }
         }
         .clipShape(shape)
         .overlay { if !bare { shape.stroke(DayPage.edge, lineWidth: 1) } }
