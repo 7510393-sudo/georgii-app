@@ -282,7 +282,11 @@ struct MapScreen: View {
                     .background(Circle().fill(Look.chrome.opacity(0.82)))
                     .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.4), lineWidth: 0.8))
                     .shadow(color: .black.opacity(0.18), radius: 3, x: 1.5, y: 1.5)
+                    .contentShape(Circle())
             }
+            // Без своей подложки iOS 26: иначе под кружком — квадратная
+            // кнопка, две одна на другой (P1117).
+            .buttonStyle(.plain)
             .accessibilityLabel(T("Все места", "All places"))
         }
         .padding(.trailing, MapSide.trailing)
