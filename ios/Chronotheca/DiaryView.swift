@@ -41,7 +41,7 @@ struct DiaryView: View {
             // (P1063, вместо слов «день не наступил», P424: тестировщик решил,
             // что и план не пишется). Нижнюю строку оно не закрывает (P994).
             onClosedTap: store.isFuture ? {
-                guard store.canEditPlan else { return shell.closed(store.closedReason) }
+                guard store.canEditPlan else { return shell.closed(store.closedReason, plan: true) }
                 shell.asks.newTask += 1
             } : nil,
             onEmptyTap: !store.isFuture ? {
@@ -394,8 +394,9 @@ struct DiaryPage: View {
                         .foregroundStyle(Look.inkFaint)
                         .padding(.bottom, 12)
                 }
-                // «Как прошло?» можно выключить в настройках (P290).
-                if Prefs.askOn, !asked.isEmpty { askBlock }
+                // «Как прошло?» можно выключить в настройках (P290); без
+                // плана его нет — только в полной части (P1132).
+                if Prefs.askOn, Plus.open, !asked.isEmpty { askBlock }
                 titleField
                 textField
             }

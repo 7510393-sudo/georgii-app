@@ -59,6 +59,17 @@ final class DayStoreTests: XCTestCase {
         XCTAssertTrue(store(-30).canEditDiary)
     }
 
+    /// P1133: в бесплатной части дневник и вложения пишутся, план — нет.
+    func testБесплатнаяЧастьДневникДаПланНет() {
+        UserDefaults.standard.set(true, forKey: Plus.key)
+        defer { UserDefaults.standard.removeObject(forKey: Plus.key) }
+        let сегодня = store(0)
+        XCTAssertTrue(сегодня.canEditDiary)
+        XCTAssertTrue(сегодня.canEditStrip)
+        XCTAssertFalse(сегодня.canEditPlan)
+        XCTAssertNil(сегодня.addTask())
+    }
+
     func testДневникБудущегоДняЗакрыт() {
         let завтра = store(1)
         XCTAssertFalse(завтра.canEditDiary)

@@ -191,12 +191,11 @@ final class Shell: ObservableObject {
         notices.say(text, for: seconds)
     }
 
-    /// Писать в день нельзя (P1105, тестировщик по 371: «при нажатии
-    /// возникает „Этот день ещё не наступил“ — и на текущем дне, и на
-    /// прошедшем»): месяц не начат или кончился — окно «Начать бесплатный
-    /// месяц» / покупки, а не чужая причина; иначе — сказать причину.
-    func closed(_ reason: String) {
-        if !WriteLock.open {
+    /// Писать в день нельзя (P1105): своя причина, а не чужая. План в
+    /// бесплатной части (P1132) — окно пробы и покупки; иначе — сказать
+    /// причину (запись едет из iCloud, архив новее приложения, день впереди).
+    func closed(_ reason: String, plan: Bool = false) {
+        if plan && !Plus.open && !Vault.newer {
             Task { @MainActor in Purchase.shared.asking = true }
         } else {
             say(reason)

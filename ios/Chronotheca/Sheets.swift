@@ -317,7 +317,9 @@ struct SettingsSticker: View {
             NoteRow(title: T("Здоровье", "Health: steps, sleep, workouts"),
                     detail: healthDetail, pinned: true,
                     info: healthHint + (health ? healthToday.map { "\n\n" + $0 } ?? "" : "")) {
-                Lever(isOn: Binding(get: { health }, set: { on in
+                Lever(isOn: Binding(get: { health && Plus.open }, set: { on in
+                    // Шаги и «Здоровье» — в полной части (P1132).
+                    guard !on || Plus.open else { return Purchase.shared.asking = true }
                     health = on
                     if on { HealthDay.ask { healthIssue = !$0 } } else { healthIssue = false; HealthDay.changed() }
                 }))

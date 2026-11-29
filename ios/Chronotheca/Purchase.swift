@@ -101,9 +101,12 @@ final class Purchase: ObservableObject {
         }
         owned = isOwned
         trialStart = started
-        // Писать нельзя и пока пробный месяц не начат (P908): прежде, не
-        // нажав «Начать бесплатный месяц», можно было писать без срока.
-        UserDefaults.standard.set(state == .expired || state == .notStarted, forKey: WriteLock.key)
+        // Бесплатная часть (P1132, вместо запрета писать P908): проба не
+        // начата или кончилась. Строка «Здоровья» считается заново.
+        let free = state == .expired || state == .notStarted
+        let was = !Plus.open
+        UserDefaults.standard.set(free, forKey: Plus.key)
+        if was != free { HealthDay.changed() }
         objectWillChange.send()
     }
 

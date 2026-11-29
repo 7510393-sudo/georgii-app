@@ -34,19 +34,19 @@ final class DayStore: ObservableObject {
     /// План правится в любой день — и в прошедший тоже, теми же жестами,
     /// что сегодняшний (P381: «Править этот день» убрано). Нельзя только,
     /// пока файл плана не скачан из iCloud.
-    /// Месяц прошёл без покупки — писать новое нельзя, читать можно всегда
-    /// (M14, P432).
-    var canEditPlan: Bool { !away.contains(.planner) && WriteLock.open && !Vault.newer }
+    /// План — только в полной части (P1132): в бесплатной он читается, но
+    /// не пишется.
+    var canEditPlan: Bool { !away.contains(.planner) && Plus.open && !Vault.newer }
 
     /// Дневник живёт назад: вчерашнее дописывают и через неделю (решение P63).
     /// А вот дня, который ещё не наступил, в дневнике не бывает.
-    var canEditDiary: Bool { !isFuture && !away.contains(.diary) && WriteLock.open && !Vault.newer }
+    var canEditDiary: Bool { !isFuture && !away.contains(.diary) && !Vault.newer }
 
     /// Ряд вложений внизу страницы — один на день и лежит в файле дневника
     /// (P961). Правится и в день, который ещё не наступил: текста дневника
     /// там нет, а вложения уже кладутся в его файл. Прежде в будущем дне они
     /// ложились рядом в конец файла плана (P203).
-    var canEditStrip: Bool { !away.contains(.diary) && WriteLock.open && !Vault.newer }
+    var canEditStrip: Bool { !away.contains(.diary) && !Vault.newer }
 
     /// Файлы дня, которые лежат, но не прочитались — чаще всего ещё не
     /// скачаны из iCloud. Писать в такой день нельзя: пустая страница на

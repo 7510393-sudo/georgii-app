@@ -10,7 +10,9 @@ enum HealthDay {
     static let key = "prefs.health"
     static let store = HKHealthStore()
 
-    static var on: Bool { UserDefaults.standard.bool(forKey: key) }
+    /// Только в полной части (P1132): кончилась проба — строки нет, а
+    /// выключатель помнит себя и снова работает после покупки.
+    static var on: Bool { UserDefaults.standard.bool(forKey: key) && Plus.open }
     static var available: Bool { HKHealthStore.isHealthDataAvailable() }
 
     private static var types: Set<HKObjectType> {
