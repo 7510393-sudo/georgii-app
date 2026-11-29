@@ -1,12 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// Нижняя строка разделов — калька (P1123, автор: «делаем кальку, заклёпки на
-/// ней»; вместо кожаного переплёта P745 и крафта P751): матовая
-/// полупрозрачная бумага со скруглёнными углами, не во всю ширину — вокруг
-/// и под ней бумага открытого раздела. При «Старой бумаге» по углам —
-/// латунные заклёпки; в «Абрикосе» и «без цвета» их нет.
-/// Шаг первый: страницы стоят где стояли, под кальку текст пока не уходит.
+/// Нижняя строка разделов — калька (P1123, автор: «делаем кальку»; вместо
+/// кожаного переплёта P745 и крафта P751): матовая полупрозрачная бумага, не
+/// во всю ширину — вокруг и под ней бумага открытого раздела. Края —
+/// полукругом (P1124, автор: «чтобы по краям была вписанная окружность»);
+/// заклёпок нет нигде (P1124, отменяет заклёпки P1123).
 struct BarCover: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -16,15 +15,14 @@ struct BarCover: View {
                 .padding(.top, Vellum.rise)
             Spacer(minLength: 0)
         }
-        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
 
 /// Лист кальки (P1123): размытое то, что под ним, белёсая дымка, тонкая
-/// кромка; заклёпки — только при старой бумаге.
+/// кромка. Касание по кальке мимо кнопок никуда не проходит: под ней
+/// страница, и курсор не должен вставать от промаха по разделу.
 struct Vellum: View {
-    @AppStorage(Prefs.plainPast) private var plainPast = false
     /// Гамма меняется — калька перерисовывается вместе со страницей (P498).
     // periphery:ignore - не читается, но перерисовывает вид при смене гаммы
     @AppStorage(Prefs.calendarTint) private var palette = "distance"
@@ -44,31 +42,27 @@ struct Vellum: View {
     static let edge = Color(light: 0x968264, dark: 0x6A5E4A).opacity(0.5)
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         ZStack {
-            shape.fill(.ultraThinMaterial)
-            shape.fill(Vellum.paper)
-            shape.strokeBorder(Vellum.edge, lineWidth: 1)
+            Capsule(style: .continuous).fill(.ultraThinMaterial)
+            Capsule(style: .continuous).fill(Vellum.paper)
+            Capsule(style: .continuous).strokeBorder(Vellum.edge, lineWidth: 1)
         }
-        .overlay(alignment: .topLeading) { rivet }
-        .overlay(alignment: .topTrailing) { rivet }
-        .overlay(alignment: .bottomLeading) { rivet }
-        .overlay(alignment: .bottomTrailing) { rivet }
         .shadow(color: .black.opacity(0.12), radius: 6, x: 0, y: 2)
+        .contentShape(Capsule(style: .continuous))
+        .onTapGesture {}
     }
+}
 
-    /// Латунная заклёпка в углу — только при старой бумаге.
-    @ViewBuilder private var rivet: some View {
-        if !plainPast {
-            Circle()
-                .fill(RadialGradient(colors: [Color(light: 0xF3D98A, dark: 0xC2A862),
-                                              Color(light: 0xA97E2C, dark: 0x6E5220)],
-                                     center: UnitPoint(x: 0.35, y: 0.35),
-                                     startRadius: 0, endRadius: 4))
-                .frame(width: 7, height: 7)
-                .shadow(color: .black.opacity(0.3), radius: 0.5, x: 0, y: 0.5)
-                .padding(7)
-        }
+private struct BarBelowKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Высота нижней строки от низа страницы до низа экрана (P1124): лист
+    /// дня продолжается под неё и просвечивает сквозь кальку.
+    var barBelow: CGFloat {
+        get { self[BarBelowKey.self] }
+        set { self[BarBelowKey.self] = newValue }
     }
 }
 

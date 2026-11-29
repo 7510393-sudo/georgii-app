@@ -235,9 +235,9 @@ struct PageSides: View {
             // Следы рук (P680): нижний внешний угол, нижний левый, правый край.
             GeometryReader { geo in
                 PageTexture.thumbSmudge(radius: 95, opacity: 0.20)
-                    .position(x: geo.size.width, y: geo.size.height - DayPage.under)
+                    .position(x: geo.size.width, y: geo.size.height - DayPage.reach)
                 PageTexture.thumbSmudge(radius: 70, opacity: 0.11)
-                    .position(x: 0, y: geo.size.height - DayPage.under - 6)
+                    .position(x: 0, y: geo.size.height - DayPage.reach - 6)
                 PageTexture.thumbSmudge(radius: 60, opacity: 0.09)
                     .position(x: geo.size.width + 4, y: geo.size.height * 0.62)
             }

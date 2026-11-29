@@ -16,6 +16,8 @@ struct DaySheet<Plan: View, Diary: View>: View {
 
     /// Куда сдвинут лист — бокам страницы (P737).
     @Environment(\.pageScroll) private var pageScroll
+    /// Высота нижней строки под страницей (P1124): лист уходит под кальку.
+    @Environment(\.barBelow) private var below
 
     let date: Date
     /// Приложение открыли заново или вернулись после паузы (P346):
@@ -123,8 +125,11 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     // и возвращалось скачком, когда она уходила, — низ
                     // страницы прыгал на эти 36 точек (около 6 мм) вниз и
                     // обратно (видео автора).
-                    .padding(.bottom, Self.stripRoom + tabRoom)
-                    .frame(minHeight: outer.size.height, alignment: .top)
+                    // И ещё на высоту нижней строки (P1124): лист уходит под
+                    // кальку и просвечивает сквозь неё, а в покое конец
+                    // записи — над ней, как прежде.
+                    .padding(.bottom, Self.stripRoom + tabRoom + below)
+                    .frame(minHeight: outer.size.height + below, alignment: .top)
                     // Страница не оттягивается пальцем за край (P445):
                     // клавиатуру смахивали вниз — короткая страница ехала за
                     // пальцем на пару сантиметров и, когда клавиатура уходила,
@@ -177,6 +182,9 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     .onChange(of: land) { _, _ in settle(proxy, fresh: false) }
                 }
             }
+            // Прокрутка — до самого низа экрана, под нижнюю строку (P1124):
+            // прежде страница обрезалась невидимой чертой по её верху.
+            .frame(height: outer.size.height + below, alignment: .top)
             .coordinateSpace(name: Self.window)
             // Строка кнопок вложений — только в двух местах (P573, вместо
             // P546): над нижней строкой разделов — поверх страницы, не
@@ -190,7 +198,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     // сливалась с нижней строкой.
                     strip
                         .frame(height: KeyboardBar.attachHeight)
-                        .padding(.bottom, Self.stripRoom - KeyboardBar.attachHeight + 8)
+                        .padding(.bottom, Self.stripRoom - KeyboardBar.attachHeight + 8 + below)
                         .opacity(keyboard > 0 ? 0 : 1)
                         .allowsHitTesting(keyboard == 0)
                 }
@@ -211,7 +219,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
             // насколько оно больше не нужно: ничто не прыгает.
             .onPreferenceChange(SheetBox.self) { box in
                 guard keyboard == 0, hold > 0 else { return }
-                let needed = max(0, -box.minY + outer.size.height - box.height)
+                let needed = max(0, -box.minY + outer.size.height + below - box.height)
                 if needed < hold { hold = needed }
             }
             .onChange(of: date) { _, _ in hold = 0 }

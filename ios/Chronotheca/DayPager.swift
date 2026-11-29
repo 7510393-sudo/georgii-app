@@ -105,7 +105,7 @@ struct DayPage: View {
         .overlay(alignment: .top) {
             GeometryReader { g in
                 PageSides(aged: Ru.isPast(date), seed: PageTexture.seed(date), scroll: scroll)
-                    .frame(height: g.size.height + DayPage.under)
+                    .frame(height: g.size.height + DayPage.reach)
                     .clipShape(DayPage.folder)
             }
             .allowsHitTesting(false)
@@ -115,7 +115,7 @@ struct DayPage: View {
         .background(alignment: .top) {
             GeometryReader { g in
                 background
-                    .frame(height: g.size.height + DayPage.under)
+                    .frame(height: g.size.height + DayPage.reach)
                     .clipShape(DayPage.folder)
             }
         }
@@ -124,7 +124,7 @@ struct DayPage: View {
         .overlay(alignment: .top) {
             GeometryReader { g in
                 DayPage.folder.stroke(DayPage.edge, lineWidth: 1)
-                    .frame(height: g.size.height + DayPage.under)
+                    .frame(height: g.size.height + DayPage.reach)
             }
             .allowsHitTesting(false)
         }
@@ -328,6 +328,9 @@ struct DayPage: View {
     /// надпись «Сегодня» с датой едет на этом чистом поле под шагами и «＋»,
     /// а не поверх них.
     static let under: CGFloat = 20 + FollowRibbon.peekTop
+    /// Бумага листа — ещё ниже, за низ экрана (P1124): нижняя строка теперь
+    /// полупрозрачная, и скругления листа под ней были бы видны.
+    static let reach: CGFloat = under + 90
 
     /// Линия края листа и корешков позади (P802).
     static let edge = Color(light: 0xB8A67C, dark: 0x5A4E33)
