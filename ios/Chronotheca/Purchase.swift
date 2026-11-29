@@ -56,6 +56,10 @@ final class Purchase: ObservableObject {
     }
 
     var state: State {
+        // Как у нового человека — переключатель в «Замерах», только в
+        // TestFlight (P1135): и бесплатная часть, и окно покупки как в
+        // первый раз.
+        if Build.testing && UserDefaults.standard.bool(forKey: Self.pretendFreeKey) { return .notStarted }
         if owned { return .owned }
         guard full != nil else { return .unavailable }
         guard let trialStart else {
@@ -117,8 +121,7 @@ final class Purchase: ObservableObject {
         trialStart = started
         // Бесплатная часть (P1132, вместо запрета писать P908): проба не
         // начата или кончилась. Строка «Здоровья» считается заново.
-        let pretend = Build.testing && UserDefaults.standard.bool(forKey: Self.pretendFreeKey)
-        let free = state == .expired || state == .notStarted || pretend
+        let free = state == .expired || state == .notStarted
         let was = !Plus.open
         UserDefaults.standard.set(free, forKey: Plus.key)
         if was != free { HealthDay.changed() }

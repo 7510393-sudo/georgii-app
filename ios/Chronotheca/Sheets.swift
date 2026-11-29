@@ -1121,6 +1121,9 @@ struct WelcomeView: View {
             shell.startOver(store)
             archive.reload()
             starting = false
+            // Как у нового человека (P1135): в бесплатной части за
+            // приветствием — окно пробы и покупки.
+            if !Plus.open { Purchase.shared.asking = true }
             return
         }
         vault.useCloud { ok in
