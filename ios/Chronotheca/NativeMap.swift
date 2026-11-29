@@ -44,6 +44,9 @@ struct NativeMap: UIViewRepresentable {
     var onDrag: () -> Void = {}
     /// Коснулись синей точки «я здесь» (P804).
     var onMe: (CLLocation) -> Void = { _ in }
+    /// Сколько карты лежит под нижней строкой (P1127): знак «Карты» и
+    /// «Правовые» — над ней, а не под калькой.
+    var under: CGFloat = 0
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView()
@@ -55,7 +58,7 @@ struct NativeMap: UIViewRepresentable {
         // слева своих кнопок больше нет (P804: только лупа справа) — надпись
         // у самого низа (P819; прежде над кнопками, P533). Видимой её
         // оставлять Apple велит, и она видна.
-        map.layoutMargins = UIEdgeInsets(top: 8, left: 8, bottom: 4, right: 8)
+        map.layoutMargins = UIEdgeInsets(top: 8, left: 8, bottom: 4 + under, right: 8)
         map.register(MKMarkerAnnotationView.self,
                      forAnnotationViewWithReuseIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier)
 
@@ -107,6 +110,7 @@ struct NativeMap: UIViewRepresentable {
     func updateUIView(_ map: MKMapView, context: Context) {
         let keeper = context.coordinator
         keeper.parent = self
+        if map.layoutMargins.bottom != 4 + under { map.layoutMargins.bottom = 4 + under }
         let kind: MKMapType = satellite ? .hybrid : .standard
         if map.mapType != kind {
             map.mapType = kind

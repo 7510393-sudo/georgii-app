@@ -50,6 +50,8 @@ struct MapScreen: View {
     /// высоту клавиатуры, а только на то, что она закрывает у самой карты
     /// (P340).
     @State private var belowMap: CGFloat = 0
+    /// Высота нижней строки под картой (P1127): карта уходит под кальку.
+    @Environment(\.barBelow) private var below
 
     final class Seen { var region: MKCoordinateRegion? }
     /// Когда поставили последнюю точку долгим нажатием.
@@ -73,7 +75,11 @@ struct MapScreen: View {
                       onRegion: { seen.region = $0 },
                       // Карту двигают пальцем — клавиатура уходит (P803).
                       onDrag: { hideKeyboard() },
-                      onMe: here)
+                      onMe: here,
+                      under: below)
+                // До самого низа экрана, под кальку нижней строки (P1127):
+                // прежде карта обрезалась по старой высоте строки.
+                .padding(.bottom, -below)
             // Справа сверху, под шестерёнкой и на одной линии с ней (P1016):
             // «мои места / записи», «схема / спутник», все места. Плашка
             // точки уже экрана и их не закрывает — они видны всегда
@@ -282,7 +288,11 @@ struct MapScreen: View {
                     .background(Circle().fill(Look.chrome.opacity(0.82)))
                     .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.4), lineWidth: 0.8))
                     .shadow(color: .black.opacity(0.18), radius: 3, x: 1.5, y: 1.5)
+                    .contentShape(Circle())
             }
+            // Без своей подложки iOS 26: иначе под кружком — квадратная
+            // кнопка, две одна на другой (P1126).
+            .buttonStyle(.plain)
             .accessibilityLabel(T("Все места", "All places"))
         }
         .padding(.trailing, MapSide.trailing)
