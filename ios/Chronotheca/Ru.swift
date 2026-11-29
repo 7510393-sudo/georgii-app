@@ -50,11 +50,8 @@ extension Ru {
 struct Scheme {
     let past: Color
     let today: Color
-    /// Крафт строк разделов, когда «Старая бумага» выключена (P751; при ней —
-    /// кожаный переплёт, `Leather`), и его чернила.
-    let kraft: Color
-    let kraftInk: Color
-    /// Кромка крафта и корешков карточек поиска.
+    /// Кромка корешков карточек поиска и уголков (прежде и крафта строки
+    /// разделов, убранного P1123).
     let kraftEdge: Color
     /// Тонкая рамка панелек календаря (P824): прежде у всех гамм один
     /// жёлтый (`Look.stickerEdge`), и в «Без цвета» он просвечивал по краям.
@@ -73,8 +70,6 @@ struct Scheme {
         past: Color(light: 0xECDDBB, dark: 0x221D15),
         // Бледнее на 15% (P330).
         today: Color(light: 0xF9E6D7, dark: 0x2F2620),
-        kraft: Color(light: 0xCBB28C, dark: 0x3A3125),
-        kraftInk: Color(light: 0x3A2818, dark: 0xE6D6BA),
         kraftEdge: Color(light: 0x96805F, dark: 0x1E1912))
 
     /// «Без цвета» (P683): нейтральные серые страницы и картон без желтизны и
@@ -83,8 +78,6 @@ struct Scheme {
     static let plain = Scheme(
         past: Color(light: 0xDCDBD7, dark: 0x1B1B1A),
         today: Color(light: 0xF5F4F1, dark: 0x262625),
-        kraft: Color(light: 0xB9B6AF, dark: 0x363634),
-        kraftInk: Color(light: 0x2B2A27, dark: 0xE4E3DF),
         kraftEdge: Color(light: 0x86837C, dark: 0x181817),
         rim: Color(light: 0xD3D1CB, dark: 0x3A3A38),
         sticker: Color(light: 0xF8F7F4, dark: 0x2A2A28),
@@ -179,15 +172,8 @@ enum Look {
     /// голубой цвет iPhone (P670).
     static let noteChosen  = Color(light: 0xDDE2EC, dark: 0x2A3850)
 
-    /// Крафт-картон строк разделов без старой бумаги (P297, P751), по гамме
-    /// (P498); значки на нём — тёмными чернилами.
-    static var kraft: Color     { Scheme.current.kraft }
-    static var kraftInk: Color  { Scheme.current.kraftInk }
+    /// Кромка корешков и уголков, по гамме (P498).
     static var kraftEdge: Color { Scheme.current.kraftEdge }
-    /// Светлая подушка под открытым разделом на крафте (P526).
-    static let tabLit = Color(uiColor: UIColor { trait in
-        UIColor.white.withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.16 : 0.45)
-    })
     /// Бумага облачка «…а помнишь?» — белая (P298).
     static let cloudPaper = Color(light: 0xFFFFFF, dark: 0x2A2517)
 

@@ -441,7 +441,7 @@ private struct IntroHand: View {
     }
 }
 
-/// Нижняя строка разделов: кожа и три значка, открытый — на подушке.
+/// Нижняя строка разделов: калька (P1123) и три значка, открытый — на подушке.
 private struct IntroBar: View {
     /// Где рамка по горизонтали: −1 карта, 0 дневник, 1 календарь.
     let at: CGFloat
@@ -452,7 +452,7 @@ private struct IntroBar: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(Color.white.opacity(0.28))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Leather.ink.opacity(0.5), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(BarInk.frame, lineWidth: 1))
                     .frame(width: third * 0.62, height: 62)
                     .position(x: third * (1.5 + at), y: 44)
                 HStack(spacing: 0) {
@@ -465,7 +465,7 @@ private struct IntroBar: View {
             }
         }
         .frame(height: 96)
-        .background(alignment: .top) { BarCover() }
+        .background { Vellum().padding(.horizontal, 6).padding(.vertical, 4) }
     }
 
     private func item(_ icon: String, _ name: String) -> some View {
@@ -474,7 +474,7 @@ private struct IntroBar: View {
                 .frame(width: 28, height: 28)
             Text(name).font(Look.sans(13)).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .foregroundStyle(Leather.ink)
+        .foregroundStyle(BarInk.ink)
         .frame(maxWidth: .infinity)
     }
 }

@@ -49,7 +49,6 @@ struct RootView: View {
     @AppStorage(Prefs.font) private var fontKey = "newyork"
     /// Цветовая гамма (P498): меняется — страницы и строки собираются заново.
     @AppStorage(Prefs.calendarTint) private var palette = "distance"
-    @AppStorage(Prefs.plainPast) private var plainPast = false
     @State private var locked = UserDefaults.standard.bool(forKey: Prefs.lock)
 
 
@@ -867,20 +866,20 @@ struct RootView: View {
             section("сегодня", T("Дневник", "Diary"), .today)
             section("календарь", T("Календарь", "Calendar"), .calendar)
         }
+        // Значки — на кальке, не во всю ширину (P1123).
+        .padding(.horizontal, Vellum.side + 6)
         // Тоньше на пару миллиметров (P613; прежде 55 — P506): та же
         // строка встаёт над клавиатурой и не должна занимать там много.
         .padding(.vertical, 1)
         .frame(height: SectionsRow.height)
-        // Над значками — полоса под кромку и строчку (P746): строчка шла
-        // прямо по верху значков и рамке открытого раздела.
-        .padding(.top, Leather.lip)
+        // Над значками — полоса под край кальки (P746, P1123).
+        .padding(.top, Vellum.lip)
         // Над полосой «домой» — её высота у самого окна, она не меняется
         // от клавиатуры (P447), меряется раскладкой (P450).
         .padding(.bottom, homeLift)
-        // Кожаный переплёт с ровным краем и строчкой, до самого низа экрана
-        // (P745, вместо крафта с оторванным краем P297).
+        // Калька с заклёпками при старой бумаге (P1123; вместо кожаного
+        // переплёта P745 и крафта P751).
         .background(alignment: .top) {
-            // Без старой бумаги — крафт с ровным верхом (P751).
             BarCover()
                 .ignoresSafeArea(edges: .bottom)
         }
@@ -1078,22 +1077,20 @@ struct RootView: View {
                     // надпись ужималась на 8%, и выходило мельче, чем вверху.
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // На коже — тиснением (P759).
-            .modifier(Embossed(on: !plainPast))
             // Открытый раздел — на светлой подушке. Подушка выходит за
             // значок наружу и не меняет высоты полосы (P218).
             // Окантовка открытого раздела (P414) — тонкая рамка его цвета.
-            // На коже (P745, P748): значки тёмными чернилами, открытый
-            // раздел — темнее, на светлой подушке с окантовкой.
+            // На кальке (P1123): прочие — карандашом, открытый — чернилами,
+            // на светлой подушке с окантовкой.
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(on ? BarInk.pad(plainPast) : .clear)
+                    .fill(on ? BarInk.pad : .clear)
                     .overlay(RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(on ? BarInk.frame(plainPast) : .clear, lineWidth: 1.3))
+                        .strokeBorder(on ? BarInk.frame : .clear, lineWidth: 1.3))
                     .padding(.horizontal, -16)
                     .padding(.vertical, -3))
             .frame(maxWidth: .infinity)
-            .foregroundStyle(on ? BarInk.lit(plainPast) : BarInk.ink(plainPast))
+            .foregroundStyle(on ? BarInk.lit : BarInk.ink)
         }
         .buttonStyle(TouchDownStyle(action: act))
         .accessibilityIdentifier("bottom.\(target)")
