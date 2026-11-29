@@ -75,8 +75,7 @@ struct MapScreen: View {
                       onRegion: { seen.region = $0 },
                       // Карту двигают пальцем — клавиатура уходит (P803).
                       onDrag: { hideKeyboard() },
-                      onMe: here,
-                      under: below)
+                      onMe: here)
                 // До самого низа экрана, под кальку нижней строки (P1127):
                 // прежде карта обрезалась по старой высоте строки.
                 .padding(.bottom, -below)
