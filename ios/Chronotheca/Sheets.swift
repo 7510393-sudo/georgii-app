@@ -1010,8 +1010,8 @@ struct PaperButtonStyle: ButtonStyle {
 
 struct WelcomeView: View {
 
-    /// Проба первого запуска из настроек (P452): «Начать» ведёт в пробную
-    /// папку, своих папок не предлагает.
+    /// Проба первого запуска из настроек (P452): любой путь ведёт в пробную
+    /// папку (P1136).
     var trial = false
 
     @EnvironmentObject private var vault: Vault
@@ -1022,16 +1022,9 @@ struct WelcomeView: View {
     /// Своя папка в iCloud Drive доступна: iCloud включён и приложению его
     /// дали. Нет — остаётся выбрать папку самому.
     @State private var cloud = true
-    /// Человек сам захотел выбрать папку.
-    @State private var manual = false
+    /// Выбрали «На этом iPhone» — шаги в окне «Файлов» (P1139).
+    @State private var onPhone = false
     @State private var starting = false
-
-    private static var invitation: String {
-        T("Записи ложатся обычными файлами в папку «\(Vault.folderName)». Папка ваша: "
-          + "приложение только пишет и читает, и её всегда видно в «Файлах».",
-          "Your entries are saved as plain files in the “\(Vault.folderName)” folder. The folder "
-          + "is yours: the app only writes and reads, and you can always see it in Files.")
-    }
 
     var body: some View {
         ScrollView {
@@ -1053,30 +1046,42 @@ struct WelcomeView: View {
                 .foregroundStyle(Look.ink)
                 .multilineTextAlignment(.center)
 
-            // Одна кнопка (P452): своя папка в iCloud Drive заводится сама,
-            // без системного окна выбора.
-            if (trial || cloud) && !manual {
-                Button(action: start) {
-                    Group {
-                        if starting { ProgressView().tint(Look.planBg) } else { Text(T("Начать", "Start")) }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PaperButtonStyle())
-                .disabled(starting)
-                .padding(.top, 8)
+            // Две равные кнопки (P1139, автор: «две равнозначных кнопки и
+            // короткий, внятный комментарий для неспециалиста»; вместо одной
+            // «Начать» и мелкой ссылки P452): под каждой — что человек
+            // получает и чем платит. Обе — папка человека, не приложения (P366).
+            if onPhone {
+                phoneSteps
+            } else {
+                Text(T("Где хранить записи?", "Where to keep your entries?"))
+                    .font(Look.serif(21, weight: .semibold))
+                    .foregroundStyle(Look.ink)
+                    .padding(.top, 6)
 
-                // В пробе первого запуска — те же слова и тот же выбор, что у
-                // нового человека (P1136, автор: «не видел ни одного варианта,
-                // куда сохранять»); любой путь ведёт в пробную папку.
-                Text(T("Записи лягут в iCloud Drive › RollingDays. Их видно в «Файлах», они есть на iPad и Mac и остаются, даже если удалить приложение.",
-                       "Entries go to iCloud Drive › RollingDays. You can see them in Files, they are on your iPad and Mac, and they stay even if you delete the app."))
+                place(T("В iCloud", "In iCloud"),
+                      cloud || trial
+                        ? T("Записи есть на всех ваших устройствах, Apple хранит копию. Занимает место в iCloud.",
+                            "Your entries are on all your devices and Apple keeps a copy. Uses your iCloud space.")
+                        : T("iCloud Drive на этом iPhone выключен — включается в Настройках iPhone.",
+                            "iCloud Drive is off on this iPhone — turn it on in iPhone Settings."),
+                      busy: starting, action: start)
+                    .disabled(starting || !(cloud || trial))
+
+                place(T("На этом iPhone", "On this iPhone"),
+                      T("Места много, но записи только на этом телефоне. Резервные копии — ваша забота, приложение мягко напомнит.",
+                        "Plenty of space, but your entries stay on this phone only. Backups are up to you — the app will gently remind you.")) {
+                    withAnimation { onPhone = true }
+                }
+                .disabled(starting)
+
+                Text(T("В обоих случаях записи — ваши файлы и остаются, даже если удалить приложение. Поменять можно позже, в настройках.",
+                       "Either way your entries are your files and stay even if you delete the app. You can change this later in settings."))
                     .font(Look.sans(13))
                     .foregroundStyle(Look.inkSoft)
                     .multilineTextAlignment(.center)
 
-                Button(T("Выбрать папку самому", "Choose a folder myself")) {
-                    withAnimation { manual = true }
+                Button(T("У меня уже есть папка с записями", "I already have a folder with entries")) {
+                    if trial { start() } else { shell.overlays.picking = true }
                 }
                 .font(Look.sans(14, weight: .medium))
                 .foregroundStyle(Look.accent)
@@ -1091,15 +1096,6 @@ struct WelcomeView: View {
                         .font(Look.sans(14, weight: .medium))
                         .foregroundStyle(Look.accent)
                 }
-            } else {
-                if !cloud && !trial {
-                    Text(T("iCloud Drive на этом iPhone недоступен — выберите, где хранить записи.",
-                           "iCloud Drive is not available on this iPhone — choose where to keep your entries."))
-                        .font(Look.sans(15))
-                        .foregroundStyle(Look.pin)
-                        .multilineTextAlignment(.center)
-                }
-                choices
             }
 
             if let problem = vault.problem {
@@ -1139,61 +1135,48 @@ struct WelcomeView: View {
         }
     }
 
-    /// Выбрать папку самому — прежние два пути (P366).
-    @ViewBuilder private var choices: some View {
-            Text(T("Где хранить записи", "Where to keep entries")).font(Look.serif(23, weight: .semibold))
-                    .foregroundStyle(Look.ink)
-
-            Text(Self.invitation)
-                .font(Look.sans(15))
-                .foregroundStyle(Look.inkSoft)
-                .multilineTextAlignment(.center)
-
-            // Два пути, и оба — папка человека, а не приложения (P366):
-            // папку приложения iPhone стирает вместе с ним, и записи
-            // пропали бы от одного неосторожного касания. Своя папка
-            // остаётся, что бы ни случилось с приложением.
-            Button {
-                if trial { start() } else { shell.overlays.picking = true }
-            } label: {
-                Text(T("Папка в iCloud Drive", "A folder in iCloud Drive")).frame(maxWidth: .infinity)
+    /// Кнопка места (P1139): обе одного вида — название и под ним одна
+    /// строка о том, что человек получает и чем платит.
+    private func place(_ title: String, _ note: String, busy: Bool = false,
+                       action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                if busy {
+                    ProgressView().tint(Look.accent)
+                } else {
+                    Text(title).font(Look.sans(17, weight: .semibold))
+                }
+                Text(note)
+                    .font(Look.sans(13))
+                    .foregroundStyle(Look.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(PaperButtonStyle())
-            guide(T("В окне выберите «iCloud Drive» и нажмите «Открыть» вверху справа. Записи будут "
-                    + "и на iPad, и на Mac; место берётся из вашего iCloud (бесплатно — 5 ГБ).",
-                    "In the window choose “iCloud Drive” and tap “Open” at the top right. Your entries "
-                    + "will be on your iPad and Mac too; they use your iCloud space (5 GB free)."))
-            guide(T("Копия лежит у Apple; с «Расширенной защитой данных» (Настройки iPhone → ваше имя → iCloud) "
-                    + "её прочитают только ваши устройства.",
-                    "Apple keeps a copy; with Advanced Data Protection (iPhone Settings → your name → iCloud) "
-                    + "only your own devices can read it."))
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PaperButtonStyle(prominent: false))
+    }
 
-            Button {
-                if trial { start() } else { shell.overlays.picking = true }
-            } label: {
-                Text(T("Папка на этом iPhone", "A folder on this iPhone")).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(PaperButtonStyle(prominent: false))
-            guide(T("В окне выберите «На iPhone», нажмите значок новой папки, назовите её, например, "
-                    + "«Мои записи», зайдите в неё и нажмите «Открыть». Места в iCloud не нужно, но "
-                    + "записи будут только на этом iPhone — делайте резервные копии.",
-                    "In the window choose “On My iPhone”, tap the new folder icon, name it, say, "
-                    + "“My Journal”, open it and tap “Open”. No iCloud space needed, but your entries "
-                    + "will only be on this iPhone — make backups."))
-
-            Text(T("В обоих случаях папка ваша и переживёт удаление приложения. Уже есть папка "
-                   + "с записями — зайдите в неё и нажмите «Открыть»: приложение узнает свой архив.",
-                   "Either way the folder is yours and outlives deleting the app. Already have a "
-                   + "folder with entries? Go into it and tap “Open”: the app will recognise its archive."))
-                .font(Look.sans(13))
-                .foregroundStyle(Look.inkSoft)
-                .multilineTextAlignment(.center)
-
-            if cloud || trial {
-                Button(T("Назад", "Back")) { withAnimation { manual = false } }
-                    .font(Look.sans(14, weight: .medium))
-                    .foregroundStyle(Look.accent)
-            }
+    /// «На этом iPhone»: папку, которая переживёт удаление приложения,
+    /// iPhone даёт создать только самому человеку (P366) — три шага в окне
+    /// «Файлов».
+    @ViewBuilder private var phoneSteps: some View {
+        Text(T("Папка на этом iPhone", "A folder on this iPhone"))
+            .font(Look.serif(21, weight: .semibold))
+            .foregroundStyle(Look.ink)
+            .padding(.top, 6)
+        guide(T("1. В окне нажмите «На iPhone».", "1. In the window, tap “On My iPhone”."))
+        guide(T("2. Нажмите значок папки с плюсом и назовите её, например, «Мои записи».",
+                "2. Tap the folder icon with a plus and name it, say, “My Journal”."))
+        guide(T("3. Зайдите в неё и нажмите «Открыть».", "3. Go into it and tap “Open”."))
+        Button {
+            if trial { start() } else { shell.overlays.picking = true }
+        } label: {
+            Text(T("Открыть «Файлы»", "Open Files")).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PaperButtonStyle())
+        Button(T("Назад", "Back")) { withAnimation { onPhone = false } }
+            .font(Look.sans(14, weight: .medium))
+            .foregroundStyle(Look.accent)
     }
 
     private func guide(_ text: String) -> some View {
