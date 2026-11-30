@@ -112,11 +112,11 @@ enum Samples {
 
     static var tomorrowPlan: String {
         SamplesText.text(.tomorrowPlan) ?? T("""
-        - [ ] Дела можно менять местами: подержите номер дела и тяните куда хотите
-        - [ ] Можно перенести или удалить: подержите номер этой скучной записи и тяните вправо или влево
+        - [ ] Дела можно менять местами: нажмите долго на запись и тяните куда хотите
+        - [ ] Можно перенести или удалить: нажмите долго на эту скучную запись и тяните вправо или влево
         """, """
-        - [ ] Tasks can swap places: hold a task's number and drag it wherever you like
-        - [ ] You can move or delete: hold the number of this boring task and drag it right or left
+        - [ ] Tasks can swap places: press and hold a task and drag it wherever you like
+        - [ ] You can move or delete: press and hold this boring task and drag it right or left
         """)
     }
 

@@ -208,18 +208,10 @@ struct DayPage: View {
         .onTapGesture { hideKeyboard() }
     }
 
-    /// Имя дня и дата. Касание по ним на открытой странице — действия дня
-    /// (P632; прежде они были в уголке с тремя точками), «⋯» рядом — то же
-    /// меню (P1106).
-    @ViewBuilder private var titleMenu: some View {
-        if live {
-            Menu { dayActions } label: { titleBlock }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("Действия дня", "Day actions"))
-        } else {
-            titleBlock
-        }
-    }
+    /// Имя дня и дата; меню дня — только у «⋯» (P1142, автор: «касание
+    /// заголовка можно убрать, у нас теперь есть три точки»; прежде и по
+    /// имени дня, P632, P1106).
+    private var titleMenu: some View { titleBlock }
 
     @ViewBuilder private var dayActions: some View {
         // Шаг назад и вперёд — здесь, в меню дня (P1140, автор: «стрелочки
@@ -302,7 +294,13 @@ struct DayPage: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .layoutPriority(1)
-            DayDots(ribbon: shell.ribbon, live: live)
+            if live {
+                Menu { dayActions } label: { DayDots(ribbon: shell.ribbon, live: live) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("Действия дня", "Day actions"))
+            } else {
+                DayDots(ribbon: shell.ribbon, live: live)
+            }
         }
         // «⋯» — всегда у правого края корешка (P1114, автор по 373: «в
         // сегодняшнем дне всё в порядке, в прошлом и будущем не на том

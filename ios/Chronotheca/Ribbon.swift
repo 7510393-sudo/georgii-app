@@ -42,9 +42,6 @@ final class Ribbon: ObservableObject {
     /// Прокрутка ленты.
     let box = SheetScroller()
 
-    /// Где лента в архиве — для линии слева (P850): 0 — у дня; к 1 — к самой
-    /// старой карточке; к −1 — к самой дальней будущей.
-    @Published private(set) var reach: CGFloat = 0
     /// На листе сегодняшний день (P863): только его лист остаётся у края
     /// экрана. Прошедший уходит за край целиком — он закроется в карточку,
     /// и полоска его листа рядом со своей же карточкой мелькала (видео
@@ -321,23 +318,6 @@ final class Ribbon: ObservableObject {
     /// Последняя прокрутка, которую видели (для следа, P894).
     private var lastSeen: CGFloat = 0
 
-    /// Доля пройденного архива. Прошлое — от покоя «вчера над нижней
-    /// строкой» до самого верха ленты; будущее — от покоя «завтра у верха»
-    /// до самого низа.
-    private func measureReach(_ scroll: UIScrollView) {
-        let offset = scroll.contentOffset.y
-        let most = max(0, scroll.contentSize.height - scroll.bounds.height)
-        let pastRest = slotTop - height
-        let futureRest = slotTop + height
-        var r: CGFloat = 0
-        if offset < pastRest, pastRest > 0 {
-            r = (pastRest - offset) / pastRest
-        } else if offset > futureRest, most > futureRest {
-            r = -(offset - futureRest) / (most - futureRest)
-        }
-        r = min(1, max(-1, r))
-        if abs(r - reach) > 0.002 { reach = r }
-    }
     /// Высота места дня — высота экрана раздела.
     var height: CGFloat = 0
     /// Место дня собрано в ленте и его замер верен.
@@ -465,7 +445,6 @@ final class Ribbon: ObservableObject {
     /// порогом — день, нет — лента возвращается к стене. Разгон пальца
     /// останавливается у стены.
     private func scrolled(_ scroll: UIScrollView) {
-        measureReach(scroll)
         guard !fixing else { return }
         // Для проверок движения: лента сдвинулась сама — без пальца, без
         // разгона и не своим ходом (P894).
@@ -1309,48 +1288,3 @@ struct FollowRibbon: ViewModifier {
     }
 }
 
-/// Где ты в картотеке (P845, замысел автора; вместо полей с месяцами и
-/// числами P844): от середины левого края — вверх линия будущего, вниз
-/// линия прошлого. Длина — насколько далеко ушёл от дня: чем дальше, тем
-/// длиннее, у дня — ноль. Бегунка нет: середина — просто
-/// рубеж, от которого растёт одна из двух линий. Мера — сдвиг ленты от места
-/// дня; длина растёт всё медленнее и не доходит до краёв экрана. Ноль —
-/// короткая черта поперёк середины (P859).
-struct TimeLine: View {
-    @ObservedObject var ribbon: Ribbon
-    let height: CGFloat
-
-    var body: some View {
-        // Доля пройденного архива (P850, вместо «насколько ушли» P845):
-        // прошлое растёт от середины вверх — на середине архива линия в
-        // половину, у самой старой записи — до верха; будущее так же вниз.
-        let reach: CGFloat = ribbon.reach
-        let most: CGFloat = max(0, height / 2 - 70)
-        let length: CGFloat = most * abs(reach)
-        let past = reach > 0
-        // Цвет — как у карточек картотеки, по гамме (P846): та же бумага —
-        // у прошлого цвета прошлого, у будущего цвета «сегодня» (P1050) — и та
-        // же кромка; прошлое — с кромкой темнее (его края затёрты сильнее),
-        // будущее — светлее.
-        let rim: Color = Scheme.current.kraftEdge.opacity(past ? 0.9 : 0.45)
-        ZStack {
-            // Ноль — короткая черта поперёк середины (P859, автор по 259): от
-            // неё линия уходит вверх или вниз. Не доходит ни до края экрана, ни
-            // до карточек: полоса линии — 24 точки, черта — 12 посередине.
-            Capsule()
-                .fill(Scheme.current.kraftEdge.opacity(0.7))
-                .frame(width: 12, height: 1.5)
-                .frame(width: 24, height: height)
-            Capsule()
-                .fill(past ? Scheme.current.past : Scheme.current.today)
-                .overlay(Capsule().strokeBorder(rim, lineWidth: 1))
-                .frame(width: 5, height: max(0, length))
-                // Прошлое — вверх от середины, будущее — вниз.
-                .offset(y: past ? -length / 2 : length / 2)
-                .frame(width: 24, height: height)
-                .opacity(length < 1 ? 0 : 1)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}

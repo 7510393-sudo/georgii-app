@@ -50,8 +50,8 @@ enum SamplesText {
         """,
         .todayTitle: "Was für ein Tag!",
         .tomorrowPlan: """
-        - [ ] Aufgaben lassen sich tauschen: Nummer halten und ziehen, wohin Sie möchten
-        - [ ] Verschieben oder löschen: Nummer dieser langweiligen Aufgabe halten und nach rechts oder links ziehen
+        - [ ] Aufgaben lassen sich tauschen: lange auf die Aufgabe drücken und ziehen, wohin Sie möchten
+        - [ ] Verschieben oder löschen: lange auf diese langweilige Aufgabe drücken und nach rechts oder links ziehen
         """,
     ]
 
@@ -86,8 +86,8 @@ enum SamplesText {
         """,
         .todayTitle: "¡Qué día!",
         .tomorrowPlan: """
-        - [ ] Las tareas pueden cambiar de lugar: mantén pulsado el número y arrastra adonde quieras
-        - [ ] Se puede mover o borrar: mantén pulsado el número de esta tarea aburrida y arrastra a la derecha o a la izquierda
+        - [ ] Las tareas pueden cambiar de lugar: mantén pulsada la tarea y arrastra adonde quieras
+        - [ ] Se puede mover o borrar: mantén pulsada esta tarea aburrida y arrastra a la derecha o a la izquierda
         """,
     ]
 
@@ -122,8 +122,8 @@ enum SamplesText {
         """,
         .todayTitle: "Quelle journée !",
         .tomorrowPlan: """
-        - [ ] Les tâches changent de place : maintenez le numéro et glissez où vous voulez
-        - [ ] Déplacer ou supprimer : maintenez le numéro de cette tâche ennuyeuse et glissez à droite ou à gauche
+        - [ ] Les tâches changent de place : appuyez longuement sur la tâche et glissez où vous voulez
+        - [ ] Déplacer ou supprimer : appuyez longuement sur cette tâche ennuyeuse et glissez à droite ou à gauche
         """,
     ]
 
@@ -158,8 +158,8 @@ enum SamplesText {
         """,
         .todayTitle: "Che giornata!",
         .tomorrowPlan: """
-        - [ ] Gli impegni si scambiano di posto: tieni premuto il numero e trascina dove vuoi
-        - [ ] Spostare o eliminare: tieni premuto il numero di questo impegno noioso e trascina a destra o a sinistra
+        - [ ] Gli impegni si scambiano di posto: tieni premuto l’impegno e trascina dove vuoi
+        - [ ] Spostare o eliminare: tieni premuto questo impegno noioso e trascina a destra o a sinistra
         """,
     ]
 
@@ -194,8 +194,8 @@ enum SamplesText {
         """,
         .todayTitle: "Wat een dag!",
         .tomorrowPlan: """
-        - [ ] Taken kunnen van plek wisselen: houd het nummer vast en sleep waarheen je wilt
-        - [ ] Verplaatsen of verwijderen: houd het nummer van deze saaie taak vast en sleep naar rechts of links
+        - [ ] Taken kunnen van plek wisselen: houd de taak lang ingedrukt en sleep waarheen je wilt
+        - [ ] Verplaatsen of verwijderen: houd deze saaie taak lang ingedrukt en sleep naar rechts of links
         """,
     ]
 
@@ -230,8 +230,8 @@ enum SamplesText {
         """,
         .todayTitle: "Que dia!",
         .tomorrowPlan: """
-        - [ ] As tarefas trocam de lugar: mantenha premido o número e arraste para onde quiser
-        - [ ] Mover ou apagar: mantenha premido o número desta tarefa aborrecida e arraste para a direita ou para a esquerda
+        - [ ] As tarefas trocam de lugar: mantenha premida a tarefa e arraste para onde quiser
+        - [ ] Mover ou apagar: mantenha premida esta tarefa aborrecida e arraste para a direita ou para a esquerda
         """,
     ]
 
@@ -266,8 +266,8 @@ enum SamplesText {
         """,
         .todayTitle: "День минув бурхливо!",
         .tomorrowPlan: """
-        - [ ] Справи можна міняти місцями: притримайте номер справи й тягніть куди хочете
-        - [ ] Можна перенести або видалити: притримайте номер цього нудного запису й тягніть праворуч чи ліворуч
+        - [ ] Справи можна міняти місцями: натисніть довго на запис і тягніть куди хочете
+        - [ ] Можна перенести або видалити: натисніть довго на цей нудний запис і тягніть праворуч чи ліворуч
         """,
     ]
 
@@ -302,8 +302,8 @@ enum SamplesText {
         """,
         .todayTitle: "რა დღე იყო!",
         .tomorrowPlan: """
-        - [ ] საქმეებს ადგილს შეუცვლით: დააჭირეთ ნომერს და გადაიტანეთ, სადაც გსურთ
-        - [ ] გადატანა ან წაშლა: დააჭირეთ ამ მოსაწყენი ჩანაწერის ნომერს და გაწიეთ მარჯვნივ ან მარცხნივ
+        - [ ] საქმეებს ადგილს შეუცვლით: დიდხანს დააჭირეთ ჩანაწერს და გადაიტანეთ, სადაც გსურთ
+        - [ ] გადატანა ან წაშლა: დიდხანს დააჭირეთ ამ მოსაწყენ ჩანაწერს და გაწიეთ მარჯვნივ ან მარცხნივ
         """,
     ]
 
@@ -338,8 +338,8 @@ enum SamplesText {
         """,
         .todayTitle: "にぎやかな一日だった！",
         .tomorrowPlan: """
-        - [ ] 予定は入れ替えられます：番号を長押しして好きな場所へドラッグ
-        - [ ] 移動や削除も：この退屈な予定の番号を長押しして左右へドラッグ
+        - [ ] 予定は入れ替えられます：予定を長押しして好きな場所へドラッグ
+        - [ ] 移動や削除も：この退屈な予定を長押しして左右へドラッグ
         """,
     ]
 }
