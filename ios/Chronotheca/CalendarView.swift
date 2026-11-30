@@ -538,8 +538,11 @@ struct CalendarView: View {
     /// сделано. Без серий, наград и «вы пропустили день» — только итог.
     @ViewBuilder private func monthStats(_ cells: [Date?]) -> some View {
         let days = cells.compactMap { $0 }.compactMap { archive.day(Vault.stamp($0)) }
+        // Записан — всё, что видно на клетке (P1137): текст, снимки, голос,
+        // точки, файлы.
         let written = days.filter {
             !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || $0.photos > 0
+                || !$0.attachments.isEmpty || !$0.points.isEmpty || $0.place != nil
         }.count
         let done = days.reduce(0) { $0 + $1.tasks.filter(\.done).count }
         if written + done > 0 {
@@ -560,6 +563,9 @@ struct CalendarView: View {
         let isSelected = stamp == selected
         let shot = isToday ? nil : snapshot(stamp, date)
         let past = !isToday && Ru.isPast(date)
+        // Нет снимка и кадра — что ещё есть в дне (P1137): голос, точка,
+        // файл, иначе исписанный листок; совсем пустой — чистая бумага.
+        let paper = past && shot == nil ? face(stamp) : nil
 
         // Сегодняшний день залит — он есть всегда и ни от чего не зависит.
         // Выбранный обведён лёгким ободком: внимание можно переставить, и
@@ -598,7 +604,10 @@ struct CalendarView: View {
                     // Износ — по числу месяца, один набор на все месяцы и годы (P798):
                     // готовая бумага берётся из запаса, а не рисуется на ходу.
                     OldPaper(seed: cal.component(.day, from: date), base: tint(date))
-                        .overlay { if let shot { CalendarShot(url: shot.url, video: shot.video) } }
+                        .overlay {
+                            if let shot { CalendarShot(url: shot.url, video: shot.video) }
+                            else if let paper { CalendarFace(face: paper, seed: cal.component(.day, from: date)) }
+                        }
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 } else {
                     RoundedRectangle(cornerRadius: 8).fill(isToday ? Look.accent : tint(date))
@@ -642,6 +651,20 @@ struct CalendarView: View {
         guard let link, let url = vault.mediaURL(link, for: date),
               FileManager.default.fileExists(atPath: url.path) else { return nil }
         return (url, Diary.kind(of: link) == .video)
+    }
+
+    /// Что показать на бумаге прошедшего дня без снимка и кадра (P1137,
+    /// автор: «множество дней оказываются как бы пустыми… хотя там голосовая
+    /// запись, геоточка или просто запись»): голос, иначе точка, иначе файл,
+    /// иначе написанный текст; пустой день — `nil`, чистая бумага.
+    private func face(_ stamp: String) -> DayFace? {
+        guard let day = archive.day(stamp) else { return nil }
+        let links = day.attachments.filter { !Diary.isPoint($0) }
+        if links.contains(where: { Diary.kind(of: $0) == .audio }) { return .voice }
+        if !day.points.isEmpty || day.place != nil { return .point }
+        if links.contains(where: { Diary.kind(of: $0) == .file }) { return .file }
+        if !day.preview.isEmpty || !day.title.isEmpty { return .ink }
+        return nil
     }
 
     /// Дела дня вместе с событиями Календаря iPhone — как на странице дня
@@ -737,6 +760,67 @@ struct CalendarView: View {
         shell.asks.landOnDiary = false
         shell.asks.landing += 1
         shell.screen = .today
+    }
+}
+
+/// Что лежит в прошедшем дне без снимка (P1137).
+fileprivate enum DayFace { case voice, point, file, ink }
+
+/// Лицо клетки прошедшего дня без снимка (P1137): голос — волна, точка —
+/// та же стрелка, что на карте (P989), файл — листок; только текст —
+/// исписанный листок: бледные строки чернилами, длина — по числу месяца,
+/// чтобы соседние дни не были одинаковыми. Без движения — рисуется сразу.
+private struct CalendarFace: View {
+    let face: DayFace
+    let seed: Int
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            Group {
+                switch face {
+                case .ink:
+                    VStack(alignment: .leading, spacing: w * 0.1) {
+                        ForEach(0..<4, id: \.self) { i in
+                            Capsule()
+                                .fill(Look.ink.opacity(0.3))
+                                .frame(width: w * line(i), height: max(1.4, w * 0.03))
+                        }
+                    }
+                    .padding(.leading, w * 0.14)
+                    .padding(.top, w * 0.17)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                case .voice:
+                    icon(Image(systemName: "waveform"), w)
+                case .point:
+                    Image(uiImage: GlyphArt.image)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: w * 0.34, height: w * 0.34)
+                        .offset(y: -w * 0.08)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                case .file:
+                    icon(Image(systemName: "doc.text"), w)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func icon(_ image: Image, _ w: CGFloat) -> some View {
+        image
+            .font(.system(size: w * 0.32, weight: .regular))
+            .foregroundStyle(Look.inkSoft.opacity(0.75))
+            .offset(y: -w * 0.08)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Длина строки исписанного листка: последняя короче, как конец абзаца.
+    private func line(_ i: Int) -> CGFloat {
+        let widths: [CGFloat] = [0.70, 0.58, 0.66, 0.50, 0.72, 0.62]
+        let w = widths[(seed + i * 2) % widths.count]
+        return i == 3 ? w * 0.55 : w
     }
 }
 
