@@ -529,29 +529,7 @@ struct CalendarView: View {
             }
             .padding(.horizontal, 3)
 
-            monthStats(cells)
             Spacer(minLength: 0)
-        }
-    }
-
-    /// Тихая сводка месяца (P466): сколько дней записано и сколько дел
-    /// сделано. Без серий, наград и «вы пропустили день» — только итог.
-    @ViewBuilder private func monthStats(_ cells: [Date?]) -> some View {
-        let days = cells.compactMap { $0 }.compactMap { archive.day(Vault.stamp($0)) }
-        // Записан — всё, что видно на клетке (P1137): текст, снимки, голос,
-        // точки, файлы.
-        let written = days.filter {
-            !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || $0.photos > 0
-                || !$0.attachments.isEmpty || !$0.points.isEmpty || $0.place != nil
-        }.count
-        let done = days.reduce(0) { $0 + $1.tasks.filter(\.done).count }
-        if written + done > 0 {
-            Text(T("Записано дней: \(written) · сделано дел: \(done)",
-                   "Days written: \(written) · tasks done: \(done)"))
-                .font(Look.sans(13))
-                .foregroundStyle(Look.inkSoft)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top, 10)
         }
     }
 

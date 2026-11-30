@@ -195,15 +195,16 @@ struct PlanRowLine: View {
                 .foregroundStyle(Look.inkSoft)
                 .frame(width: Self.menuSize, height: Self.menuSize)
                 .background(Circle().fill(Look.inkFaint.opacity(0.18)))
-                .opacity(typing ? 1 : 0.45)
                 // Кружок в клетку, а палец ловится шире (P1118).
                 .contentShape(Rectangle().inset(by: -10))
         }
         .buttonStyle(.plain)
-        // На странице, которую нельзя править отсюда (соседняя, карточка), —
-        // ещё бледнее: не зовёт нажать (P1140).
-        .opacity(ghost ? 0 : (onMenu == nil ? 0.5 : 1))
-        .allowsHitTesting(!ghost && onMenu != nil)
+        // Только у дела, которое пишут (P1141, автор: «⋯ у каждого дела —
+        // перегружено»; отменяет «⋯ всегда, полупрозрачная» P1116): место
+        // под неё держится всегда, проступает и тает без скачка.
+        .opacity(!ghost && typing && onMenu != nil ? 1 : 0)
+        .animation(.easeOut(duration: 0.2), value: typing)
+        .allowsHitTesting(!ghost && typing && onMenu != nil)
         .accessibilityLabel(T("Действия дела", "Task actions"))
     }
 
@@ -397,7 +398,11 @@ struct PlanRowLine: View {
                                                  y: -(PlanRowLine.reach - PlanRowLine.badgeWidth) / 2))
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above }
         }
-        .opacity(dim)
+        // У дела без времени — пусто, «--:--» видно только у дела, которое
+        // пишут (P1141, автор: «серые чёрточки — шум»). Место и касание
+        // остаются: коснуться слева от названия — окно времени, как прежде.
+        .opacity(row.time == nil && !typing ? 0 : dim)
+        .animation(.easeOut(duration: 0.2), value: typing)
         .buttonStyle(.plain)
         // Не .disabled: система рисует выключенную кнопку бледнее, и время
         // на соседней странице выцветало, а после поворота «загоралось».
