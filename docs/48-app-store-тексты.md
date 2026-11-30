@@ -61,7 +61,7 @@ YOUR ENTRIES ARE YOUR FILES
 Every day is a plain text file in a folder you choose - iCloud Drive or On My iPhone. No account, no server of ours, no special format. Delete the app and your entries stay. Open them in any text editor, on a Mac, in Obsidian - in twenty years.
 
 ONE PAGE FOR THE WHOLE DAY
-- A plan with numbered tasks: tap the number to mark a task done. Hold the number and drag it up or down to reorder, or to the right to move the task to another day.
+- A plan with numbered tasks: tap the number to mark a task done. Hold a task and drag it up or down to reorder, or to the right to move it to another day.
 - Time, repeat and a reminder for a task.
 - "How the day went" - a line for each of the day's first three tasks.
 - Repeating tasks and habits.
@@ -208,7 +208,7 @@ RollingDays — дневник и планировщик дня на одной 
 ```
 RollingDays is a diary and day planner. No account is needed.
 On first launch a short animation shows the gestures (tap "Close").
-Then tap "Start" to create a folder (iCloud Drive or On My iPhone).
+Then choose where entries are kept: "In iCloud" or "On this iPhone".
 Sample days are added so every screen can be seen.
 The diary, one attachment a day and places on the map are free.
 The full version (plan, unlimited attachments, Health, directions,
