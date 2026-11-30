@@ -698,16 +698,13 @@ private struct IntroCard<Content: View>: View {
 private struct MiniPast: View {
     var body: some View {
         let walkLines = IntroSample.prose(Samples.walk)
-        let howLines = IntroSample.prose(Samples.howto)
         ZStack(alignment: .bottom) {
             Desk()
             VStack(spacing: -14) {
                 Spacer(minLength: 0)
-                ForEach([-6, -5, -4, -3], id: \.self) { n in
+                // Образец прошлого — один, вчера (P1140).
+                ForEach([-6, -5, -4, -3, -2], id: \.self) { n in
                     IntroCard(date: IntroSample.day(n), past: true) { Color.clear.frame(height: 18) }
-                }
-                IntroCard(date: IntroSample.day(-2), past: true) {
-                    entry(Samples.howtoTitle, howLines)
                 }
                 IntroCard(date: IntroSample.day(-1), past: true) {
                     entry(Samples.walkTitle, walkLines)
@@ -742,8 +739,8 @@ private struct MiniFuture: View {
             Desk()
             VStack(spacing: -14) {
                 IntroCard(date: IntroSample.day(1), past: false) { tasks(Samples.tomorrowPlan) }
-                IntroCard(date: IntroSample.day(2), past: false) { tasks(Samples.laterPlan) }
-                ForEach(3...7, id: \.self) { n in
+                // Образец будущего — один, завтра (P1140).
+                ForEach(2...7, id: \.self) { n in
                     IntroCard(date: IntroSample.day(n), past: false) { Color.clear.frame(height: 18) }
                 }
                 Spacer(minLength: 0)

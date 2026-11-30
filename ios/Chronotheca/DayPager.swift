@@ -93,7 +93,6 @@ struct DayPage: View {
                         .frame(height: 14)
                         .allowsHitTesting(false)
                 }
-                .overlay(alignment: .top) { if !Shell.appStoreShots { steps } }
                 // Черты между шапкой и страницей больше нет (P434, прежде
                 // P250): шапка — продолжение листа.
         }
@@ -223,6 +222,26 @@ struct DayPage: View {
     }
 
     @ViewBuilder private var dayActions: some View {
+        // Шаг назад и вперёд — здесь, в меню дня (P1140, автор: «стрелочки
+        // шаг вперёд и шаг назад убери в меню трёх точек»; прежде кружками у
+        // краёв страницы, P408, P413).
+        Button {
+            Feel.light()
+            hideKeyboard()
+            store.undo()
+        } label: {
+            Label(T("Шаг назад", "Undo"), systemImage: "arrow.uturn.backward")
+        }
+        .disabled(!store.canUndo)
+        Button {
+            Feel.light()
+            hideKeyboard()
+            store.redo()
+        } label: {
+            Label(T("Шаг вперёд", "Redo"), systemImage: "arrow.uturn.forward")
+        }
+        .disabled(!store.canRedo)
+        Divider()
         Button { shell.overlays.showingFile = true } label: {
             Label(T("Показать файл этого дня", "Show this day’s file"), systemImage: "doc.text")
         }
@@ -283,12 +302,7 @@ struct DayPage: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .layoutPriority(1)
-            Image(systemName: "ellipsis")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Look.inkSoft)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(Look.inkFaint.opacity(0.16)))
-                .accessibilityHidden(true)
+            DayDots(ribbon: shell.ribbon, live: live)
         }
         // «⋯» — всегда у правого края корешка (P1114, автор по 373: «в
         // сегодняшнем дне всё в порядке, в прошлом и будущем не на том
@@ -301,22 +315,6 @@ struct DayPage: View {
     /// отступа слева (8 + 14) и зазора до его скругления справа.
     private static var titleWidth: CGFloat {
         UIScreen.main.bounds.width * folder.tabShare - 22 - 14
-    }
-
-    /// Шаг назад и вперёд по всей странице, плану и дневнику разом (P408) —
-    /// на цветном поле страницы, у краёв, в полупрозрачных кружках; страница
-    /// едет под ними, а они стоят (P413; прежде — под уголками шапки, P409).
-    private var steps: some View {
-        HStack {
-            stepArrow("arrow.uturn.backward", ready: live && store.canUndo,
-                      name: T("Шаг назад", "Undo")) { store.undo() }
-            Spacer(minLength: 0)
-            stepArrow("arrow.uturn.forward", ready: live && store.canRedo,
-                      name: T("Шаг вперёд", "Redo")) { store.redo() }
-        }
-        .padding(.horizontal, 8)
-        // В полосе заголовка «ПЛАН» (две клетки) — не наезжают на плашку.
-        .padding(.top, 1)
     }
 
     /// Контур листа «Дня» (P797): корешок во всю высоту шапки, шире, чем у
@@ -359,30 +357,6 @@ struct DayPage: View {
         case  2: return T("Послезавтра", "In two days")
         default: return Ru.weekday(date).capitalized
         }
-    }
-
-    // MARK: - Шаг назад и вперёд
-
-    private func stepArrow(_ icon: String, ready: Bool, name: String,
-                           act: @escaping () -> Void) -> some View {
-        Button {
-            guard ready else { return }
-            Feel.light()
-            hideKeyboard()
-            act()
-        } label: {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Look.accent)
-                .opacity(ready ? 1 : 0.3)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(Look.chrome.opacity(0.62)))
-                .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.35), lineWidth: 0.8))
-                // Площадка для пальца 44, кружок прежний (P465).
-                .contentShape(Circle().inset(by: -5))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(name)
     }
 
     // MARK: - Содержимое
@@ -1019,3 +993,25 @@ struct DayCloud: View {
     }
 }
 
+
+/// «⋯» в корешке дня (P1106). Полная — только у открытого дня; у листа,
+/// который торчит из-под картотеки, и у соседних страниц — бледная (P1140,
+/// автор: «когда снизу торчит карточка, три точки на ней должны быть
+/// деактивированы — человек боится нажать»). Своим видом: следит за лентой
+/// только он, а не вся страница.
+private struct DayDots: View {
+    @ObservedObject var ribbon: Ribbon
+    let live: Bool
+
+    var body: some View {
+        let active = live && !ribbon.deck.isLive
+        Image(systemName: "ellipsis")
+            .font(.system(size: 15, weight: .bold))
+            .foregroundStyle(Look.inkSoft)
+            .frame(width: 30, height: 30)
+            .background(Circle().fill(Look.inkFaint.opacity(0.16)))
+            .opacity(active ? 1 : 0.3)
+            .animation(.easeOut(duration: 0.2), value: active)
+            .accessibilityHidden(true)
+    }
+}

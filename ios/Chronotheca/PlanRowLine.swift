@@ -200,7 +200,9 @@ struct PlanRowLine: View {
                 .contentShape(Rectangle().inset(by: -10))
         }
         .buttonStyle(.plain)
-        .opacity(ghost ? 0 : 1)
+        // На странице, которую нельзя править отсюда (соседняя, карточка), —
+        // ещё бледнее: не зовёт нажать (P1140).
+        .opacity(ghost ? 0 : (onMenu == nil ? 0.5 : 1))
         .allowsHitTesting(!ghost && onMenu != nil)
         .accessibilityLabel(T("Действия дела", "Task actions"))
     }
