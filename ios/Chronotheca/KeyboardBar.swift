@@ -117,7 +117,7 @@ struct KeyboardBarView: View {
 
 
 /// «＋» — всё, что прикладывают к дню, одной кнопкой (P610, P615): камера,
-/// фото, голос, файл, место. Просьба уходит открытой странице, как прежде
+/// фото, камера, голос, место, файл (P1138). Просьба уходит открытой странице, как прежде
 /// у пяти кнопок строки вложений (`KeyboardBar.ask`), — и со страницы, и
 /// над клавиатурой. Новое ложится под последним текстом записи.
 struct PlusMenu: View {
@@ -125,13 +125,16 @@ struct PlusMenu: View {
 
     var body: some View {
         Menu {
-            Button { KeyboardBar.ask(.camera) } label: { Label(T("Камера", "Camera"), systemImage: "camera") }
+            // Порядок — как у WhatsApp и Telegram (P1138): самое частое
+            // первым, файл — последним; закреплён сверху вниз, iPhone его не
+            // переворачивает у кнопки внизу экрана.
             Button { KeyboardBar.ask(.photo) } label: { Label(T("Фото", "Photos"), systemImage: "photo") }
+            Button { KeyboardBar.ask(.camera) } label: { Label(T("Камера", "Camera"), systemImage: "camera") }
             Button { KeyboardBar.ask(.audio) } label: { Label(T("Голос", "Voice"), systemImage: "mic") }
-            Button { KeyboardBar.ask(.files) } label: { Label(T("Файл", "File"), systemImage: "doc") }
             Button { KeyboardBar.ask(.place) } label: {
                 Label(T("Где я сейчас", "Where I am"), systemImage: "location")
             }
+            Button { KeyboardBar.ask(.files) } label: { Label(T("Файл", "File"), systemImage: "doc") }
         } label: {
             // Стеклянный кружок, как лупа картотеки (P860, автор по 259:
             // «плюс уезжает от нижней кожаной строки» — кожа ему больше не
@@ -144,6 +147,7 @@ struct PlusMenu: View {
                 .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.5), lineWidth: 1))
                 .shadow(color: .black.opacity(0.15), radius: 3, x: 1.5, y: 1.5)
         }
+        .menuOrder(.fixed)
         .accessibilityLabel(T("Приложить", "Attach"))
         .accessibilityIdentifier(id)
     }
