@@ -771,12 +771,21 @@ private struct CalendarFace: View {
                 case .voice:
                     icon(Image(systemName: "waveform"), w)
                 case .point:
-                    Image(uiImage: GlyphArt.image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: w * 0.34, height: w * 0.34)
-                        .offset(y: -w * 0.08)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // Стрелка — на своём месте (P1143, автор: «стрелка словно
+                    // направляет куда-то внимание; нужна подставочка, на
+                    // которую она показывает»): под остриём — бледный овал
+                    // земли, как тень булавки на карте.
+                    VStack(spacing: -w * 0.03) {
+                        Image(uiImage: GlyphArt.image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: w * 0.32, height: w * 0.32)
+                        Ellipse()
+                            .fill(Look.ink.opacity(0.22))
+                            .frame(width: w * 0.3, height: w * 0.08)
+                    }
+                    .offset(y: -w * 0.06)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .file:
                     icon(Image(systemName: "doc.text"), w)
                 }
