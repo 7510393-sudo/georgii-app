@@ -33,6 +33,9 @@ final class Purchase: ObservableObject {
     /// в «Замерах», только в TestFlight (P1135): автору с начатой пробой
     /// иначе её не увидеть.
     static let pretendFreeKey = "purchase.pretendFree"
+    /// Снимок окна покупки для проверки Apple (P1144): в съёмке товаров нет,
+    /// окно рисуется как у нового человека, кнопки — не серые.
+    static var preview = false
 
     @Published private(set) var full: Product?
     @Published private(set) var trial: Product?
@@ -59,7 +62,7 @@ final class Purchase: ObservableObject {
         // Как у нового человека — переключатель в «Замерах», только в
         // TestFlight (P1135): и бесплатная часть, и окно покупки как в
         // первый раз.
-        if Build.testing && UserDefaults.standard.bool(forKey: Self.pretendFreeKey) { return .notStarted }
+        if Self.preview || (Build.testing && UserDefaults.standard.bool(forKey: Self.pretendFreeKey)) { return .notStarted }
         if owned { return .owned }
         guard full != nil else { return .unavailable }
         guard let trialStart else {
@@ -210,7 +213,7 @@ struct PurchaseSheet: View {
                             Text(T("Дайте попробовать — две недели бесплатно", "Let me try — two weeks free")).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
-                        .disabled(purchase.busy || purchase.trial == nil)
+                        .disabled(purchase.busy || (purchase.trial == nil && !Purchase.preview))
                     }
                     if purchase.state != .owned {
                         Button {
@@ -222,7 +225,7 @@ struct PurchaseSheet: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
-                        .disabled(purchase.busy || purchase.full == nil)
+                        .disabled(purchase.busy || (purchase.full == nil && !Purchase.preview))
                     }
                     HStack {
                         Button(T("Восстановить покупки", "Restore purchases")) {

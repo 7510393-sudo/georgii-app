@@ -259,6 +259,12 @@ final class Shell: ObservableObject {
         // Первый запуск — «Начать» и «Где хранить записи» (P1072): прежний
         // снимок голого запуска давно показывал окно покупки.
         case "welcome":   overlays.trialWelcome = true
+        // Окно покупки — снимок для проверки Apple (P1144).
+        case "purchase":
+            Task { @MainActor in
+                Purchase.preview = true
+                Purchase.shared.asking = true
+            }
         case "filefuture":
             // Картотека будущего (P771, P773): вместо снимка «Списка»
             // календаря, которого больше нет.
