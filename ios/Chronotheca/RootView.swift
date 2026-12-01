@@ -1079,15 +1079,19 @@ struct RootView: View {
             // Окантовка открытого раздела (P414) — тонкая рамка его цвета.
             // На кальке (P1123): прочие — карандашом, открытый — чернилами,
             // на светлой подушке с окантовкой.
-            // Подушка — полукругом, как калька под ней (P1125).
+            // Подушка — полукругом, как калька под ней (P1125), и у всех
+            // разделов одна (P1149, автор: «обведены овалом не одинаково,
+            // зазор между краем строки и обводкой карты»): во всю ячейку
+            // раздела, не по ширине надписи; от края кальки — 5 точек со
+            // всех сторон, скругление кальки и подушки — одно на двоих.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 Capsule(style: .continuous)
                     .fill(on ? BarInk.pad : .clear)
                     .overlay(Capsule(style: .continuous)
                         .strokeBorder(on ? BarInk.frame : .clear, lineWidth: 1))
-                    .padding(.horizontal, -18)
-                    .padding(.vertical, -3))
-            .frame(maxWidth: .infinity)
+                    .padding(.horizontal, -1)
+                    .padding(.top, -2))
             .foregroundStyle(on ? BarInk.lit : BarInk.ink)
         }
         .buttonStyle(TouchDownStyle(action: act))

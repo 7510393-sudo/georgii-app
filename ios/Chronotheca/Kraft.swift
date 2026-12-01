@@ -39,7 +39,9 @@ struct Vellum: View {
     static let lip: CGFloat = 10
 
     /// Дымка кальки: днём — белёсая, ночью — дымчатая.
-    static let paper = Color(light: 0xFBF8EE, dark: 0x2A2620).opacity(0.6)
+    /// Легче (P1149, автор: «чтобы просвечивала сама строка — ощущение
+    /// лёгкости»; прежде 0.6).
+    static let paper = Color(light: 0xFBF8EE, dark: 0x2A2620).opacity(0.38)
     static let edge = Color(light: 0x968264, dark: 0x6A5E4A).opacity(0.5)
 
     var body: some View {
