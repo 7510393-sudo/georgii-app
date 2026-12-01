@@ -89,8 +89,11 @@ struct NativeMap: UIViewRepresentable {
         let track = MKUserTrackingButton(mapView: map)
         let compass = MKCompassButton(mapView: map)
         compass.compassVisibility = .adaptive
-        track.backgroundColor = UIColor(Look.chrome).withAlphaComponent(0.92)
-        track.layer.cornerRadius = 8
+        // Кружок, как кнопки над ней (P1148): прежде скруглённый квадрат.
+        track.backgroundColor = UIColor(Look.chrome).withAlphaComponent(0.82)
+        track.layer.cornerRadius = MapSide.button / 2
+        track.layer.borderWidth = 0.8
+        track.layer.borderColor = UIColor(Look.inkFaint).withAlphaComponent(0.4).cgColor
         track.clipsToBounds = true
         for control in [track, compass] as [UIView] {
             control.translatesAutoresizingMaskIntoConstraints = false
@@ -102,8 +105,10 @@ struct NativeMap: UIViewRepresentable {
             track.centerXAnchor.constraint(equalTo: map.trailingAnchor, constant: -MapSide.axis),
             track.widthAnchor.constraint(equalToConstant: MapSide.button),
             track.heightAnchor.constraint(equalToConstant: MapSide.button),
-            // Под переключателем записей и кнопкой спутника (P451).
-            track.topAnchor.constraint(equalTo: map.topAnchor, constant: MapSide.bottom),
+            // Под всем столбиком — и под «Все места» (P1148, автор: «кнопки
+            // одна под другой, под списком видна стрелочка»: прежде отступ
+            // считался без «Все места», P632, и «где я» лежала под ней).
+            track.topAnchor.constraint(equalTo: map.topAnchor, constant: MapSide.column + 8),
             compass.centerXAnchor.constraint(equalTo: track.centerXAnchor),
             compass.topAnchor.constraint(equalTo: track.bottomAnchor, constant: 10),
         ])
@@ -401,7 +406,6 @@ enum MapSide {
     static var reserved: CGFloat { axis + button / 2 + 8 }
     static let segment: CGFloat = 40
     static var top: CGFloat { Corner.size + 6 }
-    static var bottom: CGFloat { top + 2 * segment + 1 + 8 + button + 10 }
     /// Низ столбика кнопок справа сверху: «места / записи», «схема /
     /// спутник», «все места». Полоска возврата к «Дневнику» у правого края
     /// начинается ниже (P1103).
