@@ -704,9 +704,12 @@ struct CalendarView: View {
                 } else {
                     ForEach(tasks) { task in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            // Без времени — пусто, а не «--:--» (P1151, как в
+                            // плане, P1141); место держится — названия ровно.
                             Text(task.time.map(Clock.show) ?? "--:--")
                                 .font(Look.mono(12))
                                 .foregroundStyle(Look.inkFaint)
+                                .opacity(task.time == nil ? 0 : 1)
                             Text(task.text)
                                 .font(Look.sans(13))
                                 .foregroundStyle(Look.ink)

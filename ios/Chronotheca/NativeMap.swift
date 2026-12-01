@@ -89,28 +89,38 @@ struct NativeMap: UIViewRepresentable {
         let track = MKUserTrackingButton(mapView: map)
         let compass = MKCompassButton(mapView: map)
         compass.compassVisibility = .adaptive
-        // Кружок, как кнопки над ней (P1148): прежде скруглённый квадрат.
-        track.backgroundColor = UIColor(Look.chrome).withAlphaComponent(0.82)
-        track.layer.cornerRadius = MapSide.button / 2
-        track.layer.borderWidth = 0.8
-        track.layer.borderColor = UIColor(Look.inkFaint).withAlphaComponent(0.4).cgColor
-        track.clipsToBounds = true
-        for control in [track, compass] as [UIView] {
+        // Кружок, как кнопки над ней (P1148, P1151): iOS рисует у кнопки
+        // свою подложку поверх скругления — кнопка лежит в круглой рамке,
+        // которая и обрезает лишнее.
+        let ring = UIView()
+        ring.backgroundColor = UIColor(Look.chrome).withAlphaComponent(0.82)
+        ring.layer.cornerRadius = MapSide.button / 2
+        ring.layer.borderWidth = 0.8
+        ring.layer.borderColor = UIColor(Look.inkFaint).withAlphaComponent(0.4).cgColor
+        ring.clipsToBounds = true
+        track.backgroundColor = .clear
+        track.translatesAutoresizingMaskIntoConstraints = false
+        ring.addSubview(track)
+        for control in [ring, compass] as [UIView] {
             control.translatesAutoresizingMaskIntoConstraints = false
             map.addSubview(control)
         }
         NSLayoutConstraint.activate([
             // Справа сверху, под уголком с тремя точками (P228).
             // Середина — на одной линии с шестерёнкой и кнопками над ней (P1016).
-            track.centerXAnchor.constraint(equalTo: map.trailingAnchor, constant: -MapSide.axis),
+            ring.centerXAnchor.constraint(equalTo: map.trailingAnchor, constant: -MapSide.axis),
+            ring.widthAnchor.constraint(equalToConstant: MapSide.button),
+            ring.heightAnchor.constraint(equalToConstant: MapSide.button),
+            track.centerXAnchor.constraint(equalTo: ring.centerXAnchor),
+            track.centerYAnchor.constraint(equalTo: ring.centerYAnchor),
             track.widthAnchor.constraint(equalToConstant: MapSide.button),
             track.heightAnchor.constraint(equalToConstant: MapSide.button),
             // Под всем столбиком — и под «Все места» (P1148, автор: «кнопки
             // одна под другой, под списком видна стрелочка»: прежде отступ
             // считался без «Все места», P632, и «где я» лежала под ней).
-            track.topAnchor.constraint(equalTo: map.topAnchor, constant: MapSide.column + 8),
-            compass.centerXAnchor.constraint(equalTo: track.centerXAnchor),
-            compass.topAnchor.constraint(equalTo: track.bottomAnchor, constant: 10),
+            ring.topAnchor.constraint(equalTo: map.topAnchor, constant: MapSide.column + 8),
+            compass.centerXAnchor.constraint(equalTo: ring.centerXAnchor),
+            compass.topAnchor.constraint(equalTo: ring.bottomAnchor, constant: 10),
         ])
         return map
     }
