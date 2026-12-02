@@ -300,7 +300,7 @@ RollingDays - a diary and a day planner.
 No account, no servers.
 
 YOUR ENTRIES ARE PLAIN, UNENCRYPTED FILES
-Every day is a text file in your own folder - on your phone or in iCloud. Open them in Files, on a Mac, in any text editor - today or twenty years from now. Delete the app and your entries stay where they are.
+Every day is a text file in your own folder - on your phone or in iCloud. Open them in Files, on a Mac, in any text editor - today or twenty years from now. They are protected by your iPhone passcode and your Apple ID. Delete the app and your entries stay where they are.
 
 A NEW PAGE EVERY DAY
 In the morning, a plan with tasks and reminders. In the evening, a few lines about how it went. Photos, voice notes, files and places go into the same day.
