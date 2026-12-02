@@ -290,3 +290,30 @@ places» — слово «погода» там нарочно не стоит.
 «метаданные о том, что есть»). Фразы про iPad стоят только в разделе цены
 и говорят о покупке, а не о функции. Если проверка придерётся — убрать
 два предложения про iPad из описания, цена и покупка от этого не меняются.
+
+## 11. Описание для 1.0.2 — текст автора (2.12, P1155)
+
+Заменяет описание из раздела 2 при выпуске 1.0.2. Только простые знаки.
+
+```
+RollingDays - a diary and a day planner.
+No account, no servers.
+
+YOUR ENTRIES ARE PLAIN, UNENCRYPTED FILES
+Every day is a text file in your own folder - on your phone or in iCloud. Open them in Files, on a Mac, in any text editor - today or twenty years from now. Delete the app and your entries stay where they are.
+
+A NEW PAGE EVERY DAY
+In the morning, a plan with tasks and reminders. In the evening, a few lines about how it went. Photos, voice notes, files and places go into the same day.
+
+PAST AND FUTURE AS A LIBRARY CARD CATALOGUE
+Pull the page down for the days behind, up for the days ahead. A calendar with a photo for each day, your own map of places, search across all your entries.
+
+SAFE
+Your entries are never silently overwritten: if a file was changed elsewhere, both versions are kept. Weekly backup, a 30-day trash, Face ID lock.
+
+FREE TO COME AND GO
+Import from Day One, Diarium, Journey and text files. Leaving is just as easy - your files are always with you.
+
+ONE PURCHASE, FOR GOOD
+The diary is free, always. The plan and unlimited attachments - two weeks free, then one purchase for good, no subscription.
+```
