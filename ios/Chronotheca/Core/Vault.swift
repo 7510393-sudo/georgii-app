@@ -311,7 +311,11 @@ final class Vault: ObservableObject {
             diary.body = diary.body.replacingOccurrences(
                 of: "\n\n23:40", with: "\n\n" + Diary.line(link) + "\n\n23:40")
         }
-        if let link = addPhoto(Photo.sample(), for: today) {
+        // Второе — другое фото (P1153, автор: «дубль фотографии выглядит
+        // неопрятно, так не бывает»): из фото автора для снимков App Store,
+        // иначе нарисованное из дюжины пробного архива.
+        let second = SeedPictures.real().dropFirst(4).first ?? SeedPictures.make().dropFirst(3).first ?? Photo.sample()
+        if let link = addPhoto(second, for: today) {
             diary.body += "\n\n" + Diary.line(link)
         }
         diary.set("date", Vault.stamp(today))
