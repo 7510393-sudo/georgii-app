@@ -315,7 +315,10 @@ final class Vault: ObservableObject {
         // неопрятно, так не бывает»): из фото автора для снимков App Store,
         // иначе нарисованное из дюжины пробного архива.
         let second = SeedPictures.real().dropFirst(4).first ?? SeedPictures.make().dropFirst(3).first ?? Photo.sample()
-        if let link = addPhoto(second, for: today) {
+        // На витрине App Store — без него (P1156, автор: фото наполовину
+        // под нижней строкой выглядит неопрятно); проверкам он нужен.
+        if ProcessInfo.processInfo.environment["CHRONOTHECA_APPSTORE"] != "1",
+           let link = addPhoto(second, for: today) {
             diary.body += "\n\n" + Diary.line(link)
         }
         diary.set("date", Vault.stamp(today))
