@@ -53,19 +53,14 @@ def grad(top_c, bot_c):
     t = np.linspace(0, 1, N)[:, None] * np.ones((1, N))
     return lerp(np.broadcast_to(top_c, (N, N, 3)), np.broadcast_to(bot_c, (N, N, 3)), t)
 
-# Тонкий контур по внешнему краю (3.12, автор): у передней карточки и у
-# двух задних — только снаружи, ~6 точек из 1024 (около 1 пикселя на
-# главном экране).
+# Тонкий контур по внешнему краю передней карточки (3.12, автор; у задних
+# убран — «выглядит так себе»): ~6 точек из 1024, около пикселя на экране.
 def dil(m, k): return np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MaxFilter(k))) > 127
 def soft(m): return np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.9))) / 255
-om = outline > 0.25
-filled = ~outside(~(om | card))                        # задние карточки целиком, с передней
-ring_back = soft(dil(om, 13) & ~filled)
 ring_card = soft(dil(card, 13) & ~card)
 
 def make(bg_top, bg_bot, line, card_top, card_bot, face_c, shade=0.28, edge=None):
     img = grad(bg_top, bg_bot)
-    if edge is not None: img = lerp(img, np.broadcast_to(edge, (N, N, 3)), ring_back)
     img = lerp(img, np.broadcast_to(line, (N, N, 3)), outline)
     img = lerp(img, np.zeros((N, N, 3)), shadow*shade*(1-cardA))
     if edge is not None: img = lerp(img, np.broadcast_to(edge, (N, N, 3)), ring_card)
