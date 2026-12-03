@@ -123,7 +123,8 @@ struct IntroFilm: View {
                 .font(Look.sans(14))
                 .foregroundStyle(Look.inkSoft)
                 .padding(.bottom, 30)
-                .opacity(ended ? 0 : 1)
+                // В ролике для App Store (P1163) подсказки нет.
+                .opacity(ended || Shell.appStoreShots ? 0 : 1)
                 .allowsHitTesting(false)
         }
         .ignoresSafeArea()
@@ -188,8 +189,8 @@ struct IntroFilm: View {
     }
 }
 
-/// Раскадровка (P1065): где крест в каждый миг и что делает рука. Всё
-/// считается от времени — ход ровный, ничего не появляется разом (P893).
+/// Раскадровка (P1065, P1163): где крест в каждый миг и что делает рука.
+/// Всё считается от времени — ход ровный, ничего не появляется разом (P893).
 enum IntroPlan {
 
     /// Место экрана в кресте, в экранах: x вправо, y вниз.
@@ -201,10 +202,24 @@ enum IntroPlan {
     static let past = Spot(x: 0, y: -1)
     static let future = Spot(x: 0, y: 1)
 
-    /// Куда встаёт рамка после каждого смахивания. Влево — календарь,
-    /// вправо — обратно; вниз — прошлое, вверх — «Сегодня», ещё вверх —
-    /// будущее, вниз — «Сегодня»; вправо — карта.
-    static let stops: [Spot] = [calendar, today, past, today, future, today, map]
+    /// Что происходит: рамка едет к экрану, рука раскрывает карточку дня,
+    /// на карту падает точка, в дневнике пишут «Привет».
+    enum Beat {
+        case swipe(Spot)
+        case open(Spot)
+        case pin
+        case write
+    }
+
+    /// Влево — календарь, вправо — обратно; вниз — прошлое, там раскрывается
+    /// вчерашняя карточка; вверх — «Сегодня», ещё вверх — будущее, там
+    /// раскрывается завтрашняя; вниз — «Сегодня»; вправо — карта, точка;
+    /// влево — «Сегодня», и в дневнике пишут «Привет» (P1163).
+    static let beats: [Beat] = [
+        .swipe(calendar), .swipe(today), .swipe(past), .open(past),
+        .swipe(today), .swipe(future), .open(future), .swipe(today),
+        .swipe(map), .pin, .swipe(today), .write,
+    ]
 
     /// Крест проступает, с.
     static let first: Double = 0.8
@@ -215,18 +230,48 @@ enum IntroPlan {
     /// Рука уходит, экран стоит, с.
     static let rest: Double = 0.55
     static var step: Double { reach + swipe + rest }
-    /// Точка падает на карту.
-    static var pinStart: Double { first + Double(stops.count) * step }
-    static var pinEnd: Double { pinStart + 0.6 }
-    /// Точка легла — кадр стоит, появляются кнопки (P1094; прежде кадр
-    /// растворялся сам).
-    static var end: Double { pinEnd + 0.5 }
+
+    /// Касание карточки или строки, с.
+    static let press: Double = 0.18
+    /// Карточка раскрывается в лист, стоит открытой, собирается обратно.
+    static let unfold: Double = 0.7
+    static let opened: Double = 1.3
+    static let fold: Double = 0.55
+    /// Точка падает и ложится.
+    static let pinFall: Double = 0.6
+    static let pinRest: Double = 0.5
+    /// Слово в дневнике — по букве; дописали — кадр стоит.
+    static var word: String { T("Привет", "Hello") }
+    static let letter: Double = 0.17
+    static let written: Double = 1.6
+
+    static func length(_ beat: Beat) -> Double {
+        switch beat {
+        case .swipe: return step
+        case .open: return reach + press + unfold + opened + fold + 0.3
+        case .pin: return pinFall + pinRest
+        case .write: return reach + press + Double(word.count) * letter + written
+        }
+    }
+
+    /// Начало каждого такта.
+    static let starts: [Double] = {
+        var t = first
+        return beats.map { beat in
+            defer { t += length(beat) }
+            return t
+        }
+    }()
+
+    /// Конец: «Привет» написан, кадр стоит, появляются кнопки (P1094).
+    static var end: Double { (starts.last ?? first) + (beats.last.map(length) ?? 0) }
 
     /// Где рамка в миг `t`.
     static func camera(_ t: Double) -> Spot {
         var from = today
-        for (i, to) in stops.enumerated() {
-            let s = first + Double(i) * step + reach
+        for (i, beat) in beats.enumerated() {
+            guard case .swipe(let to) = beat else { continue }
+            let s = starts[i] + reach
             if t < s { return from }
             if t < s + swipe {
                 let p = ease((t - s) / swipe)
@@ -237,15 +282,25 @@ enum IntroPlan {
         return from
     }
 
-    /// Рука: где она (доля от рамки, от середины), видна ли, прижата ли.
-    static func hand(_ t: Double) -> (at: CGPoint, shown: CGFloat, pressed: CGFloat)? {
+    /// Рука: смахивает (место — доля от рамки, от середины) или касается
+    /// места `spot` на экране креста.
+    enum Hand {
+        case swipe(at: CGPoint, shown: CGFloat, pressed: CGFloat)
+        case tap(spot: String, shown: CGFloat, pressed: CGFloat, approach: CGFloat)
+    }
+
+    static func hand(_ t: Double) -> Hand? {
         var from = today
-        for (i, to) in stops.enumerated() {
-            let s = first + Double(i) * step
-            // Смахивают туда, откуда приходит новый экран: крест едет
-            // против движения рамки.
-            let dir = CGPoint(x: -(to.x - from.x), y: -(to.y - from.y))
-            if t >= s, t < s + step {
+        for (i, beat) in beats.enumerated() {
+            let s = starts[i]
+            let inside = t >= s && t < s + length(beat)
+            switch beat {
+            case .swipe(let to):
+                defer { from = to }
+                guard inside else { continue }
+                // Смахивают туда, откуда приходит новый экран: крест едет
+                // против движения рамки.
+                let dir = CGPoint(x: -(to.x - from.x), y: -(to.y - from.y))
                 let local = t - s
                 let travel = local < reach ? 0 : min(1, (local - reach) / swipe)
                 let p = ease(travel)
@@ -253,11 +308,54 @@ enum IntroPlan {
                 let at = CGPoint(x: dir.x * span * (2 * p - 1), y: dir.y * span * (2 * p - 1))
                 let shown = ease(local / reach) * (1 - ease((local - reach - swipe) / 0.25))
                 let pressed = local < reach ? ease(local / reach) : (1 - ease((local - reach - swipe) / 0.15))
-                return (at, shown, pressed)
+                return .swipe(at: at, shown: shown, pressed: pressed)
+            case .open(let spot):
+                guard inside else { continue }
+                return tap(spot == past ? "past" : "future", t - s)
+            case .write:
+                guard inside else { continue }
+                return tap("write", t - s)
+            case .pin:
+                continue
             }
-            from = to
         }
         return nil
+    }
+
+    /// Касание: рука подходит, прижимает, уходит.
+    private static func tap(_ spot: String, _ local: Double) -> Hand {
+        let away = local - reach - press
+        let shown = ease(local / reach) * (1 - ease(away / 0.3))
+        let pressed = ease((local - reach * 0.6) / (reach * 0.4)) * (1 - ease(away / 0.15))
+        return .tap(spot: spot, shown: shown, pressed: pressed, approach: 1 - ease(local / reach))
+    }
+
+    /// Насколько раскрыта карточка дня `spot`: 0 — в картотеке, 1 — лист.
+    static func open(_ t: Double, _ spot: Spot) -> CGFloat {
+        for (i, beat) in beats.enumerated() {
+            guard case .open(let at) = beat, at == spot else { continue }
+            let a = starts[i] + reach + press
+            if t < a || t > a + unfold + opened + fold { continue }
+            if t < a + unfold { return ease((t - a) / unfold) }
+            if t < a + unfold + opened { return 1 }
+            return 1 - ease((t - a - unfold - opened) / fold)
+        }
+        return 0
+    }
+
+    /// Точка на карте: от 0 до 1.
+    static func pin(_ t: Double) -> CGFloat {
+        guard let i = beats.firstIndex(where: { if case .pin = $0 { return true }; return false }) else { return 0 }
+        return ease(t, starts[i], starts[i] + pinFall)
+    }
+
+    /// Сколько букв «Привет» уже написано и виден ли курсор.
+    static func written(_ t: Double) -> (letters: Int, caret: Bool) {
+        guard let i = beats.firstIndex(where: { if case .write = $0 { return true }; return false }) else { return (0, false) }
+        let a = starts[i] + reach + press
+        let caret = t >= starts[i] + reach
+        guard t >= a else { return (0, caret) }
+        return (min(word.count, Int((t - a) / letter) + 1), caret)
     }
 
     /// Плавно от 0 до 1, без рывка в начале и в конце.
@@ -268,6 +366,23 @@ enum IntroPlan {
 
     static func ease(_ t: Double, _ a: Double, _ b: Double) -> CGFloat {
         ease((t - a) / (b - a))
+    }
+}
+
+/// Места на экранах креста, которых касается рука (P1163): вчерашняя и
+/// завтрашняя карточки, строка дневника.
+private struct IntroSpots: PreferenceKey {
+    static let defaultValue: [String: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
+        value.merge(nextValue()) { $1 }
+    }
+}
+
+/// Рамка карточки в её экране — для раскрытия в лист.
+private struct IntroCardBox: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = nextValue() ?? value
     }
 }
 
@@ -290,7 +405,8 @@ private struct IntroFrame: View {
         let frameH = H * k
         let cam = IntroPlan.camera(t)
         let born = IntroPlan.ease(t, 0, IntroPlan.first)
-        let pin = IntroPlan.ease(t, IntroPlan.pinStart, IntroPlan.pinEnd)
+        let pin = IntroPlan.pin(t)
+        let words = IntroPlan.written(t)
         let stepX = W + Self.gap, stepY = H + Self.gap
         let corner = 46 * k
         // Рамка чуть выше середины: под ней подпись и «Пропустить».
@@ -300,11 +416,11 @@ private struct IntroFrame: View {
             // Крест — настоящие экраны в натуральную величину, уменьшенные
             // разом: так они узнаются, а шрифты и бумага те же, что в деле.
             ZStack {
-                IntroScreen.place(MiniPast(), IntroPlan.past, stepX, stepY)
-                IntroScreen.place(MiniFuture(), IntroPlan.future, stepX, stepY)
+                IntroScreen.place(MiniPast(open: IntroPlan.open(t, IntroPlan.past)), IntroPlan.past, stepX, stepY)
+                IntroScreen.place(MiniFuture(open: IntroPlan.open(t, IntroPlan.future)), IntroPlan.future, stepX, stepY)
                 IntroScreen.place(MiniMap(pin: pin), IntroPlan.map, stepX, stepY)
                 IntroScreen.place(MiniCalendar(), IntroPlan.calendar, stepX, stepY)
-                IntroScreen.place(MiniToday(), IntroPlan.today, stepX, stepY)
+                IntroScreen.place(MiniToday(letters: words.letters, caret: words.caret), IntroPlan.today, stepX, stepY)
             }
             .frame(width: W, height: H)
             .offset(x: -cam.x * stepX, y: -cam.y * stepY)
@@ -357,10 +473,10 @@ private struct IntroFrame: View {
                 .frame(width: frameW + 7, height: frameH + 7)
                 .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
 
-            if let hand = IntroPlan.hand(t) {
-                IntroHand(pressed: hand.pressed)
-                    .offset(x: hand.at.x * frameW, y: hand.at.y * frameH)
-                    .opacity(Double(hand.shown))
+            if case .swipe(let at, let shown, let pressed) = IntroPlan.hand(t) {
+                IntroHand(pressed: pressed)
+                    .offset(x: at.x * frameW, y: at.y * frameH)
+                    .opacity(Double(shown))
             }
 
             // Имя того, что в рамке, — на языке телефона, под рамкой.
@@ -372,6 +488,21 @@ private struct IntroFrame: View {
                 caption(T("Будущее", "Future"), IntroPlan.future, cam)
             }
             .offset(y: frameH / 2 + 27)
+        }
+        // Рука касается карточки или строки дневника — там, где они на
+        // экране (P1163).
+        .overlayPreferenceValue(IntroSpots.self) { spots in
+            if case .tap(let spot, let shown, let pressed, let approach) = IntroPlan.hand(t),
+               let anchor = spots[spot] {
+                GeometryReader { g in
+                    let r = g[anchor]
+                    IntroHand(pressed: pressed)
+                        .position(x: r.minX + min(r.width * 0.3, 60) + 26 * approach,
+                                  y: r.midY + 34 * approach)
+                        .opacity(Double(shown))
+                }
+                .allowsHitTesting(false)
+            }
         }
         .offset(y: lift)
         .opacity(Double(born))
@@ -562,6 +693,10 @@ private struct TodayHead: View {
 
 /// «Сегодня»: план на клетчатой бумаге, под ним дневник.
 private struct MiniToday: View {
+    /// Сколько букв «Привет» написано и виден ли курсор (P1163).
+    let letters: Int
+    let caret: Bool
+
     var body: some View {
         let tab: CGFloat = 92
         let shape = FolderShape(tabHeight: tab, tabShare: Search.tabShare, roundBottom: true, soft: true)
@@ -597,6 +732,21 @@ private struct MiniToday: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 30)
                     .padding(.bottom, 12)
+                // Строка, в которой в конце пишут «Привет»: место под неё
+                // есть всегда — ничего не сдвигается, когда появляются буквы.
+                HStack(spacing: 2) {
+                    Text(String(IntroPlan.word.prefix(letters)))
+                        .font(Look.serif(24, weight: .semibold))
+                        .foregroundStyle(Look.ink)
+                    Rectangle()
+                        .fill(Look.accent)
+                        .frame(width: 2.5, height: 26)
+                        .opacity(caret ? 1 : 0)
+                }
+                .frame(height: 34, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .anchorPreference(key: IntroSpots.self, value: .bounds) { ["write": $0] }
+                .padding(.bottom, 8)
                 Text(Samples.todayTitle)
                     .font(Look.serif(20, weight: .bold))
                     .foregroundStyle(Look.ink)
@@ -694,8 +844,69 @@ private struct IntroCard<Content: View>: View {
     }
 }
 
+/// Карточка раскрывается в лист (P1163, как просил автор для картотеки):
+/// подскакивает на высоту корешка, затем растёт вверх и вниз разом до
+/// целого листа; собирается тем же путём назад. Текст карточки всё время на
+/// месте — растёт бумага, а не пустая рамка (P1004).
+private struct IntroUnfold<Content: View>: View {
+    let from: CGRect
+    let into: CGSize
+    let open: CGFloat
+    let date: Date
+    let past: Bool
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        // Видимая карточка — без полей по бокам (у `IntroCard` по 22).
+        let card = from.insetBy(dx: 22, dy: 0)
+        let tab: CGFloat = 34
+        let hop = IntroPlan.ease(Double(open) / 0.3)
+        let grow = IntroPlan.ease((Double(open) - 0.3) / 0.7)
+        let lifted = card.offsetBy(dx: 0, dy: -tab * hop)
+        let full = CGRect(x: 0, y: 8, width: into.width, height: into.height - 8)
+        let r = CGRect(x: lifted.minX + (full.minX - lifted.minX) * grow,
+                       y: lifted.minY + (full.minY - lifted.minY) * grow,
+                       width: lifted.width + (full.width - lifted.width) * grow,
+                       height: lifted.height + (full.height - lifted.height) * grow)
+        let shape = FolderShape(tabHeight: tab, tabShare: Search.tabShare)
+        let weekend = Ru.dayColor(date) == Ru.weekendColour
+        VStack(alignment: .leading, spacing: 0) {
+            (Text(Search.stamp(date)).foregroundColor(Look.dateBlue)
+             + Text(" " + Search.weekday(date)).foregroundColor(!past && weekend ? Ru.weekendColour : Look.dateBlue))
+                .font(Look.mono(15, weight: .medium))
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .frame(height: tab)
+            content()
+                .padding(.horizontal, 26)
+                .padding(.top, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 0)
+        }
+        .frame(width: r.width, height: r.height, alignment: .top)
+        .clipped()
+        .background {
+            ZStack {
+                if past {
+                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Scheme.current.past)
+                } else {
+                    TodayPaper()
+                }
+            }
+            .clipShape(shape)
+            .overlay(shape.stroke(Look.kraftEdge.opacity(past ? 0.55 : 0.4), lineWidth: 1))
+            .shadow(color: .black.opacity(0.12 + 0.1 * Double(hop)), radius: 4 + 6 * hop, x: 2, y: 3)
+        }
+        .position(x: r.midX, y: r.midY)
+        .allowsHitTesting(false)
+    }
+}
+
 /// Прошлое: карточки прожитых дней, внизу — корешок «Сегодня».
 private struct MiniPast: View {
+    /// Насколько раскрыта вчерашняя карточка (P1163).
+    let open: CGFloat
+
     var body: some View {
         let walkLines = IntroSample.prose(Samples.walk)
         ZStack(alignment: .bottom) {
@@ -707,8 +918,12 @@ private struct MiniPast: View {
                     IntroCard(date: IntroSample.day(n), past: true) { Color.clear.frame(height: 18) }
                 }
                 IntroCard(date: IntroSample.day(-1), past: true) {
-                    entry(Samples.walkTitle, walkLines)
+                    entry(Samples.walkTitle, walkLines, lines: 3)
                 }
+                .anchorPreference(key: IntroCardBox.self, value: .bounds) { $0 }
+                .anchorPreference(key: IntroSpots.self, value: .bounds) { ["past": $0] }
+                // Пока раскрыта — гнездо пустует.
+                .opacity(open > 0 ? 0 : 1)
             }
             .padding(.bottom, 150)
             // Корешок листа «Сегодня» — у нижнего края, как в картотеке.
@@ -722,23 +937,39 @@ private struct MiniPast: View {
             .frame(height: 200)
             .offset(y: 50)
         }
+        .overlayPreferenceValue(IntroCardBox.self) { box in
+            if open > 0, let box {
+                GeometryReader { g in
+                    IntroUnfold(from: g[box], into: g.size, open: open,
+                                date: IntroSample.day(-1), past: true) {
+                        entry(Samples.walkTitle, walkLines, lines: nil)
+                    }
+                }
+            }
+        }
     }
 
-    private func entry(_ title: String, _ text: String) -> some View {
+    private func entry(_ title: String, _ text: String, lines: Int?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(Look.serif(19, weight: .bold)).foregroundStyle(Look.ink)
-            Text(text).font(Look.serif(16)).foregroundStyle(Look.ink).lineLimit(3)
+            Text(text).font(Look.serif(16)).foregroundStyle(Look.ink).lineLimit(lines)
         }
     }
 }
 
 /// Будущее: сверху шапка «Сегодня», под ней карточки дней с делами.
 private struct MiniFuture: View {
+    /// Насколько раскрыта завтрашняя карточка (P1163).
+    let open: CGFloat
+
     var body: some View {
         ZStack(alignment: .top) {
             Desk()
             VStack(spacing: -14) {
                 IntroCard(date: IntroSample.day(1), past: false) { tasks(Samples.tomorrowPlan) }
+                    .anchorPreference(key: IntroCardBox.self, value: .bounds) { $0 }
+                    .anchorPreference(key: IntroSpots.self, value: .bounds) { ["future": $0] }
+                    .opacity(open > 0 ? 0 : 1)
                 // Образец будущего — один, завтра (P1140).
                 ForEach(2...7, id: \.self) { n in
                     IntroCard(date: IntroSample.day(n), past: false) { Color.clear.frame(height: 18) }
@@ -755,6 +986,16 @@ private struct MiniFuture: View {
             }
             .frame(height: 104)
             .padding(.top, 8)
+        }
+        .overlayPreferenceValue(IntroCardBox.self) { box in
+            if open > 0, let box {
+                GeometryReader { g in
+                    IntroUnfold(from: g[box], into: g.size, open: open,
+                                date: IntroSample.day(1), past: false) {
+                        tasks(Samples.tomorrowPlan)
+                    }
+                }
+            }
         }
     }
 

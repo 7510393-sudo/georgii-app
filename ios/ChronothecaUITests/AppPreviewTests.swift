@@ -1,11 +1,11 @@
 import XCTest
 
-/// Ролик для App Store (App Preview). Спокойная прогулка по приложению на
-/// архиве-образце для снимков: «Сегодня» — план и дневник, календарь,
-/// картотека прошлого и прошедший день на старой бумаге. Прогон «Ролик для App Store»
-/// пишет видео симулятора и вырезает из него кусок между отметками
-/// «начало» и «конец» — 15–30 секунд, как требует Apple. Ничего не
-/// проверяет: только ходит. В «Проверках движения» не идёт.
+/// Ролик для App Store (App Preview, P1163): мультфильм «Как устроено»
+/// из настроек — каким его видит человек (крест экранов, рамка, рука), с
+/// раскрытием вчерашней и завтрашней карточек и «Привет» в дневнике в конце.
+/// Прогон «Ролик для App Store» пишет видео симулятора и вырезает кусок
+/// между отметками «start» и «end». Ничего не проверяет: только открывает.
+/// В «Проверках движения» не идёт.
 final class AppPreviewTests: XCTestCase {
 
     private var app: XCUIApplication!
@@ -60,26 +60,20 @@ final class AppPreviewTests: XCTestCase {
         }
         hold(1)
 
+        // Настройки → «Как устроено» → «Показать ›».
+        app.buttons["corner.settings"].firstMatch.tap()
+        hold(2)
+        let show = app.buttons.matching(NSPredicate(format: "label == 'Show ›' OR label == 'Показать ›'")).firstMatch
+        for _ in 0..<10 where !(show.exists && show.isHittable) {
+            drag(CGVector(dx: 0.5, dy: 0.75), CGVector(dx: 0.5, dy: 0.30), speed: 1500)
+            hold(0.6)
+        }
+        show.tap()
+        // Настройки уходят, мультфильм проступает с начала.
+        hold(0.3)
         mark("start")
-        // 1. «Сегодня»: план дня.
-        hold(2.5)
-        // 2. Ниже — дневник того же дня.
-        drag(CGVector(dx: 0.5, dy: 0.75), CGVector(dx: 0.5, dy: 0.35), speed: 450)
-        hold(2)
-
-        // 3. Календарь — свайпом влево; месяц назад.
-        drag(CGVector(dx: 0.85, dy: 0.55), CGVector(dx: 0.15, dy: 0.55))
-        hold(2)
-        drag(CGVector(dx: 0.5, dy: 0.30), CGVector(dx: 0.5, dy: 0.55), speed: 600)
-        hold(2.5)
-
-        // 4. «Сегодня», вниз — картотека прошлого, карточка дня на старой бумаге.
-        app.buttons["bottom.today"].firstMatch.tap()
-        hold(1)
-        drag(CGVector(dx: 0.5, dy: 0.30), CGVector(dx: 0.5, dy: 0.85), speed: 600)
-        hold(1.5)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.45)).tap()
-        hold(3)
+        // Весь мультфильм: около 23 с (`IntroPlan.end`).
+        hold(23.6)
         mark("end")
     }
 }
