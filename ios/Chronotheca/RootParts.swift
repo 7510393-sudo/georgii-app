@@ -238,6 +238,8 @@ struct PageWatch<ID: Hashable>: ViewModifier {
                     seen.last = AnyHashable(id)
                 }
                 .onScrollPhaseChange { _, now in
+                    // Черта между разделами — только на ходу (P1164).
+                    if watch { PageSeam.Moving.shared.on = now != .idle }
                     // Палец лёг — отклик будится заранее (P829).
                     if now == .interacting { Feel.warm() }
                     if watch {
@@ -261,9 +263,19 @@ struct PageWatch<ID: Hashable>: ViewModifier {
 }
 
 /// Черта между соседними разделами ленты (P818): тонкая линия и лёгкая тень
-/// на левом соседе. Стоит за левым краем раздела — в покое за экраном, видна
-/// только на ходу. Касаний не ловит.
+/// на левом соседе. Стоит за левым краем раздела — и в покое ложилась на
+/// правый край открытого раздела: лист казался заваленным вправо (автор по
+/// 393). С P1164 видна только, пока лента едет, и плавно тает, когда встала.
+/// Касаний не ловит.
 struct PageSeam: View {
+    /// Едет ли лента разделов: читает только черта — экран не перерисовывается.
+    final class Moving: ObservableObject {
+        static let shared = Moving()
+        @Published var on = false
+    }
+
+    @ObservedObject private var moving = Moving.shared
+
     var body: some View {
         HStack(spacing: 0) {
             LinearGradient(colors: [.clear, .black.opacity(0.12)],
@@ -274,6 +286,8 @@ struct PageSeam: View {
                 .frame(width: 1)
         }
         .offset(x: -9)
+        .opacity(moving.on ? 1 : 0)
+        .animation(.easeInOut(duration: 0.2), value: moving.on)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
