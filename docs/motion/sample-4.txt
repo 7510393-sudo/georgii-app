@@ -1,0 +1,256 @@
+Analysis of sampling Chronotheca (pid 24801) every 1 millisecond
+Process:         Chronotheca [24801]
+Path:            /Users/USER/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/17EFF816-E5A1-432A-A1CA-C009ABF79729/Chronotheca.app/Chronotheca
+Load Address:    0x100224000
+Identifier:      Chronotheca
+Version:         ???
+Code Type:       ARM64
+Platform:        iOS Simulator
+Parent Process:  launchd_sim [1562]
+Target Type:     live task
+
+Date/Time:       2026-12-03 21:03:31.171 +0000
+Launch Time:     2026-12-03 21:03:27.355 +0000
+OS Version:      macOS 26.7.2 (25G332)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         25.4M
+Physical footprint (peak):  25.4M
+Idle exit:                  untracked
+----
+
+Call graph:
+    605 Thread_69693   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 605 start  (in dyld) + 6992  [0x1006244e4]
+    +   605 start_sim  (in dyld_sim) + 20  [0x1003830e4]
+    +     605 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x102610d58]  ChronothecaApp.swift:0
+    +       605 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x102610cac]  /<compiler-generated>:0
+    +         605 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    +           605 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x102610d44]  /<compiler-generated>:0
+    +             605 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x10260cbf0]  ChronothecaApp.swift:33
+    +               605 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x102cbe854]  Vault.swift:0
+    +                 605 Vault.init()  (in Chronotheca.debug.dylib) + 1688  [0x102cbeef8]  Vault.swift:219
+    +                   605 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x102cbf834]  Vault.swift:258
+    +                     603 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1432  [0x102cc2310]  Vault.swift:283
+    +                     ! 603 Vault.write(_:to:for:)  (in Chronotheca.debug.dylib) + 316  [0x102cc4b24]  Vault.swift:1277
+    +                     !   603 static Vault.write(_:to:)  (in Chronotheca.debug.dylib) + 116  [0x102cc9734]  Vault.swift:1285
+    +                     !     599 static Vault.write(data:to:)  (in Chronotheca.debug.dylib) + 1068  [0x102cc9334]  Vault.swift:1308
+    +                     !     : 599 -[NSFileCoordinator coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 84  [0x1811c78b4]
+    +                     !     :   594 -[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 540  [0x1811c9c3c]
+    +                     !     :   | 594 -[NSFileCoordinator(NSPrivate) _blockOnAccessClaim:withAccessArbiter:]  (in Foundation) + 320  [0x1811c8c0c]
+    +                     !     :   |   594 interposed_dispatch_semaphore_wait  (in libRPAC.dylib) + 124  [0x1007e4458]
+    +                     !     :   |     594 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) + 128  [0x1801883c0]
+    +                     !     :   |       594 _dispatch_sema4_wait  (in libdispatch.dylib) + 24  [0x180187d60]
+    +                     !     :   |         594 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x100238aec]
+    +                     !     :   2 -[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 620  [0x1811c9c8c]
+    +                     !     :   | 2 -[NSFileCoordinator(NSPrivate) _withAccessArbiter:invokeAccessor:orDont:andRelinquishAccessClaim:]  (in Foundation) + 492  [0x1811c9264]
+    +                     !     :   |   1 __85-[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]_block_invoke.194  (in Foundation) + 128  [0x1811c9e38]
+    +                     !     :   |   + 1 -[NSFileCoordinator(NSPrivate) _willStartWriteWithIntents:async:]  (in Foundation) + 124  [0x1811c8d80]
+    +                     !     :   |   +   1 -[__NSSingleObjectArrayI enumerateObjectsWithOptions:usingBlock:]  (in CoreFoundation) + 88  [0x18050a670]
+    +                     !     :   |   +     1 __NSARRAY_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 16  [0x1804268b8]
+    +                     !     :   |   +       1 __65-[NSFileCoordinator(NSPrivate) _willStartWriteWithIntents:async:]_block_invoke  (in Foundation) + 124  [0x1811c8e30]
+    +                     !     :   |   +         1 +[NSMetadataQuery(NSMetadataStitching) willBeginPossibleCreationOfItemAtURL:]  (in Foundation) + 20  [0x1810e04cc]
+    +                     !     :   |   +           1 +[NSMetadataQuery(NSMetadataStitching) _stitchingClass]  (in Foundation) + 56  [0x1810e0420]
+    +                     !     :   |   +             1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                     !     :   |   +               1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                     !     :   |   +                 1 __55+[NSMetadataQuery(NSMetadataStitching) _stitchingClass]_block_invoke  (in Foundation) + 44  [0x1810e0454]
+    +                     !     :   |   +                   1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    +                     !     :   |   +                     1 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    +                     !     :   |   +                       1 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
+    +                     !     :   |   +                         1 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+    +                     !     :   |   +                           1 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
+    +                     !     :   |   +                             1 +[BRQuery initialize]  (in CloudDocs) + 0  [0x18783eb1c]
+    +                     !     :   |   1 __85-[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]_block_invoke.194  (in Foundation) + 208  [0x1811c9e88]
+    +                     !     :   |     1 __73-[NSFileCoordinator coordinateWritingItemAtURL:options:error:byAccessor:]_block_invoke  (in Foundation) + 96  [0x1811c793c]
+    +                     !     :   |       1 -[NSFileCoordinator _invokeAccessor:thenCompletionHandler:]  (in Foundation) + 84  [0x1811c76ec]
+    +                     !     :   |         1 thunk for @escaping @callee_guaranteed (@in_guaranteed URL) -> ()  (in Chronotheca.debug.dylib) + 152  [0x10252f1c8]  /<compiler-generated>:0
+    +                     !     :   |           1 thunk for @callee_guaranteed (@in_guaranteed URL) -> ()  (in Chronotheca.debug.dylib) + 20  [0x10252f124]  /<compiler-generated>:0
+    +                     !     :   |             1 closure #1 in static Vault.write(data:to:)  (in Chronotheca.debug.dylib) + 116  [0x102cdb2ac]  Vault.swift:1309
+    +                     !     :   |               1 Data.write(to:options:)  (in Foundation) + 2372  [0x180aa5a28]
+    +                     !     :   |                 1 closure #1 in writeToFileAux(path:buffer:options:attributes:reportProgress:)  (in Foundation) + 2908  [0x180ac4738]
+    +                     !     :   |                   1 closure #3 in closure #1 in writeToFileAux(path:buffer:options:attributes:reportProgress:)  (in Foundation) + 608  [0x180ac69e8]
+    +                     !     :   |                     1 closure #1 in closure #3 in closure #1 in writeToFileAux(path:buffer:options:attributes:reportProgress:)  (in Foundation) + 112  [0x180ac7d84]
+    +                     !     :   |                       1 rename  (in libsystem_kernel.dylib) + 12  [0x10023c324]
+    +                     !     :   |                         1 __rename  (in libsystem_kernel.dylib) + 8  [0x10023c348]
+    +                     !     :   1 -[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 356  [0x1811c9b84]
+    +                     !     :   | 1 -[NSFileWritingClaim initWithPurposeID:url:options:claimer:]  (in Foundation) + 0  [0x1811dcc50]
+    +                     !     :   1 -[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 512  [0x1811c9c20]
+    +                     !     :   | 1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
+    +                     !     :   |   1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
+    +                     !     :   |     1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9820  [0x1800b68f4]
+    +                     !     :   |       1 _os_log_impl_stream  (in libsystem_trace.dylib) + 96  [0x1800b6ce8]
+    +                     !     :   |         1 _os_log_impl_compose  (in libsystem_trace.dylib) + 108  [0x1800b7490]
+    +                     !     :   |           1 os_log_fmt_compose  (in libsystem_trace.dylib) + 136  [0x1800aebb8]
+    +                     !     :   |             1 strcspn  (in libsystem_c.dylib) + 28  [0x180159c10]
+    +                     !     :   1 -[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 0  [0x1811c9a20]
+    +                     !     4 static Vault.write(data:to:)  (in Chronotheca.debug.dylib) + 752  [0x102cc91f8]  Vault.swift:1307
+    +                     !       4 NSFileCoordinator.__allocating_init(filePresenter:)  (in Chronotheca.debug.dylib) + 44  [0x10252f064]  NSFileCoordinator.h:0
+    +                     !         4 @nonobjc NSFileCoordinator.init(filePresenter:)  (in Chronotheca.debug.dylib) + 28  [0x102532280]  /<compiler-generated>:0
+    +                     !           4 -[NSFileCoordinator initWithFilePresenter:]  (in Foundation) + 80  [0x1811c71a8]
+    +                     !             4 NSFileCoordinatorSharedAccessArbiter  (in Foundation) + 204  [0x1811c7110]
+    +                     !               4 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                     !                 4 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                     !                   3 __NSFileCoordinatorSharedAccessArbiter_block_invoke_2  (in Foundation) + 20  [0x1811d103c]
+    +                     !                   | 3 __NSFileCoordinatorSharedAccessArbiter_block_invoke  (in Foundation) + 80  [0x1811d0fc0]
+    +                     !                   |   3 +[NSFileCoordinator(NSInternal) _createConnectionToFileAccessArbiterForQueue:]  (in Foundation) + 84  [0x1811ce178]
+    +                     !                   |     3 +[NSFileCoordinator(NSInternal) _fileAccessArbiterInterface]  (in Foundation) + 152  [0x1811cdc14]
+    +                     !                   |       3 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                     !                   |         3 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                     !                   |           2 __60+[NSFileCoordinator(NSInternal) _fileAccessArbiterInterface]_block_invoke  (in Foundation) + 284  [0x1811cdd38]
+    +                     !                   |           + 2 +[NSXPCInterface interfaceWithProtocol:]  (in Foundation) + 40  [0x181220818]
+    +                     !                   |           +   2 -[NSXPCInterface setProtocol:]  (in Foundation) + 276  [0x181220ca8]
+    +                     !                   |           +     2 setProtocolMetadata  (in Foundation) + 256  [0x181220e24]
+    +                     !                   |           +       1 setProtocolMetdataWithMethods  (in Foundation) + 136  [0x181223c14]
+    +                     !                   |           +       ! 1 +[NSMethodSignature signatureWithObjCTypes:]  (in CoreFoundation) + 64  [0x1804c4f08]
+    +                     !                   |           +       !   1 _platform_strlen  (in libsystem_platform.dylib) + 4  [0x1002b89a4]
+    +                     !                   |           +       1 setProtocolMetdataWithMethods  (in Foundation) + 328  [0x181223cd4]
+    +                     !                   |           +         1 -[NSMethodSignature _argInfo:]  (in CoreFoundation) + 32  [0x1804c5950]
+    +                     !                   |           1 __60+[NSFileCoordinator(NSInternal) _fileAccessArbiterInterface]_block_invoke  (in Foundation) + 456  [0x1811cdde4]
+    +                     !                   |             1 +[NSFileCoordinator(NSInternal) _fileProviderInterface]  (in Foundation) + 56  [0x1811cdb44]
+    +                     !                   |               1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                     !                   |                 1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                     !                   |                   1 __55+[NSFileCoordinator(NSInternal) _fileProviderInterface]_block_invoke  (in Foundation) + 28  [0x1811cdb68]
+    +                     !                   |                     1 +[NSXPCInterface interfaceWithProtocol:]  (in Foundation) + 40  [0x181220818]
+    +                     !                   |                       1 -[NSXPCInterface setProtocol:]  (in Foundation) + 276  [0x181220ca8]
+    +                     !                   |                         1 setProtocolMetadata  (in Foundation) + 256  [0x181220e24]
+    +                     !                   |                           1 setProtocolMetdataWithMethods  (in Foundation) + 328  [0x181223cd4]
+    +                     !                   |                             1 -[NSMethodSignature _argInfo:]  (in CoreFoundation) + 32  [0x1804c5950]
+    +                     !                   1 __NSFileCoordinatorSharedAccessArbiter_block_invoke_2  (in Foundation) + 0  [0x1811d1028]
+    +                     2 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1284  [0x102cc227c]  Vault.swift:282
+    +                       2 static Vault.stamp(_:)  (in Chronotheca.debug.dylib) + 76  [0x102cc497c]  Vault.swift:1429
+    +                         2 -[NSDateFormatter stringForObjectValue:]  (in Foundation) + 100  [0x181061ddc]
+    +                           2 -[NSDateFormatter _regenerateFormatter]  (in Foundation) + 200  [0x1810612a4]
+    +                             2 __CreateCFDateFormatter  (in CoreFoundation) + 320  [0x1803d1780]
+    +                               2 __ResetUDateFormat  (in CoreFoundation) + 484  [0x1803d1e64]
+    +                                 2 udat_open  (in libicucore.A.dylib) + 404  [0x1825caf04]
+    +                                   1 icu::DateFormat::create(icu::DateFormat::EStyle, icu::DateFormat::EStyle, icu::Locale const&)  (in libicucore.A.dylib) + 172  [0x1824c85c0]
+    +                                   : 1 icu::SimpleDateFormat::SimpleDateFormat(icu::DateFormat::EStyle, icu::DateFormat::EStyle, icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 196  [0x182599ed4]
+    +                                   :   1 icu::SimpleDateFormat::construct(icu::DateFormat::EStyle, icu::DateFormat::EStyle, icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 964  [0x1825989fc]
+    +                                   :     1 icu::DateFormatSymbols::createForLocale(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 36  [0x1824dfa30]
+    +                                   :       1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x126b0c  [0x1824dfb0c]
+    +                                   :         1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xea1ec  [0x1824a31ec]
+    +                                   :           1 icu::UnifiedCache::_get(icu::CacheKeyBase const&, icu::SharedObject const*&, void const*, UErrorCode&) const  (in libicucore.A.dylib) + 140  [0x18245dd9c]
+    +                                   :             1 icu::LocaleCacheKey<icu::SharedDateFormatSymbols>::createObject(void const*, UErrorCode&) const  (in libicucore.A.dylib) + 172  [0x1824df96c]
+    +                                   :               1 icu::DateFormatSymbols::DateFormatSymbols(icu::Locale const&, char const*, UErrorCode&)  (in libicucore.A.dylib) + 208  [0x1824e1d74]
+    +                                   :                 1 icu::DateFormatSymbols::initializeData(icu::Locale const&, char const*, UErrorCode&, signed char)  (in libicucore.A.dylib) + 1440  [0x1824e01dc]
+    +                                   :                   1 ures_getAllItemsWithFallback  (in libicucore.A.dylib) + 156  [0x1824718c8]
+    +                                   :                     1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xb8af4  [0x182471af4]
+    +                                   :                       1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xb8a2c  [0x182471a2c]
+    +                                   :                         1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x12db84  [0x1824e6b84]
+    +                                   :                           1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x12e444  [0x1824e7444]
+    +                                   :                             1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x45c34  [0x1823fec34]
+    +                                   1 icu::DateFormat::create(icu::DateFormat::EStyle, icu::DateFormat::EStyle, icu::Locale const&)  (in libicucore.A.dylib) + 224  [0x1824c85f4]
+    +                                     1 icu::SimpleDateFormat::SimpleDateFormat(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 320  [0x18259a044]
+    +                                       1 icu::SimpleDateFormat::initialize(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 540  [0x1825992bc]
+    +                                         1 icu::NumberFormat::createInstance(icu::Locale const&, UNumberFormatStyle, UErrorCode&)  (in libicucore.A.dylib) + 60  [0x182551cec]
+    +                                           1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x199330  [0x182552330]
+    +                                             1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xea1ec  [0x1824a31ec]
+    +                                               1 icu::UnifiedCache::_get(icu::CacheKeyBase const&, icu::SharedObject const*&, void const*, UErrorCode&) const  (in libicucore.A.dylib) + 140  [0x18245dd9c]
+    +                                                 1 icu::LocaleCacheKey<icu::SharedNumberFormat>::createObject(void const*, UErrorCode&) const  (in libicucore.A.dylib) + 92  [0x182552228]
+    +                                                   1 icu::NumberFormat::makeInstance(icu::Locale const&, UNumberFormatStyle, signed char, UErrorCode&)  (in libicucore.A.dylib) + 728  [0x182552664]
+    +                                                     1 icu::DecimalFormatSymbols::DecimalFormatSymbols(icu::Locale const&, icu::NumberingSystem const&, UErrorCode&)  (in libicucore.A.dylib) + 324  [0x1824caef4]
+    +                                                       1 icu::DecimalFormatSymbols::initialize(icu::Locale const&, UErrorCode&, signed char, icu::NumberingSystem const*, bool)  (in libicucore.A.dylib) + 1240  [0x1824caa3c]
+    +                                                         1 icu::DecimalFormatSymbols::setCurrency(char16_t const*, UErrorCode&)  (in libicucore.A.dylib) + 136  [0x1824cbd70]
+    +                                                           1 uprv_getStaticCurrencyName  (in libicucore.A.dylib) + 52  [0x182443510]
+    +                                                             1 ucurr_getName  (in libicucore.A.dylib) + 272  [0x182441ea0]
+    +                                                               1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xb93ec  [0x1824723ec]
+    +                                                                 1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbbf30  [0x182474f30]
+    +                                                                   1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbc70c  [0x18247570c]
+    +                                                                     1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbd248  [0x182476248]
+    +                                                                       1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8cf98  [0x182445f98]
+    +                                                                         1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8d624  [0x182446624]
+    +                                                                           1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8dbc0  [0x182446bc0]
+    605 Thread_70343
+    + 605 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x100589a28]
+    +   605 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x10058ac74]
+    +     605 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10023a698]
+    601 Thread_70352
+    + 601 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x100589a28]
+    +   601 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x10058ac74]
+    +     601 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10023a698]
+    4 Thread_70352   DispatchQueue_33: com.apple.FileCoordination.3  (serial)
+      4 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x100589a28]
+        4 _pthread_wqthread  (in libsystem_pthread.dylib) + 288  [0x10058ac28]
+          4 _dispatch_workloop_worker_thread  (in libdispatch.dylib) + 692  [0x18019a608]
+            4 _dispatch_root_queue_drain_deferred_wlh  (in libdispatch.dylib) + 288  [0x18019aec0]
+              4 _dispatch_lane_invoke  (in libdispatch.dylib) + 396  [0x1801901e8]
+                2 _dispatch_lane_serial_drain  (in libdispatch.dylib) + 304  [0x18018f47c]
+                ! 2 _dispatch_mach_msg_async_reply_invoke  (in libdispatch.dylib) + 508  [0x1801a563c]
+                !   2 <deduplicated_symbol>  (in libdispatch.dylib) + 12  [0x1801a0ec0]
+                !     2 _xpc_connection_call_reply_async  (in libxpc.dylib) + 92  [0x1800d0c84]
+                !       2 _xpc_connection_reply_callout  (in libxpc.dylib) + 60  [0x1800de338]
+                !         2 __88-[NSXPCConnection _sendInvocation:orArguments:count:methodSignature:selector:withProxy:]_block_invoke_5  (in Foundation) + 184  [0x18121333c]
+                !           1 -[NSXPCConnection _decodeAndInvokeReplyBlockWithEvent:sequence:replyInfo:]  (in Foundation) + 156  [0x18120f308]
+                !           : 1 -[NSXPCDecoder _decodeReplyFromXPCObject:forSelector:]  (in Foundation) + 72  [0x18121daa0]
+                !           :   1 -[NSXPCDecoder __decodeXPCObject:allowingSimpleMessageSend:outInvocation:outArguments:outArgumentsMaxCount:outMethodSignature:outSelector:isReply:replySelector:]  (in Foundation) + 684  [0x18121dd78]
+                !           :     1 _NSXPCSerializationDecodeInvocationArgumentArray  (in Foundation) + 380  [0x1810a9abc]
+                !           :       1 _NSXPCSerializationDecodeTypedObjCValuesFromArray  (in Foundation) + 836  [0x1810a940c]
+                !           :         1 -[NSXPCDecoder _decodeObjectOfClasses:atObject:]  (in Foundation) + 160  [0x18121ce98]
+                !           :           1 _decodeObject  (in Foundation) + 1092  [0x18121d3c4]
+                !           :             1 -[NSXPCDecoder _validateAllowedClass:forKey:allowingInvocations:]  (in Foundation) + 196  [0x18121c734]
+                !           :               1 _replacement_NSObject_conformsToProtocol_Class_Version  (in libRPAC.dylib) + 188  [0x10075e1c4]
+                !           :                 1 +[NSObject conformsToProtocol:]  (in libobjc.A.dylib) + 44  [0x18005ed30]
+                !           :                   1 class_conformsToProtocol  (in libobjc.A.dylib) + 152  [0x180054fb8]
+                !           :                     1 _class_conformsToProtocol_unrealized_nolock(objc_class*, Protocol*)  (in libobjc.A.dylib) + 252  [0x18004edb0]
+                !           :                       1 protocol_conformsToProtocol_nolock(protocol_t*, protocol_t*)  (in libobjc.A.dylib) + 52  [0x18004d5ac]
+                !           :                         1 _platform_strcmp$VARIANT$Base  (in libsystem_platform.dylib) + 8  [0x1002bc498]
+                !           1 -[NSXPCConnection _decodeAndInvokeReplyBlockWithEvent:sequence:replyInfo:]  (in Foundation) + 484  [0x18120f450]
+                !             1 <deduplicated_symbol>  (in Foundation) + 12  [0x18120f7e8]
+                !               1 -[NSInvocation invoke]  (in CoreFoundation) + 276  [0x1804c78f4]
+                !                 1 __invoking___  (in CoreFoundation) + 144  [0x1804ca690]
+                !                   1 __58-[NSFileWritingClaim forwardUsingConnection:crashHandler:]_block_invoke.341  (in Foundation) + 288  [0x1811dd2d0]
+                !                     1 -[NSFileWritingClaim granted]  (in Foundation) + 592  [0x1811dd724]
+                !                       1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
+                !                         1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
+                !                           1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9820  [0x1800b68f4]
+                !                             1 _os_log_impl_stream  (in libsystem_trace.dylib) + 524  [0x1800b6e94]
+                !                               1 _os_activity_stream_reflect  (in libsystem_trace.dylib) + 336  [0x1800a605c]
+                !                                 1 dyld4::APIs::dyld_image_path_containing_address(void const*)  (in dyld_sim) + 68  [0x10037b184]
+                !                                   1 dyld4::APIs::findImageMappedAt(void const*, dyld3::MachOLoaded const**, bool*, char const**, void const**, unsigned long long*, unsigned char*, dyld4::Loader const**)  (in dyld_sim) + 528  [0x10037aec0]
+                !                                     1 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 60  [0x10038939c]
+                !                                       1 invocation function for block in dyld4::APIs::findImageMappedAt(void const*, dyld3::MachOLoaded const**, bool*, char const**, void const**, unsigned long long*, unsigned char*, dyld4::Loader const**)  (in dyld_sim) + 48  [0x10037afc8]
+                2 _dispatch_lane_serial_drain  (in libdispatch.dylib) + 984  [0x18018f724]
+                  2 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+                    2 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
+                      2 __69-[NSFileAccessArbiterProxy grantAccessClaim:synchronouslyIfPossible:]_block_invoke  (in Foundation) + 40  [0x1811edab4]
+                        2 -[NSFileWritingClaim forwardUsingConnection:crashHandler:]  (in Foundation) + 184  [0x1811dcfec]
+                          2 _NSXPCDistantObjectSimpleMessageSend2  (in Foundation) + 64  [0x1812260f4]
+                            2 -[NSXPCConnection _sendSelector:withProxy:arg1:arg2:]  (in Foundation) + 124  [0x1812124a4]
+                              2 -[NSXPCConnection _sendInvocation:orArguments:count:methodSignature:selector:withProxy:]  (in Foundation) + 1136  [0x181212adc]
+                                2 -[NSXPCEncoder _encodeInvocationObjectArgumentsOnly:count:typeString:selector:isReply:into:]  (in Foundation) + 244  [0x18121ba70]
+                                  2 _NSXPCSerializationAddInvocationWithOnlyObjectArgumentsArray  (in Foundation) + 148  [0x1810a8800]
+                                    2 -[NSXPCEncoder _encodeObject:]  (in Foundation) + 452  [0x18121b4d4]
+                                      1 -[NSFileWritingClaim encodeWithCoder:]  (in Foundation) + 76  [0x1811dcd74]
+                                      : 1 +[NSURLPromisePair pairWithURL:]  (in Foundation) + 36  [0x1811cf2c0]
+                                      :   1 _CFURLPromiseCopyPhysicalURL  (in CoreFoundation) + 80  [0x1804772f0]
+                                      :     1 CFURLCopyResourcePropertyForKey  (in CoreFoundation) + 104  [0x180484940]
+                                      :       1 _FSURLCopyResourcePropertyForKeyInternal(__CFURL const*, __CFString const*, void*, void*, __CFError**, unsigned char)  (in CoreServicesInternal) + 64  [0x18267c8f4]
+                                      :         1 _FileCacheGetForURL(__CFURL const*, void*)  (in CoreServicesInternal) + 40  [0x182671e50]
+                                      :           1 initGlobalsOnce()  (in CoreServicesInternal) + 32  [0x18267bf50]
+                                      :             1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+                                      :               1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+                                      :                 1 invocation function for block in initGlobalsOnce()  (in CoreServicesInternal) + 384  [0x18267c0d8]
+                                      :                   1 _LSRegisterFilePropertyProvider  (in CoreServices) + 0  [0x181777054]
+                                      1 -[NSFileWritingClaim encodeWithCoder:]  (in Foundation) + 96  [0x1811dcd88]
+                                        1 -[NSXPCEncoder _encodeObject:]  (in Foundation) + 452  [0x18121b4d4]
+                                          1 -[NSURLPromisePair encodeWithCoder:]  (in Foundation) + 60  [0x1811cf448]
+                                            1 -[NSXPCEncoder encodeObject:forKey:]  (in Foundation) + 44  [0x18121b5f8]
+                                              1 -[NSXPCEncoder _checkObject:]  (in Foundation) + 124  [0x18121b234]
+                                                1 _replacement_NSObject_conformsToProtocol_Instance_Version  (in libRPAC.dylib) + 188  [0x10075e0e8]
+                                                  1 -[NSObject conformsToProtocol:]  (in libobjc.A.dylib) + 52  [0x18005f134]
+                                                    1 class_conformsToProtocol  (in libobjc.A.dylib) + 152  [0x180054fb8]
+                                                      1 _class_conformsToProtocol_unrealized_nolock(objc_class*, Protocol*)  (in libobjc.A.dylib) + 252  [0x18004edb0]
+                                                        1 protocol_conformsToProtocol_nolock(protocol_t*, protocol_t*)  (in libobjc.A.dylib) + 52  [0x18004d5ac]
+                                                          1 _platform_strcmp$VARIANT$Base  (in libsystem_platform.dylib) + 8  [0x1002bc498]
+
+Total number in stack (recursive counted multiple, when >=5):
+        6       _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+        5       _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+
+Sort by top of stack, same collapsed (when >= 5):
+        __workq_kernreturn  (in libsystem_kernel.dylib)        1206
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        594
+
+Binary images description not available
+
