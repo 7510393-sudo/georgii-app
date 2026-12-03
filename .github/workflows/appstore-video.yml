@@ -105,17 +105,30 @@ jobs:
         run: |
           set -e
           mkdir -p docs/appstore
+          # Начало мультфильма — по самому видео (P1163): часы записи и
+          # часы робота расходились на 7–9 с, и вырезка уезжала. Запись
+          # пишет кадры, только когда экран меняется; перед касанием
+          # «Показать ›» робот 3 с ничего не трогает — первый кадр после
+          # этой паузы, за которым 15 с без пауз, и есть касание.
+          ffprobe -v error -select_streams v -show_entries packet=pts_time \
+            -of csv=p=0 /tmp/preview/raw.mov | sort -n > /tmp/preview/pts.txt
           read start length <<< "$(python3 - <<'PY'
-          marks = {}
-          for line in open('/tmp/preview/marks.txt'):
-              parts = line.split()
-              if len(parts) == 2:
-                  marks[parts[0]] = float(parts[1])
-          start = marks['start'] - marks['rec']
-          length = min(29.5, marks['end'] - marks['start'])
-          if length < 15:
-              raise SystemExit(f'ролик короче 15 с: {length:.1f}')
-          print(f'{start:.2f} {length:.2f}')
+          pts = [float(x) for x in open('/tmp/preview/pts.txt') if x.strip()]
+          film = 23.3   # IntroPlan.end, с
+          start = None
+          for i in range(1, len(pts)):
+              if pts[i] - pts[i - 1] < 2.0:
+                  continue
+              # Дальше — 15 с хода без пауз в 2 с?
+              j = i
+              while j + 1 < len(pts) and pts[j + 1] - pts[j] < 2.0 and pts[j + 1] - pts[i] < 15:
+                  j += 1
+              if pts[j] - pts[i] >= 14.5:
+                  start = pts[i] + 0.35
+                  break
+          if start is None:
+              raise SystemExit('не нашлось начала мультфильма')
+          print(f'{start:.2f} {film:.2f}')
           PY
           )"
           echo "вырезка: с $start с, длина $length с"

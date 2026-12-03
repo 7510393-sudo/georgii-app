@@ -68,6 +68,8 @@ final class AppPreviewTests: XCTestCase {
             drag(CGVector(dx: 0.5, dy: 0.75), CGVector(dx: 0.5, dy: 0.30), speed: 1500)
             hold(0.6)
         }
+        // Пауза: экран стоит — по ней прогон находит в записи касание.
+        hold(3)
         show.tap()
         // Настройки уходят, мультфильм проступает с начала.
         hold(0.3)
