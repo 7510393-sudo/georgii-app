@@ -124,7 +124,7 @@ jobs:
               while j + 1 < len(pts) and pts[j + 1] - pts[j] < 2.0 and pts[j + 1] - pts[i] < 15:
                   j += 1
               if pts[j] - pts[i] >= 14.5:
-                  start = pts[i] + 1.05
+                  start = pts[i] + 0.9
                   break
           if start is None:
               raise SystemExit('не нашлось начала мультфильма')
@@ -133,9 +133,11 @@ jobs:
           )"
           echo "вырезка: с $start с, длина $length с"
           # 1320×2868 → 886×1924 → по центру 886×1920; 30 кадров; тишина стерео.
-          ffmpeg -v error -y -ss "$start" -t "$length" -i /tmp/preview/raw.mov \
+          # Точная вырезка фильтром (P1168): поиск по входу брал кадр до
+          # начала — в ролик попадала страница приложения.
+          ffmpeg -v error -y -i /tmp/preview/raw.mov \
             -f lavfi -t "$length" -i anullsrc=channel_layout=stereo:sample_rate=44100 \
-            -vf "fps=30,scale=886:-2:flags=lanczos,crop=886:1920,format=yuv420p" \
+            -vf "trim=start=$start:duration=$length,setpts=PTS-STARTPTS,fps=30,scale=886:-2:flags=lanczos,crop=886:1920,format=yuv420p" \
             -c:v libx264 -profile:v high -level 4.0 -b:v 8M -maxrate 10M -bufsize 16M \
             -c:a aac -b:a 128k -shortest -movflags +faststart \
             docs/appstore/ролик.mp4
