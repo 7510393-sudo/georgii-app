@@ -611,11 +611,15 @@ struct PhotoViewer: View {
                     .gesture(MagnificationGesture()
                         .onChanged { scale = max(1, $0) }
                         .onEnded { _ in withAnimation(.easeOut(duration: 0.2)) { scale = 1 } })
-                    .simultaneousGesture(swipeDown)
             } else {
                 ProgressView().tint(.white)
             }
         }
+        // Листают и стягивают за весь экран, а не только за сам снимок
+        // (P1157): у широкого снимка палец на чёрном поле сверху и снизу
+        // прежде ничего не двигал.
+        .contentShape(Rectangle())
+        .simultaneousGesture(swipeDown)
         // Кнопки — внизу (P428): «Готово · Поделиться · Удалить», у снятых
         // в приложении ещё «Сохранить на устройство».
         .overlay(alignment: .bottom) { bar.opacity(pulled == .zero ? 1 : 0) }
@@ -757,8 +761,11 @@ struct StripViewer: View {
     @State private var index: Int
     /// Насколько ряд снимков сдвинут пальцем (P583).
     @State private var drag: CGFloat = 0
-    /// Промежуток между снимками, пока их листают.
-    private static let gap: CGFloat = 18
+    /// Ряд в пути — за пальцем или доезжая (P1157): под ним чёрное.
+    /// Отдельно от `drag`: тот обнуляется в начале доезда, а не в конце.
+    @State private var moving = false
+    /// Промежуток между снимками, пока их листают; чёрный (P1157).
+    private static let gap: CGFloat = 20
 
     init(count: Int, start: Int, url: @escaping (Int) -> URL?,
          remove: @escaping (Int) -> ((Bool) -> Void)?,
@@ -780,6 +787,13 @@ struct StripViewer: View {
         GeometryReader { geo in
             let step = geo.size.width + Self.gap
             ZStack {
+                // Пока ряд едет, под ним чёрное (P1157), как в «Фото»:
+                // промежуток между снимками и место за крайним — чёрные, а
+                // не окно на страницу. В покое не нужно: у снимка свой
+                // чёрный фон, и он светлеет, когда снимок стягивают вниз.
+                Color.black
+                    .ignoresSafeArea()
+                    .opacity(moving ? 1 : 0)
                 ForEach(max(0, index - 1)...max(0, min(count - 1, index + 1)), id: \.self) { i in
                     page(i)
                         .frame(width: geo.size.width, height: geo.size.height)
@@ -804,6 +818,7 @@ struct StripViewer: View {
     /// За краем ряда — снимков нет: ряд тянется втрое туже.
     private func slide(_ x: CGFloat) {
         let edge = (x > 0 && index == 0) || (x < 0 && index == count - 1)
+        moving = true
         drag = edge ? x / 3 : x
     }
 
@@ -814,20 +829,33 @@ struct StripViewer: View {
         let far = abs(x) > width * 0.25 || abs(predicted) > width * 0.5
         guard far, (0..<count).contains(next) else {
             if far { Feel.light() }
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) { drag = 0 }
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) {
+                drag = 0
+            } completion: {
+                if drag == 0 { moving = false }
+            }
             return
         }
         Feel.tick()
+        // Новый снимок становится открытым сразу, ряд лишь доезжает до него
+        // (P1157): прежде открытым он становился, когда ряд доехал, и
+        // быстрый второй взмах приходился на уходящий снимок — листалось
+        // через раз. Пружина берёт скорость пальца — ряд не тормозит в миг,
+        // когда палец отпустили.
         let step = width + Self.gap
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.95)) {
-            drag = CGFloat(-by) * step
+        let left = CGFloat(by) * step + x
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            index = next
+            drag = left
+        }
+        let speed = left == 0 ? 0 : 4 * (predicted - x) / -left
+        withAnimation(.interpolatingSpring(stiffness: 300, damping: 34,
+                                           initialVelocity: max(0, min(8, speed)))) {
+            drag = 0
         } completion: {
-            var still = Transaction()
-            still.disablesAnimations = true
-            withTransaction(still) {
-                index = next
-                drag = 0
-            }
+            if drag == 0 { moving = false }
         }
     }
 }
