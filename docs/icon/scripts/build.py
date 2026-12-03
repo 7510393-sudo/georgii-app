@@ -53,10 +53,22 @@ def grad(top_c, bot_c):
     t = np.linspace(0, 1, N)[:, None] * np.ones((1, N))
     return lerp(np.broadcast_to(top_c, (N, N, 3)), np.broadcast_to(bot_c, (N, N, 3)), t)
 
-def make(bg_top, bg_bot, line, card_top, card_bot, face_c, shade=0.28):
+# Тонкий контур по внешнему краю (3.12, автор): у передней карточки и у
+# двух задних — только снаружи, ~6 точек из 1024 (около 1 пикселя на
+# главном экране).
+def dil(m, k): return np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MaxFilter(k))) > 127
+def soft(m): return np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.9))) / 255
+om = outline > 0.25
+filled = ~outside(~(om | card))                        # задние карточки целиком, с передней
+ring_back = soft(dil(om, 13) & ~filled)
+ring_card = soft(dil(card, 13) & ~card)
+
+def make(bg_top, bg_bot, line, card_top, card_bot, face_c, shade=0.28, edge=None):
     img = grad(bg_top, bg_bot)
+    if edge is not None: img = lerp(img, np.broadcast_to(edge, (N, N, 3)), ring_back)
     img = lerp(img, np.broadcast_to(line, (N, N, 3)), outline)
     img = lerp(img, np.zeros((N, N, 3)), shadow*shade*(1-cardA))
+    if edge is not None: img = lerp(img, np.broadcast_to(edge, (N, N, 3)), ring_card)
     img = lerp(img, grad(card_top, card_bot), cardA)
     img = lerp(img, np.broadcast_to(face_c, (N, N, 3)), face)
     return Image.fromarray(np.clip(img, 0, 255).astype('uint8'))
@@ -72,6 +84,11 @@ V = {
  'И-синяя-тёплая-карточка': make(oklch(.46, .09, 255), oklch(.37, .08, 258), oklch(.78, .04, 250),
                                  oklch(.95, .045, 78), oklch(.89, .065, 70), oklch(.40, .09, 256)),
 }
+EDGE = oklch(.24, .07, 258)                             # тёмно-синий, темнее фона
+V['Ж2-гладкая-с-контуром'] = make(oklch(.50, .095, 255), oklch(.40, .085, 258), oklch(.80, .045, 250),
+                                  oklch(.975, .022, 85), oklch(.93, .035, 80), oklch(.42, .09, 256), edge=EDGE)
+V['И2-тёплая-с-контуром'] = make(oklch(.46, .09, 255), oklch(.37, .08, 258), oklch(.78, .04, 250),
+                                 oklch(.95, .045, 78), oklch(.89, .065, 70), oklch(.40, .09, 256), edge=EDGE)
 for k, im in V.items(): im.save(f'{OUT}/{k}.png')
 # Тёмный вид iOS 18: рисунок на почти чёрном; тонированный — серый
 dark = make(oklch(.25, .03, 255), oklch(.18, .02, 255), oklch(.55, .05, 250),
