@@ -640,7 +640,10 @@ struct PhotoViewer: View {
     /// Свайп вверх — так же, снимок уходит вверх (P1166).
     /// Увеличенный снимок не стягивается: там палец двигает картинку.
     private var swipeDown: some Gesture {
-        DragGesture(minimumDistance: 10)
+        // Мерка — по неподвижному экрану (P1170, автор: «при просмотре
+        // вложения трясутся»): снимок сам едет за пальцем, и путь пальца,
+        // мерянный по нему, сбивался каждый кадр — снимок дрожал.
+        DragGesture(minimumDistance: 10, coordinateSpace: .global)
             .onChanged { v in
                 guard scale == 1 else { return }
                 // Куда пошёл палец — решается один раз: вбок листают
