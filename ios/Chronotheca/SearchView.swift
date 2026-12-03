@@ -481,12 +481,17 @@ struct SearchView: View {
         /// гнезда, у прошлого ниже; карточка появлялась в стороне от неё
         /// (след автора к 292: карточка на 430, схема летела к 340 вместо 394).
         func hover(over frame: CGRect) -> CGRect {
-            // Прямо в гнездо (P1029, автор по 339: «карточка, когда
-            // возвращается в картотеку, прыгает»; отменяет подъём над гнездом
-            // P895: полоса садилась на 36 точек выше, и карточка оттуда
-            // опускалась вторым ходом).
-            frame.insetBy(dx: Search.cardInset, dy: 0)
+            // Над гнездом на высоту корешка (P1167, автор: «съезжается до
+            // размера маленькой карточки в точке над своим местом, а потом
+            // вставляется в гнездо»; отменяет «прямо в гнездо» P1029).
+            // Высота — видимая часть карточки, как у её снимка.
+            let card = frame.insetBy(dx: Search.cardInset, dy: 0)
+            let seen = ribbon.unfold.pictures[closed]?.size.height ?? card.height
+            return CGRect(x: card.minX, y: card.minY - Search.tabHeight,
+                          width: card.width, height: min(card.height, seen))
         }
+        /// Карточка над гнездом опустилась в него (P1167).
+        var dropped = false
 
         /// Картотека под карточкой проступает — если ещё не проступила:
         /// посадка доходит до ступени «встаёт» (P928; прежде — отдельный
@@ -524,6 +529,17 @@ struct SearchView: View {
         /// проступает надпись (P895). Ступени идут по кадрам экрана (P926).
         func sit() {
             guard alive(), arrived, stood, landing.stage == .away else { return }
+            // Сперва — вниз в гнездо на высоту корешка (P1167).
+            if !dropped {
+                dropped = true
+                let high = ribbon.foldTo ?? target
+                let low = target.offsetBy(dx: 0, dy: Search.tabHeight)
+                ribbon.flight.run(0.16, step: { p in
+                    guard alive() else { return }
+                    ribbon.foldTo = high.offsetBy(dx: 0, dy: (low.minY - high.minY) * p)
+                }, then: { sit() })
+                return
+            }
             if lost {
                 // Карточки нет — схема тает у края, а не пропадает разом.
                 withAnimation(.easeOut(duration: 0.25)) {
@@ -598,57 +614,41 @@ struct SearchView: View {
             })
         }
 
-        /// Лист шторкой сворачивается вверх до полосы высотой с карточку
-        /// (P1015); свернулся — снимок полосы летит в гнездо, лист уходит.
+        /// Лист съезжается в карточку (P1167, вместо шторки вверх и полёта
+        /// полосы P1015): снимок видимого листа сразу летит к месту над
+        /// гнездом — верх и низ сходятся к карточке разом, ширина сужается
+        /// до неё, на снимке проступает сама карточка; там она опускается
+        /// в гнездо (`sit`).
         func shutUp() {
             let width = UIScreen.main.bounds.width
-            // Карточка в ленте уже рамки на поля по бокам (P1034): полоса —
-            // в той же пропорции, что карточка, чтобы сжаться в неё ровно.
+            // Карточка в ленте уже рамки на поля по бокам (P1034).
             let cardWidth = max(1, about.width - 2 * Search.cardInset)
             let picture = ribbon.unfold.pictures[closed]
-            let card = picture?.size.height ?? (about.height - Search.overlap)
-            let band = max(Search.tabHeight + 40, card * width / cardWidth)
-            let full = height - under
-            // Будущий лист, утянутый пальцем вверх, заходит верхом под
-            // полоску «Сегодня» (P1018, видео автора к 333: в гнездо летела
-            // вторая полоска «Сегодня» — снимок брал её). Полоса — от низа
-            // полоски, а лист сворачивается до низа полосы.
-            // Лист сворачивается там, где сработал порог (P1096, автор:
-            // «движение карточки вверх после виброотклика лишнее, отнимает
-            // время и создаёт впечатление неконтролируемого движения»;
-            // отменяет возврат листа на место P1043). Одинаково у прошлого и
-            // будущего: утянутый вниз — полоса там, где его верх с шапкой
-            // дня; утянутый вверх — у верха экрана, где кончается видимое
-            // (верх листа ушёл за край).
+            // Видимый лист: утянутый вниз — от верха с шапкой дня; утянутый
+            // вверх — от верха экрана, где кончается видимое (P1096). Будущий
+            // — от низа полоски «Сегодня» (P1018).
             let shown = side < 0 ? max(under, FollowRibbon.peekTop) : under
             let top = max(lead, 0) + shown
-            let keep = top + band - lead - under
-            fold.glide.run(FoldUp.shut, step: { p in
-                guard alive() else { return }
-                fold.visible = full + (keep - full) * p
-            }, then: {
-                guard alive() else { return }
-                let rect = CGRect(x: 0, y: top, width: width, height: band)
-                let area = ribbon.unfold.area
-                let shot = FoldUp.picture(rect.offsetBy(dx: area.minX, dy: area.minY))
-                    .map { FoldUp.shaped($0, top: lead + under - top) }
-                withTransaction(quiet) {
-                    // Полоса летит — карточка под ней садится без схемы
-                    // (P1018): её сменяет полоса, а не бледный контур.
-                    landing.bare = shot != nil
-                    fold.band = shot
-                    fold.card = picture
-                    fold.notch = ribbon.unfold.notches[closed] ?? 0
-                    fold.cardWidth = cardWidth
-                    fold.lift = top - lead - under
-                    // Снимка нет — летит схема с места полосы.
-                    if shot == nil { fold.visible = nil }
-                    fold.gone = true
-                    ribbon.foldTo = rect
-                }
-                from = rect
-                fly(in: FoldUp.flight)
-            })
+            let band = max(Search.tabHeight + 40, height - top)
+            let rect = CGRect(x: 0, y: top, width: width, height: band)
+            let area = ribbon.unfold.area
+            let shot = FoldUp.picture(rect.offsetBy(dx: area.minX, dy: area.minY))
+                .map { FoldUp.shaped($0, top: lead + under - top) }
+            withTransaction(quiet) {
+                // Летит снимок — карточка под ним садится без схемы (P1018).
+                landing.bare = shot != nil
+                fold.band = shot
+                fold.card = picture
+                fold.notch = ribbon.unfold.notches[closed] ?? 0
+                fold.cardWidth = cardWidth
+                fold.lift = top - lead - under
+                // Снимка нет — летит схема с места листа.
+                if shot == nil { fold.visible = nil }
+                fold.gone = true
+                ribbon.foldTo = rect
+            }
+            from = rect
+            fly(in: FoldUp.flight)
         }
 
         /// Лента встала: картотека проступает на своём месте, схема — к

@@ -512,13 +512,17 @@ struct FoldGhost: View {
             let p = min(1, max(0, (full - r.width) / span))
             let s = r.width / max(1, full)
             let height = band.size.height
+            // Видно окно снимка высотой с рамку (P1167): лист съезжается
+            // сверху и снизу разом, а не сжимается картинкой.
+            let window = min(height, r.height / max(s, 0.01))
+            let cardBand = fold.card.map { $0.size.height * full / cardWidth }
             let q = min(1, max(0, (p - 0.15) / 0.7))
             Image(uiImage: band)
                 .resizable()
                 .frame(width: full, height: height)
                 .modifier(FlightMask(t: 1 - p, grow: max(1, full / cardWidth), card: fold.card,
                                      cardShown: Double(q * q * (3 - 2 * q)),
-                                     at: 0, height: height, top: -fold.lift,
+                                     at: 0, height: window, picture: cardBand, top: -fold.lift,
                                      shade: 0.16 * Double(min(1, p * 5, (1 - p) * 5)),
                                      notch: fold.notch))
                 .scaleEffect(s, anchor: .topLeading)
