@@ -78,13 +78,21 @@ struct PlanRowLine: View {
     /// С плашкой по линиям (P1119, автор: «верхняя граница времени — по
     /// верхнему контуру плашки») — ровно в клетку: верх и низ квадратиков
     /// на краях плашки.
+    /// Клетки головы — ровно по клеткам листа (P1171): номер — одна
+    /// клетка, время — три, панелька внутри клетки с отступом `boxInset`
+    /// с каждой стороны. Прежде время было 64 точки после промежутка 8
+    /// и ложилось поперёк вертикалей.
     static let badgeWidth: CGFloat = PageTexture.cell
-    static let timeWidth: CGFloat = 64
+    static let timeWidth: CGFloat = PageTexture.cell * 3
+    static let boxInset: CGFloat = 1.5
+    /// Низ клетки головы — на столько выше черты письма (P1171): квадратики
+    /// стоят в клетке, буквы названия — ниже их (P1162 опустил буквы на 2,
+    /// а с ними съехали и квадратики).
+    static let boxAbove: CGFloat = PlanTitle.above + 2
     /// Место за временем (P874): полторы клетки. В первой — колокольчик,
     /// если напоминание есть; нет — клетка пустая. Своего квадратика у
     /// колокольчика больше нет.
     static let bellWidth: CGFloat = PageTexture.cell * 1.5
-    static let gap: CGFloat = 8
     /// Отступ плашки от краёв листа (P1159; было 10): плашка — целое
     /// число клеток, и оба её края стоят на вертикалях клетки, которая
     /// сдвинута как раз на этот отступ (`PageTexture.gridX`). Прежде клетка
@@ -105,14 +113,14 @@ struct PlanRowLine: View {
     static let reach: CGFloat = 44
 
     /// Голова строки: номер, время.
-    static let headWidth = badgeWidth + gap + timeWidth
+    static let headWidth = badgeWidth + timeWidth
 
     /// Отступ первой строки названия: через полторы клетки за временем (P874).
     static let indent = headWidth + bellWidth
 
     /// Откуда идут строки ниже первой: из-под времени, правее номера
     /// (P1115). Номера остаются столбиком — за них дело берут.
-    static let wrap = badgeWidth + gap
+    static let wrap = badgeWidth + boxInset + 2
 
     /// Дело сейчас держат за номер. Сбрасывается и тогда, когда жест
     /// оборвался сам, — тогда дело опускается на место.
@@ -319,7 +327,6 @@ struct PlanRowLine: View {
     private var head: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             badge
-                .padding(.trailing, Self.gap)
             // Пустая строка следующего дела — только бледный номер (P797):
             // время и подсказка появляются, когда по ней коснулись и дело
             // завелось.
@@ -338,15 +345,14 @@ struct PlanRowLine: View {
         // в строку (решение P167), а отмечает дело сделанным (P383).
         // Попасть можно и чуть мимо квадратика: площадка для пальца — 44
         // в высоту, как советует Apple (P465); рисунок прежний.
-        .contentShape(Rectangle().size(width: PlanRowLine.badgeWidth + Self.gap,
+        .contentShape(Rectangle().size(width: PlanRowLine.badgeWidth,
                                        height: PlanRowLine.reach)
-                                 .offset(x: -Self.gap / 2,
-                                         y: -(PlanRowLine.reach - PlanRowLine.badgeWidth) / 2))
+                                 .offset(y: -(PlanRowLine.reach - PlanRowLine.badgeWidth) / 2))
         .accessibilityAction { onCheck?() }
         .accessibilityLabel(row.done ? T("Дело \(number): сделано", "Task \(number): done")
                                      : T("Дело \(number)", "Task \(number)"))
         .accessibilityAddTraits(onCheck != nil ? .isButton : [])
-        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above }
+        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanRowLine.boxAbove }
         .highPriorityGesture(onLift != nil || onCheck != nil ? handle : nil)
         // Жест оборвался сам (палец увела прокрутка) — дело опускается.
         .onChange(of: holding) { _, now in
@@ -366,7 +372,8 @@ struct PlanRowLine: View {
         Text("\(number)")
             .font(Look.mono(14))
             .foregroundStyle(Look.inkSoft)
-            .frame(width: PlanRowLine.badgeWidth, height: PlanRowLine.badgeWidth)
+            .frame(width: PlanRowLine.badgeWidth - PlanRowLine.boxInset * 2,
+                   height: PlanRowLine.badgeWidth - PlanRowLine.boxInset * 2)
             .modifier(Panel())
             // Событие Календаря — подчёркнуто снизу цветом своего
             // календаря (P381; прежде — полоской слева).
@@ -381,6 +388,7 @@ struct PlanRowLine: View {
             // У пустой плашки следующего дела и номер бледный (P417; прежде
             // — обычной яркости, P406).
             .opacity(ghost ? 0.55 : 1)
+            .padding(PlanRowLine.boxInset)
     }
 
     private var time: some View {
@@ -389,7 +397,7 @@ struct PlanRowLine: View {
             Text(row.time.map(Clock.show) ?? "--:--")
                 // «9:00 AM» на два знака длиннее «09:00» — мельче, чтобы
                 // плашка не росла (по ней отсчитан отступ названия).
-                .font(Look.mono(row.time != nil && Clock.twelve ? 12.5 : 17))
+                .font(Look.mono(row.time != nil && Clock.twelve ? 12.5 : 16))
                 .tracking(row.time == nil ? 0.6 : 0)
                 // Время — всегда одна строка. «--:--» с разрядкой не
                 // умещалось в отведённую ширину и переносилось надвое:
@@ -401,20 +409,19 @@ struct PlanRowLine: View {
                 // прежней пунктирной черты. Ширина задана числом: по ней
                 // считается отступ названия, и она не должна зависеть от
                 // того, назначено время или нет.
-                .frame(width: PlanRowLine.timeWidth, height: PlanRowLine.badgeWidth)
+                .frame(width: PlanRowLine.timeWidth - PlanRowLine.boxInset * 2,
+                       height: PlanRowLine.badgeWidth - PlanRowLine.boxInset * 2)
                 .modifier(Panel())
+                .padding(PlanRowLine.boxInset)
                 // Площадка для пальца — 44 в высоту (P465).
-                .contentShape(Rectangle().size(width: PlanRowLine.timeWidth + PlanRowLine.gap,
+                .contentShape(Rectangle().size(width: PlanRowLine.timeWidth,
                                                height: PlanRowLine.reach)
-                                         .offset(x: -PlanRowLine.gap / 2,
-                                                 y: -(PlanRowLine.reach - PlanRowLine.badgeWidth) / 2))
-                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above }
+                                         .offset(y: -(PlanRowLine.reach - PlanRowLine.badgeWidth) / 2))
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanRowLine.boxAbove }
         }
-        // У дела без времени — пусто, «--:--» видно только у дела, которое
-        // пишут (P1141, автор: «серые чёрточки — шум»). Место и касание
-        // остаются: коснуться слева от названия — окно времени, как прежде.
-        .opacity(row.time == nil && !typing ? 0 : dim)
-        .animation(.easeOut(duration: 0.2), value: typing)
+        // Окошко времени есть у каждого дела, и пустое — с бледным «--:--»
+        // (P1171, отменяет P1141: автор — «окошечко должно быть даже пустое»).
+        .opacity(dim)
         .buttonStyle(.plain)
         // Не .disabled: система рисует выключенную кнопку бледнее, и время
         // на соседней странице выцветало, а после поворота «загоралось».
@@ -445,7 +452,7 @@ struct PlanRowLine: View {
             .contentShape(Rectangle().size(width: PageTexture.cell,
                                            height: PlanRowLine.reach)
                                      .offset(y: -(PlanRowLine.reach - PlanRowLine.badgeWidth) / 2))
-            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanTitle.above }
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanRowLine.boxAbove }
         }
         .buttonStyle(.plain)
         .opacity(dim)
