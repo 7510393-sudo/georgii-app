@@ -1,0 +1,161 @@
+# Ролик для App Store (App Preview, P1161): робот спокойно проходит
+# приложение на архиве-образце (`AppPreviewTests`), симулятор iPhone Pro Max
+# пишет видео, ffmpeg вырезает кусок между отметками робота и приводит его
+# к требованиям Apple: 886×1920, 30 кадров/с, H.264, дорожка тишины,
+# 15–30 секунд. Кладёт `docs/appstore/ролик.mp4` и лист кадров для
+# проверки глазами. Только вручную и при правке сценария или робота.
+name: Ролик для App Store
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/appstore-video.yml'
+      - 'ios/ChronothecaUITests/AppPreviewTests.swift'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ролик-магазин-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  video:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Взять самый новый Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$latest/Contents/Developer"
+          xcodebuild -version
+
+      - name: Поставить XcodeGen и ffmpeg
+        run: brew install xcodegen ffmpeg
+
+      - name: Собрать проект Xcode из project.yml
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Выбрать симулятор
+        id: sim
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          runtimes = json.load(sys.stdin)['devices']
+          for runtime in sorted(runtimes, reverse=True):
+              for device in runtimes[runtime]:
+                  if device.get('isAvailable') and 'Pro Max' in device['name']:
+                      print(device['udid']); raise SystemExit
+          sys.exit('нет доступного симулятора iPhone Pro Max')
+          ")
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: Собрать приложение и робота
+        working-directory: ios
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project Chronotheca.xcodeproj \
+            -scheme Movement \
+            -destination "id=$UDID" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tail -20
+
+      - name: Записать прогулку
+        working-directory: ios
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+          TEST_RUNNER_PREVIEW_DIR: /tmp/preview
+          TEST_RUNNER_PREVIEW_PHOTOS: ${{ github.workspace }}/docs/appstore/photos
+        run: |
+          rm -rf /tmp/preview && mkdir -p /tmp/preview
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl privacy "$UDID" revoke location com.kobiashvili.diary || true
+          xcrun simctl status_bar "$UDID" override \
+            --time "9:41" --batteryState charged --batteryLevel 100 \
+            --cellularBars 4 --wifiBars 3 || true
+          # Системное уведомление симулятора — пусть покажется и уйдёт до записи.
+          sleep 20
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force /tmp/preview/raw.mov 2>/tmp/preview/rec.log &
+          recorder=$!
+          # Время первого кадра — когда запись сказала, что началась.
+          for i in $(seq 1 40); do
+            grep -q "Recording started" /tmp/preview/rec.log && break
+            sleep 0.25
+          done
+          python3 -c 'import time; print("rec %.3f" % time.time())' >> /tmp/preview/marks.txt
+          xcodebuild test-without-building \
+            -project Chronotheca.xcodeproj \
+            -scheme Movement \
+            -destination "id=$UDID" \
+            -only-testing:ChronothecaUITests/AppPreviewTests \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/preview/test.log | grep -E "РОЛИК|Test Case|error" || true
+          sleep 1
+          kill -INT $recorder 2>/dev/null || true
+          wait $recorder 2>/dev/null || true
+          cat /tmp/preview/marks.txt
+
+      - name: Привести к требованиям Apple
+        run: |
+          set -e
+          mkdir -p docs/appstore
+          read start length <<< "$(python3 - <<'PY'
+          marks = {}
+          for line in open('/tmp/preview/marks.txt'):
+              parts = line.split()
+              if len(parts) == 2:
+                  marks[parts[0]] = float(parts[1])
+          start = marks['start'] - marks['rec']
+          length = min(29.5, marks['end'] - marks['start'])
+          if length < 15:
+              raise SystemExit(f'ролик короче 15 с: {length:.1f}')
+          print(f'{start:.2f} {length:.2f}')
+          PY
+          )"
+          echo "вырезка: с $start с, длина $length с"
+          # 1320×2868 → 886×1924 → по центру 886×1920; 30 кадров; тишина стерео.
+          ffmpeg -v error -y -ss "$start" -t "$length" -i /tmp/preview/raw.mov \
+            -f lavfi -t "$length" -i anullsrc=channel_layout=stereo:sample_rate=44100 \
+            -vf "fps=30,scale=886:-2:flags=lanczos,crop=886:1920,format=yuv420p" \
+            -c:v libx264 -profile:v high -level 4.0 -b:v 8M -maxrate 10M -bufsize 16M \
+            -c:a aac -b:a 128k -shortest -movflags +faststart \
+            docs/appstore/ролик.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration,size \
+            -of default=nw=1 docs/appstore/ролик.mp4 | tee docs/appstore/ролик.txt
+          # Лист кадров — каждые 2 секунды, чтобы проверить глазами без видео.
+          ffmpeg -v error -y -i docs/appstore/ролик.mp4 \
+            -vf "fps=1/2,scale=220:-2,tile=8x2:padding=6:color=white" -frames:v 1 \
+            docs/appstore/ролик-кадры.png
+
+      - name: Положить ролик в репозиторий
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          FRESH=$(mktemp -d)
+          cp docs/appstore/ролик* "$FRESH"/ 2>/dev/null || exit 0
+          for try in 1 2 3 4; do
+            git add docs/appstore
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "docs: ролик для App Store [skip ci]"
+            if git push; then exit 0; fi
+            sleep $((try * 5))
+            git fetch origin "$GITHUB_REF_NAME" || exit 1
+            git reset --hard "origin/$GITHUB_REF_NAME" || exit 1
+            cp "$FRESH"/* docs/appstore/
+          done
+
+      - name: Отдать запись архивом
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appstore-video
+          path: |
+            docs/appstore/ролик*
+            /tmp/preview/marks.txt
+            /tmp/preview/test.log
