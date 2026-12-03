@@ -300,7 +300,7 @@ final class Ribbon: ObservableObject {
     let lifting = Glide()
     /// Ход листа «Сегодня» поверх открытого дня (P924, P926).
     let rise = RiseMove()
-    /// Карточка выезжает к верху и разворачивается вниз (P1011).
+    /// Карточка подскакивает и раскрывается в лист (P1165).
     let unfold = Unfold()
     /// Лист сворачивается вверх в полосу, и та летит в гнездо (P1015).
     let fold = FoldUp()
@@ -910,23 +910,16 @@ final class Glide {
     }
 }
 
-/// Карточка выезжает к верху и разворачивается вниз (P1011, автор 21.11:
-/// «нажимаю на карточку — карточка выезжает из своего места и энергично
-/// едет к верхнему краю экрана; по дороге растёт до настоящей ширины, но
-/// остаётся высотой в 5 строк; доехала и упёрлась в край — нижняя часть
-/// энергично разворачивается вниз, открывается полноценный день»; отменяет
-/// растущую схему P995 и рамку с полем P1004).
-///
-/// Едет одна карточка (P1034, автор по 340: «карточка из картотеки в том
-/// же самом виде, формате и масштабе выходит из гнезда энергично, плывёт
-/// наверх, постепенно увеличиваясь, и на ней постепенно меняется текст»;
-/// отменяет снимок карточки поверх окна, который таял, пока на его месте
-/// проступал сжатый лист, P1011, P1027). День открывается в миг касания
-/// и стоит под карточкой полосой высотой с неё (`shutter`); полоса и снимок
-/// карточки — одна вещь: её уменьшают до карточки и ставят в гнездо
-/// (`flight` от 0 до 1 ведёт её к верху и в рост), контур `MorphFolder`
-/// переходит от карточки к листу, снимок карточки на ней тает, и проступает
-/// верх дня. Доехала — это уже верх листа, дальше он разворачивается вниз.
+/// Карточка подскакивает и раскрывается (P1165, автор 3.12: «убрать
+/// путешествие карточки к верхнему краю — пусть подскакивает вверх на
+/// высоту корешка передней карточки, а потом с этого места раскрывается
+/// вверх и вниз одновременно; так быстрее, и понятно, что происходит»;
+/// отменяет полёт к верху и шторку вниз P1011, P1034). Как в P995, но
+/// растёт не пустая схема (P1004), а сам лист: день открывается в миг
+/// касания и стоит под карточкой окном с неё (`flight` от 0 до 1: первая
+/// четверть — подскок на корешок, дальше окно растёт вверх и вниз до
+/// целого листа). Контур `MorphFolder` переходит от карточки к листу,
+/// снимок карточки на нём тает, и проступает верх дня.
 final class Unfold: ObservableObject {
     /// Рамка карточки, с которой раскрывают (без полей ленты); `nil` —
     /// ничего не раскрывается. Пока раскрывается, картотеку под ней не
@@ -934,21 +927,17 @@ final class Unfold: ObservableObject {
     @Published private(set) var from: CGRect?
     /// Чья карточка уехала из гнезда: гнездо пустует, пока она в пути.
     @Published private(set) var hole: String?
-    /// Лист дня виден только сверху — полосой высотой `height`, растущей
-    /// вниз с ходом `move.p`.
-    @Published private(set) var shutter = false
     /// Снимок карточки, пока она летит; `nil` — не летит.
     @Published private(set) var card: UIImage?
     /// Во сколько раз лист шире карточки.
     private(set) var grow: CGFloat = 1
     /// Где верх листа: у будущего — под полоской «Сегодня» (P913).
     private(set) var top: CGFloat = 0
-    /// Высота доехавшей карточки — с неё шторка начинает.
+    /// Высота карточки, увеличенной до ширины листа.
     private(set) var height: CGFloat = 0
     /// Где на экране место дня — по нему рамка карточки переводится в окно.
     var area: CGRect = .zero
-    let move = RiseMove()
-    /// Ход полёта: от гнезда (0) до верха листа (1).
+    /// Ход раскрытия: карточка в гнезде (0) — подскочила (`hop`) — лист (1).
     let flight = RiseMove()
     /// Снимки карточек, которые открывали (P1034): закрытый день садится
     /// обратно той же карточкой, а не другой картинкой.
@@ -959,12 +948,12 @@ final class Unfold: ObservableObject {
     /// Вырез летящей сейчас карточки.
     private(set) var notch: CGFloat = 0
 
-    /// К верху и разворот вниз.
-    static let fly: Double = 0.34
-    static let open: Double = 0.3
+    /// Всё раскрытие, с; из него подскок — первая четверть хода.
+    static let fly: Double = 0.42
+    static let hop: CGFloat = 0.25
 
-    /// Раскрыть: день открывается сразу, карточка едет к верху листа и на
-    /// ней проступает его верх, доехала — разворачивается вниз. `open`
+    /// Раскрыть: день открывается сразу, карточка подскакивает на корешок
+    /// и растёт вверх и вниз до листа, на ней проступает его верх. `open`
     /// вернул `false` — открыть нельзя (картотеку уже сменили): всё
     /// убирается. Нет окна или снимка — день открывается сразу.
     func start(from frame: CGRect, below: CGFloat? = nil, id: String, top: CGFloat,
@@ -1005,7 +994,6 @@ final class Unfold: ObservableObject {
         self.top = top
         grow = area.width / seen.width
         height = seen.height * grow
-        move.p = 0
         flight.p = 0
         var still = Transaction()
         still.disablesAnimations = true
@@ -1013,7 +1001,6 @@ final class Unfold: ObservableObject {
             self.card = picture
             from = seen
             hole = id
-            shutter = true
         }
         Trace.note(String(format: "карточка раскрывается с %.0f", seen.minY))
         let opened = CACurrentMediaTime()
@@ -1023,19 +1010,13 @@ final class Unfold: ObservableObject {
             guard let self, self.card === picture else { return }
             DeckTrail.mark(String(format: "день под карточкой построен за %.2f с", CACurrentMediaTime() - opened))
             let began = CACurrentMediaTime()
-            self.flight.glide.run(Self.fly, brisk: true, step: { [weak self] p in
+            self.flight.glide.run(Self.fly, step: { [weak self] p in
                 self?.flight.p = p
             }, then: { [weak self] in
                 guard let self, self.card === picture else { return }
-                DeckTrail.mark(String(format: "карточка доехала до верха за %.2f с", CACurrentMediaTime() - began))
-                withTransaction(still) { self.card = nil }
-                // Доехала уже верхом листа — разворачивается вниз.
-                self.move.glide.run(Self.open, step: { [weak self] p in
-                    self?.move.p = p
-                }, then: { [weak self] in
-                    self?.stop()
-                    Trace.note("карточка раскрылась")
-                })
+                DeckTrail.mark(String(format: "карточка раскрылась за %.2f с", CACurrentMediaTime() - began))
+                self.stop()
+                Trace.note("карточка раскрылась")
             })
         }
     }
@@ -1068,12 +1049,10 @@ final class Unfold: ObservableObject {
     /// Прервать или закончить: лист целиком, снимка нет, гнездо на месте.
     func stop() {
         flight.glide.stop()
-        move.glide.stop()
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) {
             if card != nil { card = nil }
-            if shutter { shutter = false }
             if from != nil { from = nil }
             if hole != nil { hole = nil }
         }

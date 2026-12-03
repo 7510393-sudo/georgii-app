@@ -576,38 +576,49 @@ struct UnfoldGhost: View {
     }
 }
 
-/// Лист дня, пока карточка разворачивается (P1011): виден только сверху —
-/// полосой высотой с доехавшую карточку, и полоса шторкой растёт вниз до
-/// целого листа. В полёте (P1034) полоса и снимок карточки — одна вещь:
-/// уменьшены до карточки и стоят в гнезде, потом едут к верху и растут, а
-/// контур переходит от карточки к листу. Остальное время не обрезано ничем,
-/// и обёртки те же — вид листа не пересобирается.
+/// Лист дня, пока карточка раскрывается (P1165): виден окном с карточку,
+/// уменьшен до её ширины и стоит в гнезде; окно подскакивает на высоту
+/// корешка, потом растёт вверх (до верха листа) и вниз (до низа места)
+/// разом, а лист в нём растёт до своей ширины — верх листа всё время у
+/// верха окна. Контур переходит от карточки к листу, снимок карточки тает.
+/// Остальное время не обрезано ничем, и обёртки те же — вид листа не
+/// пересобирается.
 struct UnfoldVeil: ViewModifier {
     @ObservedObject var unfold: Unfold
-    @ObservedObject var move: RiseMove
     @ObservedObject var flight: RiseMove
 
+    private static func ease(_ x: CGFloat) -> CGFloat {
+        let x = min(1, max(0, x))
+        return x * x * (3 - 2 * x)
+    }
+
     func body(content: Content) -> some View {
-        let rest = max(0, unfold.area.height - unfold.top - unfold.height)
         let card = unfold.card
         let flying = card != nil && unfold.from != nil
         let p = flying ? flight.p : 1
         let g = max(1, unfold.grow)
         let from = unfold.from ?? .zero
-        let s = flying ? 1 / g + (1 - 1 / g) * p : 1
-        let x = flying ? from.minX * (1 - p) : 0
-        let y = flying ? from.minY + (unfold.top - from.minY) * p - s * unfold.top : 0
-        // Снимок карточки тает в середине пути — верх листа проступает на
-        // ней, а не сменяет её. По времени, а не по ходу (P1043): ход
-        // начинается быстро, и по нему текст сменялся в первые доли секунды.
-        let lin = flying ? 1 - pow(1 - p, 1.0 / 3) : 1
-        let q = min(1, max(0, (lin - 0.2) / 0.65))
-        return content.clipShape(TopBand(bottom: unfold.shutter
-            ? unfold.top + unfold.height + rest * move.p : nil))
-            .modifier(FlightMask(t: p, grow: g, card: card, cardShown: Double(1 - q * q * (3 - 2 * q)),
-                                 at: unfold.top, height: unfold.height, on: flying,
+        // Подскок — первая четверть хода, рост — остальное.
+        let hop = Self.ease(p / Unfold.hop)
+        let e = Self.ease((p - Unfold.hop) / (1 - Unfold.hop))
+        let start = from.minY - Search.tabHeight * hop
+        let s = flying ? 1 / g + (1 - 1 / g) * e : 1
+        let x = flying ? from.minX * (1 - e) : 0
+        let top = start + (unfold.top - start) * e
+        let bottom = start + from.height + (unfold.area.height - start - from.height) * e
+        let y = flying ? top - s * unfold.top : 0
+        // Сколько листа видно в окне — в точках самого листа.
+        let band = max(unfold.height, (bottom - top) / s)
+        // Снимок карточки тает в начале роста — верх листа проступает на
+        // ней, а не сменяет её.
+        let q = Self.ease((e - 0.1) / 0.5)
+        return content.clipShape(TopBand(bottom: flying ? unfold.top + band : nil))
+            .modifier(FlightMask(t: e, grow: g, card: card, cardShown: Double(1 - q),
+                                 at: unfold.top, height: band, picture: unfold.height, on: flying,
                                  shade: 0.16 * Double(min(1, p * 5, (1 - p) * 5)),
-                                 notch: unfold.notch))
+                                 // Подскочила над корешком передней — вырез
+                                 // под него закрывается бумагой листа.
+                                 notch: unfold.notch * (1 - hop)))
             .scaleEffect(s, anchor: .topLeading)
             .offset(x: x, y: y)
     }

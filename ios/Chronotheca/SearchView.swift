@@ -1648,6 +1648,9 @@ struct FlightMask: ViewModifier {
     /// Полоса в виде: сверху `at`, высотой `height`.
     let at: CGFloat
     let height: CGFloat
+    /// Высота снимка карточки, если полоса выше него (P1165: окно растёт
+    /// вниз, а снимок остаётся своей высоты); `nil` — во всю полосу.
+    var picture: CGFloat? = nil
     var top: CGFloat = 0
     /// Не летит — вид как есть: тот же набор обёрток, ничего не обрезано.
     var on = true
@@ -1666,7 +1669,7 @@ struct FlightMask: ViewModifier {
                 if let card {
                     Image(uiImage: card)
                         .resizable()
-                        .frame(height: height)
+                        .frame(height: picture ?? height)
                         .frame(maxWidth: .infinity)
                         .offset(y: at)
                         .opacity(cardShown)
