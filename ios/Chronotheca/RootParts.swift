@@ -472,7 +472,40 @@ struct TodayTop: View {
             }
         }
         .clipShape(shape)
-        .overlay { if !bare { shape.stroke(DayPage.edge, lineWidth: 1) } }
+        // Сверху черты нет (P1172): над полоской — полоса часов того же
+        // цвета, и вместе они один корешок «Сегодня».
+        .overlay {
+            if !bare {
+                shape.stroke(DayPage.edge, lineWidth: 1)
+                    .mask(Rectangle().padding(.top, 1))
+            }
+        }
+    }
+}
+
+/// Полоса часов и батареи над «Сегодня», когда он у верха экрана (P1172,
+/// автор: «верхняя часть должна быть одним цветом с корешком сегодняшнего
+/// дня, чтобы было впечатление, что всё это корешок»). Те же условия, что у
+/// полоски `TodayPeek`: «Сегодня» сам по себе сверху — сразу; лист «Сегодня»
+/// уходит вверх — проступает за первые 80 точек хода, как надпись на нём.
+struct TodayCrown: View {
+    @ObservedObject var ribbon: Ribbon
+    let live: Bool
+    let card: Bool
+    let todaySheet: Bool
+    let future: Bool
+
+    var body: some View {
+        let alone = card || !todaySheet
+        let above = future || (card && ribbon.deck.folding == .future)
+        let rising = todaySheet && !card && live && ribbon.y < 0
+        let shown: Double = alone && above ? 1 : rising ? Double(min(1, -ribbon.y / 80)) : 0
+        Ru.tint(DayStore.today())
+            .frame(height: 120)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .opacity(shown)
+            .animation(.easeOut(duration: 0.35), value: alone && above)
+            .allowsHitTesting(false)
     }
 }
 

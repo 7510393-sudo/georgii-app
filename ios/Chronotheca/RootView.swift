@@ -311,6 +311,14 @@ struct RootView: View {
                     else if shell.screen == .calendar || shell.screen == .search { Desk() }
                     else { Look.chrome }
                 }
+                // «Сегодня» у верха — полоса часов его цвета (P1172).
+                .overlay {
+                    if shell.screen == .search || (shell.screen == .today && !store.isToday) {
+                        TodayCrown(ribbon: shell.ribbon, live: shell.deck.isLive,
+                                   card: shell.deck.isLanding, todaySheet: store.isToday,
+                                   future: store.isFuture)
+                    }
+                }
                 .ignoresSafeArea()
             }
 
