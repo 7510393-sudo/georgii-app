@@ -416,6 +416,9 @@ struct SettingsSticker: View {
                 close()
                 Intro.shared.play()
             }
+            // Робот ролика для App Store (P1163) находит её по имени: «Show ›»
+            // есть и у «Хранения».
+            .accessibilityIdentifier("settings.intro")
         }
     }
 

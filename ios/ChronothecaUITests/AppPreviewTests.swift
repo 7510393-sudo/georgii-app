@@ -63,7 +63,7 @@ final class AppPreviewTests: XCTestCase {
         // Настройки → «Как устроено» → «Показать ›».
         app.buttons["corner.settings"].firstMatch.tap()
         hold(2)
-        let show = app.buttons.matching(NSPredicate(format: "label == 'Show ›' OR label == 'Показать ›'")).firstMatch
+        let show = app.buttons["settings.intro"].firstMatch
         for _ in 0..<10 where !(show.exists && show.isHittable) {
             drag(CGVector(dx: 0.5, dy: 0.75), CGVector(dx: 0.5, dy: 0.30), speed: 1500)
             hold(0.6)
