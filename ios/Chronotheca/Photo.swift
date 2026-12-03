@@ -595,7 +595,7 @@ struct PhotoViewer: View {
     @State private var sideways: Bool?
 
     /// Как далеко стянут: 0 — на месте, 1 — почти ушёл.
-    private var gone: CGFloat { min(1, max(0, pulled.height) / 420) }
+    private var gone: CGFloat { min(1, abs(pulled.height) / 420) }
 
     var body: some View {
         ZStack {
@@ -607,7 +607,7 @@ struct PhotoViewer: View {
                     .resizable()
                     .scaledToFit()
                     .scaleEffect(scale * (1 - gone * 0.3))
-                    .offset(x: pulled.width * 0.6, y: max(0, pulled.height))
+                    .offset(x: pulled.width * 0.6, y: pulled.height)
                     .gesture(MagnificationGesture()
                         .onChanged { scale = max(1, $0) }
                         .onEnded { _ in withAnimation(.easeOut(duration: 0.2)) { scale = 1 } })
@@ -637,6 +637,7 @@ struct PhotoViewer: View {
 
     /// Свайп вниз убирает снимок, как в «Фото» Apple (P270): потянул
     /// и отпустил — снимок уходит; не дотянул — возвращается на место.
+    /// Свайп вверх — так же, снимок уходит вверх (P1166).
     /// Увеличенный снимок не стягивается: там палец двигает картинку.
     private var swipeDown: some Gesture {
         DragGesture(minimumDistance: 10)
@@ -650,7 +651,7 @@ struct PhotoViewer: View {
                 }
                 if sideways == true {
                     onSlide?(v.translation.width)
-                } else if v.translation.height > 0 || pulled != .zero {
+                } else {
                     pulled = v.translation
                 }
             }
@@ -662,10 +663,15 @@ struct PhotoViewer: View {
                     return
                 }
                 guard pulled != .zero else { return }
-                if pulled.height > 110 || v.predictedEndTranslation.height > 280 {
+                // Вниз или вверх — одинаково (P1166): уходит туда, куда тянули.
+                let up = pulled.height < 0
+                let pull = abs(pulled.height)
+                let flung = up ? -v.predictedEndTranslation.height : v.predictedEndTranslation.height
+                if pull > 110 || flung > 280 {
                     Feel.light()
                     withAnimation(.easeOut(duration: 0.2)) {
-                        pulled = CGSize(width: pulled.width, height: UIScreen.main.bounds.height)
+                        pulled = CGSize(width: pulled.width,
+                                        height: (up ? -1 : 1) * UIScreen.main.bounds.height)
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                         var still = Transaction()
@@ -829,7 +835,7 @@ struct StripViewer: View {
         let far = abs(x) > width * 0.25 || abs(predicted) > width * 0.5
         guard far, (0..<count).contains(next) else {
             if far { Feel.light() }
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) {
+            withAnimation(.spring(response: 0.3, dampingFraction: 1), completionCriteria: .removed) {
                 drag = 0
             } completion: {
                 if drag == 0 { moving = false }
@@ -851,8 +857,16 @@ struct StripViewer: View {
             drag = left
         }
         let speed = left == 0 ? 0 : 4 * (predicted - x) / -left
-        withAnimation(.interpolatingSpring(stiffness: 300, damping: 34,
-                                           initialVelocity: max(0, min(8, speed)))) {
+        // Без перелёта за место (P1166, автор: «когда кадр упирается в край
+        // экрана, на долю секунды — тонкая белая щель по краю»): пружина
+        // чуть недодемпфирована (34 при критических 34,6) проскакивала на
+        // долю точки, а чёрное под рядом убиралось, когда ход «по сути
+        // кончился», раньше настоящего конца, — в щели была страница.
+        // Теперь пружина не перелетает, и чёрное уходит, когда ход совсем
+        // кончился.
+        withAnimation(.interpolatingSpring(stiffness: 300, damping: 36,
+                                           initialVelocity: max(0, min(8, speed))),
+                      completionCriteria: .removed) {
             drag = 0
         } completion: {
             if drag == 0 { moving = false }
