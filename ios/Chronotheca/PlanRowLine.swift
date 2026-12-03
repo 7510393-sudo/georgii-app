@@ -85,6 +85,19 @@ struct PlanRowLine: View {
     /// колокольчика больше нет.
     static let bellWidth: CGFloat = PageTexture.cell * 1.5
     static let gap: CGFloat = 8
+    /// Отступ плашки от краёв листа (P1159; было 10): плашка — целое
+    /// число клеток, и оба её края стоят на вертикалях клетки, которая
+    /// сдвинута как раз на этот отступ (`PageTexture.gridX`). Прежде клетка
+    /// шла от края листа, а плашка — с отступа 10, и 22 не делило ширину
+    /// экрана: края плашки ложились между линиями. Строки плана во всю
+    /// ширину листа, лист — во всю ширину экрана.
+    static let side: CGFloat = inset(width: UIScreen.main.bounds.width)
+    /// Сколько клеток помещается при отступе не меньше 8, остаток —
+    /// поровну на оба края (8–19 точек на разных iPhone).
+    static func inset(width: CGFloat) -> CGFloat {
+        let cells = ((width - 16) / PageTexture.cell).rounded(.down)
+        return (width - cells * PageTexture.cell) / 2
+    }
 
     /// Насколько плашка поднятого дела выходит над записью и под неё (P957).
     static let plateRoom: CGFloat = 9
@@ -138,9 +151,9 @@ struct PlanRowLine: View {
         }
         // Корешка «Детали» справа нет — название идёт до контура (P408).
         // Плашка уже с боков — и содержимое отступает вместе с ней (P413).
-        .padding(.trailing, 14)
+        .padding(.trailing, Self.side + 4)
         // Левый край номера — на левом крае плашки (P1119; было 18).
-        .padding(.leading, 10)
+        .padding(.leading, Self.side)
         // Плашка — только у поднятого дела (P793), и ложится на саму
         // запись, поровну над ней и под ней (P957): прежде она шла во всю
         // высоту строки, где нижняя клетка — пустой просвет, и запись
@@ -176,8 +189,7 @@ struct PlanRowLine: View {
                 .fill(past ? Ru.pastTint : Look.plateLight)
                 .overlay(shape.strokeBorder(Look.glow, lineWidth: 3.25))
                 .shadow(color: Look.glow.opacity(0.9), radius: 5)
-                .padding(.leading, 10)
-                .padding(.trailing, 10)
+                .padding(.horizontal, Self.side)
                 .padding(.vertical, -Self.plateRoom)
                 .allowsHitTesting(false)
         }
@@ -235,8 +247,8 @@ struct PlanRowLine: View {
                 shape
                     .fill(Look.planPlate(typing ? 1 : (row.done ? 0.35 : 0.6)))
                     .overlay(shape.strokeBorder(Look.inkFaint.opacity(typing ? 0.9 : 0.65), lineWidth: 0.75))
-                    .frame(width: max(0, g.size.width - 20), height: lines * PageTexture.cell)
-                    .offset(x: 10, y: -PlanTitle.lead)
+                    .frame(width: max(0, g.size.width - Self.side * 2), height: lines * PageTexture.cell)
+                    .offset(x: Self.side, y: -PlanTitle.lead)
             }
             .animation(.easeOut(duration: 0.2), value: typing)
             .allowsHitTesting(false)

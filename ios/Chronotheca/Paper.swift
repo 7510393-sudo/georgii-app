@@ -345,7 +345,11 @@ struct PageTexture: View {
 
     var body: some View {
         ZStack {
-            tiled(tab == .plan ? PageTexture.grid : PageTexture.grain)
+            if tab == .plan {
+                tiled(PageTexture.grid, x0: PageTexture.gridX)
+            } else {
+                tiled(PageTexture.grain)
+            }
             if aged && !plainPast {
                 ZStack {
                     // Бумага почти гладкая, как у образца (P727): рельеф слабее.
@@ -359,13 +363,14 @@ struct PageTexture: View {
         .accessibilityHidden(true)
     }
 
-    private func tiled(_ picture: UIImage) -> some View {
+    /// `x0` — где проходит вертикаль узора, считая от края листа.
+    private func tiled(_ picture: UIImage, x0: CGFloat = 0) -> some View {
         let tile = picture.size
         return GeometryReader { geo in
             // Узор сдвигается так, будто он нарисован на всей странице
             // разом, а этот кусок — окно в него.
             let at = geo.frame(in: .named(space)).origin
-            let dx = at.x.truncatingRemainder(dividingBy: tile.width)
+            let dx = (at.x - x0).truncatingRemainder(dividingBy: tile.width)
             let dy = (at.y + shift).truncatingRemainder(dividingBy: tile.height)
             Image(uiImage: picture)
                 .resizable(resizingMode: .tile)
@@ -379,6 +384,9 @@ struct PageTexture: View {
     /// строчка названия дела: каждая строчка сидит на линии клетки, как в
     /// тетради (P795; прежде 18, и строчки в 22 расходились с клеткой).
     static let cell: CGFloat = 22
+    /// Вертикали клетки идут по краям плашек дел (P1159): от края листа —
+    /// на отступ плашки, а не от самого края.
+    static var gridX: CGFloat { PlanRowLine.side }
 
     /// Клетка — как в школьной тетради, но еле видная.
     static let grid: UIImage = {

@@ -393,6 +393,14 @@ final class TitleView: UITextView {
 
     override func caretRect(for position: UITextPosition) -> CGRect {
         var r = super.caretRect(for: position)
+        // Курсор — посередине своей клетки (P1159, автор: «курсор стоит
+        // чуть выше строки»): iPhone ставит его от верха строчки, и в клетке
+        // он прижимался к верхней линии, а снизу оставался просвет.
+        let pitch = PlanTitle.pitch
+        if pitch > r.height {
+            let line = ((r.midY - textContainerInset.top) / pitch).rounded(.down)
+            r.origin.y = textContainerInset.top + line * pitch + (pitch - r.height) / 2
+        }
         if text.isEmpty, r.minX < indent { r.origin.x = indent; return r }
         // Пустая строка после «Ввода»: в ней ещё нет буквы с отступом
         // продолжения, и курсор вставал по первой строке — посередине
