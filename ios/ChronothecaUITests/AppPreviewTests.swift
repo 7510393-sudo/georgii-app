@@ -74,8 +74,8 @@ final class AppPreviewTests: XCTestCase {
         // Настройки уходят, мультфильм проступает с начала.
         hold(0.3)
         mark("start")
-        // Весь мультфильм: около 23 с (`IntroPlan.end`).
-        hold(23.6)
+        // Весь мультфильм: около 24 с (`IntroPlan.end`).
+        hold(25)
         mark("end")
     }
 }

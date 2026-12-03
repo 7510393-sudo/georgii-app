@@ -89,7 +89,7 @@ struct IntroFilm: View {
     /// Длина, с: семь смахиваний и точка на карте.
     static let length: Double = IntroPlan.end
     /// Для снимка CI: середина первого смахивания — видны рука и ход креста.
-    static let snapshotMoment: Double = IntroPlan.first + IntroPlan.reach + IntroPlan.swipe / 2
+    static let snapshotMoment: Double = IntroPlan.first + IntroPlan.still + IntroPlan.reach + IntroPlan.swipe / 2
 
     var body: some View {
         ZStack {
@@ -136,7 +136,13 @@ struct IntroFilm: View {
                               "How it works: the past is above, the future below, the map on the left, the calendar on the right. Tap to begin."))
         .accessibilityAddTraits(.isButton)
         .accessibilityHidden(ended)
-        .onAppear { start = Date() }
+        .onAppear {
+            start = Date()
+            // Первый кадр креста строится долго (карта, бумага): отсчёт —
+            // заново, когда он уже на экране, иначе начало пролетало
+            // незамеченным (ролик для App Store, P1168).
+            DispatchQueue.main.async { start = Date() }
+        }
     }
 
     /// Конец показа (P1094): так кончаются ролики и обучающие показы —
@@ -223,6 +229,9 @@ enum IntroPlan {
 
     /// Крест проступает, с.
     static let first: Double = 0.8
+    /// Потом секунду стоит «Сегодня» — зритель успевает его рассмотреть
+    /// (P1168).
+    static let still: Double = 1.0
     /// Рука подходит к экрану, с.
     static let reach: Double = 0.3
     /// Само смахивание, с.
@@ -256,7 +265,7 @@ enum IntroPlan {
 
     /// Начало каждого такта.
     static let starts: [Double] = {
-        var t = first
+        var t = first + still
         return beats.map { beat in
             defer { t += length(beat) }
             return t
@@ -264,7 +273,7 @@ enum IntroPlan {
     }()
 
     /// Конец: «Привет» написан, кадр стоит, появляются кнопки (P1094).
-    static var end: Double { (starts.last ?? first) + (beats.last.map(length) ?? 0) }
+    static var end: Double { (starts.last ?? first + still) + (beats.last.map(length) ?? 0) }
 
     /// Где рамка в миг `t`.
     static func camera(_ t: Double) -> Spot {
@@ -487,7 +496,9 @@ private struct IntroFrame: View {
                 caption(T("Прошлое", "Past"), IntroPlan.past, cam)
                 caption(T("Будущее", "Future"), IntroPlan.future, cam)
             }
-            .offset(y: frameH / 2 + 27)
+            // Ниже корешка экрана под рамкой и на подложке цвета стола
+            // (P1168): прежде надпись ложилась на его «Сегодня» — «Today Today».
+            .offset(y: frameH / 2 + 27 + 92 * k)
         }
         // Рука касается карточки или строки дневника — там, где они на
         // экране (P1163).
@@ -517,6 +528,9 @@ private struct IntroFrame: View {
         return Text(text)
             .font(Look.sans(15.5, weight: .medium))
             .foregroundStyle(Look.ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(Look.chrome.opacity(0.92)))
             .opacity(max(0, 1 - d * 2.5))
     }
 }
