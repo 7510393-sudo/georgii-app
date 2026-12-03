@@ -2,7 +2,7 @@ import XCTest
 
 /// Ролик для App Store (App Preview). Спокойная прогулка по приложению на
 /// архиве-образце для снимков: «Сегодня» — план и дневник, календарь,
-/// прошедший день на старой бумаге, карта. Прогон «Ролик для App Store»
+/// картотека прошлого и прошедший день на старой бумаге. Прогон «Ролик для App Store»
 /// пишет видео симулятора и вырезает из него кусок между отметками
 /// «начало» и «конец» — 15–30 секунд, как требует Apple. Ничего не
 /// проверяет: только ходит. В «Проверках движения» не идёт.
@@ -49,34 +49,36 @@ final class AppPreviewTests: XCTestCase {
         app.launch()
         // Архив-образец, снимки, системное уведомление симулятора — пусть улягутся.
         hold(8)
+        // Окно iPhone «Разрешить геопозицию?» — закрыть до записи: в ролике
+        // его быть не должно (первая запись, 3.12).
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for _ in 0..<3 {
+            let no = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
+            guard no.waitForExistence(timeout: 2) else { break }
+            no.tap()
+            hold(1.5)
+        }
+        hold(1)
 
         mark("start")
         // 1. «Сегодня»: план дня.
         hold(2.5)
-        // 2. Ниже — дневник того же дня, и обратно.
+        // 2. Ниже — дневник того же дня.
         drag(CGVector(dx: 0.5, dy: 0.75), CGVector(dx: 0.5, dy: 0.35), speed: 450)
-        hold(2.5)
-        drag(CGVector(dx: 0.5, dy: 0.35), CGVector(dx: 0.5, dy: 0.80), speed: 600)
-        hold(1)
+        hold(2)
 
         // 3. Календарь — свайпом влево; месяц назад.
         drag(CGVector(dx: 0.85, dy: 0.55), CGVector(dx: 0.15, dy: 0.55))
         hold(2)
         drag(CGVector(dx: 0.5, dy: 0.30), CGVector(dx: 0.5, dy: 0.55), speed: 600)
-        hold(2)
-
-        // 4. Обратно к «Сегодня», вниз — картотека прошлого, карточка дня.
-        app.buttons["bottom.today"].firstMatch.tap()
-        hold(1.5)
-        drag(CGVector(dx: 0.5, dy: 0.30), CGVector(dx: 0.5, dy: 0.85), speed: 600)
-        hold(2)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.45)).tap()
         hold(2.5)
-        app.buttons["bottom.today"].firstMatch.tap()
-        hold(1.5)
 
-        // 5. Карта — свайпом вправо.
-        drag(CGVector(dx: 0.15, dy: 0.55), CGVector(dx: 0.85, dy: 0.55))
+        // 4. «Сегодня», вниз — картотека прошлого, карточка дня на старой бумаге.
+        app.buttons["bottom.today"].firstMatch.tap()
+        hold(1)
+        drag(CGVector(dx: 0.5, dy: 0.30), CGVector(dx: 0.5, dy: 0.85), speed: 600)
+        hold(1.5)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.45)).tap()
         hold(3)
         mark("end")
     }
