@@ -760,15 +760,7 @@ private struct MiniToday: View {
                 .frame(height: 34, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .anchorPreference(key: IntroSpots.self, value: .bounds) { ["write": $0] }
-                .padding(.bottom, 8)
-                Text(Samples.todayTitle)
-                    .font(Look.serif(20, weight: .bold))
-                    .foregroundStyle(Look.ink)
-                    .padding(.bottom, 6)
-                Text(IntroSample.prose(Samples.todayDiary))
-                    .font(Look.serif(18))
-                    .foregroundStyle(Look.ink)
-                    .lineSpacing(4)
+                // Дневник сегодня пуст (P1169): «Hello» — первое слово в нём.
             }
             .padding(.horizontal, 20)
             .padding(.top, tab + 26)
