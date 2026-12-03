@@ -1,454 +1,419 @@
-Analysis of sampling Chronotheca (pid 18842) every 1 millisecond
-Process:         Chronotheca [18842]
-Path:            /Users/USER/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/17EFF816-E5A1-432A-A1CA-C009ABF79729/Chronotheca.app/Chronotheca
-Load Address:    0x104414000
+Analysis of sampling Chronotheca (pid 18383) every 1 millisecond
+Process:         Chronotheca [18383]
+Path:            /Users/USER/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/17EA6004-5CD3-4F0E-A92B-82C046D39D46/Chronotheca.app/Chronotheca
+Load Address:    0x1007f4000
 Identifier:      com.kobiashvili.diary
-Version:         1.0.3 (1)
+Version:         1.0.4 (1)
 Code Type:       ARM64
 Platform:        iOS Simulator
-Parent Process:  launchd_sim [1562]
+Parent Process:  launchd_sim [1971]
 Target Type:     live task
 
-Date/Time:       2026-12-03 21:02:03.008 +0000
-Launch Time:     2026-12-03 21:01:06.993 +0000
+Date/Time:       2026-12-03 21:41:13.052 +0000
+Launch Time:     2026-12-03 21:39:27.817 +0000
 OS Version:      macOS 26.7.2 (25G332)
 Report Version:  7
 Analysis Tool:   /usr/bin/sample
 ----
 
 Call graph:
-    70 Thread_55438   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 70 start  (in dyld) + 6992  [0x1047dc4e4]
-    +   70 start_sim  (in dyld_sim) + 20  [0x1045730e4]
-    +     70 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1067c8d58]  ChronothecaApp.swift:0
-    +       70 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x1067c8cac]  /<compiler-generated>:0
-    +         70 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           70 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             70 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               70 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 70 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   70 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     70 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       63 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                       ! 63 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                       !   63 mach_msg  (in libsystem_kernel.dylib) + 20  [0x104428ef0]
-    +                       !     63 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x104430c44]
-    +                       !       63 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x104439e84]
-    +                       !         63 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x104428b70]
-    +                       7 __CFRunLoopRun  (in CoreFoundation) + 2280  [0x180421df8]
-    +                         7 __CFRunLoopDoBlocks  (in CoreFoundation) + 340  [0x1804224b4]
-    +                           7 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 20  [0x180422d28]
-    +                             7 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 392  [0x10643fca4]
-    +                               7 __90-[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]_block_invoke  (in XCTAutomationSupport) + 156  [0x106422a24]
-    +                                 7 +[XCTRuntimeIssueContext captureIssuesWithContext:inScope:]  (in XCTAutomationSupport) + 196  [0x10642c7ec]
-    +                                   7 __90-[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]_block_invoke_2  (in XCTAutomationSupport) + 328  [0x106422b90]
-    +                                     7 -[XCTElementQuery _firstMatchingSnapshotForInput:transformersSubarrays:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 256  [0x10642323c]
-    +                                       7 -[XCTElementQuery _firstMatchingSnapshotForInput:transformers:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 848  [0x106423884]
-    +                                         5 -[XCTFilteringTransformerIterator nextMatch]  (in XCTAutomationSupport) + 100  [0x10641c758]
-    +                                         : 5 -[NSComparisonPredicate evaluateWithObject:substitutionVariables:]  (in Foundation) + 276  [0x18104d1bc]
-    +                                         :   5 -[NSKeyPathExpression expressionValueWithObject:context:]  (in Foundation) + 216  [0x18109e7bc]
-    +                                         :     5 -[NSFunctionExpression expressionValueWithObject:context:]  (in Foundation) + 2388  [0x181085144]
-    +                                         :       5 -[NSObject(NSKeyValueCoding) valueForKey:]  (in Foundation) + 260  [0x1810aad78]
-    +                                         :         5 _NSGetUnsignedLongLongValueWithMethod  (in Foundation) + 72  [0x1810a5930]
-    +                                         :           3 -[XCElementSnapshot elementType]  (in XCTAutomationSupport) + 200  [0x106436a28]
-    +                                         :           | 3 -[XCTAutomationSession attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 76  [0x106446ca4]
-    +                                         :           |   2 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 360  [0x10641ed28]
-    +                                         :           |   + 2 -[XCTAccessibilityFramework attributes:forElement:error:]  (in XCTAutomationSupport) + 128  [0x10641ff2c]
-    +                                         :           |   +   2 AXUIElementCopyMultipleAttributeValues  (in AXRuntime) + 584  [0x1938ee088]
-    +                                         :           |   +     2 _AXXMIGCopyMultipleAttributeValues  (in AXRuntime) + 596  [0x1938f3960]
-    +                                         :           |   +       2 _handleNonMainThreadCallback  (in AXRuntime) + 52  [0x1938f35e0]
-    +                                         :           |   +         2 ___AXXMIGCopyMultipleAttributeValues_block_invoke  (in AXRuntime) + 60  [0x1938f3a60]
-    +                                         :           |   +           2 _copyMultipleAttributeValuesCallback  (in UIAccessibility) + 552  [0x1952685b4]
-    +                                         :           |   +             2 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 10048  [0x19528dd0c]
-    +                                         :           |   +               2 -[UIResponder(UITextAccessibilityUtilities) _accessibilityHasTextOperations]  (in UIKit) + 796  [0x114d1ec58]
-    +                                         :           |   +                 2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                         :           |   +                   2 -[UIResponder undoManager]  (in UIKitCore) + 24  [0x1864d37cc]
-    +                                         :           |   +                     2 @objc HostingScrollView.PlatformContainer.next.getter  (in SwiftUI) + 24  [0x1d2c9e500]
-    +                                         :           |   +                       2 HostingScrollView.PlatformContainer.next.getter  (in SwiftUI) + 92  [0x1d2c9e574]
-    +                                         :           |   +                         2 ViewResponder.parentGestureContainer.getter  (in SwiftUI) + 296  [0x1d2d9b74c]
-    +                                         :           |   +                           2 ViewGraphRootValueUpdater.responderNode.getter  (in SwiftUICore) + 92  [0x1d43bebc8]
-    +                                         :           |   +                             2 ViewGraphRootValueUpdater._updateViewGraph<A>(body:)  (in SwiftUICore) + 200  [0x1d43c079c]
-    +                                         :           |   +                               2 closure #1 in ViewGraphRootValueUpdater.responderNode.getter  (in SwiftUICore) + 76  [0x1d43c0e88]
-    +                                         :           |   +                                 2 AGGraphGetWeakValue  (in AttributeGraph) + 368  [0x1c42eade4]
-    +                                         :           |   +                                   2 AG::Graph::value_ref(AG::AttributeID, unsigned int, AGSwiftMetadata const*, unsigned char&)  (in AttributeGraph) + 260  [0x1c42d2b48]
-    +                                         :           |   +                                     2 AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsigned int)  (in AttributeGraph) + 352  [0x1c42cbda8]
-    +                                         :           |   +                                       2 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 488  [0x1c42cb6c0]
-    +                                         :           |   +                                         1 partial apply for implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 28  [0x1d3a882d4]
-    +                                         :           |   +                                         ! 1 StaticBody.updateValue()  (in SwiftUICore) + 592  [0x1d3d06b08]
-    +                                         :           |   +                                         !   1 closure #1 in StaticBody.updateValue()  (in SwiftUICore) + 276  [0x1d3d06f14]
-    +                                         :           |   +                                         !     1 ModifierBodyAccessor.updateBody(of:changed:)  (in SwiftUICore) + 180  [0x1d3a4431c]
-    +                                         :           |   +                                         !       1 closure #1 in ModifierBodyAccessor.updateBody(of:changed:)  (in SwiftUICore) + 864  [0x1d3a446ac]
-    +                                         :           |   +                                         !         1 ButtonFocusInteractionModifier.body(content:)  (in SwiftUI) + 204  [0x1d2dabe94]
-    +                                         :           |   +                                         !           1 type metadata accessor for CarPlayInterfaceIdiom  (in SwiftUICore) + 0  [0x1d42f0c78]
-    +                                         :           |   +                                         1 specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 44  [0x1d404ee9c]
-    +                                         :           |   +                                           1 StyledTextResponder.update()  (in SwiftUICore) + 624  [0x1d3cd4bf0]
-    +                                         :           |   +                                             1 outlined consume of ShapeStyledResponderData<StyledTextContentView>?  (in SwiftUICore) + 28  [0x1d3cd8644]
-    +                                         :           |   +                                               1 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)  (in libswiftCore.dylib) + 164  [0x19818faec]
-    +                                         :           |   +                                                 1 _swift_release_dealloc  (in libswiftCore.dylib) + 44  [0x19818efc8]
-    +                                         :           |   +                                                   1 ResolvedStyledText.StringDrawing.__deallocating_deinit  (in SwiftUICore) + 0  [0x1d3df9e50]
-    +                                         :           |   1 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 264  [0x10641ecc8]
-    +                                         :           |     1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
-    +                                         :           |       1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
-    +                                         :           |         1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9660  [0x1800b6854]
-    +                                         :           |           1 _os_log_impl_mirror_to_stderr  (in libsystem_trace.dylib) + 552  [0x1800b7180]
-    +                                         :           |             1 _os_trace_writev  (in libsystem_trace.dylib) + 92  [0x1800b93cc]
-    +                                         :           |               1 writev  (in libsystem_kernel.dylib) + 8  [0x10442c600]
-    +                                         :           2 -[XCElementSnapshot elementType]  (in XCTAutomationSupport) + 932  [0x106436d04]
-    +                                         :             2 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
-    +                                         :               2 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
-    +                                         :                 2 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9660  [0x1800b6854]
-    +                                         :                   2 _os_log_impl_mirror_to_stderr  (in libsystem_trace.dylib) + 552  [0x1800b7180]
-    +                                         :                     2 _os_trace_writev  (in libsystem_trace.dylib) + 92  [0x1800b93cc]
-    +                                         :                       2 writev  (in libsystem_kernel.dylib) + 8  [0x10442c600]
-    +                                         2 -[XCTFilteringTransformerIterator nextMatch]  (in XCTAutomationSupport) + 124  [0x10641c770]
-    +                                           2 -[XCTElementSnapshotDescendantsEnumerator nextObject]  (in XCTAutomationSupport) + 140  [0x10643e334]
-    +                                             2 -[XCElementSnapshot childEnumerator]  (in XCTAutomationSupport) + 16  [0x10643b254]
-    +                                               2 -[XCElementSnapshot children]  (in XCTAutomationSupport) + 124  [0x1064392f8]
-    +                                                 2 -[XCElementSnapshot _fetchSimpleValueForKey:]  (in XCTAutomationSupport) + 264  [0x106436270]
-    +                                                   2 -[XCTAutomationSession attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 76  [0x106446ca4]
-    +                                                     2 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 524  [0x10641edcc]
-    +                                                       2 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
-    +                                                         2 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
-    +                                                           2 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9660  [0x1800b6854]
-    +                                                             2 _os_log_impl_mirror_to_stderr  (in libsystem_trace.dylib) + 552  [0x1800b7180]
-    +                                                               2 _os_trace_writev  (in libsystem_trace.dylib) + 92  [0x1800b93cc]
-    +                                                                 2 writev  (in libsystem_kernel.dylib) + 8  [0x10442c600]
-    70 Thread_57408   DispatchQueue_227: graphomanus.paper  (serial)
-    + 70 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x104fcda28]
-    +   70 _pthread_wqthread  (in libsystem_pthread.dylib) + 288  [0x104fcec28]
-    +     70 _dispatch_workloop_worker_thread  (in libdispatch.dylib) + 692  [0x18019a608]
-    +       70 _dispatch_root_queue_drain_deferred_wlh  (in libdispatch.dylib) + 288  [0x18019aec0]
-    +         70 _dispatch_lane_invoke  (in libdispatch.dylib) + 396  [0x1801901e8]
-    +           70 _dispatch_lane_serial_drain  (in libdispatch.dylib) + 984  [0x18018f724]
-    +             70 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +               70 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
-    +                 70 thunk for @escaping @callee_guaranteed @Sendable () -> ()  (in Chronotheca.debug.dylib) + 48  [0x1066e0194]  /<compiler-generated>:0
-    +                   70 closure #1 in closure #1 in PaperShop.art(_:small:build:)  (in Chronotheca.debug.dylib) + 1000  [0x106ad9898]  PaperShop.swift:66
-    +                     70 closure #1 in static PageTexture.aged(_:)  (in Chronotheca.debug.dylib) + 164  [0x106ac6e08]  Paper.swift:929
-    +                       64 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 2824  [0x106ac799c]  Paper.swift:1063
-    +                       ! 23 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 368  [0x106acb2bc]  Paper.swift:1136
-    +                       ! : 12 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 980  [0x1066d78a0]  /<compiler-generated>:0
-    +                       ! : | 6 <deduplicated_symbol>  (in libswiftCore.dylib) + 28  [0x198491b4c]
-    +                       ! : | + 3 _xzm_free  (in libsystem_malloc.dylib) + 36,116,...  [0x1801ea434,0x1801ea484,...]
-    +                       ! : | + 2 _free  (in libsystem_malloc.dylib) + 44,56  [0x1801f9dd4,0x1801f9de0]
-    +                       ! : | + 1 _xzm_free  (in libsystem_malloc.dylib) + 592  [0x1801ea660]
-    +                       ! : | +   1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x104fcdaa4]
-    +                       ! : | 2 _xzm_free  (in libsystem_malloc.dylib) + 336  [0x1801ea560]
-    +                       ! : | + 2 _platform_memset  (in libsystem_platform.dylib) + 224  [0x1044aaea0]
-    +                       ! : | 1 <deduplicated_symbol>  (in libswiftCore.dylib) + 16  [0x198491b40]
-    +                       ! : | 1 <deduplicated_symbol>  (in libswiftCore.dylib) + 0  [0x19852a4b4]
-    +                       ! : | 1 _xzm_free  (in libsystem_malloc.dylib) + 592  [0x1801ea660]
-    +                       ! : | + 1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x104fcdaa4]
-    +                       ! : | 1 _xzm_free  (in libsystem_malloc.dylib) + 12  [0x1801ea41c]
-    +                       ! : 4 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 1172  [0x1066d7960]  /<compiler-generated>:0
-    +                       ! : | 3 ContiguousArray.append(_:)  (in libswiftCore.dylib) + 36  [0x19825a6e4]
-    +                       ! : | + 3 ContiguousArray._makeUniqueAndReserveCapacityIfNotUnique()  (in libswiftCore.dylib) + 32  [0x1982bc1ec]
-    +                       ! : | +   3 swift_isUniquelyReferenced_nonNull_native  (in libswiftCore.dylib) + 8  [0x1981de23c]
-    +                       ! : | 1 ContiguousArray.append(_:)  (in libswiftCore.dylib) + 0  [0x19825a6c0]
-    +                       ! : 3 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 912  [0x1066d785c]  /<compiler-generated>:0
-    +                       ! : | 2 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 44  [0x19825c618]
-    +                       ! : | + 1 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 112  [0x1801e941c]
-    +                       ! : | + 1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 40  [0x1801e9c08]
-    +                       ! : | 1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 68  [0x19825c630]
-    +                       ! : |   1 Array.subscript.read  (in libswiftCore.dylib) + 68  [0x19825c694]
-    +                       ! : |     1 malloc_type_malloc  (in libsystem_malloc.dylib) + 72  [0x1801da28c]
-    +                       ! : 3 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 624,596  [0x1066d773c,0x1066d7720]  /<compiler-generated>:0
-    +                       ! : 1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 1192  [0x1066d7974]  /<compiler-generated>:0
-    +                       ! :   1 <deduplicated_symbol>  (in libswiftCore.dylib) + 0  [0x198528d94]
-    +                       ! 18 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 808  [0x106acb474]  Paper.swift:0
-    +                       ! : 9 IndexingIterator.next()  (in libswiftCore.dylib) + 400  [0x19824d250]
-    +                       ! : | 6 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 680  [0x19839cb5c]
-    +                       ! : | + 5 specialized Collection._failEarlyRangeCheck(_:bounds:)  (in libswiftCore.dylib) + 152  [0x1984ec508]
-    +                       ! : | + ! 4 __swift_instantiateCanonicalPrespecializedGenericMetadata  (in libswiftCore.dylib) + 36  [0x1985279f0]
-    +                       ! : | + ! : 2 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 260  [0x198198e88]
-    +                       ! : | + ! : | 2 swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 84  [0x1981a97ac]
-    +                       ! : | + ! : |   1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 100  [0x1981a9aa0]
-    +                       ! : | + ! : |   + 1 swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCore.dylib) + 16  [0x1981a7b94]
-    +                       ! : | + ! : |   1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 0  [0x1981a9a3c]
-    +                       ! : | + ! : 1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 36  [0x198198da8]
-    +                       ! : | + ! : | 1 getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)  (in libswiftCore.dylib) + 640  [0x1981986fc]
-    +                       ! : | + ! : 1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 204  [0x198198e50]
-    +                       ! : | + ! 1 __swift_instantiateCanonicalPrespecializedGenericMetadata  (in libswiftCore.dylib) + 36  [0x1985279f0]
-    +                       ! : | + 1 specialized Collection._failEarlyRangeCheck(_:bounds:)  (in libswiftCore.dylib) + 152  [0x1984ec508]
-    +                       ! : | 2 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 324,512  [0x19839c9f8,0x19839cab4]
-    +                       ! : | 1 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 268  [0x19839c9c0]
-    +                       ! : |   1 swift_getTupleTypeMetadata2  (in libswiftCore.dylib) + 44  [0x19819c1c4]
-    +                       ! : |     1 swift_getTupleTypeMetadata  (in libswiftCore.dylib) + 92  [0x19819af70]
-    +                       ! : |       1 swift::LockingConcurrentMap<(anonymous namespace)::TupleCacheEntry, (anonymous namespace)::TupleCacheStorage>::getOrInsert<(anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&>((anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&)  (in libswiftCore.dylib) + 768  [0x19819b480]
-    +                       ! : 4 IndexingIterator.next()  (in libswiftCore.dylib) + 300  [0x19824d1ec]
-    +                       ! : | 2 protocol witness for Collection.subscript.read in conformance <> Range<A>  (in libswiftCore.dylib) + 48  [0x19839c3d0]
-    +                       ! : | + 1 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 112  [0x1801e941c]
-    +                       ! : | + 1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 68  [0x1801e9c24]
-    +                       ! : | +   1 DYLD-STUB$$pthread_getspecific  (in libsystem_malloc.dylib) + 4  [0x180206e48]
-    +                       ! : | 2 protocol witness for Collection.subscript.read in conformance <> Range<A>  (in libswiftCore.dylib) + 72  [0x19839c3e8]
-    +                       ! : |   1 Range<>.subscript.read  (in libswiftCore.dylib) + 64  [0x19839c448]
-    +                       ! : |   ! 1 ???  (in libswiftCore.dylib)  load address 0x198171000 + 0x1c7f04  [0x198338f04]
-    +                       ! : |   1 Range<>.subscript.read  (in libswiftCore.dylib) + 72  [0x19839c450]
-    +                       ! : 3 IndexingIterator.next()  (in libswiftCore.dylib) + 376  [0x19824d238]
-    +                       ! : | 1 DYLD-STUB$$free  (in libswiftCore.dylib) + 4  [0x19852e018]
-    +                       ! : | 1 _free  (in libsystem_malloc.dylib) + 64  [0x1801f9de8]
-    +                       ! : | 1 _xzm_free  (in libsystem_malloc.dylib) + 336  [0x1801ea560]
-    +                       ! : |   1 _platform_memset  (in libsystem_platform.dylib) + 224  [0x1044aaea0]
-    +                       ! : 1 IndexingIterator.next()  (in libswiftCore.dylib) + 192  [0x19824d180]
-    +                       ! : | 1 ???  (in libswiftCore.dylib)  load address 0x198171000 + 0x109ac8  [0x19827aac8]
-    +                       ! : 1 IndexingIterator.next()  (in libswiftCore.dylib) + 56  [0x19824d0f8]
-    +                       ! 4 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1220  [0x106acb610]  Paper.swift:1145
-    +                       ! : 2 at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 368  [0x106acc380]  Paper.swift:0
-    +                       ! : | 2 swift_endAccess  (in libswiftCore.dylib) + 28  [0x19818a15c]
-    +                       ! : |   2 swift::runtime::SwiftTLSContext::get()  (in libswiftCore.dylib) + 24  [0x1981d8a00]
-    +                       ! : |     1 DYLD-STUB$$pthread_getspecific  (in libswiftCore.dylib) + 4  [0x19852e444]
-    +                       ! : |     1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x104fcdaa4]
-    +                       ! : 1 at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 324  [0x106acc354]  Paper.swift:1140
-    +                       ! : | 1 swift_beginAccess  (in libswiftCore.dylib) + 52  [0x19818a114]
-    +                       ! : |   1 swift::runtime::SwiftTLSContext::get()  (in libswiftCore.dylib) + 24  [0x1981d8a00]
-    +                       ! : |     1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x104fcdaa4]
-    +                       ! : 1 at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 352  [0x106acc370]  Paper.swift:1140
+    73 Thread_55938   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 73 start  (in dyld) + 6992  [0x100a884e4]
+    +   73 start_sim  (in dyld_sim) + 20  [0x1009530e4]
+    +     73 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x102bccd58]  ChronothecaApp.swift:0
+    +       73 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x102bcccac]  /<compiler-generated>:0
+    +         73 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           73 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             73 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               73 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 73 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   73 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     73 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       73 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                         73 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                           73 mach_msg  (in libsystem_kernel.dylib) + 20  [0x100808ef0]
+    +                             73 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x100810c44]
+    +                               73 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x100819e84]
+    +                                 73 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x100808b70]
+    73 Thread_56459: com.apple.uikit.eventfetch-thread
+    + 73 thread_start  (in libsystem_pthread.dylib) + 8  [0x100a05a34]
+    +   73 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x100a0a63c]
+    +     73 __NSThread__start__  (in Foundation) + 716  [0x181154edc]
+    +       73 -[UIEventFetcher threadMain]  (in UIKitCore) + 404  [0x1861d7ad4]
+    +         73 -[NSRunLoop(NSRunLoop) runUntilDate:]  (in Foundation) + 60  [0x18112fc68]
+    +           73 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 208  [0x18112fa4c]
+    +             73 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +               73 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                 73 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                   73 mach_msg  (in libsystem_kernel.dylib) + 20  [0x100808ef0]
+    +                     73 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x100810c44]
+    +                       73 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x100819e84]
+    +                         73 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x100808b70]
+    73 Thread_56547
+    + 73 thread_start  (in libsystem_pthread.dylib) + 8  [0x100a05a34]
+    +   73 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x100a0a63c]
+    +     73 __NSThread__start__  (in Foundation) + 716  [0x181154edc]
+    +       73 thunk for @escaping @callee_guaranteed @Sendable () -> ()  (in Chronotheca.debug.dylib) + 48  [0x102ae4194]  /<compiler-generated>:0
+    +         73 closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 2656  [0x10321795c]  Shell.swift:318
+    +           73 +[NSThread sleepForTimeInterval:]  (in Foundation) + 148  [0x181153890]
+    +             73 nanosleep  (in libsystem_c.dylib) + 216  [0x180178b8c]
+    +               73 __semwait_signal  (in libsystem_kernel.dylib) + 8  [0x10080be5c]
+    73 Thread_56549
+    + 73 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x100a05a28]
+    +   73 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x100a06c74]
+    +     73 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10080a698]
+    73 Thread_57976   DispatchQueue_228: graphomanus.paper  (serial)
+    + 73 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x100a05a28]
+    +   73 _pthread_wqthread  (in libsystem_pthread.dylib) + 288  [0x100a06c28]
+    +     73 _dispatch_workloop_worker_thread  (in libdispatch.dylib) + 692  [0x18019a608]
+    +       73 _dispatch_root_queue_drain_deferred_wlh  (in libdispatch.dylib) + 288  [0x18019aec0]
+    +         73 _dispatch_lane_invoke  (in libdispatch.dylib) + 396  [0x1801901e8]
+    +           73 _dispatch_lane_serial_drain  (in libdispatch.dylib) + 984  [0x18018f724]
+    +             73 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +               73 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
+    +                 73 thunk for @escaping @callee_guaranteed @Sendable () -> ()  (in Chronotheca.debug.dylib) + 48  [0x102ae4194]  /<compiler-generated>:0
+    +                   73 closure #1 in closure #1 in PaperShop.art(_:small:build:)  (in Chronotheca.debug.dylib) + 1000  [0x102edfd6c]  PaperShop.swift:66
+    +                     73 closure #1 in static PageTexture.aged(_:)  (in Chronotheca.debug.dylib) + 164  [0x102ecd2dc]  Paper.swift:929
+    +                       61 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 1416  [0x102ecd8f0]  Paper.swift:1048
+    +                       ! 18 static PageTexture.mottling(width:height:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 168  [0x102ec7950]  Paper.swift:784
+    +                       ! : 11 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 5032  [0x102ec7804]  Paper.swift:874
+    +                       ! : | 6 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 148  [0x102ec37a8]  Paper.swift:519
+    +                       ! : | + 6 Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 612  [0x1982f552c]
+    +                       ! : | +   3 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 392  [0x1982b042c]
+    +                       ! : | +   ! 2 _xzm_free  (in libsystem_malloc.dylib) + 336  [0x1801ea560]
+    +                       ! : | +   ! : 1 __bzero  (in libsystem_platform.dylib) + 0  [0x10088ad50]
+    +                       ! : | +   ! : 1 _platform_memset  (in libsystem_platform.dylib) + 252  [0x10088aebc]
+    +                       ! : | +   ! 1 <deduplicated_symbol>  (in libswiftCore.dylib) + 28  [0x198491b4c]
+    +                       ! : | +   !   1 _xzm_free  (in libsystem_malloc.dylib) + 580  [0x1801ea654]
+    +                       ! : | +   2 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 308  [0x1982b03d8]
+    +                       ! : | +   ! 1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 44  [0x19825c618]
+    +                       ! : | +   ! : 1 malloc_type_malloc  (in libsystem_malloc.dylib) + 16  [0x1801da254]
+    +                       ! : | +   ! 1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 68  [0x19825c630]
+    +                       ! : | +   !   1 Array.subscript.read  (in libswiftCore.dylib) + 120  [0x19825c6c8]
+    +                       ! : | +   !     1 Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib) + 40  [0x19825aa64]
+    +                       ! : | +   !       1 _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib) + 68  [0x19817fb78]
+    +                       ! : | +   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 140  [0x1982b0330]
+    +                       ! : | +     1 protocol witness for Collection.endIndex.getter in conformance [A]  (in libswiftCore.dylib) + 32  [0x19825c5dc]
+    +                       ! : | +       1 _ArrayBuffer.count.getter  (in libswiftCore.dylib) + 4  [0x1982518d0]
+    +                       ! : | 3 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 436  [0x102ec38c8]  Paper.swift:521
+    +                       ! : | + 2 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 912  [0x102adb85c]  /<compiler-generated>:0
+    +                       ! : | + ! 1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 44  [0x19825c618]
+    +                       ! : | + ! : 1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 24  [0x1801e9bf8]
+    +                       ! : | + ! 1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 68  [0x19825c630]
+    +                       ! : | + !   1 Array.subscript.read  (in libswiftCore.dylib) + 68  [0x19825c694]
+    +                       ! : | + !     1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 160  [0x1801e9c80]
+    +                       ! : | + 1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 980  [0x102adb8a0]  /<compiler-generated>:0
+    +                       ! : | +   1 _xzm_free  (in libsystem_malloc.dylib) + 152  [0x1801ea4a8]
+    +                       ! : | 2 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 272  [0x102ec3824]  Paper.swift:520
+    +                       ! : |   2 Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 612  [0x1982f552c]
+    +                       ! : |     2 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 392  [0x1982b042c]
+    +                       ! : |       1 <deduplicated_symbol>  (in libswiftCore.dylib) + 28  [0x198491b4c]
+    +                       ! : |       ! 1 _xzm_free  (in libsystem_malloc.dylib) + 592  [0x1801ea660]
+    +                       ! : |       !   1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x100a05aa4]
+    +                       ! : |       1 _xzm_free  (in libsystem_malloc.dylib) + 336  [0x1801ea560]
+    +                       ! : |         1 _platform_memset  (in libsystem_platform.dylib) + 224  [0x10088aea0]
+    +                       ! : 5 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 3040  [0x102ec703c]  Paper.swift:0
+    +                       ! : | 2 IndexingIterator.next()  (in libswiftCore.dylib) + 400  [0x19824d250]
+    +                       ! : | + 2 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 268  [0x19839c9c0]
+    +                       ! : | +   2 swift_getTupleTypeMetadata  (in libswiftCore.dylib) + 556,572  [0x19819b140,0x19819b150]
+    +                       ! : | 1 IndexingIterator.next()  (in libswiftCore.dylib) + 212  [0x19824d194]
+    +                       ! : | + 1 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned long long, 8ul, 8ul, 8ul>>::destroy(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 0  [0x198190970]
+    +                       ! : | 1 IndexingIterator.next()  (in libswiftCore.dylib) + 300  [0x19824d1ec]
+    +                       ! : | + 1 protocol witness for Collection.subscript.read in conformance <> Range<A>  (in libswiftCore.dylib) + 48  [0x19839c3d0]
+    +                       ! : | +   1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 48  [0x1801e9c10]
+    +                       ! : | 1 IndexingIterator.next()  (in libswiftCore.dylib) + 168  [0x19824d168]
+    +                       ! : 1 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 4600  [0x102ec7654]  Paper.swift:870
+    +                       ! : | 1 Array.subscript.getter  (in libswiftCore.dylib) + 44  [0x19825b2ec]
+    +                       ! : 1 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 4784  [0x102ec770c]  Paper.swift:870
+    +                       ! :   1 DYLD-STUB$$Array.subscript.getter  (in Chronotheca.debug.dylib) + 4  [0x1032b25a4]
+    +                       ! 17 static PageTexture.mottling(width:height:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 224  [0x102ec7988]  Paper.swift:785
+    +                       ! : 9 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 5032  [0x102ec7804]  Paper.swift:874
+    +                       ! : | 3 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 148  [0x102ec37a8]  Paper.swift:519
+    +                       ! : | + 2 Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 612  [0x1982f552c]
+    +                       ! : | + ! 1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 380  [0x1982b0420]
+    +                       ! : | + ! : 1 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 4  [0x1981908e4]
+    +                       ! : | + ! 1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 344  [0x1982b03fc]
+    +                       ! : | + 1 Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 604  [0x1982f5524]
+    +                       ! : | 3 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 272  [0x102ec3824]  Paper.swift:520
+    +                       ! : | + 3 Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 612  [0x1982f552c]
+    +                       ! : | +   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 168  [0x1982b034c]
+    +                       ! : | +   ! 1 swift_getAssociatedConformanceWitness  (in libswiftCore.dylib) + 20  [0x1981a482c]
+    +                       ! : | +   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 308  [0x1982b03d8]
+    +                       ! : | +   ! 1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 44  [0x19825c618]
+    +                       ! : | +   !   1 DYLD-STUB$$malloc_type_malloc  (in libswiftCore.dylib) + 4  [0x19852e120]
+    +                       ! : | +   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 392  [0x1982b042c]
+    +                       ! : | +     1 _xzm_free  (in libsystem_malloc.dylib) + 36  [0x1801ea434]
+    +                       ! : | 3 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 436  [0x102ec38c8]  Paper.swift:521
+    +                       ! : |   2 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 980  [0x102adb8a0]  /<compiler-generated>:0
+    +                       ! : |   ! 1 _xzm_free  (in libsystem_malloc.dylib) + 336  [0x1801ea560]
+    +                       ! : |   ! : 1 _platform_memset  (in libsystem_platform.dylib) + 252  [0x10088aebc]
+    +                       ! : |   ! 1 _xzm_free  (in libsystem_malloc.dylib) + 36  [0x1801ea434]
+    +                       ! : |   1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 912  [0x102adb85c]  /<compiler-generated>:0
+    +                       ! : |     1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 68  [0x19825c630]
+    +                       ! : |       1 Array.subscript.read  (in libswiftCore.dylib) + 120  [0x19825c6c8]
+    +                       ! : |         1 Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib) + 20  [0x19825aa50]
+    +                       ! : 5 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 3040  [0x102ec703c]  Paper.swift:0
+    +                       ! : | 2 IndexingIterator.next()  (in libswiftCore.dylib) + 300  [0x19824d1ec]
+    +                       ! : | + 2 protocol witness for Collection.subscript.read in conformance <> Range<A>  (in libswiftCore.dylib) + 48  [0x19839c3d0]
+    +                       ! : | +   2 malloc_type_malloc  (in libsystem_malloc.dylib) + 44  [0x1801da270]
+    +                       ! : | 2 IndexingIterator.next()  (in libswiftCore.dylib) + 400  [0x19824d250]
+    +                       ! : | + 1 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 268  [0x19839c9c0]
+    +                       ! : | + ! 1 swift_getTupleTypeMetadata2  (in libswiftCore.dylib) + 44  [0x19819c1c4]
+    +                       ! : | + !   1 swift_getTupleTypeMetadata  (in libswiftCore.dylib) + 48  [0x19819af44]
+    +                       ! : | + 1 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 680  [0x19839cb5c]
+    +                       ! : | +   1 specialized Collection._failEarlyRangeCheck(_:bounds:)  (in libswiftCore.dylib) + 152  [0x1984ec508]
+    +                       ! : | +     1 __swift_instantiateCanonicalPrespecializedGenericMetadata  (in libswiftCore.dylib) + 36  [0x1985279f0]
+    +                       ! : | +       1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 260  [0x198198e88]
+    +                       ! : | +         1 swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 84  [0x1981a97ac]
+    +                       ! : | +           1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 100  [0x1981a9aa0]
+    +                       ! : | +             1 swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCore.dylib) + 124  [0x1981a7c00]
+    +                       ! : | +               1 _platform_memcmp  (in libsystem_platform.dylib) + 0  [0x100888db0]
+    +                       ! : | 1 IndexingIterator.next()  (in libswiftCore.dylib) + 376  [0x19824d238]
+    +                       ! : |   1 _xzm_free  (in libsystem_malloc.dylib) + 36  [0x1801ea434]
+    +                       ! : 1 Array.subscript.modify  (in libswiftCore.dylib) + 124  [0x19825b4a0]
+    +                       ! : 1 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 1292  [0x102ec6968]  Paper.swift:853
+    +                       ! : | 1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 1012  [0x102adb8c0]  /<compiler-generated>:0
+    +                       ! : |   1 partial apply for closure #1 in static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 32  [0x102ed7630]  /<compiler-generated>:0
+    +                       ! : |     1 closure #1 in static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 64  [0x102ecbf80]  Paper.swift:853
+    +                       ! : |       1 next #1 () in static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 260  [0x102ed0f44]  Paper.swift:1041
+    +                       ! : |         1 Float.init<A>(_:)  (in libswiftCore.dylib) + 132  [0x1984605a4]
+    +                       ! : |           1 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned long long, 8ul, 8ul, 8ul>>::destroy(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 0  [0x198190970]
+    +                       ! : 1 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 4784  [0x102ec770c]  Paper.swift:870
     +                       ! :   1 Array.subscript.getter  (in libswiftCore.dylib) + 84  [0x19825b314]
-    +                       ! :     1 Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib) + 40  [0x19825aa64]
-    +                       ! :       1 _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib) + 100  [0x19817fb98]
-    +                       ! 4 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1484  [0x106acb718]  Paper.swift:1147
-    +                       ! : 2 at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 368  [0x106acc380]  Paper.swift:0
-    +                       ! : | 2 swift_endAccess  (in libswiftCore.dylib) + 28  [0x19818a15c]
-    +                       ! : |   2 swift::runtime::SwiftTLSContext::get()  (in libswiftCore.dylib) + 24  [0x1981d8a00]
-    +                       ! : |     2 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x104fcdaa4]
-    +                       ! : 1 at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 132  [0x106acc294]  Paper.swift:0
-    +                       ! : 1 at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 324  [0x106acc354]  Paper.swift:1140
-    +                       ! :   1 swift_beginAccess  (in libswiftCore.dylib) + 72  [0x19818a128]
-    +                       ! :     1 swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)  (in libswiftCore.dylib) + 12  [0x198189e68]
-    +                       ! 2 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 992  [0x106acb52c]  Paper.swift:0
-    +                       ! : 1 swift_endAccess  (in libswiftCore.dylib) + 28  [0x19818a15c]
-    +                       ! : | 1 swift::runtime::SwiftTLSContext::get()  (in libswiftCore.dylib) + 24  [0x1981d8a00]
-    +                       ! : |   1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x104fcdaa4]
-    +                       ! : 1 swift_endAccess  (in libswiftCore.dylib) + 12  [0x19818a14c]
-    +                       ! 2 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1196,1588  [0x106acb5f8,0x106acb780]  Paper.swift:0
-    +                       ! 2 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 976  [0x106acb51c]  Paper.swift:1143
-    +                       ! : 2 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 4  [0x1981908e4]
-    +                       ! 2 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 872,912  [0x106acb4b4,0x106acb4dc]  Paper.swift:1143
-    +                       ! 1 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1360  [0x106acb69c]  Paper.swift:1146
-    +                       ! : 1 at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 52  [0x106acc244]  Paper.swift:1137
-    +                       ! 1 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1412  [0x106acb6d0]  Paper.swift:1146
-    +                       ! : 1 min<A>(_:_:)  (in libswiftCore.dylib) + 0  [0x19824cd54]
-    +                       ! 1 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1528  [0x106acb744]  Paper.swift:1147
-    +                       ! : 1 DYLD-STUB$$min<A>(_:_:)  (in Chronotheca.debug.dylib) + 4  [0x106eac374]
-    +                       ! 1 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1624  [0x106acb7a4]  Paper.swift:1148
-    +                       ! : 1 at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 324  [0x106acc354]  Paper.swift:1140
-    +                       ! :   1 swift_beginAccess  (in libswiftCore.dylib) + 72  [0x19818a128]
-    +                       ! :     1 swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)  (in libswiftCore.dylib) + 12  [0x198189e68]
-    +                       ! 1 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1676  [0x106acb7d8]  Paper.swift:1148
-    +                       ! : 1 min<A>(_:_:)  (in libswiftCore.dylib) + 48  [0x19824cd84]
-    +                       ! :   1 protocol witness for static Comparable.< infix(_:_:) in conformance Float  (in libswiftCore.dylib) + 4  [0x198461178]
-    +                       ! 1 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1824  [0x106acb86c]  Paper.swift:1149
-    +                       ! : 1 Array.subscript.modify  (in libswiftCore.dylib) + 32  [0x19825b444]
-    +                       ! :   1 Array._makeMutableAndUnique()  (in libswiftCore.dylib) + 32  [0x19825a880]
-    +                       ! :     1 _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib) + 64  [0x19817fb74]
-    +                       ! 1 static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib) + 1744  [0x106acb81c]  Paper.swift:1149
-    +                       3 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 2228  [0x106ac7748]  Paper.swift:0
-    +                       ! 1 IndexingIterator.next()  (in libswiftCore.dylib) + 300  [0x19824d1ec]
-    +                       ! : 1 protocol witness for Collection.subscript.read in conformance <> Range<A>  (in libswiftCore.dylib) + 48  [0x19839c3d0]
-    +                       ! :   1 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 212  [0x1801e9480]
-    +                       ! 1 IndexingIterator.next()  (in libswiftCore.dylib) + 400  [0x19824d250]
-    +                       ! : 1 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 732  [0x19839cb90]
-    +                       ! 1 IndexingIterator.next()  (in libswiftCore.dylib) + 272  [0x19824d1d0]
-    +                       2 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 2540  [0x106ac7880]  Paper.swift:0
-    +                       ! 2 swift_retain  (in libswiftCore.dylib) + 48  [0x19818cb14]
-    +                       1 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 2364  [0x106ac77d0]  Paper.swift:1059
-    +                         1 Array.subscript.getter  (in libswiftCore.dylib) + 84  [0x19825b314]
-    70 Thread_57558: com.apple.uikit.eventfetch-thread
-    + 70 thread_start  (in libsystem_pthread.dylib) + 8  [0x104fcda34]
-    +   70 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x104fd263c]
-    +     70 __NSThread__start__  (in Foundation) + 716  [0x181154edc]
-    +       70 -[UIEventFetcher threadMain]  (in UIKitCore) + 404  [0x1861d7ad4]
-    +         70 -[NSRunLoop(NSRunLoop) runUntilDate:]  (in Foundation) + 60  [0x18112fc68]
-    +           70 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 208  [0x18112fa4c]
-    +             70 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +               70 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                 70 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                   70 mach_msg  (in libsystem_kernel.dylib) + 20  [0x104428ef0]
-    +                     70 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x104430c44]
-    +                       70 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x104439e84]
-    +                         70 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x104428b70]
-    70 Thread_57641
-    + 70 thread_start  (in libsystem_pthread.dylib) + 8  [0x104fcda34]
-    +   70 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x104fd263c]
-    +     70 __NSThread__start__  (in Foundation) + 716  [0x181154edc]
-    +       70 thunk for @escaping @callee_guaranteed @Sendable () -> ()  (in Chronotheca.debug.dylib) + 48  [0x1066e0194]  /<compiler-generated>:0
-    +         66 closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 2656  [0x106e10d0c]  Shell.swift:318
-    +         ! 66 +[NSThread sleepForTimeInterval:]  (in Foundation) + 148  [0x181153890]
-    +         !   66 nanosleep  (in libsystem_c.dylib) + 216  [0x180178b8c]
-    +         !     66 __semwait_signal  (in libsystem_kernel.dylib) + 8  [0x10442be5c]
-    +         4 closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 1032  [0x106e106b4]  Shell.swift:305
-    +           4 interposed_dispatch_semaphore_wait  (in libRPAC.dylib) + 124  [0x10499c458]
-    +             4 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) + 128  [0x1801883c0]
-    +               4 _dispatch_sema4_wait  (in libdispatch.dylib) + 24  [0x180187d60]
-    +                 4 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x104428aec]
-    70 Thread_57653
-    + 70 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x104fcda28]
-    +   70 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x104fcec74]
-    +     70 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10442a698]
-    70 Thread_59186
-    + 70 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x104fcda28]
-    +   70 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x104fcec74]
-    +     70 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10442a698]
-    70 Thread_61741: com.apple.SwiftUI.AsyncRenderer
-    + 70 thread_start  (in libsystem_pthread.dylib) + 8  [0x104fcda34]
-    +   70 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x104fd263c]
-    +     70 __NSThread__start__  (in Foundation) + 716  [0x181154edc]
-    +       70 @objc static ViewGraphDisplayLink.asyncThread(arg:)  (in SwiftUICore) + 68  [0x1d3a4bf80]
-    +         69 specialized static ViewGraphDisplayLink.asyncThread(arg:)  (in SwiftUICore) + 476  [0x1d3a4cee4]
-    +         ! 69 -[NSRunLoop(NSRunLoop) run]  (in Foundation) + 60  [0x18112fc18]
-    +         !   69 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 208  [0x18112fa4c]
-    +         !     69 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +         !       69 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +         !         69 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +         !           69 mach_msg  (in libsystem_kernel.dylib) + 20  [0x104428ef0]
-    +         !             69 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x104430c44]
-    +         !               69 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x104439e84]
-    +         !                 69 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x104428b70]
-    +         1 specialized static ViewGraphDisplayLink.asyncThread(arg:)  (in SwiftUICore) + 484  [0x1d3a4ceec]
-    +           1 _MovableLockLock  (in SwiftUICore) + 44  [0x1d38beec0]
-    +             1 _pthread_mutex_firstfit_lock_slow  (in libsystem_pthread.dylib) + 212  [0x104fcd754]
-    +               1 _pthread_mutex_firstfit_lock_wait  (in libsystem_pthread.dylib) + 80  [0x104fcfb54]
-    +                 1 __psynch_mutexwait  (in libsystem_kernel.dylib) + 8  [0x10442b57c]
-    70 Thread_61806
-    + 70 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x104fcda28]
-    +   70 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x104fcec74]
-    +     70 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10442a698]
-    62 Thread_57661
-    + 62 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x104fcda28]
-    +   62 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x104fcec74]
-    +     62 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10442a698]
-    8 Thread_57661   DispatchQueue_142: com.apple.dt.xctautomationsupport.automation-session  (serial)
-      8 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x104fcda28]
-        8 _pthread_wqthread  (in libsystem_pthread.dylib) + 288  [0x104fcec28]
-          8 _dispatch_workloop_worker_thread  (in libdispatch.dylib) + 692  [0x18019a608]
-            8 _dispatch_root_queue_drain_deferred_wlh  (in libdispatch.dylib) + 288  [0x18019aec0]
-              8 _dispatch_lane_invoke  (in libdispatch.dylib) + 396  [0x1801901e8]
-                8 _dispatch_lane_serial_drain  (in libdispatch.dylib) + 984  [0x18018f724]
-                  8 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-                    8 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
-                      8 __51-[XCTAutomationSession fetchMatchesForQuery:reply:]_block_invoke  (in XCTAutomationSupport) + 80  [0x10644466c]
-                        8 -[XCTElementQueryProcessor fetchMatchesForQuery:clientCapabilities:reply:]  (in XCTAutomationSupport) + 384  [0x106424954]
-                          8 +[XCTRuntimeIssueContext captureIssuesWithContext:inScope:]  (in XCTAutomationSupport) + 196  [0x10642c7ec]
-                            8 __74-[XCTElementQueryProcessor fetchMatchesForQuery:clientCapabilities:reply:]_block_invoke  (in XCTAutomationSupport) + 108  [0x1064250d8]
-                              8 -[XCTElementQuery matchingSnapshotsWithRelatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 232  [0x106421f0c]
-                                8 -[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 1292  [0x106422468]
-                                  7 XCTPerformOnMainRunLoop  (in XCTAutomationSupport) + 840  [0x10643f9ac]
-                                  ! 7 interposed_dispatch_semaphore_wait  (in libRPAC.dylib) + 124  [0x10499c458]
-                                  !   7 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) + 72  [0x180188388]
-                                  !     7 _dispatch_sema4_timedwait  (in libdispatch.dylib) + 60  [0x1801bb7ec]
-                                  !       7 semaphore_timedwait_trap  (in libsystem_kernel.dylib) + 8  [0x104428b04]
-                                  1 XCTPerformOnMainRunLoop  (in XCTAutomationSupport) + 376  [0x10643f7dc]
-                                    1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
-                                      1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
-                                        1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9660  [0x1800b6854]
-                                          1 _os_log_impl_mirror_to_stderr  (in libsystem_trace.dylib) + 552  [0x1800b7180]
-                                            1 _os_trace_writev  (in libsystem_trace.dylib) + 92  [0x1800b93cc]
-                                              1 writev  (in libsystem_kernel.dylib) + 8  [0x10442c600]
+    +                       ! :     1 Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib) + 8  [0x19825aa44]
+    +                       ! 14 static PageTexture.mottling(width:height:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 436  [0x102ec7a5c]  Paper.swift:786
+    +                       ! : 13 Sequence.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 1204  [0x102b8f370]  /<compiler-generated>:0
+    +                       ! : | 5 Zip2Sequence.Iterator.next()  (in libswiftCore.dylib) + 484  [0x1983d51ac]
+    +                       ! : | + 3 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 392  [0x1982b042c]
+    +                       ! : | + ! 1 DYLD-STUB$$free  (in libswiftCore.dylib) + 0  [0x19852e014]
+    +                       ! : | + ! 1 _xzm_free  (in libsystem_malloc.dylib) + 592  [0x1801ea660]
+    +                       ! : | + ! : 1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x100a05aa4]
+    +                       ! : | + ! 1 _xzm_free  (in libsystem_malloc.dylib) + 240  [0x1801ea500]
+    +                       ! : | + 2 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 308  [0x1982b03d8]
+    +                       ! : | +   1 Array.subscript.read  (in libswiftCore.dylib) + 196  [0x19825c714]
+    +                       ! : | +   1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 44  [0x19825c618]
+    +                       ! : | +     1 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 136  [0x1801e9434]
+    +                       ! : | 3 Zip2Sequence.Iterator.next()  (in libswiftCore.dylib) + 684  [0x1983d5274]
+    +                       ! : | + 2 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 392  [0x1982b042c]
+    +                       ! : | + ! 1 <deduplicated_symbol>  (in libswiftCore.dylib) + 28  [0x198491b4c]
+    +                       ! : | + ! : 1 _free  (in libsystem_malloc.dylib) + 12  [0x1801f9db4]
+    +                       ! : | + ! 1 _xzm_free  (in libsystem_malloc.dylib) + 592  [0x1801ea660]
+    +                       ! : | + !   1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x100a05aa4]
+    +                       ! : | + 1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 140  [0x1982b0330]
+    +                       ! : | +   1 protocol witness for Collection.endIndex.getter in conformance [A]  (in libswiftCore.dylib) + 32  [0x19825c5dc]
+    +                       ! : | +     1 _ArrayBuffer.count.getter  (in libswiftCore.dylib) + 52  [0x198251900]
+    +                       ! : | +       1 _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib) + 100  [0x19817fb98]
+    +                       ! : | 1 DYLD-STUB$$dispatch thunk of IteratorProtocol.next()  (in Chronotheca.debug.dylib) + 4  [0x1032b2ac0]
+    +                       ! : | 1 Zip2Sequence.Iterator.next()  (in libswiftCore.dylib) + 96  [0x1983d5028]
+    +                       ! : | + 1 __swift_instantiateCanonicalPrespecializedGenericMetadata  (in libswiftCore.dylib) + 36  [0x1985279f0]
+    +                       ! : | +   1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 260  [0x198198e88]
+    +                       ! : | +     1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 376  [0x1981a9bb4]
+    +                       ! : | 1 Zip2Sequence.Iterator.next()  (in libswiftCore.dylib) + 216  [0x1983d50a0]
+    +                       ! : | + 1 __swift_instantiateCanonicalPrespecializedGenericMetadata  (in libswiftCore.dylib) + 36  [0x1985279f0]
+    +                       ! : | +   1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 260  [0x198198e88]
+    +                       ! : | +     1 swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 84  [0x1981a97ac]
+    +                       ! : | +       1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 100  [0x1981a9aa0]
+    +                       ! : | +         1 swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCore.dylib) + 124  [0x1981a7c00]
+    +                       ! : | +           1 DYLD-STUB$$memcmp  (in libswiftCore.dylib) + 4  [0x19852e168]
+    +                       ! : | 1 Zip2Sequence.Iterator.next()  (in libswiftCore.dylib) + 660  [0x1983d525c]
+    +                       ! : | + 1 swift_checkMetadataState  (in libswiftCore.dylib) + 32  [0x1981a4b8c]
+    +                       ! : | +   1 performOnMetadataCache<swift::MetadataResponse, swift_checkMetadataState::CheckStateCallbacks>(swift::TargetMetadata<swift::InProcess> const*, swift_checkMetadataState::CheckStateCallbacks&&)  (in libswiftCore.dylib) + 552  [0x1981a4dc0]
+    +                       ! : | +     1 swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::find<swift::MetadataCacheKey>(swift::MetadataCacheKey const&, swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::IndexStorage, unsigned long, swift::HashMapElementWrapper<swift::GenericCacheEntry>*)  (in libswiftCore.dylib) + 260  [0x1981a7f10]
+    +                       ! : | +       1 swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCore.dylib) + 16  [0x1981a7b94]
+    +                       ! : | 1 Zip2Sequence.Iterator.next()  (in libswiftCore.dylib) + 68  [0x1983d500c]
+    +                       ! : 1 ContiguousArray.append(_:)  (in libswiftCore.dylib) + 112  [0x19825a730]
+    +                       ! 12 static PageTexture.mottling(width:height:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 472  [0x102ec7a80]  Paper.swift:786
+    +                       !   5 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 272  [0x102ec3824]  Paper.swift:520
+    +                       !   | 5 Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 612  [0x1982f552c]
+    +                       !   |   2 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 280,380  [0x1982b03bc,0x1982b0420]
+    +                       !   |   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 196  [0x1982b0368]
+    +                       !   |   + 1 <deduplicated_symbol>  (in libswiftCore.dylib) + 0  [0x198529b98]
+    +                       !   |   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 308  [0x1982b03d8]
+    +                       !   |   + 1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 68  [0x19825c630]
+    +                       !   |   +   1 Array.subscript.read  (in libswiftCore.dylib) + 68  [0x19825c694]
+    +                       !   |   +     1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 96  [0x1801e9c40]
+    +                       !   |   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 348  [0x1982b0400]
+    +                       !   |     1 swift_getAssociatedTypeWitness  (in libswiftCore.dylib) + 16  [0x1981a44dc]
+    +                       !   4 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 148  [0x102ec37a8]  Paper.swift:519
+    +                       !   | 4 Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 612  [0x1982f552c]
+    +                       !   |   2 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 308  [0x1982b03d8]
+    +                       !   |   + 2 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 68  [0x19825c630]
+    +                       !   |   +   1 Array.subscript.read  (in libswiftCore.dylib) + 68  [0x19825c694]
+    +                       !   |   +   ! 1 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 276  [0x1801e94c0]
+    +                       !   |   +   1 Array.subscript.read  (in libswiftCore.dylib) + 44  [0x19825c67c]
+    +                       !   |   2 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 68,380  [0x1982b02e8,0x1982b0420]
+    +                       !   3 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 436  [0x102ec38c8]  Paper.swift:521
+    +                       !     2 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 1012  [0x102adb8c0]  /<compiler-generated>:0
+    +                       !     + 2 partial apply for closure #2 in static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 28  [0x102ed7414]  /<compiler-generated>:0
+    +                       !     +   2 closure #2 in static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 112  [0x102ec39e0]  Paper.swift:521
+    +                       !     +     2 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 0  [0x1981908e0]
+    +                       !     1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 980  [0x102adb8a0]  /<compiler-generated>:0
+    +                       !       1 _xzm_free  (in libsystem_malloc.dylib) + 592  [0x1801ea660]
+    +                       !         1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x100a05aa4]
+    +                       6 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 1348  [0x102ecd8ac]  Paper.swift:1047
+    +                       ! 6 static PageTexture.smoothField(width:height:cell:wrapX:wrapY:next:)  (in Chronotheca.debug.dylib) + 5032  [0x102ec7804]  Paper.swift:874
+    +                       !   3 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 272  [0x102ec3824]  Paper.swift:520
+    +                       !   : 3 Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 612  [0x1982f552c]
+    +                       !   :   2 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 392  [0x1982b042c]
+    +                       !   :   | 2 <deduplicated_symbol>  (in libswiftCore.dylib) + 28  [0x198491b4c]
+    +                       !   :   |   2 _xzm_free  (in libsystem_malloc.dylib) + 240,284  [0x1801ea500,0x1801ea52c]
+    +                       !   :   1 protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 348  [0x1982b0400]
+    +                       !   :     1 swift_getAssociatedTypeWitness  (in libswiftCore.dylib) + 16  [0x1981a44dc]
+    +                       !   3 static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 436  [0x102ec38c8]  Paper.swift:521
+    +                       !     1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 912  [0x102adb85c]  /<compiler-generated>:0
+    +                       !     | 1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 68  [0x19825c630]
+    +                       !     |   1 Array.subscript.read  (in libswiftCore.dylib) + 68  [0x19825c694]
+    +                       !     |     1 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 212  [0x1801e9480]
+    +                       !     1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 980  [0x102adb8a0]  /<compiler-generated>:0
+    +                       !     | 1 _xzm_free  (in libsystem_malloc.dylib) + 336  [0x1801ea560]
+    +                       !     |   1 _platform_memset  (in libsystem_platform.dylib) + 224  [0x10088aea0]
+    +                       !     1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 1012  [0x102adb8c0]  /<compiler-generated>:0
+    +                       !       1 partial apply for closure #2 in static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 28  [0x102ed7414]  /<compiler-generated>:0
+    +                       !         1 closure #2 in static PageTexture.normalised(_:)  (in Chronotheca.debug.dylib) + 112  [0x102ec39e0]  Paper.swift:521
+    +                       !           1 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 0  [0x1981908e0]
+    +                       2 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 1580  [0x102ecd994]  Paper.swift:1051
+    +                       ! 1 static PageTexture.tornLine(length:scale:deep:next:)  (in Chronotheca.debug.dylib) + 4232  [0x102ec8b44]  Paper.swift:0
+    +                       ! : 1 IndexingIterator.next()  (in libswiftCore.dylib) + 400  [0x19824d250]
+    +                       ! :   1 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 556  [0x19839cae0]
+    +                       ! :     1 _platform_memmove  (in libsystem_platform.dylib) + 588  [0x10088b2fc]
+    +                       ! 1 static PageTexture.tornLine(length:scale:deep:next:)  (in Chronotheca.debug.dylib) + 1584  [0x102ec80ec]  Paper.swift:811
+    +                       !   1 wave #1 (_:) in static PageTexture.tornLine(length:scale:deep:next:)  (in Chronotheca.debug.dylib) + 900  [0x102ecb780]  Paper.swift:801
+    +                       !     1 Collection.map<A, B>(_:)  (in Chronotheca.debug.dylib) + 1192  [0x102adb974]  /<compiler-generated>:0
+    +                       !       1 protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib) + 840  [0x19839cbfc]
+    +                       !         1 ???  (in libswiftCore.dylib)  load address 0x198171000 + 0x3130f8  [0x1984840f8]
+    +                       1 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 1516  [0x102ecd954]  Paper.swift:1051
+    +                       ! 1 PageTexture.px.unsafeMutableAddressor  (in Chronotheca.debug.dylib) + 0  [0x102eb913c]  Paper.swift:578
+    +                       1 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 1644  [0x102ecd9d4]  Paper.swift:1052
+    +                       ! 1 static PageTexture.tornLine(length:scale:deep:next:)  (in Chronotheca.debug.dylib) + 4644  [0x102ec8ce0]  Paper.swift:0
+    +                       !   1 IndexingIterator.next()  (in libswiftCore.dylib) + 300  [0x19824d1ec]
+    +                       !     1 protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 44  [0x19825c618]
+    +                       !       1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 68  [0x1801e9c24]
+    +                       !         1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x100a05aa4]
+    +                       1 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 1760  [0x102ecda48]  Paper.swift:1054
+    +                       ! 1 static PageTexture.folderRoof(width:height:size:tab:share:)  (in Chronotheca.debug.dylib) + 772  [0x102ed1264]  Paper.swift:1116
+    +                       !   1 Path.cgPath.getter  (in SwiftUICore) + 112  [0x1d3ed6c40]
+    +                       !     1 RBPathCopyCGPath  (in RenderBox) + 0  [0x1c950be48]
+    +                       1 static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib) + 2680  [0x102ecdde0]  Paper.swift:1060
+    +                         1 swift_bridgeObjectRelease  (in libswiftCore.dylib) + 0  [0x1981dcc54]
+    73 Thread_62221
+    + 73 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x100a05a28]
+    +   73 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x100a06c74]
+    +     73 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10080a698]
+    73 Thread_64620
+      73 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x100a05a28]
+        73 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x100a06c74]
+          73 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x10080a698]
 
 Total number in stack (recursive counted multiple, when >=5):
-        6       pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x104fcdaa4]
-        6       start_wqthread  (in libsystem_pthread.dylib) + 8  [0x104fcda28]
+        7       Sequence.reduce<A>(_:_:)  (in libswiftCore.dylib) + 612  [0x1982f552c]
+        7       _xzm_free  (in libsystem_malloc.dylib) + 0  [0x1801ea410]
+        6       protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 68  [0x19825c630]
+        6       protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 392  [0x1982b042c]
+        5       protocol witness for Collection.subscript.read in conformance [A]  (in libswiftCore.dylib) + 44  [0x19825c618]
+        5       protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib) + 308  [0x1982b03d8]
+        5       pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x100a05aa4]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        272
-        mach_msg2_trap  (in libsystem_kernel.dylib)        202
-        __semwait_signal  (in libsystem_kernel.dylib)        66
-        pthread_getspecific  (in libsystem_pthread.dylib)        7
-        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        7
-        writev  (in libsystem_kernel.dylib)        6
-        static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        5
+        __workq_kernreturn  (in libsystem_kernel.dylib)        219
+        mach_msg2_trap  (in libsystem_kernel.dylib)        146
+        __semwait_signal  (in libsystem_kernel.dylib)        73
+        _xzm_free  (in libsystem_malloc.dylib)        8
+        protocol witness for IteratorProtocol.next() in conformance IndexingIterator<A>  (in libswiftCore.dylib)        5
+        pthread_getspecific  (in libsystem_pthread.dylib)        5
 
 Binary Images:
-       0x104414000 -        0x104417507 +com.kobiashvili.diary (1.0.3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/17EFF816-E5A1-432A-A1CA-C009ABF79729/Chronotheca.app/Chronotheca
-       0x104428000 -        0x104462ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x1044a8000 -        0x1044b03d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x104568000 -        0x1045b6e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x104624000 -        0x10466765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x1047bc000 -        0x10486f523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x104914000 -        0x1049ad2af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x104fcc000 -        0x104fd810b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x1050f4000 -        0x1050f4b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x105108000 -        0x10511003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x10521c000 -        0x10522739f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x105240000 -        0x105242dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x105260000 -        0x10526949f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x105284000 -        0x10528ab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x1052a4000 -        0x1052ab2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x1052d0000 -        0x1052d3e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x1056b8000 -        0x1056bb1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x105760000 -        0x10577927f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x1057b0000 -        0x1057b5407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x1057cc000 -        0x1057d06ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x105834000 -        0x105a8fbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x106120000 -        0x106142cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x1061b8000 -        0x1061def5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x106204000 -        0x10623e15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
-       0x106418000 -        0x10646b7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x1066c0000 -        0x1066c1a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
-       0x1066d4000 -        0x106fb8237 +Chronotheca.debug.dylib (0) <789F1345-D39A-3626-9ABD-5990C38AA727> /Users/*/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/17EFF816-E5A1-432A-A1CA-C009ABF79729/Chronotheca.app/Chronotheca.debug.dylib
-       0x107df4000 -        0x107e63cbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
-       0x10d180000 -        0x10d182bdf  com.apple.GeoServices.axbundle (1.0 - 1.0) <69D2FB7A-6D7C-3EDE-9495-629B7904ED32> /Volumes/*/GeoServices
-       0x10d218000 -        0x10d219f7f  com.apple.RealityFoundation.axbundle (1.0 - 1.0) <6C245B7D-6C04-31D7-9CA0-27091B29C32E> /Volumes/*/RealityFoundation
-       0x114bec000 -        0x114ddfd3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
-       0x121b34000 -        0x121b6c17f  com.apple.VectorKit.axbundle (1.0 - 1.0) <77D298B9-0BAA-30BD-886F-D03401FF9B84> /Volumes/*/VectorKit
-       0x121bb8000 -        0x121bc98bf  com.apple.MapKitFramework.axbundle (1.0 - 1.0) <E47E82F2-C0CB-3371-85B9-B78F40DB406A> /Volumes/*/MapKitFramework
-       0x123800000 -        0x12380585f  com.apple.TelephonyUIFramework.axbundle (1.0 - 1.0) <3B6B5DA7-09A6-3441-8C4B-A04351314E29> /Volumes/*/TelephonyUIFramework
-       0x123820000 -        0x123821a7f  com.apple.HelpKit.axbundle (1.0 - 1.0) <3F1536BC-DF40-3D0F-8E19-B92C404586C7> /Volumes/*/HelpKit
-       0x123834000 -        0x1238397df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
-       0x123850000 -        0x12385143f  com.apple.IntentsUI.axbundle (1.0 - 1.0) <2CEAAC55-35DD-3814-93AD-6A5B4C7FA2DE> /Volumes/*/IntentsUI
-       0x123864000 -        0x12386541f  com.apple.SearchFoundation.axbundle (1.0 - 1.0) <9E05692B-6173-3F48-A416-8E3DDA1F97A5> /Volumes/*/SearchFoundation
-       0x123878000 -        0x12387929f  com.apple.DocumentManager.axbundle (1.0 - 1.0) <58EF3BA3-E06C-3BD1-ACBE-35B08C6967F7> /Volumes/*/DocumentManager
-       0x12389c000 -        0x1238b041f  com.apple.AVKit.axbundle (1.0 - 1.0) <C5AC1369-B745-33DD-9237-CBAAD541CBE3> /Volumes/*/AVKit
-       0x1238ec000 -        0x1238fb03f  com.apple.PreferencesFramework.axbundle (1.0 - 1.0) <CECA756F-AD42-3681-8023-94C05C2E12C6> /Volumes/*/PreferencesFramework
-       0x12392c000 -        0x12393a53f  com.apple.MessageUIFramework.axbundle (1.0 - 1.0) <162F15AD-997D-3118-9693-16117C01F217> /Volumes/*/MessageUIFramework
-       0x123968000 -        0x12396e29f  com.apple.SpringBoardFoundation.axbundle (1.0 - 1.0) <52B4D5A8-2690-3BC9-8673-D7A62836A1A3> /Volumes/*/SpringBoardFoundation
-       0x123994000 -        0x1239a433f  com.apple.PDFKit.axbundle (1.0 - 1) <28C3836E-26BF-33E8-B314-C410734F7B1A> /Volumes/*/PDFKit
-       0x1239cc000 -        0x1239cde9f  com.apple.SafariSharedUI.axbundle (1.0 - 1.0) <C7D2CBA1-9CE4-3871-B70E-AE820A7E5016> /Volumes/*/SafariSharedUI
-       0x1239e4000 -        0x1239fab3f  com.apple.ContactsUI.axbundle (1.0 - 1) <FF9385C2-6D6F-3ECD-BFB3-D7270241CA3C> /Volumes/*/ContactsUI
-       0x123a40000 -        0x123a4233f  com.apple.ProxCardKit.axbundle (1.0 - 1.0) <DF7682D0-F89F-3EE7-99D4-43C15939E707> /Volumes/*/ProxCardKit
-       0x123a64000 -        0x123a65e7f  com.apple.BaseBoardUI.axbundle (1.0 - 1.0) <D6F22E82-711E-320C-885E-212BA2C1CCD1> /Volumes/*/BaseBoardUI
-       0x123a78000 -        0x123a7c99f  com.apple.PhotosFramework.axbundle (1.0 - 1.0) <BB735A91-188F-3375-861E-F575CD66C934> /Volumes/*/PhotosFramework
-       0x123ad4000 -        0x123adc67f  com.apple.PencilKit.axbundle (1.0 - 1.0) <C8EBE112-05EC-3487-B97F-F77843CDC252> /Volumes/*/PencilKit
-       0x123b00000 -        0x123b0163f  com.apple.AssistantServices.axbundle (1.0 - 1.0) <F94FD084-F7CD-33CC-B320-82DC11C66675> /Volumes/*/AssistantServices
-       0x123b54000 -        0x123b5af1f  com.apple.MediaPlayerFramework.axbundle (1.0 - 1.0) <48FD27DE-8063-3AD3-A7D1-A5FBCBAA86FB> /Volumes/*/MediaPlayerFramework
-       0x123b78000 -        0x123b7b8ff  com.apple.AuthKitUI.axbundle (1.0 - 1.0) <B8CC0012-C435-3F5C-AAA9-B375481B9197> /Volumes/*/AuthKitUI
-       0x123b90000 -        0x123b965ff  com.apple.SwiftUI.axbundle (1.0 - 1.0) <7AF90D5C-2D70-350D-97CA-5852C7CAD4F6> /Volumes/*/SwiftUI
-       0x123bb0000 -        0x123bb88ff  com.apple.WebKitLegacy.axbundle (1.0 - 1.0) <94FD1998-F544-375C-BC46-48D0BFCD4F97> /Volumes/*/WebKitLegacy
-       0x123c18000 -        0x123c22f1f  com.apple.SafariServices.axbundle (1.0 - 1.0) <16932754-8F9B-3ABC-B970-DBB2542B3447> /Volumes/*/SafariServices
-       0x123cd8000 -        0x123cf235f  com.apple.EventKitUIFramework.axbundle (1.0 - 1.0) <3384BCFE-9AA3-3224-A57A-8FBCE7CADFF1> /Volumes/*/EventKitUIFramework
-       0x123d34000 -        0x123d38a5f  com.apple.Pegasus.axbundle (1.0 - 1.0) <0FBF63D2-9902-3A7B-B6B4-F29EB5638A1A> /Volumes/*/Pegasus
-       0x123e20000 -        0x123e2a15f  com.apple.SpringBoardUIServices.axbundle (1.0 - 1.0) <635CC60A-E8BA-31F5-BB86-9D9BCA16CD22> /Volumes/*/SpringBoardUIServices
-       0x123f04000 -        0x123f08ebf  com.apple.OnBoardingKit.axbundle (1.0 - 1.0) <C6EBC480-0528-3736-AE26-E5CE87EE9E24> /Volumes/*/OnBoardingKit
-       0x123fa8000 -        0x123fae5df  com.apple.WebKit.axbundle (1.0 - 1.0) <C4FEE53E-C78E-3488-8B37-729CA8C24B42> /Volumes/*/WebKit
-       0x123fd4000 -        0x123fd6cbf  com.apple.AVFoundation.axbundle (1.0 - 1.0) <6666E27C-1172-3F67-8C01-1D5581DDBC39> /Volumes/*/AVFoundation
-       0x123fec000 -        0x123fede9f  com.apple.PhotoLibraryServices.axbundle (1.0 - 1.0) <17CE1275-E674-3FF1-A161-10F3E2FF7831> /Volumes/*/PhotoLibraryServices
-       0x124840000 -        0x124844bbf  com.apple.ShareSheet.axbundle (1.0 - 1.0) <C5BE704E-C3B6-38E3-9E48-286503E9EF24> /Volumes/*/ShareSheet
-       0x12486c000 -        0x12486f9ff  com.apple.RemoteUIFramework.axbundle (1.0 - 1.0) <4A54E5B6-2B65-3313-92EA-30DB28351F4D> /Volumes/*/RemoteUIFramework
-       0x1248c4000 -        0x1248c76bf  com.apple.TemplateKit.axbundle (1.0 - 1.0) <C38F403D-BFC7-3536-8729-1AF2DF6907CF> /Volumes/*/TemplateKit
-       0x1248dc000 -        0x1248dd39f  com.apple.MapKitSwiftUI.axbundle (1.0 - 1.0) <D539F27B-D985-3AE1-929B-7B12F73A5DE5> /Volumes/*/MapKitSwiftUI
-       0x1248f0000 -        0x1248f195f  com.apple.StoreKitFramework.axbundle (1.0 - 1.0) <0758FA74-F009-31A0-97B6-1D42DC629C90> /Volumes/*/StoreKitFramework
-       0x124a48000 -        0x124a4a29f  com.apple.PrintKitUI.axbundle (1.0 - 1.0) <731C330D-EA63-31B4-8E19-E64B817F475F> /Volumes/*/PrintKitUI
-       0x124a6c000 -        0x124a6d35f  com.apple.iTunesStoreFramework.axbundle (1.0 - 1.0) <A993165B-1F1F-3D06-8A5E-CB11AD040BF5> /Volumes/*/iTunesStoreFramework
-       0x124acc000 -        0x124ad297f  com.apple.QuickLook.axbundle (1.0 - 1.0) <76E33FCF-316E-370C-89D6-BC03C44D009F> /Volumes/*/QuickLook
-       0x124af0000 -        0x124af1fbf  com.apple.HealthKit.axbundle (1.0 - 1.0) <D120DD13-A08A-31D6-B4C2-1167BFA397BD> /Volumes/*/HealthKit
-       0x124b50000 -        0x124b55e5f  com.apple.VisionKitCore.axbundle (1.0 - 1.0) <19F94CE6-06B0-35FE-8660-251B54F1BCBC> /Volumes/*/VisionKitCore
-       0x124b70000 -        0x124b7699f  com.apple.ContactsAutocompleteUI.axbundle (1.0 - 1.0) <A3869774-602B-3DE7-A78E-A0EC18D45E48> /Volumes/*/ContactsAutocompleteUI
-       0x124bd4000 -        0x124bd587f  com.apple.AuthenticationServices.axbundle (1.0 - 1.0) <2E82650D-74C4-3A44-859A-77412F601ADF> /Volumes/*/AuthenticationServices
-       0x124be8000 -        0x124bea5df  com.apple.BannerKit.axbundle (1.0 - 1.0) <D218B31F-3012-30CD-8DDA-3D6931C32056> /Volumes/*/BannerKit
-       0x1254a0000 -        0x1254a6a5f  com.apple.CameraEditKitFramework.axbundle (1.0 - 1.0) <C3928354-A6E7-3A5B-8A3F-244277D3A975> /Volumes/*/CameraEditKitFramework
-       0x125544000 -        0x12556623f  com.apple.PhotosUIFramework.axbundle (1.0 - 1.0) <871F21FF-CD46-387B-9FC0-CA5320FB80A8> /Volumes/*/PhotosUIFramework
-       0x1255bc000 -        0x1255c583f  com.apple.PhotoLibraryFramework.axbundle (1.0 - 1.0) <EDD3993D-9B73-3328-874D-BD7D4EEA743F> /Volumes/*/PhotoLibraryFramework
-       0x12562c000 -        0x12562d71f  com.apple.LocalAuthenticationPrivateUI.axbundle (1.0 - 1.0) <5E156F45-ACF6-3F6F-A5DA-94EB3D8D8D75> /Volumes/*/LocalAuthenticationPrivateUI
-       0x125690000 -        0x1256a551f  com.apple.MobileSafariFramework.axbundle (1.0 - 1.0) <087386F4-446E-383D-9956-34D21B2BAFF1> /Volumes/*/MobileSafariFramework
-       0x1256e4000 -        0x1256e579f  com.apple.WebUI.axbundle (1.0 - 1.0) <9D4AC2BF-64B7-34C3-A76A-3E5EEC8B435B> /Volumes/*/WebUI
-       0x1256f8000 -        0x1256f979f  com.apple.SharedWithYouFramework.axbundle (1.0 - 1.0) <A373B76E-810F-3771-9AD4-DA77B8C503B6> /Volumes/*/SharedWithYouFramework
-       0x127590000 -        0x12759249f  com.apple.SocialFramework.axbundle (1.0 - 1.0) <CB6DA988-1D72-3206-9B80-B3F1DCE99964> /Volumes/*/SocialFramework
-       0x1275d4000 -        0x1275d755f  com.apple.SceneKit.axbundle (1.0 - 1.0) <FCC9CF03-2C32-32B4-8E00-92D3AF2209F5> /Volumes/*/SceneKit
-       0x1275ec000 -        0x1275f73df  com.apple.AnnotationKit.axbundle (1.0 - 1.0) <739CB7A6-0755-3D91-99CA-CD8AD88E15E2> /Volumes/*/AnnotationKit
-       0x12761c000 -        0x12761da5f  com.apple.SocialLayer.axbundle (1.0 - 1.0) <EB01467F-2509-3BC8-8E1E-81AA88421FF8> /Volumes/*/SocialLayer
-       0x127678000 -        0x12767983f  com.apple.CoverSheetKit.axbundle (1.0 - 1.0) <D09E68E1-8440-3F19-8DAC-9F4D6C7DE5BE> /Volumes/*/CoverSheetKit
-       0x1277ec000 -        0x127808b7f  com.apple.WebCore.axbundle (1.0 - 1.0) <78ED53E5-ABCD-33B0-896D-8AC108262342> /Volumes/*/WebCore
-       0x128110000 -        0x12813843f  com.apple.PhotosUICore.axbundle (1.0 - 1.0) <EF62FE1C-305B-3311-BFB0-6F7B852FBD86> /Volumes/*/PhotosUICore
+       0x1007f4000 -        0x1007f7507 +com.kobiashvili.diary (1.0.4 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/17EA6004-5CD3-4F0E-A92B-82C046D39D46/Chronotheca.app/Chronotheca
+       0x100808000 -        0x100842ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x100888000 -        0x1008903d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x100948000 -        0x100996e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x100a04000 -        0x100a1010b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x100a68000 -        0x100b1b523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x100bc0000 -        0x100c0365f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x100d14000 -        0x100dad2af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x1014d0000 -        0x1014d949f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x1014f4000 -        0x1014fc03f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x101608000 -        0x101608b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x101618000 -        0x10162339f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x10163c000 -        0x10163edff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x101654000 -        0x10165ab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x101674000 -        0x10167b2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x1016a0000 -        0x1016a3e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x1016b8000 -        0x1016bd407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x10183c000 -        0x10183f1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x101bf0000 -        0x101bf46ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x101c34000 -        0x101e8fbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x10259c000 -        0x1025b527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x1025ec000 -        0x10260ecff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x102684000 -        0x1026aaf5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x1026d0000 -        0x10270a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x10283c000 -        0x10288f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x102ad8000 -        0x1033bf25f +Chronotheca.debug.dylib (0) <30A07C90-E686-38EA-87A7-597B0F2662AA> /Users/*/Library/Developer/CoreSimulator/Devices/7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA/data/Containers/Bundle/Application/17EA6004-5CD3-4F0E-A92B-82C046D39D46/Chronotheca.app/Chronotheca.debug.dylib
+       0x1041fc000 -        0x10426bcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x10ff64000 -        0x10ff758bf  com.apple.MapKitFramework.axbundle (1.0 - 1.0) <E47E82F2-C0CB-3371-85B9-B78F40DB406A> /Volumes/*/MapKitFramework
+       0x110820000 -        0x1108545bf  com.apple.MTLSimDriver (373.2 - 373.2) <8339CA77-3986-3588-9DF9-8B8D511AE608> /Volumes/*/MTLSimDriver.framework/MTLSimDriver
+       0x1109c8000 -        0x1109cd85f  com.apple.TelephonyUIFramework.axbundle (1.0 - 1.0) <3B6B5DA7-09A6-3441-8C4B-A04351314E29> /Volumes/*/TelephonyUIFramework
+       0x1109ec000 -        0x1109eda7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
+       0x110aa0000 -        0x110aa1f7f  com.apple.RealityFoundation.axbundle (1.0 - 1.0) <6C245B7D-6C04-31D7-9CA0-27091B29C32E> /Volumes/*/RealityFoundation
+       0x110ad0000 -        0x110ad2bdf  com.apple.GeoServices.axbundle (1.0 - 1.0) <69D2FB7A-6D7C-3EDE-9495-629B7904ED32> /Volumes/*/GeoServices
+       0x110b24000 -        0x110b2543f  com.apple.IntentsUI.axbundle (1.0 - 1.0) <2CEAAC55-35DD-3814-93AD-6A5B4C7FA2DE> /Volumes/*/IntentsUI
+       0x110b9c000 -        0x110ba17df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
+       0x11100c000 -        0x1111ffd3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x11b5f4000 -        0x11b62c17f  com.apple.VectorKit.axbundle (1.0 - 1.0) <77D298B9-0BAA-30BD-886F-D03401FF9B84> /Volumes/*/VectorKit
+       0x11b7a4000 -        0x11b7a541f  com.apple.SearchFoundation.axbundle (1.0 - 1.0) <9E05692B-6173-3F48-A416-8E3DDA1F97A5> /Volumes/*/SearchFoundation
+       0x11e3a4000 -        0x11e3b841f  com.apple.AVKit.axbundle (1.0 - 1.0) <C5AC1369-B745-33DD-9237-CBAAD541CBE3> /Volumes/*/AVKit
+       0x11f1a0000 -        0x11f1b6b3f  com.apple.ContactsUI.axbundle (1.0 - 1) <FF9385C2-6D6F-3ECD-BFB3-D7270241CA3C> /Volumes/*/ContactsUI
+       0x11f1fc000 -        0x11f1fd29f  com.apple.DocumentManager.axbundle (1.0 - 1.0) <58EF3BA3-E06C-3BD1-ACBE-35B08C6967F7> /Volumes/*/DocumentManager
+       0x11f21c000 -        0x11f22b03f  com.apple.PreferencesFramework.axbundle (1.0 - 1.0) <CECA756F-AD42-3681-8023-94C05C2E12C6> /Volumes/*/PreferencesFramework
+       0x11f25c000 -        0x11f26a53f  com.apple.MessageUIFramework.axbundle (1.0 - 1.0) <162F15AD-997D-3118-9693-16117C01F217> /Volumes/*/MessageUIFramework
+       0x11f298000 -        0x11f29e29f  com.apple.SpringBoardFoundation.axbundle (1.0 - 1.0) <52B4D5A8-2690-3BC9-8673-D7A62836A1A3> /Volumes/*/SpringBoardFoundation
+       0x11f2c4000 -        0x11f2d433f  com.apple.PDFKit.axbundle (1.0 - 1) <28C3836E-26BF-33E8-B314-C410734F7B1A> /Volumes/*/PDFKit
+       0x11f2fc000 -        0x11f2fe33f  com.apple.ProxCardKit.axbundle (1.0 - 1.0) <DF7682D0-F89F-3EE7-99D4-43C15939E707> /Volumes/*/ProxCardKit
+       0x11f320000 -        0x11f321a7f  com.apple.HelpKit.axbundle (1.0 - 1.0) <3F1536BC-DF40-3D0F-8E19-B92C404586C7> /Volumes/*/HelpKit
+       0x11f334000 -        0x11f335e9f  com.apple.SafariSharedUI.axbundle (1.0 - 1.0) <C7D2CBA1-9CE4-3871-B70E-AE820A7E5016> /Volumes/*/SafariSharedUI
+       0x11f390000 -        0x11f391e7f  com.apple.BaseBoardUI.axbundle (1.0 - 1.0) <D6F22E82-711E-320C-885E-212BA2C1CCD1> /Volumes/*/BaseBoardUI
+       0x11f3a4000 -        0x11f3ac67f  com.apple.PencilKit.axbundle (1.0 - 1.0) <C8EBE112-05EC-3487-B97F-F77843CDC252> /Volumes/*/PencilKit
+       0x120410000 -        0x1204165ff  com.apple.SwiftUI.axbundle (1.0 - 1.0) <7AF90D5C-2D70-350D-97CA-5852C7CAD4F6> /Volumes/*/SwiftUI
+       0x120440000 -        0x12044499f  com.apple.PhotosFramework.axbundle (1.0 - 1.0) <BB735A91-188F-3375-861E-F575CD66C934> /Volumes/*/PhotosFramework
+       0x12045c000 -        0x12045f8ff  com.apple.AuthKitUI.axbundle (1.0 - 1.0) <B8CC0012-C435-3F5C-AAA9-B375481B9197> /Volumes/*/AuthKitUI
+       0x120480000 -        0x12048163f  com.apple.AssistantServices.axbundle (1.0 - 1.0) <F94FD084-F7CD-33CC-B320-82DC11C66675> /Volumes/*/AssistantServices
+       0x1204a0000 -        0x1204a6f1f  com.apple.MediaPlayerFramework.axbundle (1.0 - 1.0) <48FD27DE-8063-3AD3-A7D1-A5FBCBAA86FB> /Volumes/*/MediaPlayerFramework
+       0x1204c4000 -        0x1204ce15f  com.apple.SpringBoardUIServices.axbundle (1.0 - 1.0) <635CC60A-E8BA-31F5-BB86-9D9BCA16CD22> /Volumes/*/SpringBoardUIServices
+       0x120508000 -        0x1205108ff  com.apple.WebKitLegacy.axbundle (1.0 - 1.0) <94FD1998-F544-375C-BC46-48D0BFCD4F97> /Volumes/*/WebKitLegacy
+       0x1205b8000 -        0x1205c2f1f  com.apple.SafariServices.axbundle (1.0 - 1.0) <16932754-8F9B-3ABC-B970-DBB2542B3447> /Volumes/*/SafariServices
+       0x12073c000 -        0x1207425df  com.apple.WebKit.axbundle (1.0 - 1.0) <C4FEE53E-C78E-3488-8B37-729CA8C24B42> /Volumes/*/WebKit
+       0x120768000 -        0x12076acbf  com.apple.AVFoundation.axbundle (1.0 - 1.0) <6666E27C-1172-3F67-8C01-1D5581DDBC39> /Volumes/*/AVFoundation
+       0x121400000 -        0x121404a5f  com.apple.Pegasus.axbundle (1.0 - 1.0) <0FBF63D2-9902-3A7B-B6B4-F29EB5638A1A> /Volumes/*/Pegasus
+       0x121420000 -        0x121424ebf  com.apple.OnBoardingKit.axbundle (1.0 - 1.0) <C6EBC480-0528-3736-AE26-E5CE87EE9E24> /Volumes/*/OnBoardingKit
+       0x121460000 -        0x1214636bf  com.apple.TemplateKit.axbundle (1.0 - 1.0) <C38F403D-BFC7-3536-8729-1AF2DF6907CF> /Volumes/*/TemplateKit
+       0x1214c8000 -        0x1214ccbbf  com.apple.ShareSheet.axbundle (1.0 - 1.0) <C5BE704E-C3B6-38E3-9E48-286503E9EF24> /Volumes/*/ShareSheet
+       0x1214f4000 -        0x1214f79ff  com.apple.RemoteUIFramework.axbundle (1.0 - 1.0) <4A54E5B6-2B65-3313-92EA-30DB28351F4D> /Volumes/*/RemoteUIFramework
+       0x1215cc000 -        0x1215cde9f  com.apple.PhotoLibraryServices.axbundle (1.0 - 1.0) <17CE1275-E674-3FF1-A161-10F3E2FF7831> /Volumes/*/PhotoLibraryServices
+       0x1215e0000 -        0x1215e139f  com.apple.MapKitSwiftUI.axbundle (1.0 - 1.0) <D539F27B-D985-3AE1-929B-7B12F73A5DE5> /Volumes/*/MapKitSwiftUI
+       0x1215f4000 -        0x1215f595f  com.apple.StoreKitFramework.axbundle (1.0 - 1.0) <0758FA74-F009-31A0-97B6-1D42DC629C90> /Volumes/*/StoreKitFramework
+       0x121690000 -        0x12169229f  com.apple.PrintKitUI.axbundle (1.0 - 1.0) <731C330D-EA63-31B4-8E19-E64B817F475F> /Volumes/*/PrintKitUI
+       0x1216b4000 -        0x1216b535f  com.apple.iTunesStoreFramework.axbundle (1.0 - 1.0) <A993165B-1F1F-3D06-8A5E-CB11AD040BF5> /Volumes/*/iTunesStoreFramework
+       0x121754000 -        0x12175a97f  com.apple.QuickLook.axbundle (1.0 - 1.0) <76E33FCF-316E-370C-89D6-BC03C44D009F> /Volumes/*/QuickLook
+       0x121778000 -        0x121779fbf  com.apple.HealthKit.axbundle (1.0 - 1.0) <D120DD13-A08A-31D6-B4C2-1167BFA397BD> /Volumes/*/HealthKit
+       0x121818000 -        0x12181de5f  com.apple.VisionKitCore.axbundle (1.0 - 1.0) <19F94CE6-06B0-35FE-8660-251B54F1BCBC> /Volumes/*/VisionKitCore
+       0x121838000 -        0x12183e99f  com.apple.ContactsAutocompleteUI.axbundle (1.0 - 1.0) <A3869774-602B-3DE7-A78E-A0EC18D45E48> /Volumes/*/ContactsAutocompleteUI
+       0x12189c000 -        0x12189d87f  com.apple.AuthenticationServices.axbundle (1.0 - 1.0) <2E82650D-74C4-3A44-859A-77412F601ADF> /Volumes/*/AuthenticationServices
+       0x121920000 -        0x121926a5f  com.apple.CameraEditKitFramework.axbundle (1.0 - 1.0) <C3928354-A6E7-3A5B-8A3F-244277D3A975> /Volumes/*/CameraEditKitFramework
+       0x121948000 -        0x12194a5df  com.apple.BannerKit.axbundle (1.0 - 1.0) <D218B31F-3012-30CD-8DDA-3D6931C32056> /Volumes/*/BannerKit
+       0x1219e4000 -        0x121a0623f  com.apple.PhotosUIFramework.axbundle (1.0 - 1.0) <871F21FF-CD46-387B-9FC0-CA5320FB80A8> /Volumes/*/PhotosUIFramework
+       0x121a5c000 -        0x121a6583f  com.apple.PhotoLibraryFramework.axbundle (1.0 - 1.0) <EDD3993D-9B73-3328-874D-BD7D4EEA743F> /Volumes/*/PhotoLibraryFramework
+       0x121acc000 -        0x121acd71f  com.apple.LocalAuthenticationPrivateUI.axbundle (1.0 - 1.0) <5E156F45-ACF6-3F6F-A5DA-94EB3D8D8D75> /Volumes/*/LocalAuthenticationPrivateUI
+       0x121b30000 -        0x121b4a35f  com.apple.EventKitUIFramework.axbundle (1.0 - 1.0) <3384BCFE-9AA3-3224-A57A-8FBCE7CADFF1> /Volumes/*/EventKitUIFramework
+       0x121b8c000 -        0x121b8d79f  com.apple.WebUI.axbundle (1.0 - 1.0) <9D4AC2BF-64B7-34C3-A76A-3E5EEC8B435B> /Volumes/*/WebUI
+       0x121ba0000 -        0x121ba179f  com.apple.SharedWithYouFramework.axbundle (1.0 - 1.0) <A373B76E-810F-3771-9AD4-DA77B8C503B6> /Volumes/*/SharedWithYouFramework
+       0x122000000 -        0x12201551f  com.apple.MobileSafariFramework.axbundle (1.0 - 1.0) <087386F4-446E-383D-9956-34D21B2BAFF1> /Volumes/*/MobileSafariFramework
+       0x122054000 -        0x12205f3df  com.apple.AnnotationKit.axbundle (1.0 - 1.0) <739CB7A6-0755-3D91-99CA-CD8AD88E15E2> /Volumes/*/AnnotationKit
+       0x123f44000 -        0x123f4649f  com.apple.SocialFramework.axbundle (1.0 - 1.0) <CB6DA988-1D72-3206-9B80-B3F1DCE99964> /Volumes/*/SocialFramework
+       0x123f5c000 -        0x123f8443f  com.apple.PhotosUICore.axbundle (1.0 - 1.0) <EF62FE1C-305B-3311-BFB0-6F7B852FBD86> /Volumes/*/PhotosUICore
+       0x1241a0000 -        0x1241bcb7f  com.apple.WebCore.axbundle (1.0 - 1.0) <78ED53E5-ABCD-33B0-896D-8AC108262342> /Volumes/*/WebCore
+       0x1241f0000 -        0x1241f355f  com.apple.SceneKit.axbundle (1.0 - 1.0) <FCC9CF03-2C32-32B4-8E00-92D3AF2209F5> /Volumes/*/SceneKit
+       0x124208000 -        0x124209a5f  com.apple.SocialLayer.axbundle (1.0 - 1.0) <EB01467F-2509-3BC8-8E1E-81AA88421FF8> /Volumes/*/SocialLayer
+       0x124378000 -        0x12437983f  com.apple.CoverSheetKit.axbundle (1.0 - 1.0) <D09E68E1-8440-3F19-8DAC-9F4D6C7DE5BE> /Volumes/*/CoverSheetKit
+       0x124508000 -        0x12453627f  com.apple.gpusw.MetalSerializer (1.0 - 1) <19460939-4BCE-3E8D-8868-5388DD78ACE3> /Volumes/*/MetalSerializer.framework/MetalSerializer
        0x180038000 -        0x180074943 +libobjc.A.dylib (951.7) <727C4040-5E6D-3DAE-B22C-9A337D46C34F> /Volumes/*/libobjc.A.dylib
        0x180075000 -        0x1800a01d2 +libdyld.dylib (1378) <2B7568E6-5EEE-33E0-B471-2FDAAE4FF448> /Volumes/*/libdyld.dylib
        0x1800a1000 -        0x1800bf01f +libsystem_trace.dylib (1861.120.4) <4138F7EF-2588-38B1-9977-1502A60E2E36> /Volumes/*/libsystem_trace.dylib
@@ -501,6 +466,7 @@ Binary Images:
        0x184045000 -        0x18412169f  com.apple.BaseBoard (732.1.1 - 732.1.1) <EF3A155D-7FDC-30F0-AE49-334BFDE137C4> /Volumes/*/BaseBoard.framework/BaseBoard
        0x184122000 -        0x184a642bf  com.apple.siri.tts.SiriTTS (1 - 1) <68C721A9-DD60-3001-BA38-05BC312CD4FA> /Volumes/*/SiriTTS.framework/SiriTTS
        0x184a65000 -        0x184d12f7f  com.apple.corelocation (3075.0.8 - 3075.0.8) <438B9CA3-9602-3367-90E2-8A0D745CC6C7> /Volumes/*/CoreLocation.framework/CoreLocation
+       0x184d13000 -        0x184d1b87f +libMobileGestaltExtensions.dylib (1484.120.3) <F850481F-4F01-3D7F-B1D2-D7ECCD769E75> /Volumes/*/libMobileGestaltExtensions.dylib
        0x184d1c000 -        0x184d953df  com.apple.Accounts (113 - 113) <7D16E7B4-DDB7-3FA8-B574-C18948B32B7D> /Volumes/*/Accounts.framework/Accounts
        0x184d96000 -        0x184db6adf  com.apple.SharedWebCredentials (1001 - 1036.2) <E089F325-280A-35EF-AAFB-3B5BE17ED5BB> /Volumes/*/SharedWebCredentials.framework/SharedWebCredentials
        0x184db7000 -        0x18512ab7f  com.apple.CFNetwork (1.0 - 3860.600.12) <799E3578-E022-31F3-86AF-938CEA488909> /Volumes/*/CFNetwork.framework/CFNetwork
@@ -1331,7 +1297,6 @@ Binary Images:
        0x233851000 -        0x233a117df  com.apple.TokenGeneration (1.0 - 1) <1033C3FE-2792-3F4B-B036-9CACD5262C85> /Volumes/*/TokenGeneration.framework/TokenGeneration
        0x233a12000 -        0x233ba1dff  com.apple.TokenGenerationCore (1.0 - 1) <F676B3F7-3008-3C53-B1D2-50F99C5B071F> /Volumes/*/TokenGenerationCore.framework/TokenGenerationCore
        0x233ba2000 -        0x233fc4a3f  com.apple.ToolKit (4610) <4987104E-BFED-3753-B637-DF0AC179A553> /Volumes/*/ToolKit.framework/ToolKit
-       0x233fc5000 -        0x233fccb7f  com.apple.TranslationUIServices (1.0 - 365.13) <03E0BCBA-C8F7-317B-A5A5-FAE7538A98F0> /Volumes/*/TranslationUIServices.framework/TranslationUIServices
        0x233fea000 -        0x23413961f  com.apple.Tungsten (1.0 - 852.0.102) <DE5A356B-FCD9-3220-A8ED-52BCA337814A> /Volumes/*/Tungsten.framework/Tungsten
        0x23413a000 -        0x23424265f  com.apple.UIIntelligenceSupport (1.0 - 1) <2A3B377D-612A-3E6B-82F1-FD4302ECA7AA> /Volumes/*/UIIntelligenceSupport.framework/UIIntelligenceSupport
        0x2342a0000 -        0x2342a0519  com.apple.USDLib_FormatLoaderProxy (1.0 - 23.5.2) <A2A5DDD5-AA5F-3317-AFC9-87864A3B8AA0> /Volumes/*/USDLib_FormatLoaderProxy.framework/USDLib_FormatLoaderProxy
