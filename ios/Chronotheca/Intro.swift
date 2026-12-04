@@ -677,10 +677,12 @@ private enum IntroSample {
 
 /// Бумага листа «Сегодня» с фактурой.
 private struct TodayPaper: View {
+    /// Будущий день — цвета прошлого (P1175).
+    var future = false
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         ZStack {
-            Scheme.current.today
+            future ? Scheme.current.past : Scheme.current.today
             Image(uiImage: PageTexture.paper)
                 .resizable(resizingMode: .tile)
                 .opacity(scheme == .dark ? 0.2 : 0.3)
@@ -839,7 +841,7 @@ private struct IntroCard<Content: View>: View {
                 if past {
                     OldPaper(seed: Calendar.current.component(.day, from: date), base: Scheme.current.past)
                 } else {
-                    TodayPaper()
+                    TodayPaper(future: true)
                 }
             }
             .clipShape(shape)
@@ -896,7 +898,7 @@ private struct IntroUnfold<Content: View>: View {
                 if past {
                     OldPaper(seed: Calendar.current.component(.day, from: date), base: Scheme.current.past)
                 } else {
-                    TodayPaper()
+                    TodayPaper(future: true)
                 }
             }
             .clipShape(shape)

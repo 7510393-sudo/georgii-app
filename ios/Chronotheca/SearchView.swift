@@ -1220,9 +1220,9 @@ private struct EmptyTabs: View {
             for i in 0..<count {
                 let rect = CGRect(x: 0, y: CGFloat(i) * Search.emptyPitch, width: size.width, height: tall)
                 let path = shape.path(in: rect)
-                // Пустые дни — будущее: бумага цвета «сегодня», как у
-                // открытого будущего листа (P1050).
-                context.fill(path, with: .color(Scheme.current.today))
+                // Пустые дни — будущее: бумага цвета прошлого, как у
+                // открытого будущего листа (P1050, P1175).
+                context.fill(path, with: .color(Scheme.current.past))
                 var grain = context
                 grain.opacity = scheme == .dark ? 0.2 : 0.3
                 grain.fill(path, with: .tiledImage(paper))
@@ -1290,7 +1290,9 @@ private struct CardPaper: View {
     /// глазах меняла цвет.
     private var paper: some View {
         ZStack {
-            past ? Scheme.current.past : Scheme.current.today
+            // Будущее — цвета прошлого (P1175); цвета «сегодня» — только
+            // сам сегодняшний день.
+            past || fresh ? Scheme.current.past : Scheme.current.today
             Image(uiImage: PageTexture.paper)
                 .resizable(resizingMode: .tile)
                 .opacity(scheme == .dark ? 0.2 : 0.3)
@@ -1351,8 +1353,9 @@ struct FoldSchema: View {
     var body: some View {
         let shape = Search.card
         ZStack {
-            // Цвет — как у карточки этого дня (P1050).
-            shape.fill(aged ? Scheme.current.past : Scheme.current.today)
+            // Цвет — как у карточки этого дня (P1050): и прошлое, и будущее
+            // — цвета прошлого (P1175).
+            shape.fill(Scheme.current.past)
             if aged && !plainPast {
                 Image(uiImage: PageTexture.paper)
                     .resizable(resizingMode: .tile)
