@@ -1,0 +1,206 @@
+    841 Thread_128017   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 841 start  (in dyld) + 6992  [0x102e344e4]
+    +   841 start_sim  (in dyld_sim) + 20  [0x102ceb0e4]
+    +     841 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x10517d8d4]  ChronothecaApp.swift:0
+    +       841 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10517d828]  /<compiler-generated>:0
+    +         841 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           841 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             841 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               841 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 841 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   841 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     841 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       829 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                       ! 829 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                       !   829 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102f6cef0]
+    +                       !     829 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102f74c44]
+    +                       !       829 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102f7de84]
+    +                       !         829 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102f6cb70]
+    +                       12 __CFRunLoopRun  (in CoreFoundation) + 2280  [0x180421df8]
+    +                         12 __CFRunLoopDoBlocks  (in CoreFoundation) + 340  [0x1804224b4]
+    +                           12 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 20  [0x180422d28]
+    +                             11 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 392  [0x109233ca4]
+    +                             : 11 __56-[XCTElementSnapshotRequest loadSnapshotAndReturnError:]_block_invoke_2  (in XCTAutomationSupport) + 52  [0x10921a7e0]
+    +                             :   11 -[XCTElementSnapshotRequest(PlatformImplementation) accessibilitySnapshotOrError:]  (in XCTAutomationSupport) + 940  [0x10921cad4]
+    +                             :     11 -[XCTAccessibilityFramework userTestingSnapshotForElement:options:error:]  (in XCTAutomationSupport) + 376  [0x109213444]
+    +                             :       11 AXUIElementCopyParameterizedAttributeValue  (in AXRuntime) + 92  [0x1938ed258]
+    +                             :         11 AXUIElementCopyParameterizedAttributeValueRecursive  (in AXRuntime) + 616  [0x1938ed554]
+    +                             :           11 _AXXMIGCopyParameterizedAttributeValue  (in AXRuntime) + 432  [0x1938f3c28]
+    +                             :             11 _handleNonMainThreadCallback  (in AXRuntime) + 52  [0x1938f35e0]
+    +                             :               11 ___AXXMIGCopyParameterizedAttributeValue_block_invoke  (in AXRuntime) + 60  [0x1938f3de0]
+    +                             :                 11 _copyParameterizedAttributeValueCallback  (in UIAccessibility) + 360  [0x195268268]
+    +                             :                   11 -[UIApplicationAccessibility _iosAccessibilityAttributeValue:forParameter:]  (in UIKit) + 1596  [0x1122746c4]
+    +                             :                     11 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:forParameter:]  (in UIAccessibility) + 1440  [0x1952885b0]
+    +                             :                       11 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotWithOptions:]  (in UIAccessibility) + 884  [0x1952b95d4]
+    +                             :                         6 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotDescendantsWithAttributes:maxDepth:maxChildren:maxArrayCount:honorsModalViews:]  (in UIAccessibility) + 732  [0x1952b7fe4]
+    +                             :                         | 6 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 9608  [0x19528db54]
+    +                             :                         |   3 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingChildrenCount]  (in UIAccessibility) + 68  [0x1952b7600]
+    +                             :                         |   + 3 -[NSObject(AXPrivCategory) _accessibilityHasOrderedChildren]  (in UIAccessibility) + 40  [0x19527e2d4]
+    +                             :                         |   +   2 -[NSObjectAccessibility accessibilityElementCount]  (in UIAccessibility) + 64  [0x1952a27d0]
+    +                             :                         |   +   ! 2 -[NSObject(AXPrivCategory) _accessibilityElements]  (in UIAccessibility) + 60  [0x19527ea34]
+    +                             :                         |   +   !   2 -[NSObjectAccessibility accessibilityElements]  (in UIAccessibility) + 56  [0x1952a3f20]
+    +                             :                         |   +   !     2 thunk for @escaping @callee_guaranteed () -> (@owned [Any]?)  (in SwiftUI) + 28  [0x1d2df8240]
+    +                             :                         |   +   !       2 closure #1 in AccessibilityNode.applyChildren(to:)  (in SwiftUI) + 60  [0x1d2df82c4]
+    +                             :                         |   +   !         2 @objc AccessibilityNode.accessibilityElements.getter  (in SwiftUI) + 32  [0x1d2df2090]
+    +                             :                         |   +   !           2 specialized static AccessibilityCore.queryChildren(element:options:)  (in SwiftUI) + 900  [0x1d34fa7cc]
+    +                             :                         |   +   !             2 Array<A>.sorted(with:explicitPriorityOnly:parentVisibility:)  (in SwiftUI) + 280  [0x1d2b7b2dc]
+    +                             :                         |   +   !               2 specialized MutableCollection<>.sort(by:)  (in SwiftUI) + 108  [0x1d2b7b054]
+    +                             :                         |   +   !                 2 specialized UnsafeMutableBufferPointer._stableSortImpl(by:)  (in SwiftUI) + 156  [0x1d2b7b914]
+    +                             :                         |   +   !                   2 specialized MutableCollection<>._insertionSort(within:sortedEnd:by:)  (in SwiftUI) + 168  [0x1d2b7d4c0]
+    +                             :                         |   +   !                     2 partial apply for closure #1 in Array<A>.sorted(with:explicitPriorityOnly:parentVisibility:)  (in SwiftUI) + 40  [0x1d2b7f190]
+    +                             :                         |   +   !                       2 specialized static AccessibilityCore.sorted(lhs:rhs:with:explicitPriorityOnly:parentVisibility:cache:)  (in SwiftUI) + 1596  [0x1d2b7f7e0]
+    +                             :                         |   +   !                         1 AccessibilityNode.contentFrame(with:)  (in SwiftUI) + 268  [0x1d30462e4]
+    +                             :                         |   +   !                         : 1 AccessibilityNode.contentPath.getter  (in SwiftUI) + 1932  [0x1d3044d1c]
+    +                             :                         |   +   !                         :   1 AccessibilityGeometryStorage.updatePath(responders:)  (in SwiftUI) + 576  [0x1d2914608]
+    +                             :                         |   +   !                         :     1 MultiViewResponder.addContentPath(to:kind:in:observer:)  (in SwiftUICore) + 384  [0x1d3cdb11c]
+    +                             :                         |   +   !                         :       1 LeafViewResponder.addContentPath(to:kind:in:observer:)  (in SwiftUICore) + 100  [0x1d3b1d640]
+    +                             :                         |   +   !                         :         1 ContentResponderHelper.addContentPath(to:kind:in:observer:)  (in SwiftUICore) + 600  [0x1d3b1d8b0]
+    +                             :                         |   +   !                         :           1 Path.mapPoints(_:)  (in SwiftUICore) + 1572  [0x1d3edc2cc]
+    +                             :                         |   +   !                         :             1 RBPathApply  (in RenderBox) + 104  [0x1c950b2cc]
+    +                             :                         |   +   !                         :               1 RBPathMap(RBPath, RB::Path::Consumer&, RB::AffineTransform const*)  (in RenderBox) + 148  [0x1c94861e4]
+    +                             :                         |   +   !                         :                 1 @objc closure #3 in closure #1 in variable initialization expression of static Path.PathBox.bufferCallbacks  (in SwiftUICore) + 48  [0x1d3eda134]
+    +                             :                         |   +   !                         :                   1 RB::Path::Storage::apply_elements_(void*, bool (*)(void*, RBPathElement, double const*, void const*)) const  (in RenderBox) + 952  [0x1c954216c]
+    +                             :                         |   +   !                         :                     1 RB::Path::Mapper::apply_callback(void*, RBPathElement, double const*, void const*)  (in RenderBox) + 328  [0x1c9485fcc]
+    +                             :                         |   +   !                         :                       1 RB::Path::Mapper::add_rounded_rect(CGRect, double vector[4], double vector[4], RBPathElement, CGAffineTransform const*)  (in RenderBox) + 504  [0x1c9484830]
+    +                             :                         |   +   !                         :                         1 CG::dasher::cubeto(double vector[2], double vector[2], double vector[2])  (in RenderBox) + 64  [0x1c9495e70]
+    +                             :                         |   +   !                         :                           1 CG::dasher::dash_path_element<CG::Cubic>(CG::Cubic const&)  (in RenderBox) + 372  [0x1c9495ffc]
+    +                             :                         |   +   !                         :                             1 CG::dasher::add_path_dash_segment<CG::Cubic>(CG::Cubic const&, double, double) const  (in RenderBox) + 232  [0x1c94964dc]
+    +                             :                         |   +   !                         :                               1 CG::stroker::moveto(double vector[2])  (in RenderBox) + 48  [0x1c949b920]
+    +                             :                         |   +   !                         :                                 1 CG::stroker::end_contour()  (in RenderBox) + 108  [0x1c949b9b8]
+    +                             :                         |   +   !                         :                                   1 RBPathApply::Context::cubeto(double vector[2], double vector[2], double vector[2])  (in RenderBox) + 84  [0x1c950d7ec]
+    +                             :                         |   +   !                         :                                     1 @objc closure #1 in closure #1 in closure #1 in Path.forEach(_:)  (in SwiftUICore) + 12  [0x1d3ed9d54]
+    +                             :                         |   +   !                         :                                       1 closure #1 in closure #1 in closure #1 in Path.forEach(_:)  (in SwiftUICore) + 192  [0x1d3ed9d0c]
+    +                             :                         |   +   !                         :                                         1 <deduplicated_symbol>  (in SwiftUICore) + 20  [0x1d3990f08]
+    +                             :                         |   +   !                         :                                           1 closure #2 in Path.mapPoints(_:)  (in SwiftUICore) + 152  [0x1d3edc988]
+    +                             :                         |   +   !                         :                                             1 ???  (in CoreGraphics)  load address 0x18d100000 + 0x59168  [0x18d159168]
+    +                             :                         |   +   !                         :                                               1 CGPathAddCurveToPoint  (in CoreGraphics) + 224  [0x18d4bd470]
+    +                             :                         |   +   !                         :                                                 1 CG::Path::add_curve_to_point(CGPoint const&, CGPoint const&, CGPoint const&, CGAffineTransform const*)  (in CoreGraphics) + 304  [0x18d3f0ef8]
+    +                             :                         |   +   !                         :                                                   1 CG::Path::reserve_space(unsigned long, unsigned long)  (in CoreGraphics) + 112  [0x18d3efc2c]
+    +                             :                         |   +   !                         1 AccessibilityNode.contentFrame(with:)  (in SwiftUI) + 416  [0x1d3046378]
+    +                             :                         |   +   !                           1 AccessibilityNode.contentFrameFromChildren(with:)  (in SwiftUI) + 2192  [0x1d304569c]
+    +                             :                         |   +   !                             1 AccessibilityGeometryStorage.updatePath(responders:)  (in SwiftUI) + 576  [0x1d2914608]
+    +                             :                         |   +   !                               1 MultiViewResponder.addContentPath(to:kind:in:observer:)  (in SwiftUICore) + 384  [0x1d3cdb11c]
+    +                             :                         |   +   !                                 1 MultiViewResponder.addContentPath(to:kind:in:observer:)  (in SwiftUICore) + 384  [0x1d3cdb11c]
+    +                             :                         |   +   !                                   1 LeafViewResponder.addContentPath(to:kind:in:observer:)  (in SwiftUICore) + 100  [0x1d3b1d640]
+    +                             :                         |   +   !                                     1 ContentResponderHelper.addContentPath(to:kind:in:observer:)  (in SwiftUICore) + 600  [0x1d3b1d8b0]
+    +                             :                         |   +   !                                       1 Path.mapPoints(_:)  (in SwiftUICore) + 1572  [0x1d3edc2cc]
+    +                             :                         |   +   !                                         1 RBPathApply  (in RenderBox) + 104  [0x1c950b2cc]
+    +                             :                         |   +   !                                           1 RBPathMap(RBPath, RB::Path::Consumer&, RB::AffineTransform const*)  (in RenderBox) + 148  [0x1c94861e4]
+    +                             :                         |   +   !                                             1 @objc closure #3 in closure #1 in variable initialization expression of static Path.PathBox.bufferCallbacks  (in SwiftUICore) + 48  [0x1d3eda134]
+    +                             :                         |   +   !                                               1 RB::Path::Storage::apply_elements_(void*, bool (*)(void*, RBPathElement, double const*, void const*)) const  (in RenderBox) + 952  [0x1c954216c]
+    +                             :                         |   +   !                                                 1 RB::Path::Mapper::apply_callback(void*, RBPathElement, double const*, void const*)  (in RenderBox) + 328  [0x1c9485fcc]
+    +                             :                         |   +   !                                                   1 RB::Path::Mapper::add_rounded_rect(CGRect, double vector[4], double vector[4], RBPathElement, CGAffineTransform const*)  (in RenderBox) + 748  [0x1c9484924]
+    +                             :                         |   +   !                                                     1 CG::stroker::cubeto(double vector[2], double vector[2], double vector[2])  (in RenderBox) + 92  [0x1c949c020]
+    +                             :                         |   +   !                                                       1 CG::stroker::add_cubic_segment(CG::Cubic const&)  (in RenderBox) + 724  [0x1c949bf9c]
+    +                             :                         |   +   !                                                         1 CG::stroker::path_stroke_round_cube(CG::Cubic const&)  (in RenderBox) + 752  [0x1c949d790]
+    +                             :                         |   +   !                                                           1 CG::stroker::path_stroke_round_cube_offset(CG::Cubic const&, int, int)  (in RenderBox) + 436  [0x1c949d134]
+    +                             :                         |   +   !                                                             1 CG::stroker::path_stroke_round_cube_offset(CG::Cubic const&, int, int)  (in RenderBox) + 528  [0x1c949d190]
+    +                             :                         |   +   1 @objc _UIHostingView.accessibilityElementCount()  (in SwiftUI) + 24  [0x1d3476050]
+    +                             :                         |   +     1 _UIHostingView.accessibilityElementCount()  (in SwiftUI) + 20  [0x1d3475ff0]
+    +                             :                         |   +       1 _UIHostingView.uiKitAccessibilityElements(options:)  (in SwiftUI) + 520  [0x1d3471010]
+    +                             :                         |   +         1 Array<A>.representedElements(options:)  (in SwiftUI) + 1752  [0x1d34f88e4]
+    +                             :                         |   +           1 AccessibilityNode.representedElement.getter  (in SwiftUI) + 120  [0x1d303a304]
+    +                             :                         |   2 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingChildrenCount]  (in UIAccessibility) + 176  [0x1952b766c]
+    +                             :                         |   + 1 -[AccessibilityNodeAccessibility automationElements]  (in SwiftUI) + 160  [0x12323da74]
+    +                             :                         |   + ! 1 @objc AccessibilityNode.accessibilityUserInputLabels.getter  (in SwiftUI) + 40  [0x1d2df22c4]
+    +                             :                         |   + !   1 AccessibilityNode.automationElements.getter  (in SwiftUI) + 340  [0x1d2df2458]
+    +                             :                         |   + !     1 AccessibilityNode.supplementaryLinkElements.getter  (in SwiftUI) + 132  [0x1d3041978]
+    +                             :                         |   + !       1 AccessibilityNode.linkRotor.getter  (in SwiftUI) + 1068  [0x1d30415b4]
+    +                             :                         |   + !         1 specialized AccessibilityNode.resolvedAttributedTexts(_:options:separator:)  (in SwiftUI) + 1396  [0x1d304ee14]
+    +                             :                         |   + !           1 static AccessibilityCore.textsResolvedToAttributedText(_:in:options:idiom:separator:)  (in SwiftUICore) + 376  [0x1d39903b4]
+    +                             :                         |   + !             1 -[NSConcreteMutableAttributedString initWithString:]  (in Foundation) + 148  [0x181033a1c]
+    +                             :                         |   + !               1 -[NSConcreteMutableAttributedString replaceCharactersInRange:withString:]  (in Foundation) + 144  [0x1810341a4]
+    +                             :                         |   + !                 1 -[__NSCFString replaceCharactersInRange:withString:]  (in CoreFoundation) + 36  [0x1803f3274]
+    +                             :                         |   + !                   1 __CFStringCheckAndReplace  (in CoreFoundation) + 304  [0x18045b6f8]
+    +                             :                         |   + 1 -[UIScrollViewAccessibility automationElements]  (in UIKit) + 56  [0x1122f5cf0]
+    +                             :                         |   +   1 -[UIViewAccessibility automationElements]  (in UIKit) + 156  [0x11237ef04]
+    +                             :                         |   +     1 -[UIViewAccessibility _accessibilityUserTestingSubviewsSorted:]  (in UIKit) + 52  [0x11237ef58]
+    +                             :                         |   +       1 -[UIScrollViewAccessibility _accessibilitySubviews]  (in UIKit) + 64  [0x1122f217c]
+    +                             :                         |   +         1 -[UIScrollViewAccessibility _accessibilityElementsFilteredByPagingScrollView:]  (in UIKit) + 136  [0x1122f1d80]
+    +                             :                         |   +           1 -[UIScrollViewAccessibility _axScrollViewPagingEnabled]  (in UIKit) + 0  [0x1122ef3f4]
+    +                             :                         |   1 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingChildrenCount]  (in UIAccessibility) + 40  [0x1952b75e4]
+    +                             :                         |     1 -[NSObject(AXSideStorage) _accessibilityBoolValueForKey:]  (in AXCoreUtilities) + 16  [0x192abdcc4]
+    +                             :                         |       1 -[NSObject(AXSideStorage) _accessibilityValueForKey:]  (in AXCoreUtilities) + 180  [0x192abdb6c]
+    +                             :                         |         1 objc_sync_enter  (in libobjc.A.dylib) + 16  [0x180059834]
+    +                             :                         |           1 _objc_sync_enter_kind  (in libobjc.A.dylib) + 24  [0x180059858]
+    +                             :                         |             1 id2data(objc_object*, SyncKind, usage)  (in libobjc.A.dylib) + 660  [0x180059b44]
+    +                             :                         |               1 pthread_setspecific  (in libsystem_pthread.dylib) + 0  [0x102dcdab0]
+    +                             :                         3 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotDescendantsWithAttributes:maxDepth:maxChildren:maxArrayCount:honorsModalViews:]  (in UIAccessibility) + 656  [0x1952b7f98]
+    +                             :                         | 2 _accessibilityAttributesForObject  (in UIAccessibility) + 252  [0x1952b867c]
+    +                             :                         | + 1 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 9456  [0x19528dabc]
+    +                             :                         | + ! 1 -[NSObject(AXPrivCategory) _accessibilityPostProcessValueForAutomation:]  (in UIAccessibility) + 76  [0x1952865e4]
+    +                             :                         | + !   1 -[NSString(NSRegularExpressionSupport) _stringByReplacingOccurrencesOfRegularExpressionPattern:withTemplate:options:range:]  (in Foundation) + 100  [0x1811b29b0]
+    +                             :                         | + !     1 +[NSString stringWithFormat:]  (in Foundation) + 64  [0x181142cb0]
+    +                             :                         | + !       1 _CFStringCreateWithFormatAndArgumentsAux2  (in CoreFoundation) + 40  [0x18044c368]
+    +                             :                         | + !         1 _CFStringCreateWithFormatAndArgumentsReturningMetadata  (in CoreFoundation) + 180  [0x18044c428]
+    +                             :                         | + !           1 __CFStringAppendFormatCore  (in CoreFoundation) + 4696  [0x18044a17c]
+    +                             :                         | + 1 -[UIApplicationAccessibility _iosAccessibilityAttributeValue:]  (in UIKit) + 2112  [0x11227511c]
+    +                             :                         | +   1 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 10004  [0x19528dce0]
+    +                             :                         | +     1 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 10004  [0x19528dce0]
+    +                             :                         | 1 _accessibilityAttributesForObject  (in UIAccessibility) + 500  [0x1952b8774]
+    +                             :                         |   1 UIAXRuntimeConvertOutgoingParameterizedValue  (in UIAccessibility) + 284  [0x1952696f4]
+    +                             :                         |     1 objc_release_x20  (in libobjc.A.dylib) + 60  [0x18003a150]
+    +                             :                         2 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotDescendantsWithAttributes:maxDepth:maxChildren:maxArrayCount:honorsModalViews:]  (in UIAccessibility) + 908  [0x1952b8094]
+    +                             :                           2 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 200  [0x19528b694]
+    +                             :                             2 -[AccessibilityNodeAccessibility automationElements]  (in SwiftUI) + 160  [0x12323da74]
+    +                             :                               2 @objc AccessibilityNode.accessibilityUserInputLabels.getter  (in SwiftUI) + 40  [0x1d2df22c4]
+    +                             :                                 2 AccessibilityNode.automationElements.getter  (in SwiftUI) + 340  [0x1d2df2458]
+    +                             :                                   2 AccessibilityNode.supplementaryLinkElements.getter  (in SwiftUI) + 132  [0x1d3041978]
+    +                             :                                     2 AccessibilityNode.linkRotor.getter  (in SwiftUI) + 1068  [0x1d30415b4]
+    +                             :                                       2 specialized AccessibilityNode.resolvedAttributedTexts(_:options:separator:)  (in SwiftUI) + 1396  [0x1d304ee14]
+    +                             :                                         1 static AccessibilityCore.textsResolvedToAttributedText(_:in:options:idiom:separator:)  (in SwiftUICore) + 220  [0x1d3990318]
+    +                             :                                         + 1 static AccessibilityCore.textResolvedToAttributedText(_:in:options:idiom:)  (in SwiftUICore) + 1820  [0x1d398ee54]
+    +                             :                                         +   1 objc_msgSend  (in libobjc.A.dylib) + 60  [0x18003ac3c]
+    +                             :                                         1 static AccessibilityCore.textsResolvedToAttributedText(_:in:options:idiom:separator:)  (in SwiftUICore) + 816  [0x1d399056c]
+    +                             :                                           1 -[NSConcreteMutableAttributedString replaceCharactersInRange:withAttributedString:]  (in Foundation) + 220  [0x181033c44]
+    +                             :                                             1 -[NSAttributedString(_NSPresentationIntentDirtying) _mayRequireIntentResolution]  (in Foundation) + 20  [0x181032748]
+    +                             :                                               1 objc_getAssociatedObject  (in libobjc.A.dylib) + 56  [0x180058fe4]
+    +                             :                                                 1 objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>, DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>::LookupBucketFor<DisguisedPtr<objc_object>>(DisguisedPtr<objc_object> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>> const*&) const  (in libobjc.A.dylib) + 188  [0x18005a820]
+    +                             1 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 376  [0x109233c94]
+    +                               1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
+    +                                 1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
+    +                                   1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9660  [0x1800b6854]
+    +                                     1 _os_log_impl_mirror_to_stderr  (in libsystem_trace.dylib) + 552  [0x1800b7180]
+    +                                       1 _os_trace_writev  (in libsystem_trace.dylib) + 92  [0x1800b93cc]
+    +                                         1 writev  (in libsystem_kernel.dylib) + 8  [0x102f70600]
+
+Sort by top of stack, same collapsed (when >= 5):
+        __workq_kernreturn  (in libsystem_kernel.dylib)        2511
+        mach_msg2_trap  (in libsystem_kernel.dylib)        2206
+        __semwait_signal  (in libsystem_kernel.dylib)        831
+        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        11
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        9
+
+Binary Images:
+       0x102cd0000 -        0x102cd3507 +com.kobiashvili.diary (1.0.4 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/ACBAB169-EF1E-4E53-8B64-F74FD83163A5/Chronotheca.app/Chronotheca
+       0x102ce0000 -        0x102d2ee9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x102da0000 -        0x102da83d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x102dcc000 -        0x102dd810b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x102e14000 -        0x102ec7523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x102f6c000 -        0x102fa6ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x102ffc000 -        0x10303f65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x103288000 -        0x1033212af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x1039ac000 -        0x1039acb99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x1039c0000 -        0x1039c803f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x103ad4000 -        0x103adf39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x103af8000 -        0x103afadff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x103b18000 -        0x103b2149f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x103b3c000 -        0x103b42b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x103b80000 -        0x103b831ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x103fc0000 -        0x103fc3e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x103fd8000 -        0x103fdf2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x104014000 -        0x10402d27f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x104064000 -        0x104069407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x104080000 -        0x1040846ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x1041a8000 -        0x104403bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x104a24000 -        0x104a46cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x104abc000 -        0x104ae2f5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x104b08000 -        0x104b4215f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x105088000 -        0x10598697f +Chronotheca.debug.dylib (0) <6F048801-CBA6-3D30-997B-207FB1F5473A> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/ACBAB169-EF1E-4E53-8B64-F74FD83163A5/Chronotheca.app/Chronotheca.debug.dylib
+       0x10920c000 -        0x10925f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x1092c0000 -        0x10932fcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x10b6c4000 -        0x10b6c5e9f  com.apple.PhotoLibraryServices.axbundle (1.0 - 1.0) <17CE1275-E674-3FF1-A161-10F3E2FF7831> /Volumes/*/PhotoLibraryServices
+       0x112220000 -        0x112413d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x112bc8000 -        0x112bc9a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
+       0x1131c8000 -        0x1131dc41f  com.apple.AVKit.axbundle (1.0 - 1.0) <C5AC1369-B745-33DD-9237-CBAAD541CBE3> /Volumes/*/AVKit
+       0x11d790000 -        0x11d7957df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
