@@ -270,6 +270,13 @@ struct PageSides: View {
         .clipped()
         .mask(LinearGradient(stops: PageSides.fade(full: 3, gone: 15, depth: PageTexture.footDepth),
                              startPoint: .bottom, endPoint: .top))
+        // К концу корешка полоса тает (P1190, автор по 400: «верхняя кромка
+        // зафактурена неравномерно, правая часть корешка отличается»): она
+        // обрывалась ровной чертой там, где начинается износ выреза.
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0),
+                                     .init(color: .black, location: max(0, 1 - PageSides.blend / max(1, width))),
+                                     .init(color: .clear, location: 1)],
+                             startPoint: .leading, endPoint: .trailing))
         .scaleEffect(x: 1, y: -1)
     }
 
@@ -286,6 +293,10 @@ struct PageSides: View {
     /// Плавный спад (P744: «резкая граница, которая ограничивает
     /// потемнение, — неестественно, должна быть размыта»): от полной силы у
     /// края до нуля — мягкой кривой, без ступеньки.
+    /// На сколько точек полоса верха корешка и износ выреза заходят друг
+    /// на друга, одна тая, другой проступая (P1190).
+    static let blend: CGFloat = 30
+
     static func fade(full: CGFloat, gone: CGFloat, depth: CGFloat) -> [Gradient.Stop] {
         var stops: [Gradient.Stop] = [.init(color: .black, location: 0)]
         for k in 0...8 {

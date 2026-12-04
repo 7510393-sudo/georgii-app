@@ -1331,7 +1331,11 @@ enum WearNotch {
     /// краю тает — там свой затёртый край.
     static func region(width: CGFloat, tab: CGFloat, tabHeight: CGFloat, depth: CGFloat) -> some View {
         let from = max(0, tab - depth * 2.5)
-        return LinearGradient(stops: [.init(color: .black, location: 0),
+        // Слева износ проступает мягко (P1190): ровный левый край давал на
+        // корешке вертикальный шов поперёк полосы верха.
+        let soft = min(0.4, PageSides.blend / max(1, width - from))
+        return LinearGradient(stops: [.init(color: .clear, location: 0),
+                                      .init(color: .black, location: soft),
                                       .init(color: .black, location: 0.85),
                                       .init(color: .clear, location: 1)],
                               startPoint: .leading, endPoint: .trailing)

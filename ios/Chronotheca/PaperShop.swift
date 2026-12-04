@@ -31,7 +31,11 @@ final class PaperShop: ObservableObject {
         cache.countLimit = 400
         return cache
     }()
-    private let pictures = NSCache<NSString, UIImage>()
+    /// Края страницы дня — всегда в памяти (P1189, автор: «после мульта в
+    /// настройках пропала фактура краёв страниц, вернулась только после
+    /// перезагрузки»): их три, они небольшие, а из запаса, который система
+    /// чистит при нехватке памяти (мультфильм тяжёлый), они пропадали.
+    private var pictures: [String: UIImage] = [:]
     private var announce = false
 
     private lazy var folder: URL? = {
@@ -112,7 +116,10 @@ final class PaperShop: ObservableObject {
     /// Одна картинка (края страницы дня) по имени.
     func picture(_ name: String, build: @escaping () -> UIImage) -> UIImage? {
         let name = Self.toned(name)
-        if let made = pictures.object(forKey: name as NSString) { return made }
+        lock.lock()
+        let made = pictures[name]
+        lock.unlock()
+        if let made { return made }
         order(name) { [weak self] in
             guard let self else { return }
             let image: UIImage
@@ -122,7 +129,9 @@ final class PaperShop: ObservableObject {
                 image = build()
                 self.save(image, name)
             }
-            self.pictures.setObject(image, forKey: name as NSString)
+            self.lock.lock()
+            self.pictures[name] = image
+            self.lock.unlock()
         }
         return nil
     }

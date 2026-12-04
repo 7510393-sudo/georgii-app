@@ -131,7 +131,10 @@ struct DayPage: View {
         // на вкладке продолжает клетку страницы (P246).
         .coordinateSpace(name: PageTexture.space)
         // Снимок «А вот когда-то…» (P530): листок открыт, как после нажатия.
-        .onAppear { showRememberForPreview() }
+        .onAppear {
+            scroll.today = Calendar.current.isDate(date, inSameDayAs: DayStore.today())
+            showRememberForPreview()
+        }
         .onChange(of: shell.previewRemember) { _, _ in showRememberForPreview() }
         .onChange(of: live) { _, _ in showRememberForPreview() }
         .sheet(isPresented: $remembering, onDismiss: forget) {
@@ -515,7 +518,15 @@ struct DayPage: View {
 /// Отдельная коробочка — при прокрутке перерисовываются только бока, а не
 /// вся страница.
 final class PageScroll: ObservableObject {
-    @Published var y: CGFloat = 0
+    @Published var y: CGFloat = 0 {
+        didSet { if today { Self.todayY = y } }
+    }
+    /// Лист сегодняшнего дня (P1190): по его сдвигу полоска «Сегодня» под
+    /// поднятым листом берёт тот же кусок затёртых боков, что у листа.
+    var today = false {
+        didSet { if today { Self.todayY = y } }
+    }
+    static var todayY: CGFloat = 0
 }
 
 private struct PageScrollKey: EnvironmentKey {
