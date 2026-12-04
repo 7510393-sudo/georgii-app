@@ -1066,7 +1066,7 @@ struct PlanView: View {
                 Button(T("Удалить из Календаря: это и все следующие", "Delete from Calendar: this and all following"),
                        role: .destructive) { remove(event, .futureEvents) }
             } else {
-                Button(T("Удалить из Календаря iPhone", "Delete from iPhone Calendar"),
+                Button(T("Удалить из Календаря", "Delete from Calendar"),
                        role: .destructive) { remove(event, .thisEvent) }
             }
         }

@@ -50,7 +50,7 @@ enum Backup {
         let opened = url.startAccessingSecurityScopedResource()
         defer { if opened { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? url.bookmarkData() else {
-            return T("iPhone не запомнил эту папку — выберите её ещё раз.", "The iPhone didn’t remember this folder — please choose it again.")
+            return T("\(Device.word) не запомнил эту папку — выберите её ещё раз.", "The \(Device.word) didn’t remember this folder — please choose it again.")
         }
         UserDefaults.standard.set(data, forKey: bookmarkKey)
         UserDefaults.standard.set(Vault.friendly(url.path.removingPercentEncoding ?? url.path),
@@ -363,10 +363,10 @@ enum Backup {
               + "Их можно открыть любым приложением.",
               "Entries are ordinary files: diary and plan are text (.md); photos, voice and video are as they were. "
               + "Any app can open them."),
-            T("Как вернуть: скопируйте эту папку на iPhone (в «Файлы») и в «RollingDays» выберите её папкой "
+            T("Как вернуть: скопируйте эту папку на \(Device.word) (в «Файлы») и в «RollingDays» выберите её папкой "
               + "записей. В копии ничего не стирается: старые файлы остаются и после того, "
               + "как их удалили в приложении.",
-              "To restore: copy this folder to your iPhone (in Files) and choose it in RollingDays as the "
+              "To restore: copy this folder to your \(Device.word) (in Files) and choose it in RollingDays as the "
               + "folder for entries. Nothing is ever deleted from a backup: old files stay even after you "
               + "delete them in the app."),
         ]

@@ -144,9 +144,9 @@ struct SettingsSticker: View {
             Button(T("Отмена", "Cancel"), role: .cancel) { }
         } message: {
             // Три места честно (P633, docs/50): что куда уходит и у кого копия.
-            Text(T("«На iPhone»: записи никуда не уходят, синхронизации нет. ", "On My iPhone: entries never leave the phone, no sync. ")
+            Text(T("«На \(Device.word)»: записи никуда не уходят, синхронизации нет. ", "On My \(Device.word): entries never leave the phone, no sync. ")
                  + T("«В iCloud Drive»: записи и на iPad, и на Mac, копия лежит у Apple. ", "In iCloud Drive: entries on your iPad and Mac too, and Apple keeps a copy. ")
-                 + T("«В iCloud Drive» с «Расширенной защитой данных» (включается в Настройках iPhone): то же, но копию прочитают только ваши устройства. ", "In iCloud Drive with Advanced Data Protection (turn it on in iPhone Settings): the same, but only your own devices can read the copy. ")
+                 + T("«В iCloud Drive» с «Расширенной защитой данных» (включается в Настройках \(Device.word)): то же, но копию прочитают только ваши устройства. ", "In iCloud Drive with Advanced Data Protection (turn it on in \(Device.word) Settings): the same, but only your own devices can read the copy. ")
                  + T("Папка переживёт удаление приложения. ", "The folder outlives deleting the app. ")
                  + T("Записи, что уже есть, приложение предложит перенести.", "The app will offer to move the entries you already have."))
         }
@@ -161,9 +161,9 @@ struct SettingsSticker: View {
         // Язык — в Настройках iPhone, как у всех приложений (P633): там
         // у приложения с переводами стоит своя строка «Язык».
         NoteRow(title: T("Язык приложения", "App language"),
-                info: T("Язык приложения выбирается в Настройках iPhone: Приложения → RollingDays → Язык.",
-                          "The app’s language is chosen in iPhone Settings: Apps → RollingDays → Language.")) {
-            NoteButton(title: T("Открыть ›", "iPhone Settings ›")) {
+                info: T("Язык приложения выбирается в Настройках \(Device.word): Приложения → RollingDays → Язык.",
+                          "The app’s language is chosen in \(Device.word) Settings: Apps → RollingDays → Language.")) {
+            NoteButton(title: T("Открыть ›", "\(Device.word) Settings ›")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
         }
@@ -238,15 +238,15 @@ struct SettingsSticker: View {
         NoteRow(title: T("Замок: Face ID или код", "Lock: Face ID or passcode"),
                 // Честно, что закрыто, а что нет (P1033, docs/67 §6): замок —
                 // не шифрование, записи — открытые файлы в папке.
-                info: T("Замок закрывает приложение от посторонних глаз. Сами записи — обычные файлы в вашей папке: их защищают код iPhone и ваш Apple ID. Для полной защиты можно включить двухфакторную защиту Apple ID и «Расширенную защиту данных» в iCloud.",
-                          "The lock keeps the app away from other eyes. The entries themselves are ordinary files in your folder: your iPhone passcode and your Apple ID protect them. For fuller protection you can turn on two-factor authentication for your Apple ID and Advanced Data Protection in iCloud.")) {
+                info: T("Замок закрывает приложение от посторонних глаз. Сами записи — обычные файлы в вашей папке: их защищают код \(Device.word) и ваш Apple ID. Для полной защиты можно включить двухфакторную защиту Apple ID и «Расширенную защиту данных» в iCloud.",
+                          "The lock keeps the app away from other eyes. The entries themselves are ordinary files in your folder: your \(Device.word) passcode and your Apple ID protect them. For fuller protection you can turn on two-factor authentication for your Apple ID and Advanced Data Protection in iCloud.")) {
             Lever(isOn: lockChoice)
         }
         // Чужая клавиатура с «полным доступом» видит всё набранное (P633, по
         // docs/50): выключатель, как у банковских приложений.
         NoteRow(title: T("Без чужих клавиатур", "No third-party keyboards"),
-                info: T("Клавиатуры из App Store (например, Gboard или SwiftKey) могут видеть всё, что вы набираете, если у них включён «полный доступ». Когда выключатель включён, в RollingDays работает только обычная клавиатура iPhone. Может понадобиться перезапуск приложения.",
-                          "Keyboards from the App Store (such as Gboard or SwiftKey) can see everything you type if they have “Full Access”. When this is on, only the standard iPhone keyboard works in RollingDays. You may need to restart the app.")) {
+                info: T("Клавиатуры из App Store (например, Gboard или SwiftKey) могут видеть всё, что вы набираете, если у них включён «полный доступ». Когда выключатель включён, в RollingDays работает только обычная клавиатура \(Device.word). Может понадобиться перезапуск приложения.",
+                          "Keyboards from the App Store (such as Gboard or SwiftKey) can see everything you type if they have “Full Access”. When this is on, only the standard \(Device.word) keyboard works in RollingDays. You may need to restart the app.")) {
             Lever(isOn: $ownKeyboardOnly)
         }
     }
@@ -293,8 +293,8 @@ struct SettingsSticker: View {
         NoteSection(title: T("Дополнения", "Extras"))
         // Погоды нет — почему (P354). Текст можно выделить и прислать.
         NoteRow(title: T("Погода", "Weather"),
-                info: T("Погода в шапке дня берётся из Погоды Apple, градусы — как в настройках iPhone. Если погоды нет, причина появится красным под выключателем. Условия Погоды Apple — по кнопке ниже.",
-                        "The weather at the top of a day comes from Apple Weather; degrees follow your iPhone settings. If there is no weather, the reason appears in red under the switch. Apple Weather terms are on the button below."),
+                info: T("Погода в шапке дня берётся из Погоды Apple, градусы — как в настройках \(Device.word). Если погоды нет, причина появится красным под выключателем. Условия Погоды Apple — по кнопке ниже.",
+                        "The weather at the top of a day comes from Apple Weather; degrees follow your \(Device.word) settings. If there is no weather, the reason appears in red under the switch. Apple Weather terms are on the button below."),
                 infoLink: (T("Условия", "Terms"), WeatherNote.legal)) {
             Lever(isOn: Binding(get: { !noWeather }, set: { on in
                 noWeather = !on
@@ -330,9 +330,9 @@ struct SettingsSticker: View {
         // События Календаря iPhone в плане (P376).
         // Одной строкой (P852): нет доступа — строка «Доступ к Календарю»
         // ниже, второй строки здесь не надо.
-        NoteRow(title: T("Календарь iPhone", "iPhone Calendar events"),
-                info: T("События из приложения «Календарь» на iPhone показываются над делами дня, по времени. Какие календари и как показывать, настраивается в самом «Календаре»; о событиях напоминает тоже он. Нужен доступ к Календарю — iPhone спросит один раз.",
-                        "Events from the Calendar app on your iPhone appear above the day’s tasks, by time. Which calendars exist and how they look is set in Calendar itself, and Calendar sends the reminders. It needs Calendar access; iPhone asks once.")) {
+        NoteRow(title: T("События Календаря", "Calendar events"),
+                info: T("События из приложения «Календарь» на \(Device.word) показываются над делами дня, по времени. Какие календари и как показывать, настраивается в самом «Календаре»; о событиях напоминает тоже он. Нужен доступ к Календарю — \(Device.word) спросит один раз.",
+                        "Events from the Calendar app on your \(Device.word) appear above the day’s tasks, by time. Which calendars exist and how they look is set in Calendar itself, and Calendar sends the reminders. It needs Calendar access; \(Device.word) asks once.")) {
             Lever(isOn: Binding(get: { calendarEvents }, set: { on in
                 calendarEvents = on
                 if on, DayEvents.status == .notDetermined { DayEvents.ask { _ in } }
@@ -463,8 +463,8 @@ struct SettingsSticker: View {
     private var healthDetail: String? {
         guard health else { return nil }
         if healthIssue {
-            return T("У этой сборки нет права на «Здоровье» — iPhone не может спросить разрешение.",
-                     "This build has no Health permission, so iPhone cannot ask for access.")
+            return T("У этой сборки нет права на «Здоровье» — \(Device.word) не может спросить разрешение.",
+                     "This build has no Health permission, so \(Device.word) cannot ask for access.")
         }
         // Итог проверки — в окошке «i» вместе с путём (P852, прежде на виду,
         // P687): строка — одна; на виду только беда с правом.
@@ -474,8 +474,8 @@ struct SettingsSticker: View {
     /// Путь, который помог автору (24.10): шагов не было с весны — iPhone
     /// их не считал, а не прятал.
     private var healthHint: String {
-        T("Шаги, сон и тренировки берутся из «Здоровья» iPhone и показываются в шапке дня; iPhone спросит разрешение один раз. Нет строки? Шаги считает iPhone: Настройки → Конфиденциальность и безопасность → Движение и фитнес → «Отслеживание фитнеса». Доступ: «Здоровье» → ваш значок → Приложения → RollingDays.",
-          "Steps, sleep and workouts come from iPhone Health and show at the top of a day; iPhone asks for permission once. No line? iPhone counts steps: Settings → Privacy & Security → Motion & Fitness → Fitness Tracking. Access: Health → your picture → Apps → RollingDays.")
+        T("Шаги, сон и тренировки берутся из «Здоровья» и показываются в шапке дня; \(Device.word) спросит разрешение один раз. Нет строки? Шаги считает \(Device.word): Настройки → Конфиденциальность и безопасность → Движение и фитнес → «Отслеживание фитнеса». Доступ: «Здоровье» → ваш значок → Приложения → RollingDays.",
+          "Steps, sleep and workouts come from Health and show at the top of a day; \(Device.word) asks for permission once. No line? \(Device.word) counts steps: Settings → Privacy & Security → Motion & Fitness → Fitness Tracking. Access: Health → your picture → Apps → RollingDays.")
     }
     @AppStorage(DayEvents.holidaysKey) private var calendarHolidays = false
     @AppStorage(Prefs.calendarTint) private var calendarTint = "distance"
@@ -492,7 +492,7 @@ struct SettingsSticker: View {
             LockView.check(reason: want ? T("Закрыть записи замком", "Lock your entries")
                                         : T("Снять замок с записей", "Unlock your entries")) { ok in
                 if ok { locked = want } else {
-                    shell.say(T("iPhone не узнал вас — замок остался как был.", "The iPhone didn’t recognise you — the lock stays as it was."))
+                    shell.say(T("\(Device.word) не узнал вас — замок остался как был.", "The \(Device.word) didn’t recognise you — the lock stays as it was."))
                 }
             }
         })
@@ -669,8 +669,8 @@ struct SafetySheet: View {
                     .foregroundStyle(Look.ink)
 
                 Text(onPhone
-                     ? T("Записи лежат внутри самой «RollingDays», на этом iPhone. ", "Your entries are inside RollingDays itself, on this iPhone. ")
-                       + T("Если приложение удалить, iPhone сотрёт их вместе с ним, без возврата.", "If the app is deleted, the iPhone erases them with it, for good.")
+                     ? T("Записи лежат внутри самой «RollingDays», на этом \(Device.word). ", "Your entries are inside RollingDays itself, on this \(Device.word). ")
+                       + T("Если приложение удалить, \(Device.word) сотрёт их вместе с ним, без возврата.", "If the app is deleted, the \(Device.word) erases them with it, for good.")
                      : T("Записи лежат вне приложения, в вашей папке. Если «RollingDays» удалить, ", "Your entries are outside the app, in your own folder. If RollingDays is deleted, ")
                        + T("они останутся на месте: в «Файлах», в облаке, на других устройствах.", "they stay where they are: in Files, in the cloud, on other devices."))
                     .font(Look.sans(15))
@@ -681,10 +681,10 @@ struct SafetySheet: View {
                     if stuck {
                         Text(T("Записи этих дней пока не ушли в iCloud, и на других устройствах их ещё нет. "
                                + "Обычно в iCloud кончилось место или выключен iCloud Drive: это видно в "
-                               + "«Настройки» › ваше имя › iCloud. На этом iPhone записи целы.",
+                               + "«Настройки» › ваше имя › iCloud. На этом \(Device.word) записи целы.",
                                "Entries from these days have not reached iCloud yet, so other devices do not have "
                                + "them. Usually iCloud is out of space or iCloud Drive is off: see Settings › your "
-                               + "name › iCloud. On this iPhone the entries are safe."))
+                               + "name › iCloud. On this \(Device.word) the entries are safe."))
                             .font(Look.sans(15))
                             .foregroundStyle(Look.ink)
                             .multilineTextAlignment(.center)
@@ -923,7 +923,7 @@ struct RollerSheet: View {
             let shell = shell
             Reminders.ask { ok in
                 if !ok {
-                    shell.say(T("Напоминания выключены: Настройки iPhone → RollingDays → Уведомления", "Reminders are off: iPhone Settings → RollingDays → Notifications"))
+                    shell.say(T("Напоминания выключены: Настройки \(Device.word) → RollingDays → Уведомления", "Reminders are off: \(Device.word) Settings → RollingDays → Notifications"))
                 }
             }
         }
@@ -1065,12 +1065,12 @@ struct WelcomeView: View {
                       cloud || trial
                         ? T("Записи есть на всех ваших устройствах, Apple хранит копию. Занимает место в iCloud.",
                             "Your entries are on all your devices and Apple keeps a copy. Uses your iCloud space.")
-                        : T("iCloud Drive на этом iPhone выключен — включается в Настройках iPhone.",
-                            "iCloud Drive is off on this iPhone — turn it on in iPhone Settings."),
+                        : T("iCloud Drive на этом \(Device.word) выключен — включается в Настройках \(Device.word).",
+                            "iCloud Drive is off on this \(Device.word) — turn it on in \(Device.word) Settings."),
                       busy: starting, action: start)
                     .disabled(starting || !(cloud || trial))
 
-                place(T("На этом iPhone", "On this iPhone"),
+                place(T("На этом \(Device.word)", "On this \(Device.word)"),
                       T("Места много, но записи только на этом телефоне. Резервные копии — ваша забота, приложение мягко напомнит.",
                         "Plenty of space, but your entries stay on this phone only. Backups are up to you — the app will gently remind you.")) {
                     withAnimation { onPhone = true }
@@ -1163,11 +1163,11 @@ struct WelcomeView: View {
     /// iPhone даёт создать только самому человеку (P366) — три шага в окне
     /// «Файлов».
     @ViewBuilder private var phoneSteps: some View {
-        Text(T("Папка на этом iPhone", "A folder on this iPhone"))
+        Text(T("Папка на этом \(Device.word)", "A folder on this \(Device.word)"))
             .font(Look.serif(21, weight: .semibold))
             .foregroundStyle(Look.ink)
             .padding(.top, 6)
-        guide(T("1. В окне нажмите «На iPhone».", "1. In the window, tap “On My iPhone”."))
+        guide(T("1. В окне нажмите «На \(Device.word)».", "1. In the window, tap “On My \(Device.word)”."))
         guide(T("2. Нажмите значок папки с плюсом и назовите её, например, «Мои записи».",
                 "2. Tap the folder icon with a plus and name it, say, “My Journal”."))
         guide(T("3. Зайдите в неё и нажмите «Открыть».", "3. Go into it and tap “Open”."))

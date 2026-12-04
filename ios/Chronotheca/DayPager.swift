@@ -620,8 +620,8 @@ struct AttachBar: View {
                             shell.say(T("Снимок пока не лёг в папку — приложение хранит его и доложит само",
                                         "The photo has not reached your folder yet — the app is keeping it and will add it"))
                         } else if allowed {
-                            shell.say(T("В папку снимок не лёг — он есть в «Фото» iPhone",
-                                        "The photo did not reach your folder — it is in iPhone Photos"))
+                            shell.say(T("В папку снимок не лёг — он есть в «Фото»",
+                                        "The photo did not reach your folder — it is in Photos"))
                         } else {
                             shell.say(T("Снимок не сохранился — попробуйте ещё раз.", "The photo wasn’t saved — please try again."))
                         }
@@ -688,8 +688,8 @@ struct AttachBar: View {
         Locator.shared.current { location in
             DispatchQueue.main.async {
                 guard let location else {
-                    return shell.say(T("Место не определилось — разрешите приложению знать, где вы, в Настройках iPhone.",
-                                       "Could not find where you are — allow location for the app in iPhone Settings."))
+                    return shell.say(T("Место не определилось — разрешите приложению знать, где вы, в Настройках \(Device.word).",
+                                       "Could not find where you are — allow location for the app in \(Device.word) Settings."))
                 }
                 // Под последним текстом записи, как всё новое (P615).
                 if store.writePoint(GeoPoint(title: "", at: location.coordinate)) {

@@ -64,8 +64,8 @@ struct Recorder: View {
             .frame(height: 96)
 
             if denied {
-                Text(T("Приложению не разрешён микрофон. Разрешить можно в Настройках iPhone → RollingDays.",
-                       "The app has no access to the microphone. Allow it in iPhone Settings → RollingDays."))
+                Text(T("Приложению не разрешён микрофон. Разрешить можно в Настройках \(Device.word) → RollingDays.",
+                       "The app has no access to the microphone. Allow it in \(Device.word) Settings → RollingDays."))
                     .font(Look.sans(13))
                     .foregroundStyle(Look.inkSoft)
                     .multilineTextAlignment(.center)
@@ -385,8 +385,8 @@ struct AttachmentViewer: View {
             .buttonStyle(.bordered)
             .disabled(transcribing)
             Text(transcriptNote ?? (Transcribe.onPhone
-                ? T("Распознаёт сам iPhone, без интернета.", "Recognised on the iPhone itself, offline.")
-                : T("Для этого языка iPhone распознаёт через Apple.", "For this language the iPhone recognises via Apple.")))
+                ? T("Распознаёт сам \(Device.word), без интернета.", "Recognised on the \(Device.word) itself, offline.")
+                : T("Для этого языка \(Device.word) распознаёт через Apple.", "For this language the \(Device.word) recognises via Apple.")))
                 .font(Look.sans(12))
                 .foregroundStyle(Look.inkSoft)
                 .multilineTextAlignment(.center)

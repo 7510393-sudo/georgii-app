@@ -1157,18 +1157,18 @@ final class DayStore: ObservableObject {
         let status = CLLocationManager().authorizationStatus
         guard status != .denied, status != .restricted else {
             weatherTrouble = T("Приложению не разрешено знать, где вы, — а погода нужна для "
-                + "места. Настройки iPhone → RollingDays → Геопозиция → «При использовании».",
+                + "места. Настройки \(Device.word) → RollingDays → Геопозиция → «При использовании».",
                 "The app may not know where you are, and weather needs a place. "
-                + "iPhone Settings → RollingDays → Location → “While Using the App”.")
+                + "\(Device.word) Settings → RollingDays → Location → “While Using the App”.")
             return
         }
         weatherAsked = true
         Locator.shared.current { [weak self] location in
             guard let self else { return }
             guard let location else {
-                self.weatherTrouble = T("iPhone не сказал, где вы сейчас. Попробую снова, "
+                self.weatherTrouble = T("\(Device.word) не сказал, где вы сейчас. Попробую снова, "
                     + "когда вернётесь в приложение.",
-                    "The iPhone did not say where you are. I will try again when you come back.")
+                    "The \(Device.word) did not say where you are. I will try again when you come back.")
                 self.weatherAsked = false
                 return
             }

@@ -1,4 +1,20 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// Как назвать устройство в надписях (P1191, Apple отклонила 1.0.3 по
+/// 5.2.5: на iPad приложение писало «iPhone»): «iPad» на iPad, где
+/// приложение для iPhone тоже открывается, иначе «iPhone».
+enum Device {
+    static let word: String = {
+        #if canImport(UIKit)
+        return UIDevice.current.model.hasPrefix("iPad") ? "iPad" : "iPhone"
+        #else
+        return "iPhone"
+        #endif
+    }()
+}
 
 /// Язык приложения (P355, P369): десять языков. Язык телефона, если он среди
 /// наших, иначе английский. Свой язык приложению можно дать в Настройках

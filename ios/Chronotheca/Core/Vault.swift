@@ -172,7 +172,7 @@ final class Vault: ObservableObject {
             let tail = path[r.upperBound...].split(separator: "/").map(String.init)
             // Своя папка приложения в «Файлах» — под видимым именем
             // приложения, RollingDays, а не под внутренним (P530).
-            return ([T("На iPhone", "On My iPhone"), Vault.shownName] + tail).joined(separator: " › ")
+            return ([T("На \(Device.word)", "On My \(Device.word)"), Vault.shownName] + tail).joined(separator: " › ")
         }
         // Своя папка приложения в iCloud: в «Файлах» — «iCloud Drive ›
         // Chronotheca» (P452).
@@ -187,7 +187,7 @@ final class Vault: ObservableObject {
         }
         let places: [(String, String)] = [
             ("/Mobile Documents/com~apple~CloudDocs", "iCloud Drive"),
-            ("/File Provider Storage", T("На iPhone", "On My iPhone")),
+            ("/File Provider Storage", T("На \(Device.word)", "On My \(Device.word)")),
         ]
         for (marker, name) in places {
             if let r = path.range(of: marker) {
@@ -583,14 +583,14 @@ final class Vault: ObservableObject {
         let own = Vault.phoneFolder.standardizedFileURL.resolvingSymlinksInPath().path
         let picked = url.standardizedFileURL.resolvingSymlinksInPath().path
         if picked == own || picked.hasPrefix(own + "/") {
-            problem = T("Это папка самого приложения — iPhone удалит её вместе с ним. Выберите «iCloud Drive» или заведите новую папку в «На iPhone».",
-                        "This is the app’s own folder — the iPhone deletes it with the app. Choose “iCloud Drive” or make a new folder in “On My iPhone”.")
+            problem = T("Это папка самого приложения — \(Device.word) удалит её вместе с ним. Выберите «iCloud Drive» или заведите новую папку в «На \(Device.word)».",
+                        "This is the app’s own folder — the \(Device.word) deletes it with the app. Choose “iCloud Drive” or make a new folder in “On My \(Device.word)”.")
             return
         }
         // Прежнюю папку пересчитываем, пока доступ к ней ещё открыт.
         let before = root.map { (root: $0, records: Transfer.records(in: $0)) }
         guard begin(url) else {
-            problem = T("iPhone не открыл эту папку — выберите её ещё раз.", "The iPhone didn’t open this folder — please choose it again.")
+            problem = T("\(Device.word) не открыл эту папку — выберите её ещё раз.", "The \(Device.word) didn’t open this folder — please choose it again.")
             return
         }
         leaving = before
