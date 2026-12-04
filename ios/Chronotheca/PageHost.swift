@@ -19,13 +19,7 @@ struct PageHost<Content: View>: UIViewControllerRepresentable {
     /// Прозрачная рамка (P850): у листа «Дня» вокруг корешка и скруглений
     /// видно то, что под листом, — прежде там была светлая заливка рамки.
     var clear = false
-    /// Низ листа «Дня» срезается со скруглёнными углами маской самой рамки
-    /// (P1184): маску SwiftUI снаружи iPhone применяет к рамке UIKit
-    /// прямоугольником, а внутри рамки она не держалась (снимки 15 и 10).
-    var cut: PaperCut?
     let content: () -> Content
-
-    func makeCoordinator() -> PaperCut.Mask { PaperCut.Mask() }
 
     /// Страница лежит в той же книге системы, что и прежде (P783): голая
     /// рамка из P779 на телефоне совпала с тем, что день перестал
@@ -43,7 +37,6 @@ struct PageHost<Content: View>: UIViewControllerRepresentable {
         host.view.isOpaque = !clear
         host.safeAreaRegions = []
         book.setViewControllers([host], direction: .forward, animated: false)
-        context.coordinator.attach(book.view, cut: cut)
         for gesture in book.gestureRecognizers {
             gesture.isEnabled = false
         }
@@ -52,6 +45,5 @@ struct PageHost<Content: View>: UIViewControllerRepresentable {
 
     func updateUIViewController(_ book: UIPageViewController, context: Context) {
         (book.viewControllers?.first as? UIHostingController<Content>)?.rootView = content()
-        context.coordinator.attach(book.view, cut: cut)
     }
 }

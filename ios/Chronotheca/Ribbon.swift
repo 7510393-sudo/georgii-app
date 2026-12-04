@@ -1,5 +1,4 @@
 import SwiftUI
-import Combine
 import UIKit
 
 /// Лента картотеки (P777): прошлые карточки, место дня, будущие карточки —
@@ -1219,9 +1218,23 @@ struct FollowRibbon: ViewModifier {
     let live: Bool
 
     func body(content: Content) -> some View {
+        let off = Self.off(ribbon, fold: fold, live: live)
         content
-            // Низ листа срезается маской рамки — `PaperCut` (P1184).
-            .offset(y: Self.off(ribbon, fold: fold, live: live))
+            // Запас бумаги под калькой (P1124, `DayPage.reach`) уходит, пока
+            // лист поднимается к верху (P1131): у верха он торчал пустой
+            // полосой под «Сегодня» и закрывал завтрашнюю карточку.
+            // Срез — ровный и на скругление выше низа бумаги (P1184, автор
+            // по 398: «тёмные клинья под скруглениями полоски „Сегодня“»):
+            // лист лежит в рамке UIKit, и скруглённую маску iPhone применял
+            // к ней прямоугольником — углы листа с затёртыми боками торчали
+            // из-под скруглений полоски. Теперь углы среза под полоской, а
+            // скруглённый низ листа — сама полоска (`TodayPeek`, P1187).
+            // Широкая — чтобы не обрезать то, что выходит за бока листа.
+            .mask(alignment: .top) {
+                Rectangle().frame(width: 10_000,
+                                  height: max(0, Self.paper(off, height: ribbon.height) - Self.corner))
+            }
+            .offset(y: off)
             // Лист всегда поверх картотеки (P860, вместо ухода под неё за
             // верхней четвертью P831): карточки будущего выходят из-под его
             // низа, а он остаётся у верха.
@@ -1250,7 +1263,8 @@ struct FollowRibbon: ViewModifier {
         return height + DayPage.under + spare * (1 - lift)
     }
 
-    /// Скругление низа листа — как у полоски «Сегодня» (`TodayTop`, P1179).
+    /// Скругление низа полоски «Сегодня» (`TodayTop`): на столько срез листа
+    /// выше низа его бумаги (P1184).
     static let corner: CGFloat = 16
 
     /// Сколько листа видно внизу: корешок с именем дня и датой (P860).
@@ -1289,89 +1303,6 @@ struct FollowRibbon: ViewModifier {
         let rest = peekTop - height
         let extra = (DayPage.under - 20) * min(1, max(0, y / rest))
         return max(ahead - extra, topClamp(height))
-    }
-}
-
-/// Низ листа «Дня» — срез со скруглёнными углами (P1131, P1179). Лист
-/// лежит в рамке UIKit (`PageHost`), и маску SwiftUI снаружи iPhone
-/// применял к ней прямоугольником — по её границам, без скруглений: низ
-/// листа срезался ровно, и его углы с затёртыми боками торчали под
-/// скруглениями полоски «Сегодня» (P1184, автор по 398: «тёмные клинья»).
-/// Срез — маской самой рамки: её iPhone рисует как есть.
-struct PaperCut {
-    let ribbon: Ribbon
-    let fold: FoldUp
-    /// Насколько страница ниже места листа: будущий лист начинается под
-    /// полоской «Сегодня» (P913).
-    let top: CGFloat
-
-    /// Сколько бумаги листа видно — от верха рамки.
-    var paper: CGFloat {
-        let off = FollowRibbon.off(ribbon, fold: fold, live: ribbon.deck.isLive)
-        return FollowRibbon.paper(off, height: ribbon.height) - top
-    }
-
-    /// Маска рамки. Перерисовывается, когда лента или складывание листа
-    /// меняются, — после смены, в том же такте.
-    final class Mask {
-        private let shape = CAShapeLayer()
-        private weak var view: UIView?
-        private var cut: PaperCut?
-        private var watch: [AnyCancellable] = []
-        private var watched: ObjectIdentifier?
-        private var queued = false
-
-        func attach(_ view: UIView, cut: PaperCut?) {
-            self.view = view
-            self.cut = cut
-            let id = cut.map { ObjectIdentifier($0.ribbon) }
-            if id != watched {
-                watched = id
-                watch = []
-                if let cut {
-                    let again: () -> Void = { [weak self] in self?.soon() }
-                    watch.append(cut.ribbon.objectWillChange.sink { _ in again() })
-                    watch.append(cut.fold.objectWillChange.sink { _ in again() })
-                    // Рамка получила размер — тоже.
-                    watch.append(view.layer.publisher(for: \.bounds).sink { [weak self] _ in self?.soon() })
-                }
-            }
-            redraw()
-        }
-
-        /// Значения ленты меняются после её сигнала — перерисовать следом.
-        private func soon() {
-            guard !queued else { return }
-            queued = true
-            DispatchQueue.main.async { [weak self] in
-                self?.queued = false
-                self?.redraw()
-            }
-        }
-
-        private func redraw() {
-            guard let view else { return }
-            let width = view.bounds.width
-            guard let cut, width > 0 else {
-                view.layer.mask = nil
-                return
-            }
-            let paper = max(0, cut.paper)
-            let corner = min(FollowRibbon.corner, paper / 2)
-            let far: CGFloat = 100_000
-            // Выше скругления — широко: то, что выходит за бока листа, не
-            // обрезается.
-            let path = UIBezierPath(rect: CGRect(x: -far, y: -far, width: width + 2 * far,
-                                                 height: far + max(0, paper - corner)))
-            path.append(UIBezierPath(roundedRect: CGRect(x: 0, y: -far, width: width, height: far + paper),
-                                     byRoundingCorners: [.bottomLeft, .bottomRight],
-                                     cornerRadii: CGSize(width: corner, height: corner)))
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            shape.path = path.cgPath
-            if view.layer.mask !== shape { view.layer.mask = shape }
-            CATransaction.commit()
-        }
     }
 }
 

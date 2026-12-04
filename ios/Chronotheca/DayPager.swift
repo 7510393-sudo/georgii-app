@@ -20,9 +20,7 @@ struct DayPages: View {
     @EnvironmentObject private var archive: Archive
 
     var body: some View {
-        // Низ листа срезается маской рамки (P1184).
-        PageHost(clear: true, cut: PaperCut(ribbon: shell.ribbon, fold: shell.ribbon.fold,
-                                            top: store.isFuture ? FollowRibbon.futureTop : 0)) {
+        PageHost(clear: true) {
             DayPage(date: store.date, live: true)
                 .environmentObject(vault)
                 .environmentObject(store)

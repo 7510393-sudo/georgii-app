@@ -400,20 +400,18 @@ struct TodayPeek: View {
         let bottomEdge = shown + size.height + DayPage.under
         let topY = aloneTop ? 0 : bottomEdge - FollowRibbon.peekTop
         let topShown: Double = aloneTop ? (lifting ? 0 : 1) : rising ? Double(min(1, -ribbon.y / 80)) : 0
-        // Насколько лист поднят к верху (P1131): к концу хода под надписью
-        // проступает своя бумага с краем. Лист под калькой длиннее (P1124),
-        // и его текст со снимками заходил на поле под «Сегодня».
-        let lift = rising ? Double(min(1, max(0, shown / FollowRibbon.topClamp(size.height)))) : 0
+        // Низ поднимаемого листа — полоска со своей бумагой и затёртым
+        // скруглённым краем (P1131; P1184: срез самого листа ровный и под
+        // ней). Проступает, пока уходит запас бумаги под калькой (первые
+        // 90 точек хода, низ ещё за краем экрана), дальше — вся: прежде
+        // проступала к концу хода, и низ листа на ходу был без края и
+        // фактуры (P1187, автор по 399).
+        let foot = rising ? Double(min(1, max(0, -shown / (DayPage.reach - DayPage.under)))) : 0
         ZStack(alignment: .topLeading) {
             TodayTop(paperOnly: true)
                 .frame(width: size.width, height: FollowRibbon.peekTop)
-                // Верх подложки сходит на нет (P1187): бумага листа над ней
-                // переходит в неё без шва.
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0),
-                                             .init(color: .black, location: 0.25)],
-                                     startPoint: .top, endPoint: .bottom))
                 .offset(y: topY)
-                .opacity(aloneTop ? 0 : lift * lift * lift)
+                .opacity(aloneTop ? 0 : foot)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             TodayTab()
@@ -561,6 +559,10 @@ struct TodayTop: View {
                                      endPoint: UnitPoint(x: 0.5, y: 0.7)))
         }
         .clipShape(shape)
+        // Одной картинкой (P1186): размытый край, пересчитанный на каждом
+        // кадре, пока полоска едет с листом, давал замирания экрана (замер
+        // проверок: в 6 раз чаще; как у схемы карточки, P1000).
+        .drawingGroup()
         .allowsHitTesting(false)
     }
 
