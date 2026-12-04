@@ -337,8 +337,15 @@ struct RibbonFade: ViewModifier {
     func body(content: Content) -> some View {
         let moving = ribbon.deck.isPulled || ribbon.deck.isLanding
         let calm = beside && !(moving && ribbon.restless)
+        // Лента едет назад к дню (P1182, автор по видео 398: «окошко справа
+        // от корешка лишний раз меняет цвет — мелькание»): карточки в окне
+        // таяли на последних 90 точках, когда лист уже тормозит, — их
+        // корешки и тени темнели и гасли у глаз. Назад — тают на последних
+        // 45 % экрана, пока лист летит; при тяге из покоя — проступают за
+        // первые 90 точек, как прежде (P858).
+        let reach: CGFloat = ribbon.deck.isPulled ? 90 : max(90, ribbon.height * 0.45)
         let shown: Double = unfold.from != nil || calm ? 1
-            : !live || quiet ? 0 : card ? 1 : Double(min(1, abs(ribbon.y) / 90))
+            : !live || quiet ? 0 : card ? 1 : Double(min(1, abs(ribbon.y) / reach))
         content
             .opacity(shown)
             .animation(.easeOut(duration: 0.15), value: calm)
@@ -444,6 +451,8 @@ struct TodayTop: View {
     /// Только бумага и край, без надписи (P1131): подложка под надписью у
     /// поднятого листа.
     var paperOnly = false
+    @Environment(\.colorScheme) private var scheme
+    @AppStorage(Prefs.plainPast) private var plainPast = false
 
     var body: some View {
         let today = DayStore.today()
@@ -476,10 +485,41 @@ struct TodayTop: View {
         // цвета, и вместе они один корешок «Сегодня».
         .overlay {
             if !bare {
-                shape.stroke(DayPage.edge, lineWidth: 1)
-                    .mask(Rectangle().padding(.top, 1))
+                if worn(today) { wear(shape) } else {
+                    shape.stroke(DayPage.edge, lineWidth: 1)
+                        .mask(Rectangle().padding(.top, 1))
+                }
             }
         }
+    }
+
+    /// Со старой бумагой лист «Сегодня» затёрт по краю (P1178) — и полоска
+    /// его низа тоже (P1183, автор по 398: «страница „Сегодня“, когда она
+    /// торчит сверху в оформлении старой бумаги, тоже должна быть обработана
+    /// по краю»).
+    private func worn(_ today: Date) -> Bool {
+        Ru.aged(today) && !plainPast && scheme != .dark
+    }
+
+    /// Рельеф и затёртый низ с боками; верх полоски — у края экрана или на
+    /// самом листе, там износа нет. Без размытия (как у схемы карточки,
+    /// P1000): полоска едет с листом.
+    private func wear(_ shape: UnevenRoundedRectangle) -> some View {
+        ZStack {
+            Image(uiImage: PageTexture.paper)
+                .resizable(resizingMode: .tile)
+                .opacity(0.3)
+            ZStack {
+                shape.stroke(PageTexture.wearAmber.opacity(0.32), lineWidth: 12)
+                shape.stroke(PageTexture.wearAmber.opacity(0.4), lineWidth: 5)
+                shape.stroke(PageTexture.wearBurnt.opacity(0.55),
+                             style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [9, 2, 4, 3, 13, 2, 6, 4]))
+            }
+            .mask(LinearGradient(colors: [.clear, .black], startPoint: .top,
+                                 endPoint: UnitPoint(x: 0.5, y: 0.55)))
+        }
+        .clipShape(shape)
+        .allowsHitTesting(false)
     }
 }
 
@@ -642,7 +682,13 @@ struct UnfoldVeil: ViewModifier {
         let s = flying ? 1 / g + (1 - 1 / g) * e : 1
         let x = flying ? from.minX * (1 - e) : 0
         let top = start + (unfold.top - start) * e
-        let bottom = start + from.height + (unfold.area.height - start - from.height) * e
+        // Низ — до низа бумаги листа, а не места дня (P1180, автор по 398:
+        // «под карточкой будущего светлая полоса другого цвета, чем
+        // подложка»): бумага листа уходит под нижнюю строку на
+        // `DayPage.reach` (P1124), и окно, остановленное на месте дня,
+        // оставляло под листом полосу ленты, а в конце хода лист дорастал.
+        let floor = unfold.area.height + DayPage.reach
+        let bottom = start + from.height + (floor - start - from.height) * e
         let y = flying ? top - s * unfold.top : 0
         // Сколько листа видно в окне — в точках самого листа.
         let band = max(unfold.height, (bottom - top) / s)
