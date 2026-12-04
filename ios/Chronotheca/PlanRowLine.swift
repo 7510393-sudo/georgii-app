@@ -79,7 +79,9 @@ struct PlanRowLine: View {
     /// верхнему контуру плашки») — ровно в клетку: верх и низ квадратиков
     /// на краях плашки.
     /// Клетки головы — ровно по клеткам листа (P1171): номер — одна
-    /// клетка, время — три, панелька внутри клетки с отступом `boxInset`
+    /// клетка, время — три. Верх и низ панелек — на контуре плашки дела
+    /// (P1173, автор по 396: «контур времени и номера не совпадает с
+    /// контуром дела»); по бокам — отступ `boxInset`
     /// с каждой стороны. Прежде время было 64 точки после промежутка 8
     /// и ложилось поперёк вертикалей.
     static let badgeWidth: CGFloat = PageTexture.cell
@@ -381,7 +383,7 @@ struct PlanRowLine: View {
             .font(Look.mono(14))
             .foregroundStyle(Look.inkSoft)
             .frame(width: PlanRowLine.badgeWidth - PlanRowLine.boxInset * 2,
-                   height: PlanRowLine.badgeWidth - PlanRowLine.boxInset * 2)
+                   height: PlanRowLine.badgeWidth)
             .modifier(Panel())
             // Событие Календаря — подчёркнуто снизу цветом своего
             // календаря (P381; прежде — полоской слева).
@@ -396,7 +398,7 @@ struct PlanRowLine: View {
             // У пустой плашки следующего дела и номер бледный (P417; прежде
             // — обычной яркости, P406).
             .opacity(ghost ? 0.55 : 1)
-            .padding(PlanRowLine.boxInset)
+            .padding(.horizontal, PlanRowLine.boxInset)
     }
 
     private var time: some View {
@@ -418,9 +420,9 @@ struct PlanRowLine: View {
                 // считается отступ названия, и она не должна зависеть от
                 // того, назначено время или нет.
                 .frame(width: PlanRowLine.timeWidth - PlanRowLine.boxInset * 2,
-                       height: PlanRowLine.badgeWidth - PlanRowLine.boxInset * 2)
+                       height: PlanRowLine.badgeWidth)
                 .modifier(Panel())
-                .padding(PlanRowLine.boxInset)
+                .padding(.horizontal, PlanRowLine.boxInset)
                 // Площадка для пальца — 44 в высоту (P465).
                 .contentShape(Rectangle().size(width: PlanRowLine.timeWidth,
                                                height: PlanRowLine.reach)
