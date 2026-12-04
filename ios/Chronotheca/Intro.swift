@@ -677,12 +677,10 @@ private enum IntroSample {
 
 /// Бумага листа «Сегодня» с фактурой.
 private struct TodayPaper: View {
-    /// Будущий день — цвета прошлого (P1175).
-    var future = false
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         ZStack {
-            future ? Ru.pastTint : Ru.todayPaper
+            Ru.todayPaper
             Image(uiImage: PageTexture.paper)
                 .resizable(resizingMode: .tile)
                 .opacity(scheme == .dark ? 0.2 : 0.3)
@@ -839,9 +837,14 @@ private struct IntroCard<Content: View>: View {
         .background {
             ZStack {
                 if past {
-                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint, worn: Ru.wornPast)
+                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint)
                 } else {
-                    TodayPaper(future: true)
+                    // Будущее — той же бумагой в абрикосе (P1178).
+                    if Scheme.current.swapped {
+                        OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint)
+                    } else {
+                        Ru.pastTint
+                    }
                 }
             }
             .clipShape(shape)
@@ -896,9 +899,14 @@ private struct IntroUnfold<Content: View>: View {
         .background {
             ZStack {
                 if past {
-                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint, worn: Ru.wornPast)
+                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint)
                 } else {
-                    TodayPaper(future: true)
+                    // Будущее — той же бумагой в абрикосе (P1178).
+                    if Scheme.current.swapped {
+                        OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint)
+                    } else {
+                        Ru.pastTint
+                    }
                 }
             }
             .clipShape(shape)
@@ -1107,8 +1115,8 @@ private struct MiniCalendar: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             .aspectRatio(1, contentMode: .fit)
             .background {
-                if past {
-                    OldPaper(seed: n, base: Ru.tint(date), worn: Ru.wornPast)
+                if past || (!isToday && Ru.aged(date)) {
+                    OldPaper(seed: n, base: Ru.tint(date))
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 } else {
                     RoundedRectangle(cornerRadius: 8).fill(isToday ? Look.accent : Ru.tint(date))

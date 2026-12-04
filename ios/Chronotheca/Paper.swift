@@ -17,15 +17,13 @@ struct OldPaper: View {
     /// Чей износ — номер дня (`PageTexture.seed`): у соседних клеток разный.
     var seed: Int = 0
     var base: Color? = nil
-    /// Износ есть (P1177): в абрикосе прошлое — ровная бумага, только цвет.
-    var worn = true
     /// Старая бумага выключена в настройках (P730): только цвет прошлого.
     @AppStorage(Prefs.plainPast) private var plainPast = false
     /// Готовая клетка приходит следом (P732, P807).
     @State private var cell: PageTexture.CellArt?
 
     var body: some View {
-        if plainPast || !worn {
+        if plainPast {
             if let base { base }
         } else {
             GeometryReader { geo in
