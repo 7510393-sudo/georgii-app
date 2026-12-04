@@ -323,8 +323,15 @@ struct RibbonFade: ViewModifier {
     func body(content: Content) -> some View {
         let moving = ribbon.deck.isPulled || ribbon.deck.isLanding
         let calm = beside && !(moving && ribbon.restless)
+        // Лента едет назад к дню (P1160, автор по видео 1.0.2: «окошко справа
+        // от корешка лишний раз меняет цвет — мелькание»): карточки в окне
+        // таяли на последних 90 точках, когда лист уже тормозит, — их тёмные
+        // корешки и тени проступали и гасли у глаз. Назад — тают на всём
+        // последнем экране хода, пока лист ещё летит; при тяге из покоя —
+        // проступают за первые 90 точек, как прежде (P858).
+        let reach: CGFloat = ribbon.deck.isPulled ? 90 : max(90, ribbon.height * 0.45)
         let shown: Double = unfold.from != nil || calm ? 1
-            : !live || quiet ? 0 : card ? 1 : Double(min(1, abs(ribbon.y) / 90))
+            : !live || quiet ? 0 : card ? 1 : Double(min(1, abs(ribbon.y) / reach))
         content
             .opacity(shown)
             .animation(.easeOut(duration: 0.15), value: calm)
@@ -430,6 +437,8 @@ struct TodayTop: View {
     /// Только бумага и край, без надписи (P1131): подложка под надписью у
     /// поднятого листа.
     var paperOnly = false
+    @Environment(\.colorScheme) private var scheme
+    @AppStorage(Prefs.plainPast) private var plainPast = false
 
     var body: some View {
         let today = DayStore.today()
@@ -458,7 +467,35 @@ struct TodayTop: View {
             }
         }
         .clipShape(shape)
-        .overlay { if !bare { shape.stroke(DayPage.edge, lineWidth: 1) } }
+        .overlay { if !bare { edge(shape) } }
+    }
+
+    /// Край полоски (P1159, автор: «страница „Сегодня“, когда она торчит
+    /// сверху в оформлении старой бумаги, тоже должна быть обработана по
+    /// краю»): со старой бумагой — рельеф и чуть затёртый край, как у
+    /// карточек будущего под ней; без неё — прежняя чёткая линия. Затёрт
+    /// только низ с боками: верх полоски — у края экрана или на самом листе.
+    @ViewBuilder private func edge(_ shape: UnevenRoundedRectangle) -> some View {
+        if plainPast || scheme == .dark {
+            shape.stroke(DayPage.edge, lineWidth: 1)
+        } else {
+            ZStack {
+                Image(uiImage: PageTexture.paper)
+                    .resizable(resizingMode: .tile)
+                    .opacity(0.3)
+                // Без размытия (как у схемы карточки, P1000): полоска едет
+                // с листом, размытые обводки считались бы каждый кадр.
+                ZStack {
+                    shape.stroke(PageTexture.wearAmber.opacity(0.22), lineWidth: 10)
+                    shape.stroke(PageTexture.wearAmber.opacity(0.3), lineWidth: 4)
+                    shape.stroke(PageTexture.wearBurnt.opacity(0.4),
+                                 style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [9, 2, 4, 3, 13, 2, 6, 4]))
+                }
+                .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.55)))
+            }
+            .clipShape(shape)
+            .allowsHitTesting(false)
+        }
     }
 }
 

@@ -340,6 +340,11 @@ final class Ribbon: ObservableObject {
     private var startOffset: CGFloat = 0
     private var shift: CGFloat = 0
     private var startTime: CFTimeInterval = 0
+    /// Сколько хода показано и когда был прошлый кадр (P1158): ход идёт по
+    /// кадрам, а не по часам — кадр, на котором экран замер, не
+    /// превращается в прыжок листа на следующем.
+    private var glideShown: CFTimeInterval = 0
+    private var glideLast: CFTimeInterval = 0
     private var length: CFTimeInterval = 0.3
     /// С какой скоростью лента шла в миг начала хода (точек в секунду, в
     /// мерах прокрутки) — ход подхватывает её (P820).
@@ -632,6 +637,8 @@ final class Ribbon: ObservableObject {
         startOffset = scroll.contentOffset.y
         shift = (slotTop - target) - startOffset
         startTime = CACurrentMediaTime()
+        glideShown = 0
+        glideLast = startTime
         length = duration ?? min(0.55, max(0.3, 0.22 + Double(abs(shift)) / 1800))
         // Скорость в мерах прокрутки: день вниз — прокрутка назад. Только
         // свежая и в ту же сторону, куда ехать; не больше, чем даёт ход без
@@ -648,7 +655,13 @@ final class Ribbon: ObservableObject {
 
     @objc private func tick() {
         guard let scroll = box.view else { finish(); return }
-        let p = CGFloat(min(1, (CACurrentMediaTime() - startTime) / length))
+        // За кадр — не больше полутора обычных (P1158, автор по видео 1.0.2:
+        // «дёргается страничка „Сегодня“, когда её закрываешь»; по кадрам —
+        // в начале хода экран замирал на кадр, и лист догонял прыжком).
+        let now = CACurrentMediaTime()
+        glideShown += min(1.0 / 40, max(0, now - glideLast))
+        glideLast = now
+        let p = CGFloat(min(1, glideShown / length))
         // Начало — со скорости пальца, конец — мягко, без отскока (кривая
         // Эрмита: начальная скорость задана, конечная ноль).
         let carry = (p * p * p - 2 * p * p + p) * startSpeed * CGFloat(length)
@@ -1230,8 +1243,18 @@ struct FollowRibbon: ViewModifier {
             // Запас бумаги под калькой (P1124, `DayPage.reach`) уходит, пока
             // лист поднимается к верху (P1131): у верха он торчал пустой
             // полосой под «Сегодня» и закрывал завтрашнюю карточку.
+            // Низ обрезки скруглён, как полоска «Сегодня» над ним (P1159,
+            // автор: «слева и справа из-под закруглений страницы торчит
+            // фактура вертикальных частей страницы»): прямой срез оставлял
+            // под её скруглениями углы листа с затёртыми боками.
             .mask(alignment: .top) {
-                Rectangle().frame(width: 10_000, height: FollowRibbon.paper(off, height: ribbon.height))
+                let cut = FollowRibbon.paper(off, height: ribbon.height)
+                ZStack(alignment: .top) {
+                    Rectangle().frame(width: 10_000, height: max(0, cut - FollowRibbon.cutRound))
+                    UnevenRoundedRectangle(bottomLeadingRadius: FollowRibbon.cutRound,
+                                           bottomTrailingRadius: FollowRibbon.cutRound)
+                        .frame(height: cut)
+                }
             }
             .offset(y: off)
             // Лист всегда поверх картотеки (P860, вместо ухода под неё за
@@ -1248,6 +1271,9 @@ struct FollowRibbon: ViewModifier {
         let lift = off < 0 ? min(1, off / topClamp(height)) : 0
         return height + DayPage.under + (DayPage.reach - DayPage.under) * (1 - lift)
     }
+
+    /// Скругление низа обрезанного листа — как у полоски «Сегодня» (P1159).
+    static let cutRound: CGFloat = 16
 
     /// Сколько листа видно внизу: корешок с именем дня и датой (P860).
     static var peekBottom: CGFloat { DayPage.folder.tabHeight + 4 }
