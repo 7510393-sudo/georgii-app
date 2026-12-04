@@ -1264,17 +1264,18 @@ private struct CardPaper: View {
                         .resizable()
                         .opacity(scheme == .dark ? 0.35 : 1)
                         .clipShape(folder)
-                } else {
-                    // Тонкая линия края — только у ровной бумаги (P854): у
-                    // затёртой край виден и так, а линия шла вторым краем
-                    // над затёртым.
-                    folder.stroke(Scheme.current.kraftEdge.opacity(0.5), lineWidth: 0.8)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .mask {
                 if let ready { Image(uiImage: ready.cut).resizable() } else { Rectangle() }
             }
+            // Тонкий контур — у каждой карточки (P1176, автор: «добавь
+            // тонкий контур карточкам»; отменяет P854 — линия только у
+            // ровной бумаги): будущее и прошлое теперь одного цвета, и
+            // карточки сливались бы друг с другом. Поверх затёртого края —
+            // не под маской, чтобы линия была целой.
+            .overlay { folder.stroke(Scheme.current.kraftEdge.opacity(0.5), lineWidth: 0.8) }
             .task(id: order) {
                 guard !plainPast, !fresh else { return }
                 art = await PageTexture.aged(order)
