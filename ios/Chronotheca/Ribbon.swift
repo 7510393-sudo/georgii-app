@@ -1211,32 +1211,21 @@ struct FollowRibbon: ViewModifier {
     let live: Bool
 
     func body(content: Content) -> some View {
-        // Отпущенный лист складывается с того места, где его отпустили
-        // (P1015): с первого же кадра, ещё до того, как посадка его запомнит.
-        let y = live || ribbon.deck.isLanding ? ribbon.y : 0
-        let off = fold.at ?? FollowRibbon.shown(y, height: ribbon.height, stick: ribbon.stick)
         content
-            // Запас бумаги под калькой (P1124, `DayPage.reach`) уходит, пока
-            // лист поднимается к верху (P1131): у верха он торчал пустой
-            // полосой под «Сегодня» и закрывал завтрашнюю карточку.
-            // Низ листа — со скруглёнными углами, как полоска «Сегодня»
-            // (P1179, автор: «остаются треугольники цвета по краям: нижние
-            // уголки закруглены, но не удалены»). Выше скругления — широкая
-            // маска, чтобы не обрезать то, что выходит за бока листа.
-            .mask(alignment: .top) {
-                let paper = FollowRibbon.paper(off, height: ribbon.height)
-                ZStack(alignment: .top) {
-                    Rectangle().frame(width: 10_000, height: max(0, paper - Self.corner))
-                    UnevenRoundedRectangle(bottomLeadingRadius: Self.corner,
-                                           bottomTrailingRadius: Self.corner)
-                        .frame(height: paper)
-                }
-            }
-            .offset(y: off)
+            // Низ листа срезается внутри самой страницы — `PaperCut` (P1184).
+            .offset(y: Self.off(ribbon, fold: fold, live: live))
             // Лист всегда поверх картотеки (P860, вместо ухода под неё за
             // верхней четвертью P831): карточки будущего выходят из-под его
             // низа, а он остаётся у верха.
             .zIndex(1)
+    }
+
+    /// Где лист сейчас. Отпущенный лист складывается с того места, где его
+    /// отпустили (P1015): с первого же кадра, ещё до того, как посадка его
+    /// запомнит.
+    static func off(_ ribbon: Ribbon, fold: FoldUp, live: Bool) -> CGFloat {
+        let y = live || ribbon.deck.isLanding ? ribbon.y : 0
+        return fold.at ?? shown(y, height: ribbon.height, stick: ribbon.stick)
     }
 
     /// Сколько бумаги листа видно сверху вниз (P1131): в покое — с запасом
@@ -1292,6 +1281,39 @@ struct FollowRibbon: ViewModifier {
         let rest = peekTop - height
         let extra = (DayPage.under - 20) * min(1, max(0, y / rest))
         return max(ahead - extra, topClamp(height))
+    }
+}
+
+/// Низ листа «Дня» — срез со скруглёнными углами (P1131, P1179), внутри
+/// самой страницы (P1184, автор по 398: «тёмные клинья под скруглениями
+/// полоски „Сегодня“»). Лист лежит в рамке UIKit (`PageHost`), и маску
+/// снаружи iPhone применял к ней прямоугольником — по её границам, без
+/// скруглений: низ листа срезался ровно, и его углы с затёртыми боками
+/// торчали под скруглениями полоски. Внутри рамки маска — обычная.
+struct PaperCut: ViewModifier {
+    @ObservedObject var ribbon: Ribbon
+    @ObservedObject var fold: FoldUp
+    /// Насколько страница ниже места листа: будущий лист начинается под
+    /// полоской «Сегодня» (P913).
+    let top: CGFloat
+
+    func body(content: Content) -> some View {
+        let off = FollowRibbon.off(ribbon, fold: fold, live: ribbon.deck.isLive)
+        let corner = FollowRibbon.corner
+        // Запас бумаги под калькой (P1124, `DayPage.reach`) уходит, пока
+        // лист поднимается к верху (P1131): у верха он торчал пустой
+        // полосой под «Сегодня» и закрывал завтрашнюю карточку.
+        // Выше скругления — широкая маска, чтобы не обрезать то, что
+        // выходит за бока листа.
+        let paper = FollowRibbon.paper(off, height: ribbon.height) - top
+        content.mask(alignment: .top) {
+            ZStack(alignment: .top) {
+                Rectangle().frame(width: 10_000, height: max(0, paper - corner))
+                UnevenRoundedRectangle(bottomLeadingRadius: corner,
+                                       bottomTrailingRadius: corner)
+                    .frame(height: max(0, paper))
+            }
+        }
     }
 }
 

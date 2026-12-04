@@ -22,6 +22,9 @@ struct DayPages: View {
     var body: some View {
         PageHost(clear: true) {
             DayPage(date: store.date, live: true)
+                // Низ листа срезается здесь, внутри рамки (P1184).
+                .modifier(PaperCut(ribbon: shell.ribbon, fold: shell.ribbon.fold,
+                                   top: store.isFuture ? FollowRibbon.futureTop : 0))
                 .environmentObject(vault)
                 .environmentObject(store)
                 .environmentObject(shell)
