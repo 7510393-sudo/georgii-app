@@ -1,0 +1,77 @@
+    2399 Thread_39130   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 2398 start  (in dyld) + 6992  [0x1023604e4]
+    + ! 2398 start_sim  (in dyld_sim) + 20  [0x1022630e4]
+    + !   2398 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104674d58]  ChronothecaApp.swift:0
+    + !     2398 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104674cac]  /<compiler-generated>:0
+    + !       2398 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    + !         2398 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    + !           2398 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    + !             2398 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    + !               2398 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    + !                 2398 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    + !                   2398 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    + !                     2396 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    + !                     : 2396 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    + !                     :   2396 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102498ef0]
+    + !                     :     2396 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1024a0c44]
+    + !                     :       2396 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1024a9e84]
+    + !                     :         2396 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102498b70]
+    + !                     1 __CFRunLoopRun  (in CoreFoundation) + 1412  [0x180421a94]
+    + !                     : 1 CFAbsoluteTimeGetCurrent  (in CoreFoundation) + 44  [0x1804bbec4]
+    + !                     :   1 clock_gettime  (in libsystem_c.dylib) + 0  [0x1801090c0]
+    + !                     1 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
+    + !                       1 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
+    + !                         1 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
+    + !                           1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
+    + !                             1 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
+    + !                               1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !                                 1 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
+    + !                                   1 thunk for @escaping @callee_guaranteed () -> ()  (in Chronotheca.debug.dylib) + 48  [0x10458c09c]  /<compiler-generated>:0
+    + !                                     1 closure #1 in closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 188  [0x104cc1cf8]  Shell.swift:303
+    + !                                       1 _dispatch_semaphore_signal_slow  (in libdispatch.dylib) + 48  [0x1801882f4]
+    + !                                         1 _dispatch_sema4_signal  (in libdispatch.dylib) + 28  [0x180187d14]
+    + !                                           1 semaphore_signal_trap  (in libsystem_kernel.dylib) + 8  [0x102498ac8]
+    + 1 completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)  (in libswift_Concurrency.dylib) + 1  [0x2378c9555]
+    +   1 completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)  (in libswift_Concurrency.dylib) + 28  [0x2378c9570]
+    +     1 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)  (in libswiftCore.dylib) + 140  [0x19818fad4]
+
+Sort by top of stack, same collapsed (when >= 5):
+        mach_msg2_trap  (in libsystem_kernel.dylib)        4800
+        __workq_kernreturn  (in libsystem_kernel.dylib)        4283
+        __semwait_signal  (in libsystem_kernel.dylib)        2385
+        generationCountFromListOfSources  (in CoreFoundation)        133
+        pthread_getspecific  (in libsystem_pthread.dylib)        131
+        objc_msgSend  (in libobjc.A.dylib)        67
+        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        56
+        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        56
+        __CF_IS_OBJC  (in CoreFoundation)        50
+        _xzm_free  (in libsystem_malloc.dylib)        44
+        Array.subscript.getter  (in libswiftCore.dylib)        43
+        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        37
+        _CFStringGetCStringPtrInternal  (in CoreFoundation)        36
+        swift::LockingConcurrentMap<(anonymous namespace)::TupleCacheEntry, (anonymous namespace)::TupleCacheStorage>::getOrInsert<(anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&>((anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&)  (in libswiftCore.dylib)        35
+        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        33
+        Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib)        33
+        os_unfair_lock_lock  (in libsystem_platform.dylib)        33
+        at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        29
+        static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib)        27
+        <deduplicated_symbol>  (in libsystem_malloc.dylib)        26
+        CFStringHashCString  (in CoreFoundation)        26
+        String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)  (in libswiftCore.dylib)        26
+        protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib)        26
+        os_unfair_lock_unlock  (in libsystem_platform.dylib)        25
+        <deduplicated_symbol>  (in libswiftCore.dylib)        24
+        pthread_setspecific  (in libsystem_pthread.dylib)        24
+        __CFStringHash  (in CoreFoundation)        23
+        objc_release  (in libobjc.A.dylib)        22
+        _xzm_xzone_malloc  (in libsystem_malloc.dylib)        21
+        malloc_type_malloc  (in libsystem_malloc.dylib)        21
+        static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        21
+        IndexingIterator.next()  (in libswiftCore.dylib)        19
+        objc_retain_x8  (in libobjc.A.dylib)        19
+        static PageTexture.grey.getter  (in Chronotheca.debug.dylib)        19
+        swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCore.dylib)        19
+        _platform_memset  (in libsystem_platform.dylib)        18
+        min<A>(_:_:)  (in libswiftCore.dylib)        18
+        objc_retainAutoreleasedReturnValue  (in libobjc.A.dylib)        18
+        -[__NSArrayM getObjects:range:]  (in CoreFoundation)        17
