@@ -400,18 +400,15 @@ struct TodayPeek: View {
         let bottomEdge = shown + size.height + DayPage.under
         let topY = aloneTop ? 0 : bottomEdge - FollowRibbon.peekTop
         let topShown: Double = aloneTop ? (lifting ? 0 : 1) : rising ? Double(min(1, -ribbon.y / 80)) : 0
-        // Низ поднимаемого листа — полоска со своей бумагой и затёртым
-        // скруглённым краем (P1131; P1184: срез самого листа ровный и под
-        // ней). Проступает, пока уходит запас бумаги под калькой (первые
-        // 90 точек хода, низ ещё за краем экрана), дальше — вся: прежде
-        // проступала к концу хода, и низ листа на ходу был без края и
-        // фактуры (P1187, автор по 399).
-        let foot = rising ? Double(min(1, max(0, -shown / (DayPage.reach - DayPage.under)))) : 0
+        // Насколько лист поднят к верху (P1131): к концу хода под надписью
+        // проступает своя бумага с краем. Лист под калькой длиннее (P1124),
+        // и его текст со снимками заходил на поле под «Сегодня».
+        let lift = rising ? Double(min(1, max(0, shown / FollowRibbon.topClamp(size.height)))) : 0
         ZStack(alignment: .topLeading) {
             TodayTop(paperOnly: true)
                 .frame(width: size.width, height: FollowRibbon.peekTop)
                 .offset(y: topY)
-                .opacity(aloneTop ? 0 : foot)
+                .opacity(aloneTop ? 0 : lift * lift * lift)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             TodayTab()
@@ -456,21 +453,12 @@ struct TodayTop: View {
     var paperOnly = false
     @Environment(\.colorScheme) private var scheme
     @AppStorage(Prefs.plainPast) private var plainPast = false
-    // periphery:ignore - не читается, но перерисовывает кромку, когда заготовки краёв готовы
-    @ObservedObject private var shop = PaperShop.shared
 
     var body: some View {
         let today = DayStore.today()
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 16, bottomTrailingRadius: 16)
         ZStack(alignment: .bottomLeading) {
-            // Бумага — та же, что у листа (P1187, автор по 399: «нижняя
-            // кромка не похожа на бока качеством края и отсутствием фактуры
-            // бумаги»): цвет дня и волокно дневника, а не ровная заливка.
-            if bare { Color.clear } else {
-                Ru.tint(today).overlay(PageTexture(tab: .diary, aged: Ru.aged(today)))
-            }
-            // Затёртая кромка — под надписью, а не поверх (P1186).
-            if !bare && worn(today) { wear(shape, seed: PageTexture.seed(today)) }
+            if bare { Color.clear } else { Ru.tint(today) }
             if !paperOnly {
             VStack(alignment: .leading, spacing: 0) {
                 Text(DayPage.title(for: today))
@@ -496,9 +484,11 @@ struct TodayTop: View {
         // Сверху черты нет (P1172): над полоской — полоса часов того же
         // цвета, и вместе они один корешок «Сегодня».
         .overlay {
-            if !bare && !worn(today) {
-                shape.stroke(DayPage.edge, lineWidth: 1)
-                    .mask(Rectangle().padding(.top, 1))
+            if !bare {
+                if worn(today) { wear(shape) } else {
+                    shape.stroke(DayPage.edge, lineWidth: 1)
+                        .mask(Rectangle().padding(.top, 1))
+                }
             }
         }
     }
@@ -511,79 +501,25 @@ struct TodayTop: View {
         Ru.aged(today) && !plainPast && scheme != .dark
     }
 
-    /// Кромка — та же, что у открытого листа (P1186, автор: «нижнюю
-    /// кромку „Сегодня“ переделай, сейчас она сделана кое-как»; вместо
-    /// трёх жёстких обводок с пунктиром P1183, которые ложились рваной
-    /// полосой «кирпичиками»): рельеф бумаги, картинки затёртых боков и
-    /// низа (`PageTexture.sideEdge`, `footEdge`), следы рук у нижних углов и
-    /// мягкий износ по контуру (`EdgeWear`), как у низа листа (`PageSides`);
-    /// бумага с фактурой — та же, что у листа (P1187).
-    /// Кусок края — по дню, как у листа. Бока к верху сходят на нет: выше
-    /// полоски — полоса часов без износа.
-    private func wear(_ shape: UnevenRoundedRectangle, seed: Int) -> some View {
+    /// Рельеф и затёртый низ с боками; верх полоски — у края экрана или на
+    /// самом листе, там износа нет. Без размытия (как у схемы карточки,
+    /// P1000): полоска едет с листом.
+    private func wear(_ shape: UnevenRoundedRectangle) -> some View {
         ZStack {
-            HStack(spacing: 0) {
-                if let left = PageTexture.sideEdge {
-                    side(left, from: seed &* 389)
-                }
-                Spacer(minLength: 0)
-                if let right = PageTexture.sideEdgeRight {
-                    side(right, from: seed &* 577 &+ 211)
-                        .scaleEffect(x: -1)
-                }
+            Image(uiImage: PageTexture.paper)
+                .resizable(resizingMode: .tile)
+                .opacity(0.3)
+            ZStack {
+                shape.stroke(PageTexture.wearAmber.opacity(0.32), lineWidth: 12)
+                shape.stroke(PageTexture.wearAmber.opacity(0.4), lineWidth: 5)
+                shape.stroke(PageTexture.wearBurnt.opacity(0.55),
+                             style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [9, 2, 4, 3, 13, 2, 6, 4]))
             }
             .mask(LinearGradient(colors: [.clear, .black], startPoint: .top,
-                                 endPoint: UnitPoint(x: 0.5, y: 0.6)))
-            if let foot = PageTexture.footEdge {
-                let length = foot.size.width
-                let shift = CGFloat(abs(seed &* 263) % max(1, Int(length)))
-                GeometryReader { geo in
-                    Image(uiImage: foot).resizable(resizingMode: .tile)
-                        .frame(width: geo.size.width + length, height: PageTexture.footDepth)
-                        .offset(x: -shift)
-                }
-                .frame(height: PageTexture.footDepth)
-                .clipped()
-                .mask(LinearGradient(stops: PageSides.fade(full: 3, gone: 15, depth: PageTexture.footDepth),
-                                     startPoint: .bottom, endPoint: .top))
-                .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-            GeometryReader { geo in
-                PageTexture.thumbSmudge(radius: 40, opacity: 0.14)
-                    .position(x: geo.size.width, y: geo.size.height)
-                PageTexture.thumbSmudge(radius: 32, opacity: 0.09)
-                    .position(x: 0, y: geo.size.height)
-            }
-            EdgeWear(shape: shape, depth: 12)
-                .mask(LinearGradient(colors: [.clear, .black], startPoint: .top,
-                                     endPoint: UnitPoint(x: 0.5, y: 0.7)))
+                                 endPoint: UnitPoint(x: 0.5, y: 0.55)))
         }
         .clipShape(shape)
-        // Одной картинкой (P1186): размытый край, пересчитанный на каждом
-        // кадре, пока полоска едет с листом, давал замирания экрана (замер
-        // проверок: в 6 раз чаще; как у схемы карточки, P1000).
-        .drawingGroup()
         .allowsHitTesting(false)
-    }
-
-    /// Затёртый бок — кусок картинки края с места `from`, только у самого
-    /// края (как у листа: в полную силу до 3 точек, к 15 — ноль).
-    private func side(_ picture: UIImage, from: Int) -> some View {
-        let length = picture.size.height
-        let start = CGFloat(abs(from) % max(1, Int(length)))
-        return VStack(spacing: 0) {
-            ForEach(0..<2, id: \.self) { _ in
-                Image(uiImage: picture)
-                    .resizable()
-                    .frame(width: PageTexture.sideDepth, height: length)
-            }
-        }
-        .offset(y: -start)
-        .frame(width: PageTexture.sideDepth, alignment: .top)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .clipped()
-        .mask(LinearGradient(stops: PageSides.fade(full: 3, gone: 15, depth: PageTexture.sideDepth),
-                             startPoint: .leading, endPoint: .trailing))
     }
 }
 
