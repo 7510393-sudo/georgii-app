@@ -645,7 +645,14 @@ final class Ribbon: ObservableObject {
         var v = startTime - lastTime < 0.12 ? -speed : 0
         if v * shift <= 0 { v = 0 }
         let most = 2 * abs(shift) / CGFloat(length)
+        // Ход сразу трогается (P1185, автор по видео 398: «дёргается
+        // страничка „Сегодня“, когда её закрываешь»): отпускают лист почти
+        // стоящим пальцем, и ход с нуля первые кадры шёл на точку-две —
+        // экран будто замирал, потом лист догонял. Не медленнее полутора
+        // средних скоростей хода: дальше только тормозит (1,5p − 0,5p³).
+        let least = 1.5 * abs(shift) / CGFloat(length)
         startSpeed = max(-most, min(most, v))
+        if abs(startSpeed) < least { startSpeed = shift < 0 ? -least : least }
         done = then
         let made = CADisplayLink(target: self, selector: #selector(tick))
         made.add(to: .main, forMode: .common)
