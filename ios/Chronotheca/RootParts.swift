@@ -574,7 +574,11 @@ struct UnfoldVeil: ViewModifier {
     @ObservedObject var flight: RiseMove
 
     func body(content: Content) -> some View {
-        let rest = max(0, unfold.area.height - unfold.top - unfold.height)
+        // Шторка доходит не до низа места дня, а до низа бумаги листа —
+        // `DayPage.reach` ниже него (P1157): бумага листа уходит под нижнюю
+        // строку (P850), и шторка, остановленная на месте дня, оставляла под
+        // листом светлую полосу ленты, а в конце хода лист «дорастал» рывком.
+        let rest = max(0, unfold.area.height - unfold.top - unfold.height) + DayPage.reach
         let card = unfold.card
         let flying = card != nil && unfold.from != nil
         let p = flying ? flight.p : 1
