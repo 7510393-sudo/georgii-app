@@ -1329,9 +1329,9 @@ struct PaperCut {
                 watched = id
                 watch = []
                 if let cut {
-                    let again = { [weak self] (_: Void) in self?.soon() }
-                    watch.append(cut.ribbon.objectWillChange.sink(receiveValue: again))
-                    watch.append(cut.fold.objectWillChange.sink(receiveValue: again))
+                    let again: () -> Void = { [weak self] in self?.soon() }
+                    watch.append(cut.ribbon.objectWillChange.sink { _ in again() })
+                    watch.append(cut.fold.objectWillChange.sink { _ in again() })
                     // Рамка получила размер — тоже.
                     watch.append(view.layer.publisher(for: \.bounds).sink { [weak self] _ in self?.soon() })
                 }
