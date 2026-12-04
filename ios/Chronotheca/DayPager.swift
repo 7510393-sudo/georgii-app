@@ -103,7 +103,7 @@ struct DayPage: View {
         // Затёртые бока — на всю страницу разом, без шва под шапкой (P735).
         .overlay(alignment: .top) {
             GeometryReader { g in
-                PageSides(aged: Ru.isPast(date), seed: PageTexture.seed(date), scroll: scroll)
+                PageSides(aged: Ru.aged(date), seed: PageTexture.seed(date), scroll: scroll)
                     .frame(height: g.size.height + DayPage.reach)
                     .clipShape(DayPage.folder)
             }
@@ -175,7 +175,7 @@ struct DayPage: View {
     /// дневника; различаются они фактурой: план — в клетку, дневник — на
     /// бумаге с волокном (P245).
     private var background: some View {
-        Ru.tint(date).overlay(PageTexture(tab: .diary, aged: Ru.isPast(date)))
+        Ru.tint(date).overlay(PageTexture(tab: .diary, aged: Ru.aged(date)))
     }
 
     // MARK: - Шапка дня

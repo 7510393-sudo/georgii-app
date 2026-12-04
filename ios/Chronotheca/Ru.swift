@@ -27,21 +27,33 @@ extension Ru {
         let cal = Calendar.current
         let n = cal.dateComponents([.day], from: DayStore.today(),
                                    to: cal.startOfDay(for: date)).day ?? 0
-        // Будущее — того же цвета, что сегодня (P412): цвет «сегодня»
-        // начинается сегодня и идёт дальше; прошлое — своим цветом.
-        return n < 0 ? timeTints[0] : timeTints[1]
+        // Своим цветом — только сегодня; прошлое и будущее — одним (P1175,
+        // автор: «сделай будущее одним цветом с прошлым»; отменяет P412 —
+        // будущее цвета «сегодня»). «Сегодня» выделяется среди карточек и
+        // сверху, и снизу. В абрикосе бумаги поменяны местами (P1177).
+        return n == 0 ? todayPaper : pastTint
     }
 
-    /// День уже прошёл (P676) — у его страницы старая бумага.
+    /// День уже прошёл (P676).
     static func isPast(_ date: Date) -> Bool {
         let cal = Calendar.current
         return cal.startOfDay(for: date) < DayStore.today()
     }
 
-    /// Цвет прошедших дней — им же залиты плашки прошлого плана (P421).
-    static var pastTint: Color { timeTints[0] }
+    /// У страницы этого дня старая бумага с износом (P676). В абрикосе —
+    /// у всех дней: «Сегодня» и будущее той же фактуры, что прошлое, и у
+    /// «Сегодня» та же кайма, что у открытой прошлой карточки (P1178).
+    /// Износ виден только при «Старой бумаге» (`plainPast` выключен).
+    static func aged(_ date: Date) -> Bool {
+        Scheme.current.swapped || isPast(date)
+    }
 
-    private static var timeTints: [Color] { [Scheme.current.past, Scheme.current.today] }
+    /// Цвет прошедших и будущих дней — им же залиты плашки прошлого плана
+    /// (P421, P1175). В абрикосе — светлая бумага (P1177).
+    static var pastTint: Color { Scheme.current.swapped ? Scheme.current.today : Scheme.current.past }
+
+    /// Цвет сегодняшнего дня. В абрикосе — бумага прошлого (P1177).
+    static var todayPaper: Color { Scheme.current.swapped ? Scheme.current.past : Scheme.current.today }
 }
 
 /// Цветовая гамма (P498): цвет прошлого и «сегодня», крафт строк разделов.
@@ -61,6 +73,17 @@ struct Scheme {
     /// листочки в настройках»): прежде у всех гамм одна жёлтая.
     var sticker = Color(light: 0xFBF3D8, dark: 0x2A2517)
     var stickerEdge = Color(light: 0xE8DCAE, dark: 0x3D3520)
+    /// Подложки и плашки, прежде общие для всех гамм (P1175, автор: «а
+    /// бесцветный режим действительно без цвета?»): в «Без цвета» тёмная
+    /// подложка была коричневой, плашки и облачко — тёплыми.
+    var chrome = Color(light: 0xF4F4F1, dark: 0x221E19)
+    var planBg = Color(light: 0xFDFDFB, dark: 0x1B1814)
+    var diaryBg = Color(light: 0xFAF5EC, dark: 0x1B1812)
+    var plateLight = Color(light: 0xFFF9E3, dark: 0x3A3426)
+    var cloudPaper = Color(light: 0xFFFFFF, dark: 0x2A2517)
+    /// Бумаги поменяны местами (P1177): «Сегодня» — цвета и износа
+    /// прошлого, прошлое и будущее — ровные цвета `today`. Только абрикос.
+    var swapped = false
 
     static let apricot = Scheme(
         // Прошлое — одна выцветшая сливочная бумага во всех гаммах, жёлтее и
@@ -70,18 +93,26 @@ struct Scheme {
         past: Color(light: 0xECDDBB, dark: 0x221D15),
         // Бледнее на 15% (P330).
         today: Color(light: 0xF9E6D7, dark: 0x2F2620),
-        kraftEdge: Color(light: 0x96805F, dark: 0x1E1912))
+        kraftEdge: Color(light: 0x96805F, dark: 0x1E1912),
+        swapped: true)
 
     /// «Без цвета» (P683): нейтральные серые страницы и картон без желтизны и
     /// розовости. Прежде эта кнопка красила только календарь, а страницы и
     /// картон оставались абрикосовыми — выглядела как «Абрикос».
+    /// Серые — ровно серые, без тёплого оттенка (P1175); синее и красное
+    /// (даты, выходные, кнопки) остаются — по ним глаз находит нужное.
     static let plain = Scheme(
-        past: Color(light: 0xDCDBD7, dark: 0x1B1B1A),
-        today: Color(light: 0xF5F4F1, dark: 0x262625),
-        kraftEdge: Color(light: 0x86837C, dark: 0x181817),
-        rim: Color(light: 0xD3D1CB, dark: 0x3A3A38),
-        sticker: Color(light: 0xF8F7F4, dark: 0x2A2A28),
-        stickerEdge: Color(light: 0xD3D1CB, dark: 0x3A3A38))
+        past: Color(light: 0xDBDBDB, dark: 0x1B1B1B),
+        today: Color(light: 0xF4F4F4, dark: 0x262626),
+        kraftEdge: Color(light: 0x838383, dark: 0x181818),
+        rim: Color(light: 0xD2D2D2, dark: 0x3A3A3A),
+        sticker: Color(light: 0xF7F7F7, dark: 0x2A2A2A),
+        stickerEdge: Color(light: 0xD2D2D2, dark: 0x3A3A3A),
+        chrome: Color(light: 0xF4F4F4, dark: 0x1F1F1F),
+        planBg: Color(light: 0xFDFDFD, dark: 0x1A1A1A),
+        diaryBg: Color(light: 0xFAFAFA, dark: 0x1A1A1A),
+        plateLight: Color(light: 0xFCFCFC, dark: 0x363636),
+        cloudPaper: Color(light: 0xFFFFFF, dark: 0x2A2A2A))
 
     /// Выбранная в настройках; «distance» — ключ абрикосовой; прежние
     /// «weekday», «sage», «lavender» читаются как абрикосовая (P997).
@@ -132,8 +163,9 @@ enum Look {
     static let rule      = Color(light: 0xE4E5E1, dark: 0x2A3037)
     static let accent    = Color(light: 0x2F4A6B, dark: 0x8FB3E8)
     // Тёмные — тёплые, как тёмные страницы гамм (P757); прежде сине-серые.
-    static let chrome    = Color(light: 0xF4F4F1, dark: 0x221E19)
-    static let planBg    = Color(light: 0xFDFDFB, dark: 0x1B1814)
+    // В «Без цвета» — серые (P1175).
+    static var chrome: Color { Scheme.current.chrome }
+    static var planBg: Color { Scheme.current.planBg }
     /// Подложка строки поиска на тёплом столе (P757): полупрозрачная светлая,
     /// а не холодная серая.
     static let fieldBg = Color(uiColor: UIColor { trait in
@@ -149,7 +181,7 @@ enum Look {
     static let pin       = Color(light: 0xD8433A, dark: 0xFF7A6E)
 
 
-    static let diaryBg   = Color(light: 0xFAF5EC, dark: 0x1B1812)
+    static var diaryBg: Color { Scheme.current.diaryBg }
 
     /// Бумага приклеенных записок. Жёлтая — меню страницы, голубая —
     /// настройки. Разный цвет, одна порода: канцелярские бумажки,
@@ -157,7 +189,7 @@ enum Look {
     static var sticker: Color { Scheme.current.sticker }
     /// Плашка дела (P413): желтоватая, как стикер, светлее у левого
     /// верхнего угла — свет падает оттуда.
-    static let plateLight  = Color(light: 0xFFF9E3, dark: 0x3A3426)
+    static var plateLight: Color { Scheme.current.plateLight }
     /// Плашка дела в плане (P1117, автор: «тон плашек не темнее, а светлее
     /// страницы»): белая дымка поверх бумаги — клетка сквозь неё видна.
     /// Сильнее — у дела, которое пишут; слабее — у сделанного.
@@ -175,7 +207,7 @@ enum Look {
     /// Кромка корешков и уголков, по гамме (P498).
     static var kraftEdge: Color { Scheme.current.kraftEdge }
     /// Бумага облачка «…а помнишь?» — белая (P298).
-    static let cloudPaper = Color(light: 0xFFFFFF, dark: 0x2A2517)
+    static var cloudPaper: Color { Scheme.current.cloudPaper }
 
 }
 

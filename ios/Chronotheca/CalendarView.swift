@@ -392,7 +392,7 @@ struct CalendarView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // Прошедший месяц — на бумаге прошлого с рельефом (P684).
                     .background {
-                        if monthIsPast(year: year, month: m) {
+                        if monthIsPast(year: year, month: m) || Scheme.current.swapped {
                             // Кромка — у целого листа под рваным (P728).
                             ZStack {
                                 OldPaper(seed: m, base: Ru.pastTint)
@@ -578,7 +578,8 @@ struct CalendarView: View {
             // Прошедший день — на бумаге с рельефом, как его страница (P684),
             // со своим износом и травмами края (P723).
             .background {
-                if past {
+                // В абрикосе старой бумагой и будущее (P1178).
+                if past || (!isToday && Ru.aged(date)) {
                     // Износ — по числу месяца, один набор на все месяцы и годы (P798):
                     // готовая бумага берётся из запаса, а не рисуется на ходу.
                     OldPaper(seed: cal.component(.day, from: date), base: tint(date))

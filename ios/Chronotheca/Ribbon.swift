@@ -1207,8 +1207,18 @@ struct FollowRibbon: ViewModifier {
             // Запас бумаги под калькой (P1124, `DayPage.reach`) уходит, пока
             // лист поднимается к верху (P1131): у верха он торчал пустой
             // полосой под «Сегодня» и закрывал завтрашнюю карточку.
+            // Низ листа — со скруглёнными углами, как полоска «Сегодня»
+            // (P1179, автор: «остаются треугольники цвета по краям: нижние
+            // уголки закруглены, но не удалены»). Выше скругления — широкая
+            // маска, чтобы не обрезать то, что выходит за бока листа.
             .mask(alignment: .top) {
-                Rectangle().frame(width: 10_000, height: FollowRibbon.paper(off, height: ribbon.height))
+                let paper = FollowRibbon.paper(off, height: ribbon.height)
+                ZStack(alignment: .top) {
+                    Rectangle().frame(width: 10_000, height: max(0, paper - Self.corner))
+                    UnevenRoundedRectangle(bottomLeadingRadius: Self.corner,
+                                           bottomTrailingRadius: Self.corner)
+                        .frame(height: paper)
+                }
             }
             .offset(y: off)
             // Лист всегда поверх картотеки (P860, вместо ухода под неё за
@@ -1220,11 +1230,19 @@ struct FollowRibbon: ViewModifier {
     /// Сколько бумаги листа видно сверху вниз (P1131): в покое — с запасом
     /// под калькой (`reach`), у верха — только до конца поля под «Сегодня»
     /// (`under`); между ними — по ходу листа, без скачка.
+    /// Запас уходит за первые точки хода, пока низ ещё за краем экрана
+    /// (P1179, автор: «нижний край укорачивается по мере подъёма»): низ стоит
+    /// на месте, пока запас не кончится, дальше едет вместе с листом —
+    /// видимый край листа не укорачивается. Прежде запас уходил по всему ходу.
     static func paper(_ off: CGFloat, height: CGFloat) -> CGFloat {
         guard height > 0 else { return 100_000 }
-        let lift = off < 0 ? min(1, off / topClamp(height)) : 0
-        return height + DayPage.under + (DayPage.reach - DayPage.under) * (1 - lift)
+        let spare = DayPage.reach - DayPage.under
+        let lift = off < 0 ? min(1, -off / spare) : 0
+        return height + DayPage.under + spare * (1 - lift)
     }
+
+    /// Скругление низа листа — как у полоски «Сегодня» (`TodayTop`, P1179).
+    static let corner: CGFloat = 16
 
     /// Сколько листа видно внизу: корешок с именем дня и датой (P860).
     static var peekBottom: CGFloat { DayPage.folder.tabHeight + 4 }

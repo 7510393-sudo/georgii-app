@@ -567,7 +567,7 @@ struct FoldGhost: View {
         } else if fold.visible == nil {
             // Снимка полосы нет — летит схема, как прежде. Пока лист
             // сворачивается, схемы нет: виден сам лист.
-            schema(r, folding: folding, aged: side == .past)
+            schema(r, folding: folding, aged: side == .past || Scheme.current.swapped)
         }
     }
 

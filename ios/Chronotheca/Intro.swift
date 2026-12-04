@@ -680,7 +680,7 @@ private struct TodayPaper: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         ZStack {
-            Scheme.current.today
+            Ru.todayPaper
             Image(uiImage: PageTexture.paper)
                 .resizable(resizingMode: .tile)
                 .opacity(scheme == .dark ? 0.2 : 0.3)
@@ -837,9 +837,14 @@ private struct IntroCard<Content: View>: View {
         .background {
             ZStack {
                 if past {
-                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Scheme.current.past)
+                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint)
                 } else {
-                    TodayPaper()
+                    // Будущее — той же бумагой в абрикосе (P1178).
+                    if Scheme.current.swapped {
+                        OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint)
+                    } else {
+                        Ru.pastTint
+                    }
                 }
             }
             .clipShape(shape)
@@ -894,9 +899,14 @@ private struct IntroUnfold<Content: View>: View {
         .background {
             ZStack {
                 if past {
-                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Scheme.current.past)
+                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint)
                 } else {
-                    TodayPaper()
+                    // Будущее — той же бумагой в абрикосе (P1178).
+                    if Scheme.current.swapped {
+                        OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint)
+                    } else {
+                        Ru.pastTint
+                    }
                 }
             }
             .clipShape(shape)
@@ -1105,7 +1115,7 @@ private struct MiniCalendar: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             .aspectRatio(1, contentMode: .fit)
             .background {
-                if past {
+                if past || (!isToday && Ru.aged(date)) {
                     OldPaper(seed: n, base: Ru.tint(date))
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 } else {

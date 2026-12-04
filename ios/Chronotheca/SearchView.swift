@@ -733,7 +733,7 @@ struct SearchView: View {
                        seed: PageTexture.seed(day.date) &+ (Search.deep ? (Int(entry.id.dropFirst()) ?? 0) * 7 : 0)) {
                 row(day)
             }
-            .modifier(Landed(landing: shell.ribbon.landing, id: entry.id, aged: Ru.isPast(day.date)))
+            .modifier(Landed(landing: shell.ribbon.landing, id: entry.id, aged: Ru.aged(day.date)))
             .modifier(UnfoldHole(unfold: shell.ribbon.unfold, id: entry.id))
             // Касание по всей карточке, а не только по буквам (P866).
             .contentShape(Search.card)
@@ -1220,9 +1220,9 @@ private struct EmptyTabs: View {
             for i in 0..<count {
                 let rect = CGRect(x: 0, y: CGFloat(i) * Search.emptyPitch, width: size.width, height: tall)
                 let path = shape.path(in: rect)
-                // Пустые дни — будущее: бумага цвета «сегодня», как у
-                // открытого будущего листа (P1050).
-                context.fill(path, with: .color(Scheme.current.today))
+                // Пустые дни — будущее: бумага цвета прошлого, как у
+                // открытого будущего листа (P1050, P1175).
+                context.fill(path, with: .color(Ru.pastTint))
                 var grain = context
                 grain.opacity = scheme == .dark ? 0.2 : 0.3
                 grain.fill(path, with: .tiledImage(paper))
@@ -1256,7 +1256,7 @@ private struct CardPaper: View {
         GeometryReader { geo in
             let order = PageTexture.agedOrder(size: geo.size, band: 12, seed: seed, openBottom: true,
                                               light: !past, tab: Search.tabHeight, share: Search.tabShare)
-            let ready = plainPast || fresh ? nil : (art ?? PageTexture.agedReady(order))
+            let ready = plainPast || (fresh && !Scheme.current.swapped) ? nil : (art ?? PageTexture.agedReady(order))
             ZStack {
                 paper.clipShape(folder)
                 if let ready {
@@ -1264,19 +1264,20 @@ private struct CardPaper: View {
                         .resizable()
                         .opacity(scheme == .dark ? 0.35 : 1)
                         .clipShape(folder)
-                } else {
-                    // Тонкая линия края — только у ровной бумаги (P854): у
-                    // затёртой край виден и так, а линия шла вторым краем
-                    // над затёртым.
-                    folder.stroke(Scheme.current.kraftEdge.opacity(0.5), lineWidth: 0.8)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .mask {
                 if let ready { Image(uiImage: ready.cut).resizable() } else { Rectangle() }
             }
+            // Тонкий контур — у каждой карточки (P1176, автор: «добавь
+            // тонкий контур карточкам»; отменяет P854 — линия только у
+            // ровной бумаги): будущее и прошлое теперь одного цвета, и
+            // карточки сливались бы друг с другом. Поверх затёртого края —
+            // не под маской, чтобы линия была целой.
+            .overlay { folder.stroke(Scheme.current.kraftEdge.opacity(0.5), lineWidth: 0.8) }
             .task(id: order) {
-                guard !plainPast, !fresh else { return }
+                guard !plainPast, !fresh || Scheme.current.swapped else { return }
                 art = await PageTexture.aged(order)
             }
         }
@@ -1290,7 +1291,9 @@ private struct CardPaper: View {
     /// глазах меняла цвет.
     private var paper: some View {
         ZStack {
-            past ? Scheme.current.past : Scheme.current.today
+            // Будущее — цвета прошлого (P1175); цвета «сегодня» — только
+            // сам сегодняшний день.
+            past || fresh ? Ru.pastTint : Ru.todayPaper
             Image(uiImage: PageTexture.paper)
                 .resizable(resizingMode: .tile)
                 .opacity(scheme == .dark ? 0.2 : 0.3)
@@ -1351,8 +1354,9 @@ struct FoldSchema: View {
     var body: some View {
         let shape = Search.card
         ZStack {
-            // Цвет — как у карточки этого дня (P1050).
-            shape.fill(aged ? Scheme.current.past : Scheme.current.today)
+            // Цвет — как у карточки этого дня (P1050): и прошлое, и будущее
+            // — цвета прошлого (P1175).
+            shape.fill(Ru.pastTint)
             if aged && !plainPast {
                 Image(uiImage: PageTexture.paper)
                     .resizable(resizingMode: .tile)
