@@ -407,6 +407,11 @@ struct TodayPeek: View {
         ZStack(alignment: .topLeading) {
             TodayTop(paperOnly: true)
                 .frame(width: size.width, height: FollowRibbon.peekTop)
+                // Верх подложки сходит на нет (P1187): бумага листа над ней
+                // переходит в неё без шва.
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0),
+                                             .init(color: .black, location: 0.25)],
+                                     startPoint: .top, endPoint: .bottom))
                 .offset(y: topY)
                 .opacity(aloneTop ? 0 : lift * lift * lift)
                 .allowsHitTesting(false)
@@ -460,7 +465,12 @@ struct TodayTop: View {
         let today = DayStore.today()
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 16, bottomTrailingRadius: 16)
         ZStack(alignment: .bottomLeading) {
-            if bare { Color.clear } else { Ru.tint(today) }
+            // Бумага — та же, что у листа (P1187, автор по 399: «нижняя
+            // кромка не похожа на бока качеством края и отсутствием фактуры
+            // бумаги»): цвет дня и волокно дневника, а не ровная заливка.
+            if bare { Color.clear } else {
+                Ru.tint(today).overlay(PageTexture(tab: .diary, aged: Ru.aged(today)))
+            }
             // Затёртая кромка — под надписью, а не поверх (P1186).
             if !bare && worn(today) { wear(shape, seed: PageTexture.seed(today)) }
             if !paperOnly {
@@ -508,14 +518,12 @@ struct TodayTop: View {
     /// трёх жёстких обводок с пунктиром P1183, которые ложились рваной
     /// полосой «кирпичиками»): рельеф бумаги, картинки затёртых боков и
     /// низа (`PageTexture.sideEdge`, `footEdge`), следы рук у нижних углов и
-    /// мягкий износ по контуру (`EdgeWear`), как у низа листа (`PageSides`).
+    /// мягкий износ по контуру (`EdgeWear`), как у низа листа (`PageSides`);
+    /// бумага с фактурой — та же, что у листа (P1187).
     /// Кусок края — по дню, как у листа. Бока к верху сходят на нет: выше
     /// полоски — полоса часов без износа.
     private func wear(_ shape: UnevenRoundedRectangle, seed: Int) -> some View {
         ZStack {
-            Image(uiImage: PageTexture.paper)
-                .resizable(resizingMode: .tile)
-                .opacity(0.3)
             HStack(spacing: 0) {
                 if let left = PageTexture.sideEdge {
                     side(left, from: seed &* 389)
