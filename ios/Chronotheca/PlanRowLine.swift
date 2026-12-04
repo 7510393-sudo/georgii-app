@@ -333,7 +333,15 @@ struct PlanRowLine: View {
             time.opacity(ghost ? 0 : 1).allowsHitTesting(!ghost)
             bell.opacity(ghost ? 0 : 1).allowsHitTesting(!ghost)
         }
+        // Клетки головы — ровно в клетку листа (P1171): по снимку CI они
+        // стояли на 2 точки ниже. Поднять их через линию письма нельзя —
+        // квадратики стали бы выше названия и раздвинули строку вниз;
+        // сдвиг рисунка места в строке не меняет.
+        .offset(y: -Self.headRaise)
     }
+
+    /// На сколько голова поднята над своим местом в строке (P1171).
+    static let headRaise: CGFloat = 2
 
     // MARK: - Части строки
 
