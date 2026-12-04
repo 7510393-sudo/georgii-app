@@ -346,8 +346,14 @@ struct RibbonFade: ViewModifier {
         let reach: CGFloat = ribbon.deck.isPulled ? 90 : max(90, ribbon.height * 0.45)
         let shown: Double = unfold.from != nil || calm ? 1
             : !live || quiet ? 0 : card ? 1 : Double(min(1, abs(ribbon.y) / reach))
+        // Проступают из-под стола (P1188, автор по видео 399: «в верхней
+        // части фона ненужное потемнение»): прозрачность ложилась на каждую
+        // карточку по отдельности, и сквозь верхние карточки просвечивали
+        // края, тени и надписи нижних — стопка серела, пока не проявится.
+        // Теперь лента непрозрачна, а над ней тает бумага стола.
         content
-            .opacity(shown)
+            .opacity(shown > 0 ? 1 : 0)
+            .overlay { Desk().opacity(1 - shown).allowsHitTesting(false) }
             .animation(.easeOut(duration: 0.15), value: calm)
             // Под садящейся карточкой проступает, когда лента встала (P913,
             // P923): ступени посадки «летит» и «ждёт ленту». Лента стоит на
