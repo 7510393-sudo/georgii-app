@@ -682,7 +682,7 @@ private struct TodayPaper: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         ZStack {
-            future ? Scheme.current.past : Scheme.current.today
+            future ? Ru.pastTint : Ru.todayPaper
             Image(uiImage: PageTexture.paper)
                 .resizable(resizingMode: .tile)
                 .opacity(scheme == .dark ? 0.2 : 0.3)
@@ -839,7 +839,7 @@ private struct IntroCard<Content: View>: View {
         .background {
             ZStack {
                 if past {
-                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Scheme.current.past)
+                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint, worn: Ru.wornPast)
                 } else {
                     TodayPaper(future: true)
                 }
@@ -896,7 +896,7 @@ private struct IntroUnfold<Content: View>: View {
         .background {
             ZStack {
                 if past {
-                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Scheme.current.past)
+                    OldPaper(seed: Calendar.current.component(.day, from: date), base: Ru.pastTint, worn: Ru.wornPast)
                 } else {
                     TodayPaper(future: true)
                 }
@@ -1108,7 +1108,7 @@ private struct MiniCalendar: View {
             .aspectRatio(1, contentMode: .fit)
             .background {
                 if past {
-                    OldPaper(seed: n, base: Ru.tint(date))
+                    OldPaper(seed: n, base: Ru.tint(date), worn: Ru.wornPast)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 } else {
                     RoundedRectangle(cornerRadius: 8).fill(isToday ? Look.accent : Ru.tint(date))

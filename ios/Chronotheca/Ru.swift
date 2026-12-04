@@ -27,23 +27,38 @@ extension Ru {
         let cal = Calendar.current
         let n = cal.dateComponents([.day], from: DayStore.today(),
                                    to: cal.startOfDay(for: date)).day ?? 0
-        // Своим цветом — только сегодня; прошлое и будущее — одним, цветом
-        // прошлого (P1175, автор: «сделай будущее одним цветом с прошлым»;
-        // отменяет P412 — будущее цвета «сегодня»). «Сегодня» выделяется
-        // среди карточек и сверху, и снизу.
-        return n == 0 ? timeTints[1] : timeTints[0]
+        // Своим цветом — только сегодня; прошлое и будущее — одним (P1175,
+        // автор: «сделай будущее одним цветом с прошлым»; отменяет P412 —
+        // будущее цвета «сегодня»). «Сегодня» выделяется среди карточек и
+        // сверху, и снизу. В абрикосе бумаги поменяны местами (P1177).
+        return n == 0 ? todayPaper : pastTint
     }
 
-    /// День уже прошёл (P676) — у его страницы старая бумага.
+    /// День уже прошёл (P676).
     static func isPast(_ date: Date) -> Bool {
         let cal = Calendar.current
         return cal.startOfDay(for: date) < DayStore.today()
     }
 
-    /// Цвет прошедших дней — им же залиты плашки прошлого плана (P421).
-    static var pastTint: Color { timeTints[0] }
+    /// У страницы этого дня старая бумага с износом (P676). В абрикосе —
+    /// у сегодняшнего дня, а не у прошедших (P1177, автор: «в абрикосе
+    /// сделай „Сегодня“ таким цветом и фактурой, какие сейчас карточки
+    /// прошлого, а будущее и прошлое — таким, какое сейчас „Сегодня“»).
+    static func aged(_ date: Date) -> Bool {
+        Scheme.current.swapped
+            ? Calendar.current.isDate(date, inSameDayAs: DayStore.today())
+            : isPast(date)
+    }
 
-    private static var timeTints: [Color] { [Scheme.current.past, Scheme.current.today] }
+    /// Износ у прошлого — в гамме без обмена бумаг (P1177).
+    static var wornPast: Bool { !Scheme.current.swapped }
+
+    /// Цвет прошедших и будущих дней — им же залиты плашки прошлого плана
+    /// (P421, P1175). В абрикосе — светлая бумага (P1177).
+    static var pastTint: Color { Scheme.current.swapped ? Scheme.current.today : Scheme.current.past }
+
+    /// Цвет сегодняшнего дня. В абрикосе — бумага прошлого (P1177).
+    static var todayPaper: Color { Scheme.current.swapped ? Scheme.current.past : Scheme.current.today }
 }
 
 /// Цветовая гамма (P498): цвет прошлого и «сегодня», крафт строк разделов.
@@ -71,6 +86,9 @@ struct Scheme {
     var diaryBg = Color(light: 0xFAF5EC, dark: 0x1B1812)
     var plateLight = Color(light: 0xFFF9E3, dark: 0x3A3426)
     var cloudPaper = Color(light: 0xFFFFFF, dark: 0x2A2517)
+    /// Бумаги поменяны местами (P1177): «Сегодня» — цвета и износа
+    /// прошлого, прошлое и будущее — ровные цвета `today`. Только абрикос.
+    var swapped = false
 
     static let apricot = Scheme(
         // Прошлое — одна выцветшая сливочная бумага во всех гаммах, жёлтее и
@@ -80,7 +98,8 @@ struct Scheme {
         past: Color(light: 0xECDDBB, dark: 0x221D15),
         // Бледнее на 15% (P330).
         today: Color(light: 0xF9E6D7, dark: 0x2F2620),
-        kraftEdge: Color(light: 0x96805F, dark: 0x1E1912))
+        kraftEdge: Color(light: 0x96805F, dark: 0x1E1912),
+        swapped: true)
 
     /// «Без цвета» (P683): нейтральные серые страницы и картон без желтизны и
     /// розовости. Прежде эта кнопка красила только календарь, а страницы и

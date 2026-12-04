@@ -1222,7 +1222,7 @@ private struct EmptyTabs: View {
                 let path = shape.path(in: rect)
                 // Пустые дни — будущее: бумага цвета прошлого, как у
                 // открытого будущего листа (P1050, P1175).
-                context.fill(path, with: .color(Scheme.current.past))
+                context.fill(path, with: .color(Ru.pastTint))
                 var grain = context
                 grain.opacity = scheme == .dark ? 0.2 : 0.3
                 grain.fill(path, with: .tiledImage(paper))
@@ -1256,7 +1256,7 @@ private struct CardPaper: View {
         GeometryReader { geo in
             let order = PageTexture.agedOrder(size: geo.size, band: 12, seed: seed, openBottom: true,
                                               light: !past, tab: Search.tabHeight, share: Search.tabShare)
-            let ready = plainPast || fresh ? nil : (art ?? PageTexture.agedReady(order))
+            let ready = plainPast || fresh || !Ru.wornPast ? nil : (art ?? PageTexture.agedReady(order))
             ZStack {
                 paper.clipShape(folder)
                 if let ready {
@@ -1277,7 +1277,7 @@ private struct CardPaper: View {
             // не под маской, чтобы линия была целой.
             .overlay { folder.stroke(Scheme.current.kraftEdge.opacity(0.5), lineWidth: 0.8) }
             .task(id: order) {
-                guard !plainPast, !fresh else { return }
+                guard !plainPast, !fresh, Ru.wornPast else { return }
                 art = await PageTexture.aged(order)
             }
         }
@@ -1293,7 +1293,7 @@ private struct CardPaper: View {
         ZStack {
             // Будущее — цвета прошлого (P1175); цвета «сегодня» — только
             // сам сегодняшний день.
-            past || fresh ? Scheme.current.past : Scheme.current.today
+            past || fresh ? Ru.pastTint : Ru.todayPaper
             Image(uiImage: PageTexture.paper)
                 .resizable(resizingMode: .tile)
                 .opacity(scheme == .dark ? 0.2 : 0.3)
@@ -1356,8 +1356,8 @@ struct FoldSchema: View {
         ZStack {
             // Цвет — как у карточки этого дня (P1050): и прошлое, и будущее
             // — цвета прошлого (P1175).
-            shape.fill(Scheme.current.past)
-            if aged && !plainPast {
+            shape.fill(Ru.pastTint)
+            if aged && !plainPast && Ru.wornPast {
                 Image(uiImage: PageTexture.paper)
                     .resizable(resizingMode: .tile)
                     .opacity(scheme == .dark ? 0.2 : 0.3)

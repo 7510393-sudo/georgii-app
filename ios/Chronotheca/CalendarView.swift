@@ -395,7 +395,7 @@ struct CalendarView: View {
                         if monthIsPast(year: year, month: m) {
                             // Кромка — у целого листа под рваным (P728).
                             ZStack {
-                                OldPaper(seed: m, base: Ru.pastTint)
+                                OldPaper(seed: m, base: Ru.pastTint, worn: Ru.wornPast)
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .strokeBorder(Scheme.current.rim, lineWidth: 1)
                             }
@@ -581,7 +581,7 @@ struct CalendarView: View {
                 if past {
                     // Износ — по числу месяца, один набор на все месяцы и годы (P798):
                     // готовая бумага берётся из запаса, а не рисуется на ходу.
-                    OldPaper(seed: cal.component(.day, from: date), base: tint(date))
+                    OldPaper(seed: cal.component(.day, from: date), base: tint(date), worn: Ru.wornPast)
                         .overlay {
                             if let shot { CalendarShot(url: shot.url, video: shot.video) }
                             else if let paper { CalendarFace(face: paper, seed: cal.component(.day, from: date)) }
