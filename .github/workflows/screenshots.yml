@@ -201,6 +201,59 @@ jobs:
           python3 -m pip install --quiet --disable-pip-version-check pillow || true
           python3 ../.github/сличить-страницы.py
 
+      - name: Снять экраны на iPad
+        # iPad (P1194): те же экраны на симуляторе iPad, стоя, — в
+        # docs/screens/ipad/. Свой шаг: и тогда, когда iPhone нашёл
+        # расхождение, снимки iPad нужны.
+        if: always()
+        working-directory: ios
+        env:
+          APP_ID: com.kobiashvili.diary
+        run: |
+          set -e
+          mkdir -p ../docs/screens/ipad
+          PAD=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          runtimes = json.load(sys.stdin)['devices']
+          for runtime in sorted(runtimes, reverse=True):
+              pads = [d for d in runtimes[runtime] if d.get('isAvailable') and d['name'].startswith('iPad Pro 13')]
+              pads = pads or [d for d in runtimes[runtime] if d.get('isAvailable') and d['name'].startswith('iPad')]
+              if pads:
+                  print(pads[0]['udid']); print(pads[0]['name'], runtime, file=sys.stderr); break
+          ")
+          if [ -z "$PAD" ]; then echo "::warning::нет симулятора iPad"; exit 0; fi
+          xcrun simctl boot "$PAD" || true
+          xcrun simctl bootstatus "$PAD" -b
+          xcrun simctl status_bar "$PAD" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+          sleep 20
+          xcrun simctl install "$PAD" build/Build/Products/Debug-iphonesimulator/Chronotheca.app
+          xcrun simctl privacy "$PAD" revoke location "$APP_ID" || true
+          shot () {
+            xcrun simctl terminate "$PAD" "$APP_ID" >/dev/null 2>&1 || true
+            sleep 1
+            SIMCTL_CHILD_CHRONOTHECA_PREVIEW=1 \
+            SIMCTL_CHILD_CHRONOTHECA_PHOTOS="$GITHUB_WORKSPACE/docs/appstore/photos" \
+            SIMCTL_CHILD_CHRONOTHECA_SCREEN="$2" \
+              xcrun simctl launch "$PAD" "$APP_ID" || true
+            sleep 12
+            xcrun simctl io "$PAD" screenshot "../docs/screens/ipad/$1" || true
+          }
+          shot 01-выбор-папки.png     welcome
+          shot 02-план.png            ""
+          shot 03-дневник.png         diary
+          shot 04-календарь.png       calendar
+          shot 05-поиск.png           search
+          shot 08-прошедший-день.png  past
+          shot 10-будущий-дневник.png future
+          shot 11-настройки.png       settings
+          shot 15-картотека-будущее.png filefuture
+          shot 18-мультфильм.png      intro
+          shot 19-плашка-точки.png    mappoint
+          shot 24-окно-покупки.png    purchase
+          xcrun simctl terminate "$PAD" "$APP_ID" || true
+          xcrun simctl shutdown "$PAD" || true
+          ls -la ../docs/screens/ipad
+
       - name: Положить снимки в репозиторий
         # И тогда, когда съёмка нашла пустой экран или расхождение: по
         # самим снимкам и разбираться (P408).
@@ -218,7 +271,7 @@ jobs:
           # она и есть самая свежая.
           # Снимки откладываем в сторону: на них мы будем ставить заново.
           FRESH=$(mktemp -d)   # имя латиницей: кириллицу bash в именах не принимает
-          cp docs/screens/* "$FRESH"/
+          cp -R docs/screens/. "$FRESH"/
 
           for try in 1 2 3 4; do
             git add docs/screens
@@ -235,6 +288,6 @@ jobs:
             # Встаём ровно на чужой конец ветки — со всем, что там появилось,
             # — и кладём свои снимки поверх. Ничего чужого не теряется.
             git reset --hard "origin/$GITHUB_REF_NAME" || exit 1
-            cp "$FRESH"/* docs/screens/
+            cp -R "$FRESH"/. docs/screens/
           done
           echo "::warning::снимки не удалось отправить в репозиторий"
