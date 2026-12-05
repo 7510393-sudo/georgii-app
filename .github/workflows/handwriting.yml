@@ -1,0 +1,66 @@
+# Проверка распознавания почерка к iPad (P1192): образцы автора из
+# docs/ipad/почерк/*.jpg распознаются средствами Apple на машине Apple,
+# итог — в docs/ipad/почерк/распознано.md. Сборки не касается.
+name: Почерк
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'docs/ipad/почерк/*.jpg'
+      - 'docs/ipad/почерк/*.png'
+      - 'docs/ipad/scripts/**'
+      - '.github/workflows/handwriting.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: handwriting-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  read:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Взять самый новый Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$latest/Contents/Developer"
+          xcodebuild -version
+          sw_vers
+
+      - name: Распознать
+        run: |
+          out=docs/ipad/почерк/распознано.md
+          {
+            echo "# Распознавание почерка — $(date -u '+%Y-%m-%d %H:%M') UTC, коммит ${GITHUB_SHA:0:7}"
+            echo
+            echo "macOS $(sw_vers -productVersion); на iPad тот же механизм Apple."
+            echo
+          } > "$out"
+          imgs=$(ls docs/ipad/почерк/*.jpg docs/ipad/почерк/*.png 2>/dev/null)
+          swift docs/ipad/scripts/vision.swift $imgs >> "$out" 2>&1 || echo "(старый путь упал)" >> "$out"
+          swift docs/ipad/scripts/documents.swift $imgs >> "$out" 2>&1 || echo "(новый путь не собрался или упал)" >> "$out"
+          cat "$out"
+
+      - name: Положить итог в репозиторий
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          f=docs/ipad/почерк/распознано.md
+          [ -f "$f" ] || exit 0
+          cp "$f" "$RUNNER_TEMP/r.md"
+          for try in 1 2 3 4; do
+            git add "$f"
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "docs: распознавание почерка [skip ci]"
+            if git push; then exit 0; fi
+            sleep $((try * 5))
+            git fetch origin "$GITHUB_REF_NAME" || exit 1
+            git reset --hard "origin/$GITHUB_REF_NAME" || exit 1
+            cp "$RUNNER_TEMP/r.md" "$f"
+          done
