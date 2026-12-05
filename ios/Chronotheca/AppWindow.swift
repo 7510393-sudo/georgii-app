@@ -8,7 +8,8 @@ import UIKit
 ///
 /// Рамка запоминается, а не спрашивается у окна во время рисования (P450,
 /// P495: вопрос окну посреди рисования останавливал обновление экрана):
-/// ставит её `WindowWatch` у корня — при появлении и при смене размера.
+/// ставит её `WindowWatch` на части со страницей — при появлении и при
+/// смене размера.
 enum AppWindow {
 
     /// Рамка окна в его же точках: (0, 0, ширина, высота). До первого
@@ -22,13 +23,13 @@ enum AppWindow {
         return scene?.keyWindow ?? scene?.windows.first
     }
 
-    /// Запомнить рамку окна заново. Вернёт, изменилась ли она.
+    /// Запомнить размер заново. Вернёт, изменился ли он. На широком iPad
+    /// (P1199) это размер правой части — страницы, а не всего окна: всё,
+    /// что меряет страницу, живёт там.
     @discardableResult
-    static func refresh() -> Bool {
-        guard let window = current, window.bounds.width > 0 else { return false }
-        let now = window.bounds
-        guard now.size != bounds.size else { return false }
-        bounds = now
+    static func note(_ size: CGSize) -> Bool {
+        guard size.width > 0, size.height > 0, size != bounds.size else { return false }
+        bounds = CGRect(origin: .zero, size: size)
         return true
     }
 
@@ -58,9 +59,9 @@ struct WindowWatch: ViewModifier {
         content.background {
             GeometryReader { g in
                 Color.clear
-                    .onAppear { AppWindow.refresh() }
-                    .onChange(of: g.size) { _, _ in
-                        guard AppWindow.refresh() else { return }
+                    .onAppear { AppWindow.note(g.size) }
+                    .onChange(of: g.size) { _, now in
+                        guard AppWindow.note(now) else { return }
                         settle?.cancel()
                         settle = Task { @MainActor in
                             try? await Task.sleep(for: .milliseconds(250))

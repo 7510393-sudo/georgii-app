@@ -1131,7 +1131,7 @@ enum Search {
 /// рельеф, P696) с заранее нарисованной тенью вправо-вниз (лампа слева сверху,
 /// P670, P675). Снизу пустое место: следующая карточка заходит на него и
 /// скрывает нижний край этой.
-private struct SearchCard<Content: View>: View {
+struct SearchCard<Content: View>: View {
     @Environment(\.colorScheme) private var scheme
     let stamp: String
     /// День недели двумя буквами после даты (P844).

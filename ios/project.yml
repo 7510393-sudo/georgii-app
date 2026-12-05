@@ -60,11 +60,10 @@ targets:
         INFOPLIST_KEY_NSFaceIDUsageDescription: "To lock your entries: without your face or passcode no one can open them."
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        # iPad (P1194): первая сборка — только стоя и во весь экран, вид
-        # телефона на всю ширину. Лёжа (картотека слева, P1192) — следующей.
-        # Без «во весь экран» Apple требует все четыре поворота (ошибка 90474).
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown"
-        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        # iPad (P1194, P1199): все четыре поворота и окно любого размера —
+        # раскладка по окну: широкое — оглавление слева, узкое — как телефон.
+        # «Только во весь экран» (P1194) iPadOS 26 больше не держит — убрано.
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         SWIFT_EMIT_LOC_STRINGS: YES

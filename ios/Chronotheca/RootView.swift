@@ -41,6 +41,8 @@ struct RootView: View {
     @State private var windowBottom: CGFloat = 0
     /// Окно сменило размер (iPad, P1197) — страницы собираются заново.
     @State private var windowStamp = 0
+    /// Окно широкое — слева оглавление (iPad лёжа, P1199).
+    @State private var wide = false
 
     // Настройки (P249): замок, скрытие страницы, тема.
     @Environment(\.scenePhase) private var phase
@@ -154,11 +156,27 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if vault.root == nil { WelcomeView() } else { app }
+            if vault.root == nil { WelcomeView() } else {
+                // Широкий iPad (P1199): слева оглавление, справа всё
+                // приложение, как на телефоне. Узкое окно — как телефон.
+                HStack(spacing: 0) {
+                    if wide {
+                        DayIndex()
+                            .frame(width: Layout.indexWidth)
+                            .overlay(alignment: .trailing) {
+                                Rectangle().fill(Look.ink.opacity(0.12)).frame(width: 0.5)
+                                    .ignoresSafeArea()
+                            }
+                            .transition(.move(edge: .leading))
+                    }
+                    app
+                        // Размер части со страницей (iPad, P1197, P1199):
+                        // рамка — для всех мерок, номер — для пересборки.
+                        .modifier(WindowWatch(stamp: $windowStamp))
+                }
+            }
         }
-        // Размер окна (iPad, P1197): рамка — для всех мерок, номер — для
-        // пересборки страниц.
-        .modifier(WindowWatch(stamp: $windowStamp))
+        .modifier(WideWatch(wide: $wide))
         // Мультфильм первого запуска (P1057) — самым первым, до папки;
         // кончился — тает, под ним выбор папки или день.
         .overlay {
@@ -206,6 +224,7 @@ struct RootView: View {
                 .environmentObject(archive)
         }
         .onAppear {
+            Layout.previewOrientation()
             purchase.start()
             // Бумага прошедших дней — в стороне, пока запускаемся (P679).
             PageTexture.prepareSoon()
