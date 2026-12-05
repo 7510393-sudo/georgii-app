@@ -272,7 +272,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
         let safe = UIApplication.shared.connectedScenes
             .compactMap { ($0 as? UIWindowScene)?.keyWindow?.safeAreaInsets.bottom }
             .first ?? 0
-        let top = UIScreen.main.bounds.height - keyboard - safe
+        let top = AppWindow.bounds.height - keyboard - safe
         return max(0, outer.frame(in: .global).maxY - top - Self.tuck)
     }
 

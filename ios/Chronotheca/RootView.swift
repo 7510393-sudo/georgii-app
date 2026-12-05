@@ -39,6 +39,8 @@ struct RootView: View {
     @State private var homeBar: CGFloat = 0
     /// Полоса «домой» по окну: читается один раз, не в теле вида (P495).
     @State private var windowBottom: CGFloat = 0
+    /// Окно сменило размер (iPad, P1197) — страницы собираются заново.
+    @State private var windowStamp = 0
 
     // Настройки (P249): замок, скрытие страницы, тема.
     @Environment(\.scenePhase) private var phase
@@ -154,6 +156,9 @@ struct RootView: View {
         Group {
             if vault.root == nil { WelcomeView() } else { app }
         }
+        // Размер окна (iPad, P1197): рамка — для всех мерок, номер — для
+        // пересборки страниц.
+        .modifier(WindowWatch(stamp: $windowStamp))
         // Мультфильм первого запуска (P1057) — самым первым, до папки;
         // кончился — тает, под ним выбор папки или день.
         .overlay {
@@ -286,10 +291,10 @@ struct RootView: View {
                 // строке, а пока поднята клавиатура — над ней.
                 canvas
                     // Лист дня уходит под кальку нижней строки (P1124).
-                    .environment(\.barBelow, shell.barTop > 0 ? max(0, UIScreen.main.bounds.height - shell.barTop) : 0)
+                    .environment(\.barBelow, shell.barTop > 0 ? max(0, AppWindow.bounds.height - shell.barTop) : 0)
                     // Сменили размер или шрифт записи — страницы собираются
                     // заново: поля UIKit помнят свой шрифт (P274).
-                    .id("\(fontKey)|\(systemText)|\(palette)")
+                    .id("\(fontKey)|\(systemText)|\(palette)|\(windowStamp)")
                 tabbar
             }
             // Нижний отступ (полоса «домой») — свой, постоянный, а не

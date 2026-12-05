@@ -391,10 +391,10 @@ struct DiaryEditor: UIViewRepresentable {
     /// (P557): отступ 16 по бокам и три промежутка. Прежде промежутков не
     /// было, а в тексте снимки в ряду разделяет пробел — четвёртый снимок
     /// не помещался и уходил на следующую строку (снимок автора).
-    static let photoSize: CGSize = {
-        let side = floor((UIScreen.main.bounds.width - 32 - 3 * photoGap) / 4)
+    static var photoSize: CGSize {
+        let side = floor((AppWindow.bounds.width - 32 - 3 * photoGap) / 4)
         return CGSize(width: side, height: side)
-    }()
+    }
 
     /// Промежуток между снимками в ряд (P557): с запасом на пробел между
     /// снимками в тексте при самом крупном шрифте записи. Тот же — в ленте.

@@ -32,7 +32,7 @@ struct MoveDaySticker: View {
         Sticker(side: .trailing, title: T("На другой день", "To another day"),
                 // Небольшой листок поверх страницы, как меню страницы, а не
                 // экран во всю ширину (P395).
-                width: min(280, UIScreen.main.bounds.width - 60), close: close) {
+                width: min(280, AppWindow.bounds.width - 60), close: close) {
             VStack(alignment: .leading, spacing: 7) {
                 if !task.title.isEmpty {
                     Text("«\(task.title)»")

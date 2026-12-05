@@ -57,7 +57,7 @@ struct SettingsSticker: View {
 
     /// Ширина записки: шире прежних 330, но так, чтобы справа оставалась
     /// полоска страницы, — по ней видно, где человек остался (P383).
-    static var width: CGFloat { min(360, UIScreen.main.bounds.width - 40) }
+    static var width: CGFloat { min(360, AppWindow.bounds.width - 40) }
 
     var body: some View {
         // Белый лист, разделы на нём — жёлтыми стикерами с тенью (P600).

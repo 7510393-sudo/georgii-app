@@ -101,7 +101,7 @@ struct PhotoStrip: View {
 
     /// Как снимок в тексте — в пять строк дневника (P383; прежде 60,
     /// P275), с промежутком, как между снимками в тексте (P557).
-    static let side: CGFloat = DiaryEditor.photoSize.width
+    static var side: CGFloat { DiaryEditor.photoSize.width }
     /// Промежуток тот же, что между снимками в тексте (P557).
     private let gap: CGFloat = DiaryEditor.photoGap
 
@@ -674,7 +674,7 @@ struct PhotoViewer: View {
                     Feel.light()
                     withAnimation(.easeOut(duration: 0.2)) {
                         pulled = CGSize(width: pulled.width,
-                                        height: (up ? -1 : 1) * UIScreen.main.bounds.height)
+                                        height: (up ? -1 : 1) * AppWindow.bounds.height)
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                         var still = Transaction()
@@ -832,7 +832,7 @@ struct StripViewer: View {
     }
 
     private func end(_ x: CGFloat, _ predicted: CGFloat) {
-        let width = UIScreen.main.bounds.width
+        let width = AppWindow.bounds.width
         let by = x < 0 ? 1 : -1
         let next = index + by
         let far = abs(x) > width * 0.25 || abs(predicted) > width * 0.5
@@ -951,7 +951,7 @@ struct HoldCatcher: UIViewRepresentable {
 enum PlanPhotoLine {
     /// Высота одного ряда с запасом снизу — столько места открывается под
     /// делом, куда несут первое вложение.
-    static let height: CGFloat = PlanPhotoGrid.side(in: UIScreen.main.bounds.width) + below
+    static var height: CGFloat { PlanPhotoGrid.side(in: AppWindow.bounds.width) + below }
     /// Запас под рядами до следующей плашки (P651: сверху ряд вплотную).
     static let below: CGFloat = 8
 }
@@ -979,7 +979,7 @@ struct PlanPhotoGrid: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? UIScreen.main.bounds.width
+        let width = proposal.width ?? AppWindow.bounds.width
         let side = Self.side(in: width)
         let rows = (subviews.count + Self.columns - 1) / Self.columns
         guard rows > 0 else { return CGSize(width: width, height: 0) }

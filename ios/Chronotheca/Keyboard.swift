@@ -21,7 +21,6 @@ struct KeyboardHeight: ViewModifier {
                 for: UIResponder.keyboardWillChangeFrameNotification)) { note in
                 let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey]
                     as? CGRect ?? .zero
-                let screen = UIScreen.main.bounds.height
                 // Нижняя безопасная полоса телефона уже учтена отступами:
                 // не вычесть её — и остаётся пустое поле шириной в палец.
                 let safe = toScreenEdge ? 0 : UIApplication.shared.connectedScenes
@@ -29,7 +28,8 @@ struct KeyboardHeight: ViewModifier {
                     .first ?? 0
                 // Полоска вложений — часть клавиатуры (P279), её высота уже
                 // в размере клавиатуры.
-                height = max(0, screen - frame.origin.y - safe)
+                // Окно, а не экран (P1197).
+                height = max(0, AppWindow.keyboardCover(frame) - safe)
             }
             .onReceive(NotificationCenter.default.publisher(
                 for: UIResponder.keyboardWillHideNotification)) { _ in

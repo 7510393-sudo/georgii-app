@@ -42,7 +42,7 @@ enum KeyboardBar {
         // от клавиатуры под ней (P310).
         made.safeAreaRegions = []
         made.view.backgroundColor = .clear
-        let box = PassBox(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width,
+        let box = PassBox(frame: CGRect(x: 0, y: 0, width: AppWindow.bounds.width,
                                         height: accessoryHeight))
         box.backgroundColor = .clear
         made.view.frame = box.bounds

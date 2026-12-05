@@ -1,0 +1,75 @@
+import SwiftUI
+import UIKit
+
+/// Окно приложения (P1197). На iPhone окно — весь экран; на iPad окно
+/// тянут за уголок, ставят рядом с другим приложением, и размеры экрана
+/// уже не годятся: всё, что прежде брало `UIScreen.main.bounds`, берёт
+/// рамку окна отсюда.
+///
+/// Рамка запоминается, а не спрашивается у окна во время рисования (P450,
+/// P495: вопрос окну посреди рисования останавливал обновление экрана):
+/// ставит её `WindowWatch` у корня — при появлении и при смене размера.
+enum AppWindow {
+
+    /// Рамка окна в его же точках: (0, 0, ширина, высота). До первого
+    /// замера — экран (на iPhone это одно и то же).
+    private(set) static var bounds: CGRect = UIScreen.main.bounds
+
+    /// Окно, в котором живёт приложение.
+    static var current: UIWindow? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        return scene?.keyWindow ?? scene?.windows.first
+    }
+
+    /// Запомнить рамку окна заново. Вернёт, изменилась ли она.
+    @discardableResult
+    static func refresh() -> Bool {
+        guard let window = current, window.bounds.width > 0 else { return false }
+        let now = window.bounds
+        guard now.size != bounds.size else { return false }
+        bounds = now
+        return true
+    }
+
+    /// Рамка клавиатуры (в точках экрана) — в точках окна. На iPhone и во
+    /// весь экран iPad — та же рамка.
+    static func fromScreen(_ frame: CGRect) -> CGRect {
+        guard let window = current else { return frame }
+        // Как в полях записи (`DiaryEditor`, `AskLine`): рамка клавиатуры
+        // переводится в окно его же способом.
+        return window.convert(frame, from: nil)
+    }
+
+    /// Сколько клавиатура закрывает от низа окна.
+    static func keyboardCover(_ frame: CGRect) -> CGFloat {
+        max(0, bounds.maxY - fromScreen(frame).minY)
+    }
+}
+
+/// Следит за размером окна у корня (P1197): запоминает рамку и, когда
+/// размер устоялся, даёт новый номер — страницы собираются заново, как при
+/// смене шрифта (P274). На iPhone размер окна не меняется — номер стоит.
+struct WindowWatch: ViewModifier {
+    @Binding var stamp: Int
+    @State private var settle: Task<Void, Never>?
+
+    func body(content: Content) -> some View {
+        content.background {
+            GeometryReader { g in
+                Color.clear
+                    .onAppear { AppWindow.refresh() }
+                    .onChange(of: g.size) { _, _ in
+                        guard AppWindow.refresh() else { return }
+                        settle?.cancel()
+                        settle = Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(250))
+                            guard !Task.isCancelled else { return }
+                            stamp &+= 1
+                        }
+                    }
+            }
+            .ignoresSafeArea()
+        }
+    }
+}

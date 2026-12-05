@@ -110,9 +110,9 @@ struct MapScreen: View {
         .background(GeometryReader { geo in
             let bottom = geo.frame(in: .global).maxY
             Color.clear
-                .onAppear { belowMap = max(0, UIScreen.main.bounds.height - bottom) }
+                .onAppear { belowMap = max(0, AppWindow.bounds.height - bottom) }
                 .onChange(of: bottom) { _, now in
-                    belowMap = max(0, UIScreen.main.bounds.height - now)
+                    belowMap = max(0, AppWindow.bounds.height - now)
                 }
         })
         // Нижние разделы приложения клавиатура не поднимает нигде (P113) —
@@ -336,7 +336,7 @@ struct MapScreen: View {
         GeometryReader { g in
             barRow
                 .padding(.bottom, ownKeyboard
-                         ? max(6, g.frame(in: .global).maxY - (UIScreen.main.bounds.height - keyboard))
+                         ? max(6, g.frame(in: .global).maxY - (AppWindow.bounds.height - keyboard))
                          : 6)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
