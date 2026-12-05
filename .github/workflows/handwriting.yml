@@ -41,7 +41,7 @@ jobs:
             echo "macOS $(sw_vers -productVersion); на iPad тот же механизм Apple."
             echo
           } > "$out"
-          imgs=$(ls docs/ipad/почерк/*.jpg docs/ipad/почерк/*.png 2>/dev/null)
+          imgs=$(find docs/ipad/почерк -name "*.jpg" -o -name "*.png" | sort)
           swift docs/ipad/scripts/vision.swift $imgs >> "$out" 2>&1 || echo "(старый путь упал)" >> "$out"
           swift docs/ipad/scripts/documents.swift $imgs >> "$out" 2>&1 || echo "(новый путь не собрался или упал)" >> "$out"
           cat "$out"
