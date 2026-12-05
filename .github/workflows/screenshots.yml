@@ -198,7 +198,7 @@ jobs:
           #
           # Последним делом, чтобы снимки успели лечь в репозиторий даже
           # тогда, когда страницы разошлись, — по ним и разбираться.
-          python3 -m pip install --quiet --disable-pip-version-check pillow || true
+          python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true
           python3 ../.github/сличить-страницы.py
 
       - name: Снять экраны на iPad
@@ -237,6 +237,17 @@ jobs:
               xcrun simctl launch "$PAD" "$APP_ID" || true
             sleep 12
             xcrun simctl io "$PAD" screenshot "../docs/screens/ipad/$1" || true
+            # Пустой кадр (белое окно покупки, 402): живо ли приложение,
+            # что оно писало, и второй кадр через 15 секунд.
+            size=$(stat -f%z "../docs/screens/ipad/$1" 2>/dev/null || echo 0)
+            if [ "$size" -lt 300000 ]; then
+              echo "::warning::iPad, экран «$2»: кадр $size байт — пустой?"
+              xcrun simctl spawn "$PAD" launchctl list | grep -i diary || echo "приложение не запущено"
+              xcrun simctl spawn "$PAD" log show --last 40s --style compact \
+                --predicate 'process == "Chronotheca" AND (messageType == error OR messageType == fault)' | tail -40 || true
+              sleep 15
+              xcrun simctl io "$PAD" screenshot "../docs/screens/ipad/${1%.png}-повтор.png" || true
+            fi
           }
           shot 01-выбор-папки.png     welcome
           shot 02-план.png            ""
@@ -251,6 +262,8 @@ jobs:
           shot 19-плашка-точки.png    mappoint
           shot 24-окно-покупки.png    purchase
           xcrun simctl terminate "$PAD" "$APP_ID" || true
+          found=$(ls -t ~/Library/Logs/DiagnosticReports/Chronotheca*.ips 2>/dev/null | head -3 || true)
+          for f in $found; do echo "--- $f"; head -c 4000 "$f"; echo; done
           xcrun simctl shutdown "$PAD" || true
           ls -la ../docs/screens/ipad
 
