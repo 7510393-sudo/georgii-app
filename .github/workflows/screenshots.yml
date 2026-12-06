@@ -238,7 +238,6 @@ jobs:
             SIMCTL_CHILD_CHRONOTHECA_PREVIEW=1 \
             SIMCTL_CHILD_CHRONOTHECA_PHOTOS="$GITHUB_WORKSPACE/docs/appstore/photos" \
             SIMCTL_CHILD_CHRONOTHECA_SCREEN="$2" \
-            SIMCTL_CHILD_CHRONOTHECA_ORIENT="${3:-}" \
               xcrun simctl launch "$PAD" "$APP_ID" || true
             sleep 12
             xcrun simctl io "$PAD" screenshot "../docs/screens/ipad/$1" || true
@@ -266,18 +265,26 @@ jobs:
           shot 18-мультфильм.png      intro
           shot 19-плашка-точки.png    mappoint
           shot 24-окно-покупки.png    purchase
-          # Лёжа (P1199): оглавление слева, страница справа.
-          shot 30-лёжа-план.png       ""         landscape
-          shot 31-лёжа-дневник.png    diary      landscape
-          shot 32-лёжа-прошедший.png  past       landscape
-          shot 33-лёжа-будущий.png    future     landscape
-          shot 34-лёжа-календарь.png  calendar   landscape
-          shot 35-лёжа-карта.png      mappoint   landscape
-          shot 36-лёжа-картотека.png  search     landscape
-          shot 37-лёжа-настройки.png  settings   landscape
           xcrun simctl terminate "$PAD" "$APP_ID" || true
           found=$(ls -t ~/Library/Logs/DiagnosticReports/Chronotheca*.ips 2>/dev/null | head -3 || true)
           for f in $found; do echo "--- $f"; head -c 4000 "$f"; echo; done
+          # Лёжа (P1199, P1204): симулятор поворачивает робот — просьба
+          # приложения повернуть экран на iPad не исполнялась.
+          xcodebuild build-for-testing \
+            -project Chronotheca.xcodeproj \
+            -scheme Movement \
+            -destination "id=$PAD" \
+            -derivedDataPath build-pad \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5 || true
+          TEST_RUNNER_PAD_SHOTS_DIR="$GITHUB_WORKSPACE/docs/screens/ipad" \
+          TEST_RUNNER_PAD_PHOTOS="$GITHUB_WORKSPACE/docs/appstore/photos" \
+            xcodebuild test-without-building \
+              -project Chronotheca.xcodeproj \
+              -scheme Movement \
+              -destination "id=$PAD" \
+              -derivedDataPath build-pad \
+              -only-testing:ChronothecaUITests/PadLandscapeShots \
+              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|Test Case|error|skipped" || true
           xcrun simctl shutdown "$PAD" || true
           ls -la ../docs/screens/ipad
 

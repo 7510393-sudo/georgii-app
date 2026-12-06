@@ -142,16 +142,6 @@ enum Spread {
     }
 }
 
-extension Spread {
-    /// Для снимков: iPad лёжа (`CHRONOTHECA_ORIENT=landscape`).
-    static func previewOrientation() {
-        guard Vault.isPreview,
-              ProcessInfo.processInfo.environment["CHRONOTHECA_ORIENT"] == "landscape",
-              let scene = AppWindow.current?.windowScene else { return }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
-    }
-}
-
 /// Следит за размером всего окна у корня (P1199): широкое ли оно — по нему
 /// встаёт оглавление слева.
 struct WideWatch: ViewModifier {

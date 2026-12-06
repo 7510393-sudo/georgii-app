@@ -224,7 +224,6 @@ struct RootView: View {
                 .environmentObject(archive)
         }
         .onAppear {
-            Spread.previewOrientation()
             purchase.start()
             // Бумага прошедших дней — в стороне, пока запускаемся (P679).
             PageTexture.prepareSoon()
