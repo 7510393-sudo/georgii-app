@@ -134,7 +134,7 @@ struct DayIndex: View {
 /// Раскладка экрана по окну (P1192, P1199): оглавление слева — когда окно
 /// шире, чем выше, и не уже 900 точек (iPad лёжа; стоя и в узком окне —
 /// как на телефоне).
-enum Layout {
+enum ScreenLayout {
     static let indexWidth: CGFloat = 340
 
     static func wide(_ size: CGSize) -> Bool {
@@ -142,7 +142,7 @@ enum Layout {
     }
 }
 
-extension Layout {
+extension ScreenLayout {
     /// Для снимков: iPad лёжа (`CHRONOTHECA_ORIENT=landscape`).
     static func previewOrientation() {
         guard Vault.isPreview,
@@ -161,9 +161,9 @@ struct WideWatch: ViewModifier {
         content.background {
             GeometryReader { g in
                 Color.clear
-                    .onAppear { wide = Layout.wide(g.size) }
+                    .onAppear { wide = ScreenLayout.wide(g.size) }
                     .onChange(of: g.size) { _, now in
-                        let next = Layout.wide(now)
+                        let next = ScreenLayout.wide(now)
                         guard next != wide else { return }
                         withAnimation(.easeInOut(duration: 0.3)) { wide = next }
                     }

@@ -162,7 +162,7 @@ struct RootView: View {
                 HStack(spacing: 0) {
                     if wide {
                         DayIndex()
-                            .frame(width: Layout.indexWidth)
+                            .frame(width: ScreenLayout.indexWidth)
                             .overlay(alignment: .trailing) {
                                 Rectangle().fill(Look.ink.opacity(0.12)).frame(width: 0.5)
                                     .ignoresSafeArea()
@@ -224,7 +224,7 @@ struct RootView: View {
                 .environmentObject(archive)
         }
         .onAppear {
-            Layout.previewOrientation()
+            ScreenLayout.previewOrientation()
             purchase.start()
             // Бумага прошедших дней — в стороне, пока запускаемся (P679).
             PageTexture.prepareSoon()
