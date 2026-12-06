@@ -682,8 +682,11 @@ struct RootView: View {
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $pageAt)
-            // С самого начала — «Дневник», средняя страница.
-            .defaultScrollAnchor(.center)
+            // С самого начала — «Дневник», средняя страница. Только при
+            // первом показе (P1205): иначе при смене ширины (iPad: поворот,
+            // оглавление слева) лента вставала на середину, на «Дневник», а
+            // раздел оставался картой или календарём.
+            .modifier(StartAtCenter())
             .scrollIndicators(.hidden)
             // Карточки ленты заходят под нижнюю строку (P744).
             .scrollClipDisabled()
@@ -1353,5 +1356,18 @@ struct RootView: View {
         shell.ribbon.release()
         shell.ribbon.park()
         archive.reloadSoon()
+    }
+}
+
+/// Ленте разделов — «Дневник» посередине при первом показе, и только тогда
+/// (P1205). На iOS 17 иначе нельзя: там держится середина и при смене
+/// размера, но iOS 17 на iPad лёжа — редкость.
+private struct StartAtCenter: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.defaultScrollAnchor(.center, for: .initialOffset)
+        } else {
+            content.defaultScrollAnchor(.center)
+        }
     }
 }
