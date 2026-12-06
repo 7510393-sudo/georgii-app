@@ -1327,19 +1327,24 @@ struct EdgeWear<S: Shape>: View {
 
 /// Где виден затёртый край выреза корешка (P854).
 enum WearNotch {
-    /// Где виден затёртый вырез корешка: бок корешка, дуга, плечо; к правому
-    /// краю тает — там свой затёртый край.
-    static func region(width: CGFloat, tab: CGFloat, tabHeight: CGFloat, depth: CGFloat) -> some View {
+    /// Где виден затёртый вырез корешка: бок корешка и дуга до плеча. Плечо
+    /// дальше — та же рваная полоса, что по верху корешка (P1211, автор по
+    /// 405: «верхняя кромка справа отличается характером потёртости»):
+    /// прежде по плечу шёл гладкий износ по контуру.
+    static func region(width: CGFloat, tab: CGFloat, shoulder: CGFloat, tabHeight: CGFloat,
+                       depth: CGFloat) -> some View {
         let from = max(0, tab - depth * 2.5)
+        let span = max(1, min(width, shoulder + PageSides.blend) - from)
         // Слева износ проступает мягко (P1190): ровный левый край давал на
-        // корешке вертикальный шов поперёк полосы верха.
-        let soft = min(0.4, PageSides.blend / max(1, width - from))
+        // корешке вертикальный шов поперёк полосы верха; справа тает на
+        // плече, уступая полосе.
+        let soft = min(0.4, PageSides.blend / span)
         return LinearGradient(stops: [.init(color: .clear, location: 0),
                                       .init(color: .black, location: soft),
-                                      .init(color: .black, location: 0.85),
+                                      .init(color: .black, location: max(soft, 1 - PageSides.blend / span)),
                                       .init(color: .clear, location: 1)],
                               startPoint: .leading, endPoint: .trailing)
-            .frame(width: max(0, width - from), height: tabHeight + depth * 2.5)
+            .frame(width: span, height: tabHeight + depth * 2.5)
             .offset(x: from)
     }
 }

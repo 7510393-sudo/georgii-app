@@ -196,14 +196,22 @@ struct PageSides: View {
             let folder = DayPage.folder
             GeometryReader { geo in
                 let tab: CGFloat = geo.size.width * folder.tabShare
+                // Плечо начинается за внутренним скруглением выреза.
+                let shoulder = tab + FolderShape.softRadii(tabHeight: folder.tabHeight).corner * 2
                 ZStack(alignment: .topLeading) {
                     band(foot, width: tab, from: seed &* 151)
+                    // Плечо — той же рваной полосой, что верх корешка (P1211).
+                    band(foot, width: max(0, geo.size.width - shoulder), from: seed &* 173 &+ 97, fadeIn: true)
+                        .offset(x: shoulder, y: folder.tabHeight)
                     EdgeWear(shape: folder, depth: 12)
                         .mask(alignment: .topLeading) {
-                            WearNotch.region(width: geo.size.width, tab: tab,
-                                           tabHeight: folder.tabHeight, depth: 12)
+                            WearNotch.region(width: geo.size.width, tab: tab, shoulder: shoulder,
+                                             tabHeight: folder.tabHeight, depth: 12)
                         }
                 }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                // По контуру листа: правый верхний угол плеча скруглён.
+                .clipShape(folder)
             }
         }
     }
@@ -258,7 +266,7 @@ struct PageSides: View {
     }
 
     /// Полоса износа вдоль верхнего края: картинка низа, отражённая.
-    private func band(_ foot: UIImage, width: CGFloat, from: Int) -> some View {
+    private func band(_ foot: UIImage, width: CGFloat, from: Int, fadeIn: Bool = false) -> some View {
         let length = foot.size.width
         let shift = CGFloat(abs(from) % max(1, Int(length)))
         return GeometryReader { _ in
@@ -273,7 +281,8 @@ struct PageSides: View {
         // К концу корешка полоса тает (P1190, автор по 400: «верхняя кромка
         // зафактурена неравномерно, правая часть корешка отличается»): она
         // обрывалась ровной чертой там, где начинается износ выреза.
-        .mask(LinearGradient(stops: [.init(color: .black, location: 0),
+        .mask(LinearGradient(stops: [.init(color: fadeIn ? .clear : .black, location: 0),
+                                     .init(color: .black, location: fadeIn ? min(0.4, PageSides.blend / max(1, width)) : 0),
                                      .init(color: .black, location: max(0, 1 - PageSides.blend / max(1, width))),
                                      .init(color: .clear, location: 1)],
                              startPoint: .leading, endPoint: .trailing))
