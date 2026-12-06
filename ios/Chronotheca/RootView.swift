@@ -172,7 +172,11 @@ struct RootView: View {
                     .frame(maxWidth: column ?? .infinity)
                     .frame(maxWidth: .infinity)
                     .background {
-                        if column != nil { Desk().ignoresSafeArea().transition(.opacity) }
+                        if let column {
+                            Desk().ignoresSafeArea().transition(.opacity)
+                                // Календарь лёжа (P1213): слева снимки, справа дела.
+                                .overlay { CalendarSides(column: column) }
+                        }
                     }
             }
         }
