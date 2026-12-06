@@ -267,19 +267,28 @@ struct SettingsSticker: View {
         // «Новый день начинается в» убрано (P915): день начинается в полночь.
         // Напоминание о дневнике (P444) — в любой час с шести утра до
         // одиннадцати вечера (P602), а не только 20, 21 или 22: списком.
+        // Выключатель, как у прочих строк (P1210); час — строкой под ним,
+        // пока напоминание включено.
         NoteRow(title: T("Напоминание", "Diary reminder"),
                 info: T("Короткая мысль в этот час — если в дневнике сегодня пусто.",
                         "A short thought at this hour — if today’s diary is empty.")) {
-            Menu {
-                Button(T("выкл", "off")) { setEvening(-1) }
-                ForEach(6..<24, id: \.self) { h in
-                    Button(Clock.hour(h)) { setEvening(h) }
+            Lever(isOn: Binding(get: { evening >= 0 }, set: { on in
+                withAnimation(.easeInOut(duration: 0.25)) { setEvening(on ? eveningLast : -1) }
+            }))
+        }
+        if evening >= 0 {
+            NoteRow(title: T("В котором часу", "At what time")) {
+                Menu {
+                    ForEach(6..<24, id: \.self) { h in
+                        Button(Clock.hour(h)) { setEvening(h) }
+                    }
+                } label: {
+                    Text(Clock.hour(evening) + " ▾")
+                        .font(Look.sans(13.5, weight: .semibold))
+                        .modifier(Tag(look: .chosen))
                 }
-            } label: {
-                Text((evening >= 0 ? Clock.hour(evening) : T("выкл", "off")) + " ▾")
-                    .font(Look.sans(13.5, weight: .semibold))
-                    .modifier(Tag(look: .chosen))
             }
+            .transition(.opacity)
         }
         NoteRow(title: T("«Итоги дня»", "“How the day went”")) {
             Lever(isOn: Binding(get: { !noAsk }, set: { noAsk = !$0 }))
@@ -288,6 +297,7 @@ struct SettingsSticker: View {
 
     private func setEvening(_ hour: Int) {
         evening = hour
+        if hour >= 0 { eveningLast = hour }
         if hour >= 0 {
             Reminders.ask { _ in store.planEvening() }
         } else {
@@ -460,6 +470,8 @@ struct SettingsSticker: View {
     }
 
     @AppStorage(Reminders.eveningKey) private var evening = -1
+    /// Час, выбранный в прошлый раз: выключатель включает напоминание на нём.
+    @AppStorage("reminders.eveningLast") private var eveningLast = 21
     @AppStorage(Prefs.lock) private var locked = false
     @AppStorage(Prefs.ownKeyboardOnly) private var ownKeyboardOnly = false
     @AppStorage(Prefs.theme) private var theme = "system"
