@@ -665,7 +665,6 @@ struct RootView: View {
     /// своей странице. Без круга: от карты — только назад к «Дневнику».
     private var screen: some View {
         GeometryReader { geo in
-          ScrollViewReader { proxy in
             ScrollView(.horizontal) {
                 // Карта слева, календарь справа (P805).
                 HStack(spacing: 0) {
@@ -690,11 +689,12 @@ struct RootView: View {
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $pageAt)
-            // С самого начала — «Дневник», средняя страница. Только при
-            // первом показе (P1205): иначе при смене ширины (iPad: поворот,
-            // оглавление слева) лента вставала на середину, на «Дневник», а
-            // раздел оставался картой или календарём.
-            .modifier(StartAtCenter())
+            // С самого начала — открытый раздел: при запуске это «Дневник»,
+            // средняя страница. Сменился размер окна (iPad: поворот,
+            // оглавление слева) — страницы собираются заново (P1197), с ними
+            // и лента, и прежде она вставала на середину, на «Дневник», а
+            // раздел оставался картой или календарём (P1205).
+            .modifier(StartAt(page: current))
             .scrollIndicators(.hidden)
             // Карточки ленты заходят под нижнюю строку (P744).
             .scrollClipDisabled()
@@ -705,24 +705,6 @@ struct RootView: View {
             .modifier(PageWatch(at: $pageAt,
                                 skip: { $0 == current }, feel: { Feel.thud() }, landed: { landed(on: $0) },
                                 watch: true))
-            // Ширина сменилась и устоялась (iPad: поворот, оглавление слева,
-            // P1205) — лента показывала середину, «Дневник», хотя по-прежнему
-            // «стояла» на карте или календаре, и раздел оставался ими.
-            // Ставим её на открытый раздел заново, без хода: место сперва
-            // сбрасывается — то же место ленту не двигает.
-            .onChange(of: windowStamp) { _, _ in
-                let page = current
-                var still = Transaction()
-                still.disablesAnimations = true
-                withTransaction(still) {
-                    pageAt = nil
-                    proxy.scrollTo(page, anchor: .leading)
-                }
-                NextFrame.run {
-                    withTransaction(still) { pageAt = page }
-                }
-            }
-          }
         }
     }
 
@@ -1374,15 +1356,25 @@ struct RootView: View {
     }
 }
 
-/// Ленте разделов — «Дневник» посередине при первом показе, и только тогда
-/// (P1205). На iOS 17 иначе нельзя: там держится середина и при смене
-/// размера, но iOS 17 на iPad лёжа — редкость.
-private struct StartAtCenter: ViewModifier {
+/// Где лента разделов встаёт, когда собирается (P1205): на открытом
+/// разделе — карта слева, «Дневник» посередине, календарь справа. Только при
+/// сборке; дальше её ведут кнопки и палец.
+private struct StartAt: ViewModifier {
+    let page: Shell.Screen
+
+    private var anchor: UnitPoint {
+        switch page {
+        case .map: return .leading
+        case .calendar: return .trailing
+        default: return .center
+        }
+    }
+
     func body(content: Content) -> some View {
         if #available(iOS 18, *) {
-            content.defaultScrollAnchor(.center, for: .initialOffset)
+            content.defaultScrollAnchor(anchor, for: .initialOffset)
         } else {
-            content.defaultScrollAnchor(.center)
+            content.defaultScrollAnchor(anchor)
         }
     }
 }
