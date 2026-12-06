@@ -42,7 +42,8 @@ struct RootView: View {
     /// Окно сменило размер (iPad, P1197) — страницы собираются заново.
     @State private var windowStamp = 0
     /// Окно широкое — слева оглавление (iPad лёжа, P1199).
-    @State private var wide = false
+    /// Ширина колонки на широком iPad (P1212); `nil` — во всё окно.
+    @State private var column: CGFloat?
 
     // Настройки (P249): замок, скрытие страницы, тема.
     @Environment(\.scenePhase) private var phase
@@ -162,26 +163,20 @@ struct RootView: View {
     var body: some View {
         Group {
             if vault.root == nil { WelcomeView() } else {
-                // Широкий iPad (P1199): слева оглавление, справа всё
-                // приложение, как на телефоне. Узкое окно — как телефон.
-                HStack(spacing: 0) {
-                    if wide {
-                        DayIndex()
-                            .frame(width: Spread.indexWidth)
-                            .overlay(alignment: .trailing) {
-                                Rectangle().fill(Look.ink.opacity(0.12)).frame(width: 0.5)
-                                    .ignoresSafeArea()
-                            }
-                            .transition(.move(edge: .leading))
+                // Широкий iPad (P1212, вместо оглавления слева P1199): тот
+                // же один экран колонкой посередине, по бокам — стол.
+                app
+                    // Размер части со страницей (iPad, P1197): рамка — для
+                    // всех мерок, номер — для пересборки.
+                    .modifier(WindowWatch(stamp: $windowStamp))
+                    .frame(maxWidth: column ?? .infinity)
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        if column != nil { Desk().ignoresSafeArea().transition(.opacity) }
                     }
-                    app
-                        // Размер части со страницей (iPad, P1197, P1199):
-                        // рамка — для всех мерок, номер — для пересборки.
-                        .modifier(WindowWatch(stamp: $windowStamp))
-                }
             }
         }
-        .modifier(WideWatch(wide: $wide))
+        .modifier(WideWatch(column: $column))
         // Мультфильм первого запуска (P1057) — самым первым, до папки;
         // кончился — тает, под ним выбор папки или день.
         .overlay {

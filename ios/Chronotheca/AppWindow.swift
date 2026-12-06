@@ -24,8 +24,8 @@ enum AppWindow {
     }
 
     /// Запомнить размер заново. Вернёт, изменился ли он. На широком iPad
-    /// (P1199) это размер правой части — страницы, а не всего окна: всё,
-    /// что меряет страницу, живёт там.
+    /// (P1212) это размер колонки посередине, а не всего окна: всё, что
+    /// меряет страницу, живёт там.
     @discardableResult
     static func note(_ size: CGSize) -> Bool {
         guard size.width > 0, size.height > 0, size != bounds.size else { return false }
