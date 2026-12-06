@@ -393,6 +393,14 @@ struct RootView: View {
                     .allowsHitTesting(false)
                     .accessibilityIdentifier("openScreen")
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                // Где стоит лента разделов (P1205: на iPad лёжа раздел —
+                // календарь, а на экране «День»).
+                Text(pageAt.map { "\($0)" } ?? "nil")
+                    .font(.system(size: 2))
+                    .opacity(0.02)
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier("pageAt")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 // Состояние картотеки и где лист «Сегодня» (P921).
                 DeckProbe(ribbon: shell.ribbon)
                 // Большой архив сложен (P589).

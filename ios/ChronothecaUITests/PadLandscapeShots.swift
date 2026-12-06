@@ -45,5 +45,28 @@ final class PadLandscapeShots: XCTestCase {
             try? shot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent(file + ".png"))
             app.terminate()
         }
+        // Разделы кнопками внизу, как нажимает человек (P1205): при запуске
+        // сразу на календаре лента оставалась на «Дне» — так ли и от кнопки.
+        let app = XCUIApplication()
+        app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
+        app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
+        if let photos = env["PAD_PHOTOS"], !photos.isEmpty {
+            app.launchEnvironment["CHRONOTHECA_PHOTOS"] = photos
+        }
+        app.launch()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        RunLoop.current.run(until: Date().addingTimeInterval(12))
+        for (file, button) in [("38-лёжа-календарь-кнопкой", "bottom.calendar"),
+                               ("39-лёжа-карта-кнопкой", "bottom.map")] {
+            let tap = app.buttons[button].firstMatch
+            if tap.waitForExistence(timeout: 5) { tap.tap() } else { print("ЛЁЖА нет кнопки \(button)") }
+            RunLoop.current.run(until: Date().addingTimeInterval(4))
+            let open = app.staticTexts["openScreen"].firstMatch
+            let page = app.staticTexts["pageAt"].firstMatch
+            print("ЛЁЖА \(file): раздел «\(open.exists ? open.label : "?")», лента «\(page.exists ? page.label : "?")»")
+            let shot = XCUIScreen.main.screenshot()
+            try? shot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent(file + ".png"))
+        }
+        app.terminate()
     }
 }
