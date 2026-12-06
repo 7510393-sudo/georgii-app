@@ -115,6 +115,9 @@ struct SettingsSticker: View {
         .sheet(isPresented: $showingImport, onDismiss: { archive.reload() }) {
             ImportSheet().environmentObject(vault).environmentObject(store)
         }
+        .sheet(isPresented: $showingSync, onDismiss: measureStorage) {
+            SyncSheet().environmentObject(vault).environmentObject(store).environmentObject(archive)
+        }
         .sheet(isPresented: $showingTrash) {
             TrashSheet(vault: vault, save: { store.save() }) {
                 store.load()
@@ -176,6 +179,10 @@ struct SettingsSticker: View {
         // «Данные в сохранности?» — строчкой под хранилищем, а не своей
         // строкой (P1005, свежий взгляд `docs/88` п. 11).
         place
+        // Сверить с другим устройством (P1196, P1207): под хранилищем.
+        NoteRow(title: T("Сверить с другим устройством", "Sync with another device")) {
+            NoteButton(title: T("Сверить ›", "Sync ›")) { showingSync = true }
+        }
         // Жмут — и весь архив переезжает, а не только то, что будет
         // написано дальше (P325).
         NoteRow(title: T("Перенести архив", "Move the archive elsewhere")) {
@@ -483,6 +490,7 @@ struct SettingsSticker: View {
     @State private var showingPDF = false
     @State private var showingBackup = false
     @State private var showingImport = false
+    @State private var showingSync = false
 
 
     /// Замок меняется, только если телефон подтвердил владельца: иначе
