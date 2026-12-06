@@ -705,14 +705,21 @@ struct RootView: View {
             .modifier(PageWatch(at: $pageAt,
                                 skip: { $0 == current }, feel: { Feel.thud() }, landed: { landed(on: $0) },
                                 watch: true))
-            // Ширина сменилась (iPad: поворот, оглавление слева, P1205) —
-            // лента вставала на середину, на «Дневник», а раздел оставался
-            // картой или календарём. Встаёт на открытый раздел, без хода.
-            .onChange(of: geo.size) { _, _ in
+            // Ширина сменилась и устоялась (iPad: поворот, оглавление слева,
+            // P1205) — лента показывала середину, «Дневник», хотя по-прежнему
+            // «стояла» на карте или календаре, и раздел оставался ими.
+            // Ставим её на открытый раздел заново, без хода: место сперва
+            // сбрасывается — то же место ленту не двигает.
+            .onChange(of: windowStamp) { _, _ in
+                let page = current
+                var still = Transaction()
+                still.disablesAnimations = true
+                withTransaction(still) {
+                    pageAt = nil
+                    proxy.scrollTo(page, anchor: .leading)
+                }
                 NextFrame.run {
-                    var still = Transaction()
-                    still.disablesAnimations = true
-                    withTransaction(still) { proxy.scrollTo(current, anchor: .leading) }
+                    withTransaction(still) { pageAt = page }
                 }
             }
           }
