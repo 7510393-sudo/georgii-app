@@ -1,135 +1,71 @@
-Analysis of sampling clang (pid 10569) every 1 millisecond
-Process:         clang [10569]
-Path:            /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang
-Load Address:    0x104ab0000
-Identifier:      clang
-Version:         21.0.0 (2100.1.1.101)
-Build Info:      IDEApplication-24959000000000000~2 (17F113)
-Code Type:       ARM64
-Platform:        macOS
-Parent Process:  SWBBuildService [4176]
-Target Type:     live task
-
-Date/Time:       2026-12-06 18:28:12.736 +0000
-Launch Time:     2026-12-06 18:28:08.911 +0000
-OS Version:      macOS 26.7.2 (25G332)
-Report Version:  7
-Analysis Tool:   /usr/bin/sample
-----
-
-Call graph:
-    204 Thread_34056   DispatchQueue_1: com.apple.main-thread  (serial)
-      180 start  (in dyld) + 6992  [0x1892414e4]
-      + 180 main  (in clang) + 84  [0x104de2fa0]
-      +   180 clang_main(int, char**, llvm::ToolContext const&)  (in clang) + 220  [0x104dc8468]
-      +     163 driver_main(int, char**, llvm::ToolContext const&)  (in clang) + 5760  [0x104dc9b3c]
-      +     ! 163 clang::driver::Driver::ExecuteCompilation(clang::driver::Compilation&, llvm::SmallVectorImpl<std::pair<int, clang::driver::Command const*>>&)  (in clang) + 372  [0x107162b6c]
-      +     !   163 clang::driver::Compilation::ExecuteCommand(clang::driver::Command const&, clang::driver::Command const*&, bool) const  (in clang) + 1048  [0x10713e2d0]
-      +     !     163 clang::driver::Command::Execute(llvm::ArrayRef<std::optional<llvm::StringRef>>, std::basic_string<char>*, bool*) const  (in clang) + 1568  [0x10717b2a0]
-      +     !       163 llvm::sys::Wait(llvm::sys::ProcessInfo const&, std::optional<unsigned int>, std::basic_string<char>*, std::optional<llvm::sys::ProcessStatistics>*, bool)  (in clang) + 156  [0x10943f238]
-      +     !         163 __wait4_nocancel  (in libsystem_kernel.dylib) + 8  [0x1895d52a8]
-      +     8 driver_main(int, char**, llvm::ToolContext const&)  (in clang) + 6160  [0x104dc9ccc]
-      +     ! 8 clang::DiagnosticsEngine::~DiagnosticsEngine()  (in clang) + 44  [0x1086c5f10]
-      +     !   8 clang::TextDiagnosticPrinter::~TextDiagnosticPrinter()  (in clang) + 0  [0x107115664]
-      +     5 driver_main(int, char**, llvm::ToolContext const&)  (in clang) + 6092  [0x104dc9c88]
-      +     ! 5 llvm::TimerGroup::printAll(llvm::raw_ostream&)  (in clang) + 220  [0x10940c604]
-      +     !   5 llvm::ManagedStaticBase::RegisterManagedStatic(void* (*)(), void (*)(void*)) const  (in clang) + 68  [0x1093ecff8]
-      +     !     4 llvm::object_creator<llvm::TimerGlobals>::call()  (in clang) + 740  [0x10940e17c]
-      +     !     1 llvm::object_creator<llvm::TimerGlobals>::call()  (in clang) + 348  [0x10940dff4]
-      +     !       1 llvm::cl::Option::addArgument()  (in clang) + 1340  [0x1093bc9ac]
-      +     4 driver_main(int, char**, llvm::ToolContext const&)  (in clang) + 6152  [0x104dc9cc4]
-      +       4 clang::driver::Driver::~Driver()  (in clang) + 124  [0x104dcb6e4]
-      +         4 clang::driver::toolchains::DarwinClang::~DarwinClang()  (in clang) + 124  [0x10726edc4]
-      +           4 clang::driver::ToolChain::~ToolChain()  (in clang) + 612  [0x1071912c0]
-      +             4 clang::driver::tools::darwin::Linker::~Linker()  (in clang) + 12  [0x109c124c0]
-      +               4 <deduplicated_symbol>  (in clang) + 0  [0x10953d858]
-      24 start  (in dyld) + 7040  [0x189241514]
-        24 dyld4::LibSystemHelpersWrapper::exit(int) const  (in dyld) + 164  [0x1892415f0]
-          24 dyld4::LibSystemHelpers::exit(int) const  (in libdyld.dylib) + 20  [0x1892082e4]
-            24 exit  (in libsystem_c.dylib) + 44  [0x1894c15dc]
-              24 __cxa_finalize_ranges  (in libsystem_c.dylib) + 416  [0x1894c17dc]
-                1 clang::ento::CallDescription::~CallDescription()  (in clang) + 0  [0x109b62e9c]
-                1 llvm::GenericSyncDependenceAnalysis<llvm::GenericSSAContext<llvm::Function>>::DivergenceDescriptor::~DivergenceDescriptor()  (in clang) + 0  [0x10a1f20ac]
-                1 llvm::GenericSyncDependenceAnalysis<llvm::GenericSSAContext<llvm::MachineFunction>>::DivergenceDescriptor::~DivergenceDescriptor()  (in clang) + 0  [0x10976ede8]
-                1 llvm::RegisterRegAlloc::~RegisterRegAlloc()  (in clang) + 76  [0x1097a0b6c]
-                ! 1 llvm::RegisterPassParser<llvm::RegisterRegAlloc>::NotifyRemove(llvm::StringRef)  (in clang) + 0  [0x1097ba4b4]
-                1 llvm::SmallVector<llvm::RegisterTargetPassConfigCallback*, 1u>::~SmallVector()  (in clang) + 0  [0x1097e0f98]
-                1 llvm::cl::bits<PGOMapFeaturesEnum, bool, llvm::cl::parser<PGOMapFeaturesEnum>>::~bits()  (in clang) + 64  [0x10954d0a8]
-                ! 1 std::__function::__func<llvm::cl::bits<PGOMapFeaturesEnum, bool, llvm::cl::parser<PGOMapFeaturesEnum>>::'lambda'(PGOMapFeaturesEnum const&), void (PGOMapFeaturesEnum const&)>::destroy()  (in clang) + 0  [0x10563f370]
-                1 llvm::cl::list<std::basic_string<char>, bool, llvm::cl::parser<std::basic_string<char>>>::~list()  (in clang) + 0  [0x1095058e8]
-                1 llvm::cl::opt<(anonymous namespace)::PassDebugLevel, false, llvm::cl::parser<(anonymous namespace)::PassDebugLevel>>::~opt()  (in clang) + 0  [0x1092e2374]
-                1 llvm::cl::opt<IntrinsicCostStrategy, false, llvm::cl::parser<IntrinsicCostStrategy>>::~opt()  (in clang) + 0  [0x10a1a3830]
-                1 llvm::cl::opt<LTOBitcodeEmbedding, false, llvm::cl::parser<LTOBitcodeEmbedding>>::~opt()  (in clang) + 0  [0x1096409d0]
-                1 llvm::cl::opt<RelEncodeLoc, false, llvm::cl::parser<RelEncodeLoc>>::~opt()  (in clang) + 64  [0x109c7a0b8]
-                ! 1 std::__function::__func<llvm::cl::opt<RelEncodeLoc, false, llvm::cl::parser<RelEncodeLoc>>::'lambda'(RelEncodeLoc const&), void (RelEncodeLoc const&)>::destroy()  (in clang) + 0  [0x107473d54]
-                1 llvm::cl::opt<RelEncodeLoc, false, llvm::cl::parser<RelEncodeLoc>>::~opt()  (in clang) + 0  [0x109c7a078]
-                1 llvm::cl::opt<SkipMLPolicyCriteria, false, llvm::cl::parser<SkipMLPolicyCriteria>>::~opt()  (in clang) + 0  [0x10a1ce43c]
-                1 llvm::cl::opt<bool, false, llvm::cl::parser<bool>>::~opt()  (in clang) + 68  [0x10946b95c]
-                ! 1 std::__function::__func<llvm::cl::opt<bool, false, llvm::cl::parser<bool>>::'lambda'(bool const&), void (bool const&)>::destroy()  (in clang) + 0  [0x104ded3cc]
-                1 llvm::cl::opt<int, false, llvm::cl::parser<int>>::~opt()  (in clang) + 0  [0x10948e8dc]
-                1 llvm::cl::opt<llvm::GVDAGType, false, llvm::cl::parser<llvm::GVDAGType>>::~opt()  (in clang) + 0  [0x10973c548]
-                1 llvm::cl::opt<llvm::RegBankSelect::Mode, false, llvm::cl::parser<llvm::RegBankSelect::Mode>>::~opt()  (in clang) + 0  [0x1096a4ea8]
-                1 llvm::cl::opt<llvm::TailFoldingStyle, false, llvm::cl::parser<llvm::TailFoldingStyle>>::~opt()  (in clang) + 64  [0x1098a2dc8]
-                ! 1 std::__function::__func<llvm::cl::opt<llvm::TailFoldingStyle, false, llvm::cl::parser<llvm::TailFoldingStyle>>::'lambda'(llvm::TailFoldingStyle const&), void (llvm::TailFoldingStyle const&)>::destroy()  (in clang) + 0  [0x1065ad5a0]
-                1 llvm::cl::opt<llvm::cl::boolOrDefault, false, llvm::cl::parser<llvm::cl::boolOrDefault>>::~opt()  (in clang) + 0  [0x1094b73b4]
-                1 llvm::cl::opt<unsigned int, true, llvm::cl::parser<unsigned int>>::~opt()  (in clang) + 0  [0x1096e8c08]
-                1 llvm::cl::opt<unsigned long long, false, llvm::cl::parser<unsigned long long>>::~opt()  (in clang) + 0  [0x109725160]
-                1 llvm::cl::opt<unsigned long, false, llvm::cl::parser<unsigned long>>::~opt()  (in clang) + 60  [0x109532870]
-                1 llvm::sys::RWMutexImpl::~RWMutexImpl()  (in clang) + 0  [0x10a35bcb4]
-                1 std::function<llvm::Value* (llvm::Value*)>::~function()  (in clang) + 40  [0x1095a1994]
-
-Total number in stack (recursive counted multiple, when >=5):
+    3 Thread_41475   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 3 start  (in dyld) + 6992  [0x102d004e4]
+    +   3 start_sim  (in dyld_sim) + 20  [0x102e430e4]
+    +     3 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x10505e208]  ChronothecaApp.swift:0
+    +       3 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10505e15c]  /<compiler-generated>:0
+    +         3 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           3 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             3 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               3 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 3 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   3 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     3 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       2 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                       ! 2 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                       !   2 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102b30ef0]
+    +                       !     2 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102b38c44]
+    +                       !       2 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102b41e84]
+    +                       !         2 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102b30b70]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 2280  [0x180421df8]
+    +                         1 __CFRunLoopDoBlocks  (in CoreFoundation) + 340  [0x1804224b4]
+    +                           1 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 20  [0x180422d28]
+    +                             1 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 392  [0x1091f7ca4]
+    +                               1 __56-[XCTElementSnapshotRequest loadSnapshotAndReturnError:]_block_invoke_2  (in XCTAutomationSupport) + 52  [0x1091de7e0]
+    +                                 1 -[XCTElementSnapshotRequest(PlatformImplementation) accessibilitySnapshotOrError:]  (in XCTAutomationSupport) + 844  [0x1091e0a74]
+    +                                   1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
+    +                                     1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
+    +                                       1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9660  [0x1800b6854]
+    +                                         1 _os_log_impl_mirror_to_stderr  (in libsystem_trace.dylib) + 552  [0x1800b7180]
+    +                                           1 _os_trace_writev  (in libsystem_trace.dylib) + 92  [0x1800b93cc]
+    +                                             1 writev  (in libsystem_kernel.dylib) + 8  [0x102b34600]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __wait4_nocancel  (in libsystem_kernel.dylib)        163
-        clang::TextDiagnosticPrinter::~TextDiagnosticPrinter()  (in clang)        8
+        mach_msg2_trap  (in libsystem_kernel.dylib)        6
+        __workq_kernreturn  (in libsystem_kernel.dylib)        5
 
 Binary Images:
-       0x104ab0000 -        0x10b54b557 +clang (21.0.0 - 2100.1.1.101) <777BDC46-ED30-3304-BE16-8999AD75C762> /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang
-       0x189198000 -        0x1891eab4b  libobjc.A.dylib (951.7) <74772A34-83D8-3B3B-82A0-B5678E177C8D> /usr/lib/libobjc.A.dylib
-       0x1891eb000 -        0x189220115  libdyld.dylib (1387.2) <41529082-1172-3CFC-8ADF-A682ABE693F8> /usr/lib/system/libdyld.dylib
-       0x189221000 -        0x1892d4523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x1892d5000 -        0x1892d8228  libsystem_blocks.dylib (96) <974D6EDA-1213-3D11-B95D-267A66BADDCF> /usr/lib/system/libsystem_blocks.dylib
-       0x1892d9000 -        0x18932d55f  libxpc.dylib (3102.160.5.700.1) <4E6ADFFF-C2F0-3404-B820-46F7AE2554FF> /usr/lib/system/libxpc.dylib
-       0x18932e000 -        0x18934ea1f  libsystem_trace.dylib (1861.160.4.700.1) <CFC3D51E-6886-3520-9DCB-C11E276E416D> /usr/lib/system/libsystem_trace.dylib
-       0x18934f000 -        0x1893fd6b7  libcorecrypto.dylib (1922.160.10.700.1) <1AB30A65-3FE6-3A5A-9078-796D9D590B7C> /usr/lib/system/libcorecrypto.dylib
-       0x1893fe000 -        0x18944e257  libsystem_malloc.dylib (812.160.5) <8CF02A42-BC33-38BF-B14A-FA9B13B3CA3F> /usr/lib/system/libsystem_malloc.dylib
-       0x18944f000 -        0x18949623f  libdispatch.dylib (1542.160.2) <7202DA41-6AF6-3268-9EA3-00013AF42D10> /usr/lib/system/libdispatch.dylib
-       0x189497000 -        0x189499ffb  libsystem_featureflags.dylib (103) <2E4939D0-6A88-38BC-B0A3-612870FBC436> /usr/lib/system/libsystem_featureflags.dylib
-       0x18949a000 -        0x18951b1e7  libsystem_c.dylib (1752.160.4) <8CA64BC9-6B11-3685-84AE-F0AF4247B0C8> /usr/lib/system/libsystem_c.dylib
-       0x18951c000 -        0x1895acae7  libc++.1.dylib (2100.43) <04D82867-1CBD-3AC4-B744-B27DCD09692F> /usr/lib/libc++.1.dylib
-       0x1895ad000 -        0x1895c775f  libc++abi.dylib (2100.43) <45F8930E-87C7-3EE1-9638-31B9F476CF68> /usr/lib/libc++abi.dylib
-       0x1895c8000 -        0x1896052f7  libsystem_kernel.dylib (12377.161.15.701.48) <ABE830C7-CBE9-3FEC-8F6D-97E5C691BD54> /usr/lib/system/libsystem_kernel.dylib
-       0x189606000 -        0x189612b3b  libsystem_pthread.dylib (539.100.4) <275D7230-23C1-32EF-B22B-14F61E30AA89> /usr/lib/system/libsystem_pthread.dylib
-       0x189613000 -        0x18961b963  libsystem_platform.dylib (375.120.2) <8BC876D3-95BB-3D23-B7CB-0948531E49EB> /usr/lib/system/libsystem_platform.dylib
-       0x18961c000 -        0x18964b6eb  libsystem_info.dylib (600) <309040CE-F9D3-3BC0-8464-C9F9C96B2F90> /usr/lib/system/libsystem_info.dylib
-       0x18d5f3000 -        0x18d5fce5f  libsystem_darwin.dylib (1752.160.4) <51EF635C-A89E-336B-8409-4E44C2443F55> /usr/lib/system/libsystem_darwin.dylib
-       0x18da5c000 -        0x18da6e1b6  libsystem_notify.dylib (348.160.3) <455CFD7F-6F0F-3F8B-83CC-C0B5172E4A00> /usr/lib/system/libsystem_notify.dylib
-       0x18fd31000 -        0x18fd4bf7b  libsystem_networkextension.dylib (2226.161.1.700.2) <76849D08-8FBB-3D8A-A1C5-23FE8D7EDD7D> /usr/lib/system/libsystem_networkextension.dylib
-       0x18fdce000 -        0x18fde5fdf  libsystem_asl.dylib (406) <C2379107-E507-325E-BADE-A9E32156D38A> /usr/lib/system/libsystem_asl.dylib
-       0x19198b000 -        0x191993387  libsystem_symptoms.dylib (2169.160.3.701.1) <23506ADC-641A-348A-BBEF-590787FD73FC> /usr/lib/system/libsystem_symptoms.dylib
-       0x195c30000 -        0x195c68373  libsystem_containermanager.dylib (725.160.3.701.2) <FEB99D23-5EDA-3471-9982-D5EABEB0444B> /usr/lib/system/libsystem_containermanager.dylib
-       0x197044000 -        0x1970485d7  libsystem_configuration.dylib (1405.160.3.702.2) <2B64BA6F-6B26-3743-A977-D485645E6408> /usr/lib/system/libsystem_configuration.dylib
-       0x197049000 -        0x19704f99f  libsystem_sandbox.dylib (2680.160.6.701.1) <48D7EC25-49F3-3557-B08C-58CBF6A9495B> /usr/lib/system/libsystem_sandbox.dylib
-       0x1986a4000 -        0x1986a71db  libquarantine.dylib (196.160.2.701.3) <DA61E1C2-CAC1-3573-84F7-C90BB204A615> /usr/lib/system/libquarantine.dylib
-       0x198e43000 -        0x198e49d03  libsystem_coreservices.dylib (191.5.1) <65440E1E-5462-330D-B538-F16B45F4275C> /usr/lib/system/libsystem_coreservices.dylib
-       0x1993c3000 -        0x1993d1d97  libz.1.dylib (100.120.1) <1CF4E698-325F-3ED4-84E3-7FFBA3ED965B> /usr/lib/libz.1.dylib
-       0x1993d2000 -        0x19940fa77  libsystem_m.dylib (3312.100.1) <9BFFB8D5-AB8F-3396-AF0F-98A8A4BFBD42> /usr/lib/system/libsystem_m.dylib
-       0x199411000 -        0x199414527  libmacho.dylib (1387.2) <A482169A-B97C-30E5-8A3A-2E98DFBA74E7> /usr/lib/system/libmacho.dylib
-       0x19942e000 -        0x19943b3a7  libcommonCrypto.dylib (600035) <3F3A9815-0AB5-378D-BDF9-9981EE44AB03> /usr/lib/system/libcommonCrypto.dylib
-       0x19943c000 -        0x199445ca3  libunwind.dylib (2100.2) <EF950883-F36C-3B59-9960-8FAD4BDD66D5> /usr/lib/system/libunwind.dylib
-       0x19944e000 -        0x199458d2b  libcopyfile.dylib (240.160.2.703.1) <8AB5AFDF-C952-3E66-8BE7-F1B22AE7B1E0> /usr/lib/system/libcopyfile.dylib
-       0x199459000 -        0x19945c987  libcompiler_rt.dylib (103.3) <C6F39A7B-4194-3C96-B35C-E1007EA16736> /usr/lib/system/libcompiler_rt.dylib
-       0x19945d000 -        0x19946178b  libsystem_collections.dylib (1752.160.4) <40857856-B232-32C2-B91D-7D13B3D889C4> /usr/lib/system/libsystem_collections.dylib
-       0x199462000 -        0x1994654cf  libsystem_secinit.dylib (168.100.7) <FC9F3012-C4B8-3EE4-A6EC-90E2738A46BB> /usr/lib/system/libsystem_secinit.dylib
-       0x199466000 -        0x199468bf7  libremovefile.dylib (85.100.6) <332434B4-C80C-36C1-8C0B-4813EEE16F55> /usr/lib/system/libremovefile.dylib
-       0x199469000 -        0x199469f27  libkeymgr.dylib (31) <7DC4E9CC-C237-3F67-846F-2CCCFAB9000C> /usr/lib/system/libkeymgr.dylib
-       0x19946a000 -        0x199472e3f  libsystem_dnssd.dylib (2881.160.4.703.1) <E0DAC488-6562-3A27-929E-20BEFC6A11E4> /usr/lib/system/libsystem_dnssd.dylib
-       0x199473000 -        0x19947809b  libcache.dylib (95) <D4FAC022-C551-3A65-8EF1-8285532030C7> /usr/lib/system/libcache.dylib
-       0x199479000 -        0x19947ace3  libSystem.B.dylib (1356) <8A197E38-519D-32D1-9011-49E892FA320D> /usr/lib/libSystem.B.dylib
-       0x19d707000 -        0x19d72319b  libresolv.9.dylib (96) <81595019-7BEE-3D58-8D47-47151DAC7599> /usr/lib/libresolv.9.dylib
-       0x28d17a000 -        0x28d181349  libRosetta.dylib (367.9) <81C8280C-CB3A-3F3D-82C9-38C2C1E176FB> /usr/lib/libRosetta.dylib
-       0x28ed8f000 -        0x28ed92a4b  libsystem_darwindirectory.dylib (122) <27786CEA-2A9E-38F0-8949-D3CB8CCF1DE1> /usr/lib/system/libsystem_darwindirectory.dylib
-       0x28ed93000 -        0x28ed9d39b  libsystem_eligibility.dylib (319.160.17) <B0F822FD-F94D-3C30-BCDE-FDA9C93DB5F1> /usr/lib/system/libsystem_eligibility.dylib
-       0x28ed9e000 -        0x28eda588b  libsystem_sanitizers.dylib (26.1) <35C9CE3E-7ABA-3872-AF41-429F4CA3B51D> /usr/lib/system/libsystem_sanitizers.dylib
-       0x28eda6000 -        0x28eda6bbf  libsystem_trial.dylib (474.2.18.2.1) <698A199E-73E6-3D12-AB87-C8E100BEA52E> /usr/lib/system/libsystem_trial.dylib
+       0x102b1c000 -        0x102b1f507 +com.kobiashvili.diary (1.1 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/22879691-C263-4540-ACE0-429F15782270/Chronotheca.app/Chronotheca
+       0x102b30000 -        0x102b6aee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x102bb0000 -        0x102bb83d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x102c58000 -        0x102c6410b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x102ce0000 -        0x102d93523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x102e38000 -        0x102e86e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x102ef4000 -        0x102f3765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x103048000 -        0x1030e12af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x1037f8000 -        0x1037f8b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x10380c000 -        0x10381403f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x103920000 -        0x10392b39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x103944000 -        0x103946dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x103964000 -        0x10396d49f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x103988000 -        0x10398eb7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x1039a8000 -        0x1039af2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x1039d4000 -        0x1039d7e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x103ecc000 -        0x103ee527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x103f1c000 -        0x103f21407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x103f68000 -        0x1041c3bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x104ca8000 -        0x104ccacff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x104d40000 -        0x104d66f5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x104d8c000 -        0x104dc615f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x104f64000 -        0x1058c8f7f +Chronotheca.debug.dylib (0) <10F2A1CB-FE72-39F6-81DD-231281C68397> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/22879691-C263-4540-ACE0-429F15782270/Chronotheca.app/Chronotheca.debug.dylib
+       0x1091d0000 -        0x1092237bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x109284000 -        0x1092f3cbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x109800000 -        0x1099f3d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x112f54000 -        0x112f586ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x112fa4000 -        0x112fb58bf  com.apple.MapKitFramework.axbundle (1.0 - 1.0) <E47E82F2-C0CB-3371-85B9-B78F40DB406A> /Volumes/*/MapKitFramework
+       0x1145e8000 -        0x1145eb1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x114638000 -        0x11463abdf  com.apple.GeoServices.axbundle (1.0 - 1.0) <69D2FB7A-6D7C-3EDE-9495-629B7904ED32> /Volumes/*/GeoServices
+       0x11466c000 -        0x1146717df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
+       0x114694000 -        0x114695a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
+       0x1147bc000 -        0x1147c185f  com.apple.TelephonyUIFramework.axbundle (1.0 - 1.0) <3B6B5DA7-09A6-3441-8C4B-A04351314E29> /Volumes/*/TelephonyUIFramework
+       0x1147e0000 -        0x1147e1f7f  com.apple.RealityFoundation.axbundle (1.0 - 1.0) <6C245B7D-6C04-31D7-9CA0-27091B29C32E> /Volumes/*/RealityFoundation
+       0x1147f4000 -        0x1147f543f  com.apple.IntentsUI.axbundle (1.0 - 1.0) <2CEAAC55-35DD-3814-93AD-6A5B4C7FA2DE> /Volumes/*/IntentsUI
