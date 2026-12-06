@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// Снимки iPad лёжа (P1199, P1204). Поворачивает сам симулятор, как
 /// человек поворачивает iPad: просьба приложения повернуть экран на iPad
@@ -40,9 +41,7 @@ final class PadLandscapeShots: XCTestCase {
             // Повернуть ещё раз: запуск мог вернуть симулятор стоя.
             XCUIDevice.shared.orientation = .landscapeLeft
             RunLoop.current.run(until: Date().addingTimeInterval(12))
-            let shot = XCUIScreen.main.screenshot()
-            print("ЛЁЖА \(file): \(Int(shot.image.size.width))×\(Int(shot.image.size.height))")
-            try? shot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent(file + ".png"))
+            save(file, in: dir)
             app.terminate()
         }
         // Разделы кнопками внизу, как нажимает человек (P1205): при запуске
@@ -61,12 +60,40 @@ final class PadLandscapeShots: XCTestCase {
             let tap = app.buttons[button].firstMatch
             if tap.waitForExistence(timeout: 5) { tap.tap() } else { print("ЛЁЖА нет кнопки \(button)") }
             RunLoop.current.run(until: Date().addingTimeInterval(4))
-            let open = app.staticTexts["openScreen"].firstMatch
-            let page = app.staticTexts["pageAt"].firstMatch
-            print("ЛЁЖА \(file): раздел «\(open.exists ? open.label : "?")», лента «\(page.exists ? page.label : "?")»")
-            let shot = XCUIScreen.main.screenshot()
-            try? shot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent(file + ".png"))
+            report(app, file)
+            save(file, in: dir)
         }
+        // Календарь открыт, iPad повернули стоя и обратно (P1205): после
+        // смены ширины на экране оставался «День».
+        app.buttons["bottom.calendar"].firstMatch.tap()
+        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        XCUIDevice.shared.orientation = .portrait
+        RunLoop.current.run(until: Date().addingTimeInterval(4))
+        report(app, "40-стоя-календарь-после-поворота")
+        save("40-стоя-календарь-после-поворота", in: dir)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        RunLoop.current.run(until: Date().addingTimeInterval(4))
+        report(app, "41-лёжа-календарь-после-поворота")
+        save("41-лёжа-календарь-после-поворота", in: dir)
         app.terminate()
+    }
+
+    private func report(_ app: XCUIApplication, _ file: String) {
+        let open = app.staticTexts["openScreen"].firstMatch
+        let page = app.staticTexts["pageAt"].firstMatch
+        print("ЛЁЖА \(file): раздел «\(open.exists ? open.label : "?")», лента «\(page.exists ? page.label : "?")»")
+    }
+
+    /// Кадр — ровно, как стоит экран: снимок робота пишется в точках
+    /// самого экрана (боком, когда iPad лежит), картинка же знает поворот.
+    private func save(_ file: String, in dir: String) {
+        let image = XCUIScreen.main.screenshot().image
+        print("ЛЁЖА \(file): \(Int(image.size.width))×\(Int(image.size.height))")
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        let straight = UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
+        try? straight.pngData()?.write(to: URL(fileURLWithPath: dir).appendingPathComponent(file + ".png"))
     }
 }

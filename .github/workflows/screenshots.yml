@@ -285,11 +285,6 @@ jobs:
               -derivedDataPath build-pad \
               -only-testing:ChronothecaUITests/PadLandscapeShots \
               CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|Test Case|error|skipped" || true
-          # Робот пишет кадр в точках самого экрана — боком; ставим прямо
-          # (поворот против часовой, P1204).
-          for f in ../docs/screens/ipad/3*-лёжа-*.png; do
-            sips -r 270 "$f" >/dev/null || true
-          done
           xcrun simctl shutdown "$PAD" || true
           ls -la ../docs/screens/ipad
 
