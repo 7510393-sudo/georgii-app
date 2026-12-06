@@ -215,19 +215,37 @@ enum SyncKeys {
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess else { return nil }
-        return out as? Data
+        if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data { return data }
+        return spare(item).flatMap { try? Data(contentsOf: $0) }
     }
 
     private static func write(_ item: String, _ data: Data) {
         let q = query(item)
         let update: [String: Any] = [kSecValueData as String: data]
-        if SecItemUpdate(q as CFDictionary, update as CFDictionary) == errSecItemNotFound {
+        var status = SecItemUpdate(q as CFDictionary, update as CFDictionary)
+        if status == errSecItemNotFound {
             var add = q
             add[kSecValueData as String] = data
             add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-            SecItemAdd(add as CFDictionary, nil)
+            status = SecItemAdd(add as CFDictionary, nil)
         }
+        guard let url = spare(item) else { return }
+        if status == errSecSuccess {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        // «Связка ключей» не приняла (так в симуляторе, P1208): иначе каждая
+        // сверка была бы первой — удалённое возвращалось бы. Тогда — файлом
+        // в служебной папке приложения, не в архиве, с защитой файла.
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if (try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) == nil {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+
+    private static func spare(_ item: String) -> URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("Sync").appendingPathComponent(item)
     }
 }
 
