@@ -114,6 +114,11 @@ final class SyncLinkTests: XCTestCase {
             XCTAssertTrue(both.contains("Вечером дождь."), "чужое сложено: \(both)")
         }
         XCTAssertEqual(try read(day1, in: 0), try read(day1, in: 1), "сложенный день одинаков на обоих")
+        // Вторая сверка опирается на ключ устройства и «прошлую сверку».
+        let me = SyncKeys.identity().publicKey.rawRepresentation
+        XCTAssertEqual(SyncKeys.identity().publicKey.rawRepresentation, me, "ключ устройства не держится в «Связке ключей»")
+        XCTAssertTrue(SyncKeys.knows(me), "устройство не запомнилось")
+        XCTAssertFalse(SyncBase.load(me.base64EncodedString()).isEmpty, "прошлая сверка не записалась")
 
         // Вторая сверка: удалённое на одном уходит в корзину на другом,
         // правленое на одном — едет на другое.

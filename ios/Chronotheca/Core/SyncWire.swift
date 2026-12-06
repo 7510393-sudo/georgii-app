@@ -252,7 +252,10 @@ enum SyncBase {
     static func save(_ base: [String: String], for peer: String) {
         guard let url = file(peer), let raw = try? JSONEncoder().encode(base) else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? raw.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        // Защита файла есть не везде (симулятор): тогда — просто записать.
+        if (try? raw.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) == nil {
+            try? raw.write(to: url, options: .atomic)
+        }
     }
 
     static func forget(_ peer: String) {
