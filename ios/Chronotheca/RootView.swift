@@ -657,6 +657,7 @@ struct RootView: View {
     /// своей странице. Без круга: от карты — только назад к «Дневнику».
     private var screen: some View {
         GeometryReader { geo in
+          ScrollViewReader { proxy in
             ScrollView(.horizontal) {
                 // Карта слева, календарь справа (P805).
                 HStack(spacing: 0) {
@@ -693,6 +694,17 @@ struct RootView: View {
             .modifier(PageWatch(at: $pageAt,
                                 skip: { $0 == current }, feel: { Feel.thud() }, landed: { landed(on: $0) },
                                 watch: true))
+            // Ширина сменилась (iPad: поворот, оглавление слева, P1205) —
+            // лента вставала на середину, на «Дневник», а раздел оставался
+            // картой или календарём. Встаёт на открытый раздел, без хода.
+            .onChange(of: geo.size) { _, _ in
+                NextFrame.run {
+                    var still = Transaction()
+                    still.disablesAnimations = true
+                    withTransaction(still) { proxy.scrollTo(current, anchor: .leading) }
+                }
+            }
+          }
         }
     }
 

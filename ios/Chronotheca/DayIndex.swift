@@ -10,6 +10,7 @@ struct DayIndex: View {
     @EnvironmentObject private var archive: Archive
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var shell: Shell
+    @EnvironmentObject private var vault: Vault
 
     /// Будущее — до последнего дня с делами, не дальше года (`Search.horizon`).
     private var future: [Archive.Day] {
@@ -28,6 +29,9 @@ struct DayIndex: View {
 
     /// Карточку открыли отсюда — к ней оглавление не едет.
     @State private var tapped: String?
+    /// Оглавление уже встало на открытый день (P1205): при появлении опись
+    /// ещё не прочитана, и встать было не на что — встаёт, когда дни пришли.
+    @State private var placed = false
 
     var body: some View {
         let todayStamp = Vault.stamp(DayStore.today())
@@ -47,7 +51,10 @@ struct DayIndex: View {
                 .padding(.horizontal, 10)
             }
             .scrollIndicators(.hidden)
-            .onAppear { proxy.scrollTo(Vault.stamp(store.date), anchor: .center) }
+            .onAppear { place(proxy) }
+            .onChange(of: archive.days.count) { _, _ in
+                if !placed { place(proxy) }
+            }
             .onChange(of: store.date) { _, now in
                 let stamp = Vault.stamp(now)
                 defer { tapped = nil }
@@ -56,6 +63,14 @@ struct DayIndex: View {
             }
         }
         .background(Desk().ignoresSafeArea())
+    }
+
+    /// Встать на открытый день, без хода.
+    private func place(_ proxy: ScrollViewProxy) {
+        NextFrame.run {
+            proxy.scrollTo(Vault.stamp(store.date), anchor: .center)
+            placed = !archive.days.isEmpty
+        }
     }
 
     @ViewBuilder
@@ -85,6 +100,7 @@ struct DayIndex: View {
     /// первые дела.
     @ViewBuilder
     private func lines(_ day: Archive.Day?, past: Bool) -> some View {
+      HStack(alignment: .top, spacing: 10) {
         VStack(alignment: .leading, spacing: Search.lineGap) {
             if let day {
                 if !day.title.isEmpty {
@@ -107,8 +123,19 @@ struct DayIndex: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: Search.futureBody, alignment: .topLeading)
-        .padding(.horizontal, 14)
+        // Снимок дня справа, как на карточках картотеки (P1205): у дней
+        // без текста на карточке иначе нет ничего, кроме даты.
+        if past, let day, let cover = day.cover, Diary.kind(of: cover) == .photo || Diary.kind(of: cover) == .video {
+            PhotoThumb(url: vault.mediaURL(cover, for: day.date), video: Diary.kind(of: cover) == .video)
+                .frame(width: Self.thumb, height: Self.thumb)
+        }
+      }
+      .padding(.horizontal, 14)
     }
+
+    /// Сторона снимка на карточке оглавления — меньше, чем в картотеке:
+    /// оглавление узкое.
+    private static let thumb: CGFloat = 64
 
     /// Раскрыть день справа (как из календаря, `CalendarView.open`).
     private func show(_ date: Date) {
