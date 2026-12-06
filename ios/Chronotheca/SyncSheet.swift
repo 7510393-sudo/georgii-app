@@ -15,18 +15,18 @@ struct SyncSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("На другом устройстве откройте RollingDays: «Настройки» → «Сверить». Оба — в одной сети Wi-Fi или через точку доступа iPhone.",
-                           "On the other device, open RollingDays: Settings → Sync. Both on the same Wi-Fi, or through an iPhone’s hotspot."))
-                    Text(T("Свои и чужие правки одного дня складываются: чужие строки — с названием устройства. Удалённое на одном уходит в корзину на другом, насовсем ничего не стирается.",
-                           "Edits to the same day on both are put together: the other device’s lines carry its name. What was deleted on one goes to the bin on the other; nothing is erased for good."))
+                    Text(T("На втором устройстве: «Настройки» → «Сверить». Оба — в одной сети Wi-Fi или через точку доступа iPhone.",
+                           "On the other device: Settings → Sync. Both on the same Wi-Fi or an iPhone hotspot."))
+                    Text(T("Правки одного дня складываются, чужие строки подписаны устройством. Удалённое на одном — в корзине на другом.",
+                           "Edits to the same day are combined; the other device’s lines carry its name. Deleted on one — in the bin on the other."))
                         .foregroundStyle(Look.inkSoft)
                     stage
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
                         .background(Look.chrome, in: RoundedRectangle(cornerRadius: 10))
                         .animation(.easeInOut(duration: 0.25), value: link.phase)
-                    Text(T("Дома или через точку доступа своего iPhone; в общественных сетях устройства часто не видят друг друга.",
-                           "At home or through your own iPhone’s hotspot; on public networks devices often can’t see each other."))
+                    Text(T("В общественных сетях устройства часто не видят друг друга.",
+                           "On public networks devices often can’t see each other."))
                         .font(Look.sans(13)).foregroundStyle(Look.inkSoft)
                     if !link.known.isEmpty { knownPart }
                 }
@@ -116,23 +116,23 @@ struct SyncSheet: View {
                     Text(summary(report)).foregroundStyle(Look.inkSoft)
                 }
                 if report.skipped > 0 {
-                    Text(T("Не сверено файлов: \(report.skipped) — их меняли во время сверки или они ещё в облаке. Сверьте ещё раз позже.",
-                           "Files not synced: \(report.skipped) — they changed during the sync or are still in the cloud. Try again later."))
+                    Text(T("Не сверено файлов: \(report.skipped) — менялись во время сверки или ещё в облаке. Сверьте позже.",
+                           "Not synced: \(report.skipped) files — changed during the sync or still in the cloud. Try later."))
                         .foregroundStyle(.orange)
                 }
                 again
             }
         case .mismatch:
             VStack(alignment: .leading, spacing: 8) {
-                Text(T("Коды разные — связь закрыта, ничего не сверено. Возможно, рядом чужое устройство; лучше сверяться дома или через точку доступа своего iPhone.",
-                       "The codes differ — the connection is closed, nothing was synced. Perhaps another device is nearby; it is better to sync at home or through your own iPhone’s hotspot."))
+                Text(T("Коды разные — ничего не сверено. Возможно, рядом чужое устройство.",
+                       "The codes differ — nothing was synced. Another device may be nearby."))
                 again
             }
         case .failed(let why):
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("Не вышло: \(why).", "It didn’t work: \(why)."))
-                Text(T("Сверенное до этого осталось; остальное сверится в следующий раз.",
-                       "What was synced so far stays; the rest will sync next time."))
+                Text(T("Сверенное осталось, остальное — в следующий раз.",
+                       "What was synced stays; the rest — next time."))
                     .foregroundStyle(Look.inkSoft)
                 again
             }
@@ -155,7 +155,7 @@ struct SyncSheet: View {
 
     private var knownPart: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("Знакомые устройства — сверяются без кода", "Known devices — sync without a code"))
+            Text(T("Знакомые устройства — без кода", "Known devices — no code needed"))
                 .font(Look.sans(13, weight: .semibold))
             ForEach(link.known) { peer in
                 HStack {
