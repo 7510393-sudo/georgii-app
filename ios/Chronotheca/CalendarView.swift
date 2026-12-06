@@ -115,6 +115,8 @@ struct CalendarView: View {
                 }
             }
         }
+        // Выбранный день — и для списка справа на широком iPad (P1214).
+        .onChange(of: selected, initial: true) { _, now in shell.calendarPick = now }
         // Просьба из меню календаря: та же дорога домой, что у кнопки вида.
         .onChange(of: shell.calendarHome) { _, want in
             guard want else { return }
@@ -139,14 +141,21 @@ struct CalendarView: View {
             // сначала въезжала пустота, а сетка нового месяца появлялась
             // наверху в самом конце хода. Список дел выбранного дня — ниже
             // полосы, на месте. «Год» — по-прежнему страницей на экран.
-            let strip = kind == .month ? min(geo.size.height, monthHeight(width: geo.size.width)) : geo.size.height
+            // Широкий iPad (P1214): дела дня — справа от колонки, а сетка
+            // месяца — по высоте экрана, чтобы влезла целиком (прежде её
+            // низ и строка дня уходили под нижнюю строку).
+            let side = shell.spread && kind == .month
+            let gridWidth = side ? min(geo.size.width, widthFitting(height: geo.size.height - 8)) : geo.size.width
+            let strip = kind == .month ? min(geo.size.height, monthHeight(width: gridWidth)) : geo.size.height
             VStack(spacing: 0) {
                 if kind == .month {
                     monthPager(height: strip)
+                        .frame(width: gridWidth)
+                        .frame(maxWidth: .infinity)
                 } else {
                     years.frame(height: strip)
                 }
-                if kind == .month {
+                if kind == .month && !side {
                     Rectangle().fill(Look.rule).frame(height: 1).padding(.vertical, 8)
                     // Дела дня — своей прокруткой в остатке экрана (P792).
                     // До низа экрана, под кальку (P1130): в покое конец
@@ -167,6 +176,13 @@ struct CalendarView: View {
         // низа экрана (P1130): прежде он кончался по верху прежней нижней
         // строки, ниже был другой цвет и черта у левого края.
         .background(alignment: .top) { Desk().padding(.bottom, -below) }
+    }
+
+    /// Ширина сетки, при которой полоса «Месяца» — высотой `height`
+    /// (обратное `monthHeight`, P1214).
+    private func widthFitting(height: CGFloat) -> CGFloat {
+        let words: CGFloat = 70 * max(1, Prefs.textScale)
+        return max(280, (height - 10 - words - 6) / 6 * 7 + 12)
     }
 
     /// Высота полосы «Месяца»: шесть недель квадратных клеток, строка дней
@@ -650,9 +666,7 @@ struct CalendarView: View {
     /// (P376): сперва события, потом свои дела. Прежде календарь показывал
     /// только свои дела, и события были видны лишь на самой странице (P428).
     private func entries(_ stamp: String, _ date: Date) -> [PlanRow] {
-        let marks = archive.day(stamp)?.marks ?? []
-        let events = DayEvents.shown(DayEvents.cachedItems(for: date), marks: marks).map(\.row)
-        return events + archive.tasks(stamp)
+        CalendarDayList.entries(stamp, date, archive)
     }
 
     /// Точек столько, сколько дел, но не больше трёх: по ним видно,
@@ -683,50 +697,10 @@ struct CalendarView: View {
     /// Цвет клетки дня — как выбрано в настройках (P290): цветом гаммы или без цвета (P498).
     private func tint(_ date: Date) -> Color { Ru.tint(date) }
 
-    @ViewBuilder private var dayList: some View {
-        if let stamp = selected, let date = Vault.date(from: stamp) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    // Как под именем листа (P1053): «23 ноября ’26,
-                    // понедельник»; сначала число, справа день недели (P467).
-                    (Text(Ru.headDate(date) + ", ").foregroundColor(Look.ink)
-                     + Text(Ru.weekday(date)).foregroundColor(Ru.dayColor(date)))
-                        .font(Look.sans(13, weight: .medium))
-                    Spacer()
-                    Button(T("Открыть день →", "Open day →")) { open(date) }
-                        .font(Look.sans(13))
-                        .foregroundStyle(Look.accent)
-                }
-                let tasks = entries(stamp, date)
-                if tasks.isEmpty {
-                    Text(T("На этот день дел нет — он свободен.", "No tasks on this day — it’s free."))
-                        .font(Look.sans(13))
-                        .foregroundStyle(Look.inkFaint)
-                } else {
-                    ForEach(tasks) { task in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            // Без времени — пусто, а не «--:--» (P1151, как в
-                            // плане, P1141); место держится — названия ровно.
-                            Text(task.time.map(Clock.show) ?? "--:--")
-                                .font(Look.mono(12))
-                                .foregroundStyle(Look.inkFaint)
-                                .opacity(task.time == nil ? 0 : 1)
-                            Text(task.text)
-                                .font(Look.sans(13))
-                                .foregroundStyle(Look.ink)
-                                .opacity(task.done ? 0.45 : 1)
-                        }
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-        } else {
-            Text(T("Нажмите дату, чтобы увидеть дела этого дня.", "Tap a date to see its tasks."))
-                .font(Look.sans(13))
-                .foregroundStyle(Look.inkFaint)
-                .padding(.horizontal, 20)
-        }
+    /// Дела выбранного дня под сеткой; на широком iPad — справа от колонки
+    /// (P1214), тем же видом.
+    private var dayList: some View {
+        CalendarDayList(stamp: selected, open: open)
     }
 
     // MARK: - Касания
@@ -1138,4 +1112,65 @@ private struct VerticalPan: UIViewRepresentable {
         func gestureRecognizer(_ g: UIGestureRecognizer,
                                shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { false }
     }
+}
+
+/// Дела выбранного в календаре дня (P1214): под сеткой месяца, а на
+/// широком iPad — справа от колонки. Один вид на оба места.
+struct CalendarDayList: View {
+    let stamp: String?
+    let open: (Date) -> Void
+    @EnvironmentObject private var archive: Archive
+
+    static func entries(_ stamp: String, _ date: Date, _ archive: Archive) -> [PlanRow] {
+        let marks = archive.day(stamp)?.marks ?? []
+        let events = DayEvents.shown(DayEvents.cachedItems(for: date), marks: marks).map(\.row)
+        return events + archive.tasks(stamp)
+    }
+
+    var body: some View {
+        if let stamp, let date = Vault.date(from: stamp) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    // Как под именем листа (P1053): «23 ноября ’26,
+                    // понедельник»; сначала число, справа день недели (P467).
+                    (Text(Ru.headDate(date) + ", ").foregroundColor(Look.ink)
+                     + Text(Ru.weekday(date)).foregroundColor(Ru.dayColor(date)))
+                        .font(Look.sans(13, weight: .medium))
+                    Spacer()
+                    Button(T("Открыть день →", "Open day →")) { open(date) }
+                        .font(Look.sans(13))
+                        .foregroundStyle(Look.accent)
+                }
+                let tasks = CalendarDayList.entries(stamp, date, archive)
+                if tasks.isEmpty {
+                    Text(T("На этот день дел нет — он свободен.", "No tasks on this day — it’s free."))
+                        .font(Look.sans(13))
+                        .foregroundStyle(Look.inkFaint)
+                } else {
+                    ForEach(tasks) { task in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            // Без времени — пусто, а не «--:--» (P1151, как в
+                            // плане, P1141); место держится — названия ровно.
+                            Text(task.time.map(Clock.show) ?? "--:--")
+                                .font(Look.mono(12))
+                                .foregroundStyle(Look.inkFaint)
+                                .opacity(task.time == nil ? 0 : 1)
+                            Text(task.text)
+                                .font(Look.sans(13))
+                                .foregroundStyle(Look.ink)
+                                .opacity(task.done ? 0.45 : 1)
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+        } else {
+            Text(T("Нажмите дату, чтобы увидеть дела этого дня.", "Tap a date to see its tasks."))
+                .font(Look.sans(13))
+                .foregroundStyle(Look.inkFaint)
+                .padding(.horizontal, 20)
+        }
+    }
+
 }

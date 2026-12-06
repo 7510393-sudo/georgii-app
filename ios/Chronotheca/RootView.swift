@@ -42,8 +42,13 @@ struct RootView: View {
     /// Окно сменило размер (iPad, P1197) — страницы собираются заново.
     @State private var windowStamp = 0
     /// Окно широкое — слева оглавление (iPad лёжа, P1199).
-    /// Ширина колонки на широком iPad (P1212); `nil` — во всё окно.
-    @State private var column: CGFloat?
+    /// Размер всего окна (P1212): по нему — колонка на широком iPad.
+    @State private var windowSize: CGSize = .zero
+
+    /// Календарь на широком iPad: колонка влево, справа дела дня (P1214).
+    private var calendarAside: Bool {
+        shell.spread && shell.screen == .calendar
+    }
 
     // Настройки (P249): замок, скрытие страницы, тема.
     @Environment(\.scenePhase) private var phase
@@ -165,22 +170,35 @@ struct RootView: View {
             if vault.root == nil { WelcomeView() } else {
                 // Широкий iPad (P1212, вместо оглавления слева P1199): тот
                 // же один экран колонкой посередине, по бокам — стол.
+                // На календаре колонка сдвигается влево, справа — дела
+                // выбранного дня, около четверти экрана (P1214). Сдвиг, а не
+                // новая ширина: размер колонки не меняется, страницы не
+                // собираются заново.
+                let column = Spread.column(windowSize)
+                let shift = calendarAside ? Spread.shift(windowSize) : 0
                 app
                     // Размер части со страницей (iPad, P1197): рамка — для
                     // всех мерок, номер — для пересборки.
                     .modifier(WindowWatch(stamp: $windowStamp))
                     .frame(maxWidth: column ?? .infinity)
+                    .offset(x: -shift)
                     .frame(maxWidth: .infinity)
                     .background {
                         if let column {
                             Desk().ignoresSafeArea().transition(.opacity)
-                                // Календарь лёжа (P1213): слева снимки, справа дела.
-                                .overlay { CalendarSides(column: column) }
+                                .overlay(alignment: .trailing) {
+                                    CalendarAside(width: Spread.aside(windowSize, column: column))
+                                        .opacity(calendarAside ? 1 : 0)
+                                        .allowsHitTesting(calendarAside)
+                                }
                         }
                     }
+                    .animation(.easeInOut(duration: 0.35), value: calendarAside)
+                    .animation(.easeInOut(duration: 0.3), value: column)
             }
         }
-        .modifier(WideWatch(column: $column))
+        .modifier(WideWatch(size: $windowSize))
+        .onChange(of: Spread.column(windowSize) != nil, initial: true) { _, wide in shell.spread = wide }
         // Мультфильм первого запуска (P1057) — самым первым, до папки;
         // кончился — тает, под ним выбор папки или день.
         .overlay {
