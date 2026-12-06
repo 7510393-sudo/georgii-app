@@ -86,5 +86,8 @@ final class SyncWireTests: XCTestCase {
         XCTAssertEqual(SyncLink.aside("Documents/notes", device: "iPhone"), "Documents/notes (iPhone)")
         // Имя устройства не уводит путь в сторону.
         XCTAssertTrue(Sync.isSafe(SyncLink.aside("Photos/a.jpg", device: "../../x")))
+        // Имя занято — номер.
+        XCTAssertEqual(SyncLink.aside("Photos/a.jpg", device: "iPhone", taken: ["Photos/a (iPhone).jpg"]),
+                       "Photos/a (iPhone 2).jpg")
     }
 }

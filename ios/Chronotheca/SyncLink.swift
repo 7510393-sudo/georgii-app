@@ -41,6 +41,8 @@ final class SyncLink: ObservableObject {
     static let service = "_rollingdays._tcp"
     /// Больше этого файл не принимается (P1203).
     static let largest = 400 * 1024 * 1024
+    /// Больше стольких файлов в описи не принимается: архив за 10 лет — около 15 000.
+    static let most = 500_000
 
     private let token = String(format: "%08x", UInt32.random(in: .min ... .max))
     private var listener: NWListener?
@@ -296,7 +298,11 @@ final class SyncLink: ObservableObject {
                 return
             }
             let unreadThere = Set(reply.unread ?? [])
-            // Чужие пути — только безопасные (P1203).
+            // Чужие пути — только безопасные, и не больше разумного (P1203).
+            guard files.count <= Self.most else {
+                self.fail(T("пришло непонятное", "something unexpected arrived"))
+                return
+            }
             self.theirs = files.filter { Sync.isSafe($0.key) }
             self.listMine { files, unreadHere in
                 self.mine = files
@@ -366,7 +372,7 @@ final class SyncLink: ObservableObject {
         case .keepBoth(let path):
             // У обоих: на месте — версия ведущего, рядом — версия второго,
             // подписанная его устройством.
-            let aside = Self.aside(path, device: peerDevice)
+            let aside = Self.aside(path, device: peerDevice, taken: Set(mine.keys).union(theirs.keys))
             ask(SyncMessage(kind: .want, path: path)) { [weak self] reply in
                 guard let self else { return }
                 guard let data = reply.data, let own = self.readMine(path),
@@ -516,11 +522,18 @@ final class SyncLink: ObservableObject {
     }
 
     /// Имя для второй версии вложения: «2026-12-06_08.15.30 (iPad).heic».
-    static func aside(_ path: String, device: String) -> String {
+    /// Имя занято (два «iPhone», вторая правка того же снимка) — «… (iPhone 2)».
+    static func aside(_ path: String, device: String, taken: Set<String> = []) -> String {
         let ns = path as NSString
         let ext = ns.pathExtension
-        let stem = ns.deletingPathExtension + " (" + device.filter { $0.isLetter || $0.isNumber || $0 == " " } + ")"
-        return ext.isEmpty ? stem : stem + "." + ext
+        let word = device.filter { $0.isLetter || $0.isNumber || $0 == " " }
+        var n = 1
+        while true {
+            let stem = ns.deletingPathExtension + " (" + word + (n == 1 ? "" : " \(n)") + ")"
+            let name = ext.isEmpty ? stem : stem + "." + ext
+            if !taken.contains(name) || n > 99 { return name }
+            n += 1
+        }
     }
 }
 
