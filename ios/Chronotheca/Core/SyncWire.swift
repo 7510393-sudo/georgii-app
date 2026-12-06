@@ -100,7 +100,12 @@ final class SyncSession {
         let box = try ChaChaPoly.seal(try JSONEncoder().encode(message), using: sendKey,
                                       nonce: try Self.nonce(sent))
         sent += 1
-        return box.ciphertext + box.tag
+        // Новый кусок с нуля: шифр — часть общего куска, и номера его байтов
+        // начинались бы не с нуля.
+        var out = Data()
+        out.append(box.ciphertext)
+        out.append(box.tag)
+        return out
     }
 
     func open(_ data: Data) throws -> SyncMessage {

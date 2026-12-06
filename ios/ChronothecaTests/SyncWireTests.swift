@@ -47,7 +47,7 @@ final class SyncWireTests: XCTestCase {
     func testTamperedMessageDoesNotOpen() throws {
         let (a, b) = try pair()
         var sealed = try a.seal(SyncMessage(kind: .trash, path: "Diary/2026/2026-12-06.md"))
-        sealed[3] ^= 1
+        sealed[sealed.startIndex + 3] ^= 1
         XCTAssertThrowsError(try b.open(sealed))
     }
 
