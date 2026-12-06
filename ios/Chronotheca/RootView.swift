@@ -154,6 +154,11 @@ struct RootView: View {
           "You renamed or moved it. The app followed it and now writes here:")
     }
 
+    private var offerReady: Bool {
+        purchase.due && vault.root != nil && !intro.shown(noFolder: false)
+            && !overlays.trialWelcome && !overlays.picking
+    }
+
     var body: some View {
         Group {
             if vault.root == nil { WelcomeView() } else {
@@ -231,6 +236,15 @@ struct RootView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 6) { SettingsSticker.warm(vault.root) }
         }
         .sheet(isPresented: $purchase.asking) { PurchaseSheet(purchase: purchase) }
+        // Окно покупки — когда первый запуск кончился (P1209): папка
+        // выбрана, мультфильм и приветствие закрыты; и ещё мгновение, чтобы
+        // человек увидел свои записи.
+        .onChange(of: offerReady, initial: true) { _, ready in
+            guard ready else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                if offerReady { purchase.offerIfDue() }
+            }
+        }
         .fileImporter(isPresented: $overlays.picking, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result {
                 vault.adopt(url)

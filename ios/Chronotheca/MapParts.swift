@@ -56,7 +56,7 @@ struct PointPanel: View {
                 .disabled(!Plus.open)
                 .overlay {
                     if !Plus.open {
-                        Color.black.opacity(0.001).onTapGesture { Purchase.shared.asking = true }
+                        Color.black.opacity(0.001).onTapGesture { Purchase.shared.open() }
                     }
                 }
                 .padding(.horizontal, 10)
@@ -135,7 +135,7 @@ struct PointPanel: View {
     /// и покупки.
     private func full() -> Bool {
         guard !Plus.open else { return true }
-        Purchase.shared.asking = true
+        Purchase.shared.open()
         return false
     }
 

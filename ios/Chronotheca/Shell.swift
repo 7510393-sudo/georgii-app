@@ -196,7 +196,7 @@ final class Shell: ObservableObject {
     /// причину (запись едет из iCloud, архив новее приложения, день впереди).
     func closed(_ reason: String, plan: Bool = false) {
         if plan && !Plus.open && !Vault.newer {
-            Task { @MainActor in Purchase.shared.asking = true }
+            Task { @MainActor in Purchase.shared.open() }
         } else {
             say(reason)
         }
@@ -263,7 +263,7 @@ final class Shell: ObservableObject {
         case "purchase":
             Task { @MainActor in
                 Purchase.preview = true
-                Purchase.shared.asking = true
+                Purchase.shared.open()
             }
         case "filefuture":
             // Картотека будущего (P771, P773): вместо снимка «Списка»

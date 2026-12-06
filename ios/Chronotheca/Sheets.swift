@@ -76,6 +76,10 @@ struct SettingsSticker: View {
             // Язык — первым: на незнакомом языке остальное не прочитать
             // (P355). Подпись на обоих языках, чтобы её нашли с любого.
             NoteCard { languagePart }
+            // Покупка — сразу под языком, на первом экране (P1209):
+            // проверяющий Apple смотрел верх настроек и до «О приложении»
+            // внизу не долистал.
+            NoteCard { purchasePart }
             NoteCard { entriesPart }
             NoteCard { privacyPart }
             NoteCard { dayPart }
@@ -326,7 +330,7 @@ struct SettingsSticker: View {
                     info: healthHint + (health ? healthToday.map { "\n\n" + $0 } ?? "" : "")) {
                 Lever(isOn: Binding(get: { health && Plus.open }, set: { on in
                     // Шаги и «Здоровье» — в полной части (P1132).
-                    guard !on || Plus.open else { return Purchase.shared.asking = true }
+                    guard !on || Plus.open else { return Purchase.shared.open() }
                     health = on
                     if on { HealthDay.ask { healthIssue = !$0 } } else { healthIssue = false; HealthDay.changed() }
                 }))
@@ -392,16 +396,21 @@ struct SettingsSticker: View {
         }
     }
 
-    @ViewBuilder private var aboutPart: some View {
-        NoteSection(title: T("О приложении", "About"))
-        // Покупка: месяц пробы, потом разовая (M14, P432).
+    @ViewBuilder private var purchasePart: some View {
+        NoteSection(title: T("Полная версия", "Full version"))
+        // Покупка: проба, потом разовая (M14, P432, P1134).
         NoteRow(title: T("RollingDays навсегда", "RollingDays for good"), detail: Purchase.shared.summary) {
             // Листок покупки — поверх настроек; закрыли — снова настройки
             // (P458): прежде настройки закрывались, и человек терялся.
             NoteButton(title: T("Открыть ›", "Open ›")) {
-                Purchase.shared.asking = true
+                Purchase.shared.open()
             }
+            .accessibilityIdentifier("settings.purchase")
         }
+    }
+
+    @ViewBuilder private var aboutPart: some View {
+        NoteSection(title: T("О приложении", "About"))
         // Проба первого запуска — только для автора: долгим нажатием на
         // «Версию», в «Замерах» (P1041).
         if vault.inTrial {
@@ -1137,7 +1146,7 @@ struct WelcomeView: View {
             starting = false
             // Как у нового человека (P1135): в бесплатной части за
             // приветствием — окно пробы и покупки.
-            if !Plus.open { Purchase.shared.asking = true }
+            if !Plus.open { Purchase.shared.open() }
             return
         }
         vault.useCloud { ok in

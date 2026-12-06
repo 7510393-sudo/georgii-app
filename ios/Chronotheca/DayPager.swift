@@ -644,7 +644,7 @@ struct AttachBar: View {
         guard store.canEditStrip else { return shell.closed(store.closedReason) }
         // Бесплатная часть (P1134): одно вложение в сутки — второе открывает
         // окно пробы и покупки.
-        guard store.canAttach else { return Purchase.shared.asking = true }
+        guard store.canAttach else { return Purchase.shared.open() }
         show()
     }
 

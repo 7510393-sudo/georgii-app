@@ -105,11 +105,47 @@ final class Purchase: ObservableObject {
         // Первый запуск — предложить пробу; проба кончилась — сказать. По
         // разу (P1134): бесплатная часть работает и без окна, оно не
         // приходит при каждом запуске.
+        // Не сразу (P1209): при первом запуске в эту секунду идёт
+        // мультфильм и выбор папки — окно открывалось под ними или вовсе
+        // не открывалось, а «по разу» уже числилось. Теперь — `due`, и окно
+        // открывает `offerIfDue`, когда на экране уже записи.
         let now = state == .notStarted ? "notStarted" : state == .expired ? "expired" : ""
         if !now.isEmpty, UserDefaults.standard.string(forKey: Self.offeredKey) != now {
-            UserDefaults.standard.set(now, forKey: Self.offeredKey)
-            asking = true
+            due = true
         }
+    }
+
+    /// Пора предложить окно — ждёт, пока первый запуск кончится.
+    @Published private(set) var due = false
+
+    /// Открыть окно, если пора; «по разу» отмечается, только когда оно
+    /// действительно открылось.
+    func offerIfDue() {
+        guard due else { return }
+        due = false
+        let now = state == .notStarted ? "notStarted" : state == .expired ? "expired" : ""
+        guard !now.isEmpty else { return }
+        UserDefaults.standard.set(now, forKey: Self.offeredKey)
+        if !asking { open() }
+    }
+
+    /// Открыть листок покупки. Если прошлое открытие не удалось (на экране
+    /// было другое окно), флаг остался поднятым, и новое нажатие ничего бы
+    /// не меняло — сначала опустить, потом поднять (P1209).
+    func open() {
+        guard asking else { return asking = true }
+        asking = false
+        DispatchQueue.main.async { self.asking = true }
+    }
+
+    /// Магазин не ответил: спросить ещё раз (P1209).
+    func retry() async {
+        busy = true
+        defer { busy = false }
+        problem = nil
+        await load()
+        // Окно уже открыто — «по разу» отметить, второй раз не открывать.
+        offerIfDue()
     }
 
     func refresh() async {
@@ -214,6 +250,20 @@ struct PurchaseSheet: View {
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(purchase.busy || (purchase.trial == nil && !Purchase.preview))
+                    }
+                    // Магазин не ответил (P1209): сказать и дать спросить
+                    // ещё раз — прежде кнопки молча серели.
+                    if purchase.full == nil && !Purchase.preview {
+                        Text(T("Магазин App Store пока не ответил. Проверьте связь и попробуйте ещё раз.",
+                               "The App Store hasn’t answered yet. Check the connection and try again."))
+                            .foregroundStyle(Look.inkSoft)
+                        Button {
+                            Task { await purchase.retry() }
+                        } label: {
+                            Text(T("Попробовать ещё раз", "Try again")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(purchase.busy)
                     }
                     if purchase.state != .owned {
                         Button {
