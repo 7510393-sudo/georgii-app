@@ -248,3 +248,173 @@ jobs:
         with:
           name: appstore-screens
           path: docs/appstore/*.png
+
+  # iPad для App Store (P1216): те же экраны на симуляторе iPad Pro 13″,
+  # стоя — 2064×2752, этот размер App Store Connect берёт для всех iPad.
+  # Кладёт в docs/appstore/ipad/. Отдельной работой: iPhone и iPad не
+  # мешают друг другу, и пустой кадр одного не губит снимки другого.
+  pad:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Взять самый новый Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$latest/Contents/Developer"
+          xcodebuild -version
+
+      - name: Поставить XcodeGen
+        run: brew install xcodegen
+
+      - name: Собрать проект Xcode из project.yml
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Выбрать симулятор iPad
+        id: sim
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          runtimes = json.load(sys.stdin)['devices']
+          best = None
+          for runtime in sorted(runtimes, reverse=True):
+              for device in runtimes[runtime]:
+                  if device.get('isAvailable') and device['name'].startswith('iPad Pro 13'):
+                      best = (device['udid'], device['name'], runtime)
+                      break
+              if best:
+                  break
+          if not best:
+              sys.exit('нет доступного симулятора iPad Pro 13')
+          print(best[0])
+          print(best[1], best[2], file=sys.stderr)
+          ")
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+          echo "Симулятор: $udid"
+
+      - name: Собрать приложение
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Chronotheca.xcodeproj \
+            -scheme Chronotheca \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Снять экраны iPad
+        working-directory: ios
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+          APP_ID: com.kobiashvili.diary
+        run: |
+          set -e
+          mkdir -p ../docs/appstore/ipad
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override \
+            --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+          sleep 20
+          xcrun simctl install "$UDID" \
+            build/Build/Products/Debug-iphonesimulator/Chronotheca.app
+          xcrun simctl privacy "$UDID" revoke location "$APP_ID" || true
+          xcrun simctl launch "$UDID" "$APP_ID"
+          sleep 6
+          xcrun simctl terminate "$UDID" "$APP_ID" || true
+
+          snap () {
+            local file="$1" screen="$2" extra="${3:-0}" try size
+            for try in 1 2; do
+              xcrun simctl terminate "$UDID" "$APP_ID" >/dev/null 2>&1 || true
+              sleep 1
+              SIMCTL_CHILD_CHRONOTHECA_PREVIEW=1 \
+              SIMCTL_CHILD_CHRONOTHECA_PHOTOS="$GITHUB_WORKSPACE/docs/appstore/photos" \
+              SIMCTL_CHILD_CHRONOTHECA_APPSTORE=1 \
+              SIMCTL_CHILD_CHRONOTHECA_SCREEN="$screen" \
+                xcrun simctl launch "$UDID" "$APP_ID" || true
+              sleep $((6 + try * 3 + extra))
+              xcrun simctl io "$UDID" screenshot "../docs/appstore/ipad/$file"
+              sleep 5
+              xcrun simctl io "$UDID" screenshot /tmp/second.png
+              if ! cmp -s /tmp/second.png "../docs/appstore/ipad/$file"; then
+                sleep 8
+                xcrun simctl io "$UDID" screenshot "../docs/appstore/ipad/$file"
+              fi
+              size=$(stat -f%z "../docs/appstore/ipad/$file")
+              if [ "$size" -gt 150000 ]; then return 0; fi
+              echo "::warning::iPad, экран «$screen»: кадр $size байт — похоже на пустой, попытка $try"
+            done
+            echo "::error::iPad, экран «$screen» не нарисовался"
+            BLANK="$BLANK $screen"
+          }
+          BLANK=""
+
+          snap 01-план.png          ""
+          snap 02-прошедший-день.png past
+          snap 03-календарь.png     calendar
+          snap 04-картотека-будущее.png filefuture
+          snap 05-поиск.png         search
+          snap 06-помнишь.png       remember
+          snap 07-настройки.png     settings 14
+          snap 09-карта.png         map 15
+          xcrun simctl ui "$UDID" appearance dark || true
+          snap 08-тёмная-план.png   ""
+          xcrun simctl ui "$UDID" appearance light || true
+          xcrun simctl terminate "$UDID" "$APP_ID" || true
+          xcrun simctl shutdown "$UDID" || true
+
+          ls -la ../docs/appstore/ipad
+          if [ -n "$BLANK" ]; then
+            echo "::error::пустые экраны iPad:$BLANK"
+            exit 1
+          fi
+
+          # 13″ iPad: 2064×2752 (или 2048×2732 у прежних 12,9″) — иначе
+          # App Store не примет.
+          python3 - <<'PY'
+          import glob, struct, sys
+          bad = []
+          for f in sorted(glob.glob("../docs/appstore/ipad/*.png")):
+              with open(f, "rb") as h:
+                  h.read(16)
+                  w, hh = struct.unpack(">II", h.read(8))
+              print(f, w, hh)
+              if (w, hh) not in [(2064, 2752), (2048, 2732)]:
+                  bad.append(f)
+          if bad:
+              sys.exit("не тот размер: " + " ".join(bad))
+          PY
+
+      - name: Положить снимки в репозиторий
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          FRESH=$(mktemp -d)
+          cp docs/appstore/ipad/*.png "$FRESH"/
+          for try in 1 2 3 4; do
+            git add docs/appstore/ipad
+            if git diff --cached --quiet; then
+              echo "снимки не изменились"
+              exit 0
+            fi
+            git commit -m "docs: снимки iPad для App Store"
+            if git push; then exit 0; fi
+            echo "отправка не прошла, попытка $try"
+            sleep $((try * 3))
+            git fetch origin "$GITHUB_REF_NAME" || exit 1
+            git reset --hard "origin/$GITHUB_REF_NAME" || exit 1
+            mkdir -p docs/appstore/ipad
+            cp "$FRESH"/*.png docs/appstore/ipad/
+          done
+          echo "::warning::снимки iPad не удалось отправить в репозиторий"
+
+      - name: Отдать снимки архивом
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appstore-screens-ipad
+          path: docs/appstore/ipad/*.png
+
