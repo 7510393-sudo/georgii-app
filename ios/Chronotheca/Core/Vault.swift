@@ -1242,7 +1242,11 @@ final class Vault: ObservableObject {
     /// дописываются в конец — в дневнике под пометкой «записано на другом
     /// устройстве», в плане — делами (дело узнаётся по названию, сделано
     /// оно или нет).
-    static func merge(_ current: String, with other: String, diary: Bool) -> String {
+    ///
+    /// `device` — откуда другая версия, когда это известно («Сверить»,
+    /// P1158): в дневнике её строки идут под строкой «(iPad)», в плане
+    /// дело получает ту же пометку.
+    static func merge(_ current: String, with other: String, diary: Bool, from device: String? = nil) -> String {
         var file = DayFile(text: current)
         let theirs = DayFile(text: other)
         for line in theirs.meta where (file.value(line.key) ?? "").isEmpty && !line.value.isEmpty {
@@ -1263,11 +1267,17 @@ final class Vault: ObservableObject {
         guard !extra.isEmpty else { return file.text }
         let body = file.body.trimmingCharacters(in: .newlines)
         if diary {
+            let mark = device.map { "(\($0))" }
+                ?? "— " + T("записано на другом устройстве", "written on another device") + " —"
             file.body = (body.isEmpty ? "" : body + "\n\n")
-                + "— " + T("записано на другом устройстве", "written on another device") + " —\n"
+                + mark + "\n"
                 + extra.joined(separator: "\n") + "\n"
         } else {
-            file.body = (body.isEmpty ? "" : body + "\n") + extra.joined(separator: "\n") + "\n"
+            // Пометка — у дела, не у его продолжения под ним (P652).
+            let marked = device.map { d in
+                extra.map { $0.hasPrefix("- [") ? $0 + " (\(d))" : $0 }
+            } ?? extra
+            file.body = (body.isEmpty ? "" : body + "\n") + marked.joined(separator: "\n") + "\n"
         }
         return file.text
     }
