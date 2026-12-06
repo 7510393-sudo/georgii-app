@@ -1,161 +1,182 @@
-    4038 Thread_83546   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 4037 start  (in dyld) + 6992  [0x102e604e4]
-    + ! 4037 start_sim  (in dyld_sim) + 20  [0x1030e70e4]
-    + !   4037 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x10524e100]  ChronothecaApp.swift:0
-    + !     4037 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10524e054]  /<compiler-generated>:0
-    + !       4037 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    + !         4037 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    + !           4037 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    + !             4037 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    + !               4037 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    + !                 4037 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    + !                   4037 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    + !                     4022 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    + !                     : 4022 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    + !                     :   4022 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102f98ef0]
-    + !                     :     4022 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102fa0c44]
-    + !                     :       4022 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102fa9e84]
-    + !                     :         4022 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102f98b70]
-    + !                     8 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
-    + !                     : 8 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
-    + !                     :   7 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
-    + !                     :   | 5 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
-    + !                     :   | + 5 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
-    + !                     :   | +   4 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    + !                     :   | +   ! 2 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
-    + !                     :   | +   ! : 2 thunk for @escaping @callee_guaranteed () -> ()  (in Chronotheca.debug.dylib) + 48  [0x105165118]  /<compiler-generated>:0
-    + !                     :   | +   ! :   2 closure #1 in closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 188  [0x1058bc0bc]  Shell.swift:303
-    + !                     :   | +   ! :     1 _dispatch_semaphore_signal_slow  (in libdispatch.dylib) + 48  [0x1801882f4]
-    + !                     :   | +   ! :     | 1 _dispatch_sema4_signal  (in libdispatch.dylib) + 28  [0x180187d14]
-    + !                     :   | +   ! :     |   1 semaphore_signal_trap  (in libsystem_kernel.dylib) + 8  [0x102f98ac8]
-    + !                     :   | +   ! :     1 interposed_dispatch_semaphore_signal  (in libRPAC.dylib) + 0  [0x103374508]
-    + !                     :   | +   ! 1 _Block_release  (in libsystem_blocks.dylib) + 280  [0x180106b34]
-    + !                     :   | +   ! : 1 _call_dispose_helpers_excp  (in libsystem_blocks.dylib) + 44  [0x180105c60]
-    + !                     :   | +   ! :   1 block_destroy_helper.84  (in Chronotheca.debug.dylib) + 16  [0x1058bf370]  /<compiler-generated>:0
-    + !                     :   | +   ! :     1 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)  (in libswiftCore.dylib) + 164  [0x19818faec]
-    + !                     :   | +   ! :       1 _swift_release_dealloc  (in libswiftCore.dylib) + 44  [0x19818efc8]
-    + !                     :   | +   ! :         1 ???  (in Chronotheca.debug.dylib)  load address 0x105154000 + 0x76b304  [0x1058bf304]
-    + !                     :   | +   ! :           1 _xzm_free  (in libsystem_malloc.dylib) + 336  [0x1801ea560]
-    + !                     :   | +   ! :             1 _platform_memset  (in libsystem_platform.dylib) + 220  [0x102df6e9c]
-    + !                     :   | +   ! 1 _Block_release  (in libsystem_blocks.dylib) + 156  [0x180106ab8]
-    + !                     :   | +   1 OUTLINED_FUNCTION_0  (in libdispatch.dylib) + 0  [0x18019b1f0]
-    + !                     :   | 1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 372  [0x180195a14]
-    + !                     :   | + 1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x103081aa4]
-    + !                     :   | 1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1436  [0x180195e3c]
-    + !                     :   |   1 _pthread_qos_override_end_direct  (in libsystem_pthread.dylib) + 28  [0x103085228]
-    + !                     :   |     1 __bsdthread_ctl  (in libsystem_kernel.dylib) + 8  [0x102f9a738]
-    + !                     :   1 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 28  [0x180195884]
-    + !                     7 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
-    + !                       7 __CFRunLoopDoSources0  (in CoreFoundation) + 220  [0x180422634]
-    + !                         7 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
-    + !                           7 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
-    + !                             7 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
-    + !                               7 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
-    + !                                 7 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
-    + !                                   5 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 372  [0x1863b5c0c]
-    + !                                   | 5 _UIApplicationFlushCATransaction  (in UIKitCore) + 48  [0x1864a3b50]
-    + !                                   |   5 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 68  [0x18cefa1a4]
-    + !                                   |     5 CA::Transaction::commit()  (in QuartzCore) + 632  [0x18cef88f0]
-    + !                                   |       5 CA::Context::commit_transaction(CA::Transaction*, double, double*)  (in QuartzCore) + 560  [0x18cecacc8]
-    + !                                   |         5 CA::Layer::layout_and_display_if_needed(CA::Transaction*)  (in QuartzCore) + 156  [0x18cfb2978]
-    + !                                   |           5 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore) + 600  [0x18cfa6d94]
-    + !                                   |             5 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReason, CA::Transaction*)  (in QuartzCore) + 456  [0x18cfa7548]
-    + !                                   |               5 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 2648  [0x186ab0548]
-    + !                                   |                 5 ???  (in UIKitCore)  load address 0x185289000 + 0x3c511c  [0x18564e11c]
-    + !                                   |                   5 ???  (in UIKitCore)  load address 0x185289000 + 0x3c4d74  [0x18564dd74]
-    + !                                   |                     5 @objc _UIHostingView.layoutSubviews()  (in SwiftUI) + 32  [0x1d3474ac0]
-    + !                                   |                       5 _UIHostingView.layoutSubviews()  (in SwiftUI) + 80  [0x1d3474a8c]
-    + !                                   |                         5 ???  (in UIKitCore)  load address 0x185289000 + 0x14c250  [0x1853d5250]
-    + !                                   |                           5 ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 460  [0x1d43be2c0]
-    + !                                   |                             5 closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 712  [0x1d43bfbc0]
-    + !                                   |                               4 ViewGraph.updateOutputs(at:)  (in SwiftUICore) + 52  [0x1d43c5a58]
-    + !                                   |                               + 4 ViewGraph.beginNextUpdate(at:)  (in SwiftUICore) + 120  [0x1d43cab7c]
-    + !                                   |                               +   4 AG::Graph::value_set(AG::data::ptr<AG::Node>, AGSwiftMetadata const*, void const*)  (in AttributeGraph) + 140  [0x1c42d3144]
-    + !                                   |                               +     3 AG::Graph::value_set_internal(AG::data::ptr<AG::Node>, AG::Node&, void const*, AGSwiftMetadata const*)  (in AttributeGraph) + 288  [0x1c42d1150]
-    + !                                   |                               +     1 AG::Graph::value_set_internal(AG::data::ptr<AG::Node>, AG::Node&, void const*, AGSwiftMetadata const*)  (in AttributeGraph) + 444  [0x1c42d11ec]
-    + !                                   |                               +       1 AG::AttributeID::resolve_slow(unsigned int) const  (in AttributeGraph) + 92  [0x1c42e35e0]
-    + !                                   |                               1 ViewGraph.updateOutputs(at:)  (in SwiftUICore) + 156  [0x1d43c5ac0]
-    + !                                   |                                 1 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 324  [0x1d3f37cfc]
-    + !                                   |                                   1 AG::Subgraph::update(unsigned int)  (in AttributeGraph) + 1196  [0x1c42da684]
-    + !                                   1 ???  (in UIKitCore)  load address 0x185289000 + 0x169788  [0x1853f2788]
-    + !                                   | 1 ???  (in UIKitCore)  load address 0x185289000 + 0x169c88  [0x1853f2c88]
-    + !                                   |   1 static ViewGraphHostUpdate.dispatchImmediately<A>(_:)  (in SwiftUICore) + 40  [0x1d3a49218]
-    + !                                   |     1 static Update.dispatchImmediately<A>(reason:_:)  (in SwiftUICore) + 332  [0x1d3d0a8c4]
-    + !                                   |       1 ???  (in UIKitCore)  load address 0x185289000 + 0x1ea30  [0x1852a7a30]
-    + !                                   |         1 ???  (in UIKitCore)  load address 0x185289000 + 0x169994  [0x1853f2994]
-    + !                                   |           1 ???  (in UIKitCore)  load address 0x185289000 + 0xac264  [0x185335264]
-    + !                                   |             1 partial apply for closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 64  [0x1d295e28c]
-    + !                                   |               1 static Update.ensure<A>(_:)  (in SwiftUICore) + 96  [0x1d3d0a2f0]
-    + !                                   |                 1 closure #1 in static Update.ensure<A>(_:)  (in SwiftUICore) + 48  [0x1d3d0b718]
-    + !                                   |                   1 partial apply for closure #1 in closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 20  [0x1d295e2b0]
-    + !                                   |                     1 closure #1 in closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 144  [0x1d2954830]
-    + !                                   |                       1 ViewGraphRootValueUpdater.updateGraph<A>(body:)  (in SwiftUICore) + 136  [0x1d43bf084]
-    + !                                   |                         1 ViewGraphRootValueUpdater._updateViewGraph<A>(body:)  (in SwiftUICore) + 200  [0x1d43c079c]
-    + !                                   |                           1 <deduplicated_symbol>  (in SwiftUICore) + 20  [0x1d41904c0]
-    + !                                   |                             1 <deduplicated_symbol>  (in SwiftUI) + 20  [0x1d2954860]
-    + !                                   |                               1 GraphHost.flushTransactions()  (in SwiftUICore) + 256  [0x1d3f3232c]
-    + !                                   |                                 1 ViewGraphRootValueUpdater.graphDidChange()  (in SwiftUICore) + 92  [0x1d43bf140]
-    + !                                   |                                   1 _UIHostingView.requestUpdate(after:)  (in SwiftUI) + 44  [0x1d2953b18]
-    + !                                   |                                     1 ???  (in UIKitCore)  load address 0x185289000 + 0x14c97c  [0x1853d597c]
-    + !                                   |                                       1 ViewGraphHost.mayDeferUpdate.getter  (in SwiftUICore) + 40  [0x1d3a47c98]
-    + !                                   |                                         1 swift_beginAccess  (in libswiftCore.dylib) + 32  [0x19818a100]
-    + !                                   1 CA::Display::DisplayLink::dispatch_deferred_display_links(unsigned int)  (in QuartzCore) + 104  [0x18cdefdf8]
-    + 1 completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)  (in libswift_Concurrency.dylib) + 1  [0x2378c9555]
-    +   1 <deduplicated_symbol>  (in SwiftUI) + 1  [0x1d29403c5]
-    +     1 <deduplicated_symbol>  (in SwiftUI) + 1  [0x1d2ad9c09]
-    +       1 <deduplicated_symbol>  (in SwiftUI) + 1  [0x1d29403c5]
-    +         1 <deduplicated_symbol>  (in SwiftUI) + 1  [0x1d29403c5]
-    +           1 partial apply for closure #4 in closure #1 in CardPaper.body.getter  (in Chronotheca.debug.dylib) + 1  [0x10581ccd9]  /<compiler-generated>:0
-    +             1 closure #4 in closure #1 in CardPaper.body.getter  (in Chronotheca.debug.dylib) + 148  [0x1057eac6c]  SearchView.swift:1281
-    +               1 State.wrappedValue.setter  (in SwiftUICore) + 28  [0x1d4274f64]
-    +                 1 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d4064818]
+    3312 Thread_45475   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 3310 start  (in dyld) + 6992  [0x100bd44e4]
+    + ! 3310 start_sim  (in dyld_sim) + 20  [0x100acf0e4]
+    + !   3310 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x102dce158]  ChronothecaApp.swift:0
+    + !     3310 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x102dce0ac]  /<compiler-generated>:0
+    + !       3310 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    + !         3310 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    + !           3310 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    + !             3310 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    + !               3310 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    + !                 3310 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    + !                   3310 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    + !                     3296 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    + !                     : 3295 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    + !                     : | 3295 mach_msg  (in libsystem_kernel.dylib) + 20  [0x100984ef0]
+    + !                     : |   3295 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x10098cc44]
+    + !                     : |     3295 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x100995e84]
+    + !                     : |       3295 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x100984b70]
+    + !                     : 1 __CFRunLoopServiceMachPort  (in CoreFoundation) + 168  [0x1804227cc]
+    + !                     :   1 voucher_mach_msg_revert  (in libsystem_kernel.dylib) + 16  [0x100987e8c]
+    + !                     4 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
+    + !                     : 4 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
+    + !                     :   4 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
+    + !                     :     2 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1436  [0x180195e3c]
+    + !                     :     | 2 _pthread_qos_override_end_direct  (in libsystem_pthread.dylib) + 28  [0x10151d228]
+    + !                     :     |   2 __bsdthread_ctl  (in libsystem_kernel.dylib) + 8  [0x100986738]
+    + !                     :     1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 248  [0x180195998]
+    + !                     :     | 1 _pthread_qos_class_decode  (in libsystem_pthread.dylib) + 56  [0x10151c000]
+    + !                     :     1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
+    + !                     :       1 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
+    + !                     :         1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !                     :           1 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
+    + !                     :             1 thunk for @escaping @callee_guaranteed () -> ()  (in Chronotheca.debug.dylib) + 48  [0x102ce5170]  /<compiler-generated>:0
+    + !                     :               1 closure #1 in closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 188  [0x10343c114]  Shell.swift:303
+    + !                     :                 1 _dispatch_semaphore_signal_slow  (in libdispatch.dylib) + 48  [0x1801882f4]
+    + !                     :                   1 _dispatch_sema4_signal  (in libdispatch.dylib) + 28  [0x180187d14]
+    + !                     :                     1 semaphore_signal_trap  (in libsystem_kernel.dylib) + 8  [0x100984ac8]
+    + !                     3 __CFRunLoopRun  (in CoreFoundation) + 864  [0x180421870]
+    + !                     : 3 __CFRunLoopDoObservers  (in CoreFoundation) + 556  [0x180421430]
+    + !                     :   3 __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__  (in CoreFoundation) + 32  [0x180421f4c]
+    + !                     :     1 @objc closure #1 in static NSRunLoop.addObserver(_:)  (in SwiftUICore) + 16  [0x1d4365900]
+    + !                     :     | 1 DYLD-STUB$$_objc_autoreleasePoolPush  (in SwiftUICore) + 0  [0x1d43eabc8]
+    + !                     :     1 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 24  [0x18cefa178]
+    + !                     :     1 CA::Transaction::observer_callback(__CFRunLoopObserver*, unsigned long, void*)  (in QuartzCore) + 24  [0x18cefa134]
+    + !                     :       1 DYLD-STUB$$pthread_getspecific  (in QuartzCore) + 0  [0x18d087de4]
+    + !                     2 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
+    + !                     : 2 __CFRunLoopDoSources0  (in CoreFoundation) + 220  [0x180422634]
+    + !                     :   2 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
+    + !                     :     2 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
+    + !                     :       2 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
+    + !                     :         2 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
+    + !                     :           2 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
+    + !                     :             1 ???  (in UIKitCore)  load address 0x185289000 + 0x169788  [0x1853f2788]
+    + !                     :             | 1 ???  (in UIKitCore)  load address 0x185289000 + 0x169c88  [0x1853f2c88]
+    + !                     :             |   1 static ViewGraphHostUpdate.dispatchImmediately<A>(_:)  (in SwiftUICore) + 40  [0x1d3a49218]
+    + !                     :             |     1 static Update.dispatchImmediately<A>(reason:_:)  (in SwiftUICore) + 332  [0x1d3d0a8c4]
+    + !                     :             |       1 ???  (in UIKitCore)  load address 0x185289000 + 0x1ea30  [0x1852a7a30]
+    + !                     :             |         1 ???  (in UIKitCore)  load address 0x185289000 + 0x169994  [0x1853f2994]
+    + !                     :             |           1 ???  (in UIKitCore)  load address 0x185289000 + 0xac264  [0x185335264]
+    + !                     :             |             1 partial apply for closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 64  [0x1d295e28c]
+    + !                     :             |               1 static Update.ensure<A>(_:)  (in SwiftUICore) + 96  [0x1d3d0a2f0]
+    + !                     :             |                 1 closure #1 in static Update.ensure<A>(_:)  (in SwiftUICore) + 48  [0x1d3d0b718]
+    + !                     :             |                   1 partial apply for closure #1 in closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 20  [0x1d295e2b0]
+    + !                     :             |                     1 closure #1 in closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 88  [0x1d29547f8]
+    + !                     :             |                       1 __swift_instantiateGenericMetadata  (in SwiftUI) + 32  [0x1d2726174]
+    + !                     :             |                         1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 36  [0x198198da8]
+    + !                     :             |                           1 getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)  (in libswiftCore.dylib) + 32  [0x19819849c]
+    + !                     :             1 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 372  [0x1863b5c0c]
+    + !                     :               1 _UIApplicationFlushCATransaction  (in UIKitCore) + 48  [0x1864a3b50]
+    + !                     :                 1 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 68  [0x18cefa1a4]
+    + !                     :                   1 CA::Transaction::commit()  (in QuartzCore) + 632  [0x18cef88f0]
+    + !                     :                     1 CA::Context::commit_transaction(CA::Transaction*, double, double*)  (in QuartzCore) + 560  [0x18cecacc8]
+    + !                     :                       1 CA::Layer::layout_and_display_if_needed(CA::Transaction*)  (in QuartzCore) + 156  [0x18cfb2978]
+    + !                     :                         1 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore) + 600  [0x18cfa6d94]
+    + !                     :                           1 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReason, CA::Transaction*)  (in QuartzCore) + 456  [0x18cfa7548]
+    + !                     :                             1 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 2648  [0x186ab0548]
+    + !                     :                               1 ???  (in UIKitCore)  load address 0x185289000 + 0x3c511c  [0x18564e11c]
+    + !                     :                                 1 ???  (in UIKitCore)  load address 0x185289000 + 0x3c4d74  [0x18564dd74]
+    + !                     :                                   1 @objc _UIHostingView.layoutSubviews()  (in SwiftUI) + 32  [0x1d3474ac0]
+    + !                     :                                     1 _UIHostingView.layoutSubviews()  (in SwiftUI) + 80  [0x1d3474a8c]
+    + !                     :                                       1 ???  (in UIKitCore)  load address 0x185289000 + 0x14c250  [0x1853d5250]
+    + !                     :                                         1 ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 460  [0x1d43be2c0]
+    + !                     :                                           1 closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 712  [0x1d43bfbc0]
+    + !                     :                                             1 ViewGraph.updateOutputs(at:)  (in SwiftUICore) + 344  [0x1d43c5b7c]
+    + !                     :                                               1 static ViewGraphFeatureBuffer._VTable.needsUpdate(elt:graph:)  (in SwiftUICore) + 80  [0x1d43bc4a4]
+    + !                     :                                                 1 ViewGraphBridgePropertiesFeature.needsUpdate(graph:)  (in SwiftUI) + 48  [0x1d2d47088]
+    + !                     :                                                   1 type metadata accessor for EnvironmentValues  (in SwiftUICore) + 0  [0x1d3f60924]
+    + !                     2 __CFRunLoopRun  (in CoreFoundation) + 1456  [0x180421ac0]
+    + !                     : 2 mach_port_extract_member  (in libsystem_kernel.dylib) + 32  [0x100987ed0]
+    + !                     :   2 _kernelrpc_mach_port_extract_member_trap  (in libsystem_kernel.dylib) + 8  [0x100984a5c]
+    + !                     1 __CFRunLoopRun  (in CoreFoundation) + 924  [0x1804218ac]
+    + !                     : 1 mach_port_insert_member  (in libsystem_kernel.dylib) + 32  [0x100986bc4]
+    + !                     :   1 _kernelrpc_mach_port_insert_member_trap  (in libsystem_kernel.dylib) + 8  [0x100984a50]
+    + !                     1 __CFRunLoopRun  (in CoreFoundation) + 1528  [0x180421b08]
+    + !                     : 1 __CFRunLoopDoObservers  (in CoreFoundation) + 284  [0x180421320]
+    + !                     1 __CFRunLoopRun  (in CoreFoundation) + 2100  [0x180421d44]
+    + !                       1 __CFRunLoopDoSource1  (in CoreFoundation) + 476  [0x180422c78]
+    + !                         1 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__  (in CoreFoundation) + 56  [0x180423628]
+    + !                           1 __CFMachPortPerform  (in CoreFoundation) + 164  [0x1803e6c50]
+    + !                             1 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
+    + !                               1 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
+    + !                                 1 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
+    + !                                   1 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 372  [0x1863b5c0c]
+    + !                                     1 _UIApplicationFlushCATransaction  (in UIKitCore) + 48  [0x1864a3b50]
+    + !                                       1 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 68  [0x18cefa1a4]
+    + !                                         1 CA::Transaction::commit()  (in QuartzCore) + 632  [0x18cef88f0]
+    + !                                           1 CA::Context::commit_transaction(CA::Transaction*, double, double*)  (in QuartzCore) + 560  [0x18cecacc8]
+    + !                                             1 CA::Layer::layout_and_display_if_needed(CA::Transaction*)  (in QuartzCore) + 156  [0x18cfb2978]
+    + !                                               1 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore) + 600  [0x18cfa6d94]
+    + !                                                 1 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReason, CA::Transaction*)  (in QuartzCore) + 456  [0x18cfa7548]
+    + !                                                   1 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 2648  [0x186ab0548]
+    + !                                                     1 ???  (in UIKitCore)  load address 0x185289000 + 0x3c511c  [0x18564e11c]
+    + !                                                       1 ???  (in UIKitCore)  load address 0x185289000 + 0x3c4d74  [0x18564dd74]
+    + !                                                         1 @objc _UIHostingView.layoutSubviews()  (in SwiftUI) + 32  [0x1d3474ac0]
+    + !                                                           1 _UIHostingView.layoutSubviews()  (in SwiftUI) + 80  [0x1d3474a8c]
+    + !                                                             1 ???  (in UIKitCore)  load address 0x185289000 + 0x14c250  [0x1853d5250]
+    + !                                                               1 ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 460  [0x1d43be2c0]
+    + !                                                                 1 closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 712  [0x1d43bfbc0]
+    + !                                                                   1 ViewGraph.updateOutputs(at:)  (in SwiftUICore) + 156  [0x1d43c5ac0]
+    + !                                                                     1 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 324  [0x1d3f37cfc]
+    + !                                                                       1 AG::Subgraph::update(unsigned int)  (in AttributeGraph) + 1204  [0x1c42da68c]
+    + 2 completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)  (in libswift_Concurrency.dylib) + 1  [0x2378c9555]
+    +   2 <deduplicated_symbol>  (in SwiftUI) + 1  [0x1d29403c5]
+    +     2 <deduplicated_symbol>  (in SwiftUI) + 1  [0x1d2ad9c09]
+    +       2 <deduplicated_symbol>  (in SwiftUI) + 1  [0x1d29403c5]
+    +         2 <deduplicated_symbol>  (in SwiftUI) + 1  [0x1d29403c5]
+    +           2 partial apply for closure #4 in closure #1 in CardPaper.body.getter  (in Chronotheca.debug.dylib) + 1  [0x10339cd31]  /<compiler-generated>:0
+    +             2 closure #4 in closure #1 in CardPaper.body.getter  (in Chronotheca.debug.dylib) + 148  [0x10336acc4]  SearchView.swift:1281
+    +               2 State.wrappedValue.setter  (in SwiftUICore) + 28  [0x1d4274f64]
+    +                 2 <deduplicated_symbol>  (in SwiftUICore) + 40  [0x1d4064818]
+    +                   1 StoredLocationBase.set(_:transaction:)  (in SwiftUICore) + 280  [0x1d41662d4]
+    +                   : 1 Transaction.current.getter  (in SwiftUICore) + 0  [0x1d3c77534]
     +                   1 StoredLocationBase.set(_:transaction:)  (in SwiftUICore) + 348  [0x1d4166318]
     +                     1 StoredLocation.commit(transaction:id:mutation:)  (in SwiftUICore) + 116  [0x1d4166ec4]
     +                       1 GraphHost.asyncTransaction<A>(_:id:mutation:style:mayDeferUpdate:)  (in SwiftUICore) + 700  [0x1d3f36f64]
     +                         1 _UIHostingView.beginTransaction()  (in SwiftUI) + 136  [0x1d2954660]
     +                           1 onMainThread(do:)  (in SwiftUICore) + 56  [0x1d432b424]
     +                             1 closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 120  [0x1d29546f4]
-    +                               1 ???  (in UIKitCore)  load address 0x185289000 + 0x14cc54  [0x1853d5c54]
-    +                                 1 ???  (in UIKitCore)  load address 0x185289000 + 0x151f90  [0x1853daf90]
-    +                                   1 handler_start  (in libMainThreadChecker.dylib) + 0  [0x1031987d8]
+    +                               1 ???  (in UIKitCore)  load address 0x185289000 + 0x14cc60  [0x1853d5c60]
+    +                                 1 -[UIView(Hierarchy) setNeedsLayout]  (in UIKitCore) + 196  [0x186a9fec8]
+    +                                   1 dyld4::APIs::dyld_program_sdk_at_least(dyld_build_version_t)  (in dyld_sim) + 0  [0x100ac6488]
 
 Sort by top of stack, same collapsed (when >= 5):
-        mach_msg2_trap  (in libsystem_kernel.dylib)        8067
-        __workq_kernreturn  (in libsystem_kernel.dylib)        4037
-        __semwait_signal  (in libsystem_kernel.dylib)        3998
-        generationCountFromListOfSources  (in CoreFoundation)        227
-        pthread_getspecific  (in libsystem_pthread.dylib)        181
-        objc_msgSend  (in libobjc.A.dylib)        146
-        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        136
-        __CF_IS_OBJC  (in CoreFoundation)        109
-        _xzm_free  (in libsystem_malloc.dylib)        93
-        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        84
-        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        75
-        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        69
-        pthread_setspecific  (in libsystem_pthread.dylib)        61
-        Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib)        58
-        Array.subscript.getter  (in libswiftCore.dylib)        58
-        protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib)        55
-        static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib)        50
-        _xzm_xzone_malloc  (in libsystem_malloc.dylib)        49
-        _CFStringGetCStringPtrInternal  (in CoreFoundation)        48
-        swift::LockingConcurrentMap<(anonymous namespace)::TupleCacheEntry, (anonymous namespace)::TupleCacheStorage>::getOrInsert<(anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&>((anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&)  (in libswiftCore.dylib)        45
-        <deduplicated_symbol>  (in libswiftCore.dylib)        44
-        at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        44
-        swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        41
-        min<A>(_:_:)  (in libswiftCore.dylib)        40
-        objc_release  (in libobjc.A.dylib)        38
+        __workq_kernreturn  (in libsystem_kernel.dylib)        9937
+        mach_msg2_trap  (in libsystem_kernel.dylib)        6622
+        __semwait_signal  (in libsystem_kernel.dylib)        3272
+        generationCountFromListOfSources  (in CoreFoundation)        207
+        pthread_getspecific  (in libsystem_pthread.dylib)        143
+        objc_msgSend  (in libobjc.A.dylib)        97
+        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        84
+        __CF_IS_OBJC  (in CoreFoundation)        82
+        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        75
+        pthread_setspecific  (in libsystem_pthread.dylib)        70
+        Array.subscript.getter  (in libswiftCore.dylib)        61
+        swift::LockingConcurrentMap<(anonymous namespace)::TupleCacheEntry, (anonymous namespace)::TupleCacheStorage>::getOrInsert<(anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&>((anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&)  (in libswiftCore.dylib)        57
+        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        56
+        _xzm_free  (in libsystem_malloc.dylib)        53
+        protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib)        47
+        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        45
+        Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib)        45
+        _CFStringGetCStringPtrInternal  (in CoreFoundation)        42
+        os_unfair_lock_lock  (in libsystem_platform.dylib)        41
+        at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        40
+        static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib)        37
         __CFStringHash  (in CoreFoundation)        35
-        os_unfair_lock_lock  (in libsystem_platform.dylib)        35
-        _platform_memmove  (in libsystem_platform.dylib)        34
-        <deduplicated_symbol>  (in libsystem_malloc.dylib)        33
-        malloc_type_malloc  (in libsystem_malloc.dylib)        33
-        swift_bridgeObjectRelease  (in libswiftCore.dylib)        32
-        os_log_type_enabled  (in libsystem_trace.dylib)        31
-        os_unfair_lock_unlock  (in libsystem_platform.dylib)        31
-        _platform_memset  (in libsystem_platform.dylib)        30
-        dyld4::APIs::dyld_program_sdk_at_least(dyld_build_version_t)  (in dyld_sim)        30
-        objc_retainAutoreleasedReturnValue  (in libobjc.A.dylib)        30
-        -[__NSArrayM getObjects:range:]  (in CoreFoundation)        29
-        objc_retain_x8  (in libobjc.A.dylib)        29
-        IndexingIterator.next()  (in libswiftCore.dylib)        28
+        os_unfair_lock_unlock  (in libsystem_platform.dylib)        34
+        static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        34
+        static PageTexture.grey.getter  (in Chronotheca.debug.dylib)        34
+        min<A>(_:_:)  (in libswiftCore.dylib)        33
+        swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        32
+        <deduplicated_symbol>  (in libswiftCore.dylib)        29
+        -[__NSArrayM getObjects:range:]  (in CoreFoundation)        28
+        _xzm_xzone_malloc  (in libsystem_malloc.dylib)        25
+        malloc_type_malloc  (in libsystem_malloc.dylib)        25
+        objc_retain_x8  (in libobjc.A.dylib)        25
+        os_log_type_enabled  (in libsystem_trace.dylib)        25
+        <deduplicated_symbol>  (in libsystem_malloc.dylib)        24
+        __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation)        24
+        objc_release  (in libobjc.A.dylib)        24
+        _free  (in libsystem_malloc.dylib)        23
+        getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)  (in libswiftCore.dylib)        23
+        CFEqual  (in CoreFoundation)        22
