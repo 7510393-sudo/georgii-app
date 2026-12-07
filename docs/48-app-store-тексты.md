@@ -318,7 +318,7 @@ ONE PURCHASE, FOR GOOD
 The diary is free, always. The plan and unlimited attachments - two weeks free, then one purchase for good, no subscription.
 ```
 
-## 12. Отправка 1.1 (сборка 407) — после отказа 1.0.4 по 2.1(b) (7.12, P1224)
+## 12. Отправка 1.1 (сборка 408 или новее) — после отказа 1.0.4 по 2.1(b) (7.12, P1224)
 
 Файлы — в ветке `claude/awesome-hopper-cbzaan`, папка `docs/appstore/`
 (на GitHub: открыть файл → «Download raw file»):
@@ -333,7 +333,7 @@ The diary is free, always. The plan and unlimited attachments - two weeks free, 
 1. «Приложения» → RollingDays → слева версия **1.0.4** (отклонённая).
    Номер версии исправить на **1.1** (версия не выходила — номер
    правится, как 1.0.2 → 1.0.3 3.12).
-2. «Сборка»: убрать 401 (кнопка «−» видна только мышкой), «＋» → **407**.
+2. «Сборка»: убрать 401 (кнопка «−» видна только мышкой), «＋» → **последняя проверенная (408 или 409)**.
 3. «Предварительный просмотр и снимки экрана» → **iPhone 6.9″**: ролик
    `ролик.mp4` первым; снимки — оставить или заменить на 01–09.
 4. Там же → **iPad 13″**: снимки `ipad/01…09`, ролик `ipad/ролик.mp4`.
@@ -378,7 +378,7 @@ Hello,
 
 Thank you for the review. In version 1.0.4 the purchase sheet could be
 covered by the first-launch animation, and the purchase row was at the
-very bottom of Settings. In 1.1 (build 407):
+very bottom of Settings. In 1.1 (build 408):
 
 - The purchase sheet opens once after the first-launch animation and the
   folder choice are finished.
