@@ -1019,13 +1019,9 @@ final class Unfold: ObservableObject {
         withTransaction(still) {
             self.card = picture
             from = seen
-            // Гнездо пустеет не сразу (P1226, автор по 407: «когда
-            // подскакивает карточка, под ней между оставшимися карточками
-            // полоса светлого экрана» — у прошлого, «Без цвета»): снимок
-            // подскакивает на корешок, и под его низом открывался стол.
-            // Пока окно не ушло ниже гнезда, сама карточка лежит на месте —
-            // под подскочившей видна её же бумага.
-            hole = nil
+            // Гнездо пустеет сразу; полосу под подскочившей карточкой
+            // закрывает само окно — его низ не выше низа гнезда (P1233).
+            hole = id
         }
         Trace.note(String(format: "карточка раскрывается с %.0f", seen.minY))
         let opened = CACurrentMediaTime()
@@ -1048,13 +1044,6 @@ final class Unfold: ObservableObject {
             self.flight.glide.run(Self.fly, step: { [weak self] p in
                 guard let self else { return }
                 self.flight.p = p
-                // Окно выросло вниз дальше гнезда — карточку под ним можно
-                // убрать (P1226): её уже не видно.
-                if self.hole != id, self.windowBottom(p, seen) >= seen.maxY + 2 {
-                    var still = Transaction()
-                    still.disablesAnimations = true
-                    withTransaction(still) { self.hole = id }
-                }
             }, then: { [weak self] in
                 guard let self, self.card === picture else { return }
                 DeckTrail.mark(String(format: "карточка раскрылась за %.2f с", CACurrentMediaTime() - began))
@@ -1062,16 +1051,6 @@ final class Unfold: ObservableObject {
                 Trace.note("карточка раскрылась")
             })
         }
-    }
-
-    /// Где низ окна раскрытия на ходу `p` — так же, как в `UnfoldVeil`:
-    /// подскок поднимает его на корешок, рост ведёт к низу бумаги листа.
-    private func windowBottom(_ p: CGFloat, _ from: CGRect) -> CGFloat {
-        func ease(_ x: CGFloat) -> CGFloat { let x = min(1, max(0, x)); return x * x * (3 - 2 * x) }
-        let start = from.minY - Search.tabHeight * ease(p / Self.hop)
-        let e = ease((p - Self.hop) / (1 - Self.hop))
-        let floor = area.height + DayPage.reach
-        return start + from.height + (floor - start - from.height) * e
     }
 
     /// Снимок карточки — по её контуру: вокруг корешка и по бокам ничего.

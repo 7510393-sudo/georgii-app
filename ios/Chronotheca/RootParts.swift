@@ -796,7 +796,12 @@ struct UnfoldVeil: ViewModifier {
         // `DayPage.reach` (P1124), и окно, остановленное на месте дня,
         // оставляло под листом полосу ленты, а в конце хода лист дорастал.
         let floor = unfold.area.height + DayPage.reach
-        let bottom = start + from.height + (floor - start - from.height) * e
+        // Подскок не открывает гнездо (P1233, автор по 408: «под
+        // карточкой повтор той же карточки»; отменяет P1226): окно растёт
+        // вверх на корешок, а низ остаётся на низе гнезда — ни стола, ни
+        // самой карточки под ним.
+        let grown = start + from.height + (floor - start - from.height) * e
+        let bottom = flying ? max(grown, from.maxY) : grown
         let y = flying ? top - s * unfold.top : 0
         // Сколько листа видно в окне — в точках самого листа.
         let band = max(unfold.height, (bottom - top) / s)
