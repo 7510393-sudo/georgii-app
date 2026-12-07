@@ -23,9 +23,7 @@ enum AppWindow {
         return scene?.keyWindow ?? scene?.windows.first
     }
 
-    /// Запомнить размер заново. Вернёт, изменился ли он. На широком iPad
-    /// (P1212) это размер колонки посередине, а не всего окна: всё, что
-    /// меряет страницу, живёт там.
+    /// Запомнить размер заново. Вернёт, изменился ли он.
     @discardableResult
     static func note(_ size: CGSize) -> Bool {
         guard size.width > 0, size.height > 0, size != bounds.size else { return false }

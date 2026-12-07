@@ -87,6 +87,9 @@ struct CalendarView: View {
                     .environmentObject(shell)
             }
         }
+        // iPad лёжа (P1219): правая четверть — под дела выбранного дня,
+        // их рисует корень поверх (P1214).
+        .padding(.trailing, shell.spread ? Spread.aside(AppWindow.bounds.size) : 0)
         .onAppear {
             DayEvents.forgetCache()
             if top == nil { top = period(shown) }

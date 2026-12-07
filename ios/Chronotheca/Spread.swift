@@ -2,30 +2,19 @@ import SwiftUI
 import UIKit
 
 /// iPad лёжа (P1212, вместо оглавления слева P1199): тот же один экран,
-/// что стоя и на телефоне, только окно шире. Приложение — колонкой шириной
-/// как у iPad стоя, посередине; по бокам — стол. На календаре колонка
-/// уходит влево, справа — дела выбранного дня (P1214).
+/// что стоя и на телефоне, во всё окно (P1219, вместо колонки посередине).
+/// На календаре сетка месяца слева, справа — дела выбранного дня (P1214).
 enum Spread {
-    /// Ширина колонки для окна `size`; `nil` — колонка во всё окно
-    /// (телефон, iPad стоя, узкое окно рядом с другим приложением).
-    static func column(_ size: CGSize) -> CGFloat? {
-        guard UIDevice.current.userInterfaceIdiom == .pad,
-              size.width > size.height, size.width >= 900 else { return nil }
-        // Ширина iPad стоя — это его высота лёжа.
-        return min(size.width - 240, max(700, size.height))
+    /// Широкое окно: iPad лёжа во весь экран. Телефон, iPad стоя и узкое
+    /// окно рядом с другим приложением — нет.
+    static func wide(_ size: CGSize) -> Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+            && size.width > size.height && size.width >= 900
     }
 
     /// Место справа под дела дня — около четверти окна, не уже 240 точек.
-    static func aside(_ size: CGSize, column: CGFloat) -> CGFloat {
-        min(size.width - column, max(240, size.width / 4))
-    }
-
-    /// На сколько колонка уходит влево из середины, чтобы справа
-    /// осталось место под дела дня.
-    static func shift(_ size: CGSize) -> CGFloat {
-        guard let column = column(size) else { return 0 }
-        let centred = (size.width - column) / 2
-        return max(0, aside(size, column: column) - centred)
+    static func aside(_ size: CGSize) -> CGFloat {
+        max(240, size.width / 4)
     }
 }
 
@@ -39,7 +28,7 @@ struct WideWatch: ViewModifier {
                 Color.clear
                     .onAppear { size = g.size }
                     .onChange(of: g.size) { _, now in
-                        guard Spread.column(now) != Spread.column(size) else { size = now; return }
+                        guard Spread.wide(now) != Spread.wide(size) else { size = now; return }
                         withAnimation(.easeInOut(duration: 0.3)) { size = now }
                     }
             }
@@ -48,7 +37,7 @@ struct WideWatch: ViewModifier {
     }
 }
 
-/// Дела выбранного в календаре дня — справа от колонки (P1214), тем же
+/// Дела выбранного в календаре дня — справа от сетки месяца (P1214), тем же
 /// видом, что под сеткой на телефоне. Нажали «Открыть день» — план дня в
 /// колонке, как из календаря.
 struct CalendarAside: View {

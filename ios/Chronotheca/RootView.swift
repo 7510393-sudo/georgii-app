@@ -45,9 +45,12 @@ struct RootView: View {
     /// Размер всего окна (P1212): по нему — колонка на широком iPad.
     @State private var windowSize: CGSize = .zero
 
-    /// Календарь на широком iPad: колонка влево, справа дела дня (P1214).
+    /// Календарь на широком iPad: справа дела дня (P1214). Пока поверх
+    /// открыты настройки, снимок или окно переноса — дел не видно: они
+    /// лежат над приложением и закрыли бы листок.
     private var calendarAside: Bool {
-        shell.spread && shell.screen == .calendar
+        shell.spread && shell.screen == .calendar && !overlays.showingSettings
+            && overlays.openedPhoto == nil && overlays.movingTask == nil
     }
 
     // Настройки (P249): замок, скрытие страницы, тема.
@@ -168,37 +171,31 @@ struct RootView: View {
     var body: some View {
         Group {
             if vault.root == nil { WelcomeView() } else {
-                // Широкий iPad (P1212, вместо оглавления слева P1199): тот
-                // же один экран колонкой посередине, по бокам — стол.
-                // На календаре колонка сдвигается влево, справа — дела
-                // выбранного дня, около четверти экрана (P1214). Сдвиг, а не
-                // новая ширина: размер колонки не меняется, страницы не
-                // собираются заново.
-                let column = Spread.column(windowSize)
-                let shift = calendarAside ? Spread.shift(windowSize) : 0
+                // Широкий iPad (P1212): тот же один экран во всё окно
+                // (P1219, вместо колонки посередине). На календаре справа —
+                // дела выбранного дня, около четверти окна (P1214); место
+                // под них оставляет сам календарь.
+                let aside = Spread.wide(windowSize) ? Spread.aside(windowSize) : nil
                 app
                     // Размер части со страницей (iPad, P1197): рамка — для
                     // всех мерок, номер — для пересборки.
                     .modifier(WindowWatch(stamp: $windowStamp))
-                    .frame(maxWidth: column ?? .infinity)
-                    .offset(x: -shift)
-                    .frame(maxWidth: .infinity)
-                    .background {
-                        if let column {
-                            Desk().ignoresSafeArea().transition(.opacity)
-                                .overlay(alignment: .trailing) {
-                                    CalendarAside(width: Spread.aside(windowSize, column: column))
-                                        .opacity(calendarAside ? 1 : 0)
-                                        .allowsHitTesting(calendarAside)
-                                }
+                    .overlay(alignment: .topTrailing) {
+                        if let aside {
+                            // Сверху — под уголком настроек, снизу — над
+                            // нижней строкой: их кнопки остаются под пальцем.
+                            CalendarAside(width: aside)
+                                .padding(.top, 64)
+                                .padding(.bottom, 96)
+                                .opacity(calendarAside ? 1 : 0)
+                                .allowsHitTesting(calendarAside)
                         }
                     }
                     .animation(.easeInOut(duration: 0.35), value: calendarAside)
-                    .animation(.easeInOut(duration: 0.3), value: column)
             }
         }
         .modifier(WideWatch(size: $windowSize))
-        .onChange(of: Spread.column(windowSize) != nil, initial: true) { _, wide in shell.spread = wide }
+        .onChange(of: Spread.wide(windowSize), initial: true) { _, wide in shell.spread = wide }
         // Мультфильм первого запуска (P1057) — самым первым, до папки;
         // кончился — тает, под ним выбор папки или день.
         .overlay {
