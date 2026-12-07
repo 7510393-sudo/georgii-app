@@ -1600,7 +1600,14 @@ struct DiaryEditor: UIViewRepresentable {
         /// текст раздвигается, строки расходятся (P374).
         private func preview(_ at: CGPoint, in view: UITextView) {
             // Внутри своего ряда — по местам снимков до переноса (P418).
-            if let row = rowSlots, let i = taken, row.band.contains(at) {
+            // Ряд узнаётся и по самому пальцу (P1223, автор: «нажимаешь
+            // долгим нажатием на одну фотографию, и соседняя превращается в
+            // эту», и на iPhone, и на iPad): точка показа — выше пальца на
+            // подъём снимка, и над рядом она уходила выше его полосы — снимок
+            // считался унесённым в начало своего абзаца, то есть ряда, и
+            // вставал перед соседом, хотя палец стоял на месте.
+            let under = CGPoint(x: at.x, y: at.y + Self.lift)
+            if let row = rowSlots, let i = taken, row.band.contains(at) || row.band.contains(under) {
                 let others = row.cells.filter { $0.index != i }
                 let k = others.filter { $0.rect.midX < at.x }.count
                 let drop = k < others.count ? others[k].index : (others.last?.index ?? i) + 1
