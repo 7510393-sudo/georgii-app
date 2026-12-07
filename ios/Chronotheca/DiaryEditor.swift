@@ -1355,10 +1355,16 @@ struct DiaryEditor: UIViewRepresentable {
                 // (P1017, автор по 331: «при движении с геоточкой вверх
                 // закрылась страница»; у низа листа ход пальца вверх был ещё
                 // и тягой в картотеку — как у полоски до P958).
-                if maybeTaken != nil, let view, let page = page(over: view) { page.isScrollEnabled = false }
+                if maybeTaken != nil, let view, let page = page(over: view) {
+                    page.isScrollEnabled = false
+                    roomBelow(page, true)
+                }
             case .ended, .cancelled, .failed:
                 Hold.report?(false)
-                if let view, let page = page(over: view) { page.isScrollEnabled = true }
+                if let view, let page = page(over: view) {
+                    page.isScrollEnabled = true
+                    roomBelow(page, false)
+                }
             default: break
             }
             if g.state == .began {
@@ -1805,9 +1811,17 @@ struct DiaryEditor: UIViewRepresentable {
             let seen = page.convert(page.bounds, to: window)
             let bottom = min(seen.maxY, keyboardTop ?? .infinity)
             let band: CGFloat = 90
+            // Вверху край встречает само несомое, а не палец (P1225): снимок
+            // висит над пальцем на подъём, и упирался в верх экрана раньше,
+            // чем палец входил в полосу, — страница стояла (видео автора на
+            // iPad). Внизу первым край встречает палец.
+            var high = finger.y
+            if let ghost, let host = ghost.superview {
+                high = min(high, host.convert(ghost.frame, to: nil).minY + 20)
+            }
             var step: CGFloat = 0
-            if finger.y < seen.minY + band {
-                step = -max(0, seen.minY + band - finger.y) / band * 9
+            if high < seen.minY + band {
+                step = -max(0, seen.minY + band - high) / band * 9
             } else if finger.y > bottom - band {
                 step = max(0, finger.y - (bottom - band)) / band * 9
             }
@@ -1819,6 +1833,34 @@ struct DiaryEditor: UIViewRepresentable {
             guard to != page.contentOffset.y else { return false }
             page.contentOffset.y = to
             return true
+        }
+
+        /// Сколько места добавлено под концом страницы, пока несут.
+        private var addedRoom: CGFloat = 0
+
+        /// Пока вложение несут, под концом страницы — пустое место (P1225):
+        /// страница у края едет дальше конца записи, и место под последней
+        /// строкой выходит из-под нижней строки и «Сегодня» (автор: «экран
+        /// не подтягивается, вложение упёрлось в край»). Отпустили — места
+        /// нет, страница плавно возвращается к концу.
+        private func roomBelow(_ page: UIScrollView, _ on: Bool) {
+            let room: CGFloat = 240
+            if on {
+                guard addedRoom == 0 else { return }
+                addedRoom = room
+                page.contentInset.bottom += room
+                return
+            }
+            guard addedRoom > 0 else { return }
+            page.contentInset.bottom = max(0, page.contentInset.bottom - addedRoom)
+            addedRoom = 0
+            let highest = max(-page.adjustedContentInset.top,
+                              page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height)
+            if page.contentOffset.y > highest {
+                UIView.animate(withDuration: 0.3, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
+                    page.contentOffset.y = highest
+                }
+            }
         }
 
         /// Страница уехала — несомое остаётся под пальцем.
