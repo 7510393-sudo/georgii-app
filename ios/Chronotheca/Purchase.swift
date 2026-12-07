@@ -62,6 +62,9 @@ final class Purchase: ObservableObject {
         // Как у нового человека — переключатель в «Замерах», только в
         // TestFlight (P1135): и бесплатная часть, и окно покупки как в
         // первый раз.
+        // Снимки для App Store (P1217): строка «Полной версии» в настройках
+        // — «куплено», а не «покупка пока недоступна» симулятора.
+        if !Self.preview, ProcessInfo.processInfo.environment["CHRONOTHECA_APPSTORE"] == "1" { return .owned }
         if Self.preview || (Build.testing && UserDefaults.standard.bool(forKey: Self.pretendFreeKey)) { return .notStarted }
         if owned { return .owned }
         guard full != nil else { return .unavailable }

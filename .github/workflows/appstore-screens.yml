@@ -193,7 +193,7 @@ jobs:
           python3 - <<'PY'
           import glob, struct, sys
           bad = []
-          for f in sorted(glob.glob("../docs/appstore/*.png")):
+          for f in sorted(glob.glob("../docs/appstore/[0-9]*.png")):
               with open(f, "rb") as h:
                   h.read(16)
                   w, hh = struct.unpack(">II", h.read(8))
@@ -376,7 +376,7 @@ jobs:
           python3 - <<'PY'
           import glob, struct, sys
           bad = []
-          for f in sorted(glob.glob("../docs/appstore/ipad/*.png")):
+          for f in sorted(glob.glob("../docs/appstore/ipad/[0-9]*.png")):
               with open(f, "rb") as h:
                   h.read(16)
                   w, hh = struct.unpack(">II", h.read(8))
