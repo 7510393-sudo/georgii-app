@@ -26,6 +26,16 @@ final class AppPreviewTests: XCTestCase {
         }
     }
 
+    /// Ждать, пока прогон включит запись: файл `rolling` в `PREVIEW_DIR`.
+    /// Без прогона (папки нет) — не ждать.
+    private func waitForRecording() {
+        guard let dir = ProcessInfo.processInfo.environment["PREVIEW_DIR"], !dir.isEmpty else { return }
+        let flag = URL(fileURLWithPath: dir).appendingPathComponent("rolling").path
+        for _ in 0..<120 where !FileManager.default.fileExists(atPath: flag) {
+            hold(0.25)
+        }
+    }
+
     /// Пауза, за которую зритель успевает рассмотреть экран.
     private func hold(_ seconds: Double) {
         RunLoop.current.run(until: Date().addingTimeInterval(seconds))
@@ -68,9 +78,15 @@ final class AppPreviewTests: XCTestCase {
             drag(CGVector(dx: 0.5, dy: 0.75), CGVector(dx: 0.5, dy: 0.30), speed: 1500)
             hold(0.6)
         }
-        // Пауза: экран стоит — по ней прогон находит в записи касание.
-        // 6 с — длиннее любой паузы внутри мультфильма (P1224).
-        hold(6)
+        // Запись включается только теперь (P1224): робот говорит «готов» и
+        // ждёт, пока прогон скажет, что запись идёт. Прежде запись шла с
+        // запуска, и начало мультфильма искали по паузам экрана — то брали
+        // паузу внутри мультфильма, то не находили ничего.
+        hold(1)
+        mark("ready")
+        waitForRecording()
+        // Секунду экран стоит — первый кадр записи до касания.
+        hold(1)
         show.tap()
         // Настройки уходят, мультфильм проступает с начала.
         hold(0.3)
