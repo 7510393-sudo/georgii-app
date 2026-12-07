@@ -122,6 +122,15 @@ struct PlanView: View {
     /// отметилось.
     static let swipe: CGFloat = 90
 
+    /// Куда повели поднятое дело (P1218): решается, когда палец ушёл на 12
+    /// точек, — по тому, чего больше, вбок или вверх-вниз, поровну. Прежде
+    /// вверх-вниз хватало 10 точек, а вбок нужно было 14 и с запасом в 1,2
+    /// раза: чуть косое движение пальца вбок двигало дело по списку.
+    static func axis(of way: CGSize) -> Axis? {
+        guard hypot(way.width, way.height) >= 12 else { return nil }
+        return abs(way.width) >= abs(way.height) ? .horizontal : .vertical
+    }
+
     /// Как расступаются строки под взятым делом: пружина без рывка (P631) —
     /// прежнее быстрое замедление (0,16 с) дёргало места, когда палец
     /// стоял у границы.
@@ -568,13 +577,7 @@ struct PlanView: View {
             withAnimation(.easeOut(duration: 0.12)) { lifted = id }
         case .moved(let way):
             guard lifted == id else { return }
-            if liftAxis == nil {
-                if abs(way.width) > 14, abs(way.width) > abs(way.height) * 1.2 {
-                    liftAxis = .horizontal
-                } else if abs(way.height) > 10 {
-                    liftAxis = .vertical
-                }
-            }
+            if liftAxis == nil, let axis = Self.axis(of: way) { liftAxis = axis }
             switch liftAxis {
             case .vertical:
                 dragged = id
@@ -803,13 +806,7 @@ struct PlanView: View {
             withAnimation(.easeOut(duration: 0.12)) { liftedEvent = e.key }
         case .moved(let way):
             guard liftedEvent == e.key else { return }
-            if eventAxis == nil {
-                if abs(way.width) > 14, abs(way.width) > abs(way.height) * 1.2 {
-                    eventAxis = .horizontal
-                } else if abs(way.height) > 10 {
-                    eventAxis = .vertical
-                }
-            }
+            if eventAxis == nil, let axis = Self.axis(of: way) { eventAxis = axis }
             switch eventAxis {
             case .vertical:
                 eventDrag = way.height
