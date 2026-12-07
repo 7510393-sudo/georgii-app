@@ -317,3 +317,78 @@ Import from Day One, Diarium, Journey and text files. Leaving is just as easy - 
 ONE PURCHASE, FOR GOOD
 The diary is free, always. The plan and unlimited attachments - two weeks free, then one purchase for good, no subscription.
 ```
+
+## 12. Отправка 1.1 (сборка 407) — после отказа 1.0.4 по 2.1(b) (7.12, P1224)
+
+Файлы — в ветке `claude/awesome-hopper-cbzaan`, папка `docs/appstore/`
+(на GitHub: открыть файл → «Download raw file»):
+
+| Что | iPhone 6.9″ | iPad 13″ |
+|---|---|---|
+| Снимки (по порядку 01–09) | `docs/appstore/01…09-*.png` (1320×2868) | `docs/appstore/ipad/01…09-*.png` (2064×2752) |
+| Ролик (App Preview) | `docs/appstore/ролик.mp4` (886×1920) | `docs/appstore/ipad/ролик.mp4` (1200×1600) |
+
+**Порядок в App Store Connect:**
+
+1. «Приложения» → RollingDays → слева версия **1.0.4** (отклонённая).
+   Номер версии исправить на **1.1** (версия не выходила — номер
+   правится, как 1.0.2 → 1.0.3 3.12).
+2. «Сборка»: убрать 401 (кнопка «−» видна только мышкой), «＋» → **407**.
+3. «Предварительный просмотр и снимки экрана» → **iPhone 6.9″**: ролик
+   `ролик.mp4` первым; снимки — оставить или заменить на 01–09.
+4. Там же → **iPad 13″**: снимки `ipad/01…09`, ролик `ipad/ролик.mp4`.
+   Без снимков iPad версию с iPad не отправить.
+5. «Что нового в этой версии» — текст ниже.
+6. «Покупки и подписки» на странице версии: обе покупки («14-day Trial» и
+   «RollingDays Full») — на месте; если их нет или у них «Требуются
+   действия разработчика» — «Добавить для проверки» у покупок, потом у
+   версии, потом «Отправить» из «Черновики» (порядок 5.12).
+7. «Информация для проверки приложения» → «Заметки» — текст ниже.
+8. Ответ Apple в «Центре решений» (App Review → сообщения) — текст ниже.
+   Затем «Отправить на проверку».
+
+**What’s New (1.1):**
+
+```
+RollingDays is now on iPad - upright or on its side, the page fills the screen.
+New: Sync. Keep your iPhone and iPad in step over your own Wi-Fi - no cloud, no account. Compare a six-digit code, and your entries are exchanged directly.
+The full version is easier to find: Settings, right under Language.
+Smoother moving of tasks and photos, and many small fixes.
+```
+
+**Заметки для проверяющих (добавить в начало к разделу 7):**
+
+```
+Purchases: Settings (gear, top right) -> "Full version", right under
+"Language" -> "RollingDays for good" -> "Open". The same purchase sheet
+also opens by itself once, after the first-launch animation and folder
+choice. "Let me try - two weeks free" is the "14-day Trial" (free,
+non-consumable); "RollingDays for good" is the one-time purchase.
+Sync (Settings -> "Sync with another device") needs two devices on the
+same Wi-Fi; it is optional.
+Background audio: a voice note keeps recording while the screen is
+locked (diary -> "+" -> voice note, then lock the device). This is the
+only use of the audio background mode.
+```
+
+**Ответ Apple (Resolution Center):**
+
+```
+Hello,
+
+Thank you for the review. In version 1.0.4 the purchase sheet could be
+covered by the first-launch animation, and the purchase row was at the
+very bottom of Settings. In 1.1 (build 407):
+
+- The purchase sheet opens once after the first-launch animation and the
+  folder choice are finished.
+- In Settings (gear, top right) "Full version" is the second section,
+  right under "Language": "RollingDays for good" -> "Open".
+- If the App Store does not answer, the sheet says so and offers
+  "Try again" instead of showing disabled buttons.
+
+Both in-app purchases ("14-day Trial" and "RollingDays Full") are
+submitted with this version.
+
+Best regards
+```
