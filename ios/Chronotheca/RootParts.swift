@@ -412,11 +412,9 @@ struct TodayPeek: View {
         let topShown: Double = aloneTop ? (lifting ? 0 : 1) : rising ? Double(late * late * (3 - 2 * late)) : 0
         // Низ поднимаемого листа — полоска со своей бумагой и затёртым
         // скруглённым краем (P1131; P1184: срез самого листа ровный и под
-        // ней). Проступает, пока уходит запас бумаги под калькой (первые
-        // 90 точек хода, низ ещё за краем экрана), дальше — вся: прежде
-        // проступала к концу хода, и низ листа на ходу был без края и
-        // фактуры (P1187, автор по 399).
-        let foot = rising ? Double(min(1, max(0, -shown / (DayPage.reach - DayPage.under)))) : 0
+        // ней). Вся — с первой точки хода (P1238; отменяет проступание
+        // P1187): срез листа сразу под ней, другого низа у листа нет.
+        let foot: Double = rising ? 1 : 0
         ZStack(alignment: .topLeading) {
             TodayTop(paperOnly: true,
                      sheet: (at: size.height + DayPage.under - FollowRibbon.peekTop, page: size.height))
