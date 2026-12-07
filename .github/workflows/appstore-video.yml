@@ -2,8 +2,10 @@
 # робот открывает его из настроек (`AppPreviewTests`), симулятор iPhone Pro Max
 # пишет видео, ffmpeg вырезает кусок между отметками робота и приводит его
 # к требованиям Apple: 886×1920, 30 кадров/с, H.264, дорожка тишины,
-# 15–30 секунд. Кладёт `docs/appstore/ролик.mp4` и лист кадров для
+# 15–30 секунд. Кладёт `ролик.mp4` и лист кадров для
 # проверки глазами. Только вручную и при правке сценария или робота.
+# С P1224 — два ролика: iPhone (886×1920, `docs/appstore/ролик.mp4`) и
+# iPad 13″ (1200×1600, `docs/appstore/ipad/ролик.mp4`).
 name: Ролик для App Store
 
 on:
@@ -24,6 +26,20 @@ concurrency:
 jobs:
   video:
     runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            sim_name: "Pro Max"
+            out: docs/appstore
+            # 1320×2868 → 886×1924 → по центру 886×1920.
+            frame: "scale=886:-2:flags=lanczos,crop=886:1920"
+          - device: ipad
+            sim_name: "iPad Pro 13"
+            out: docs/appstore/ipad
+            # 2064×2752 → ровно 1200×1600 (3:4): размер ролика для iPad 13″.
+            frame: "scale=1200:1600:flags=lanczos"
     steps:
       - uses: actions/checkout@v4
 
@@ -42,15 +58,17 @@ jobs:
 
       - name: Выбрать симулятор
         id: sim
+        env:
+          SIM_NAME: ${{ matrix.sim_name }}
         run: |
           udid=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
+          import json, os, sys
           runtimes = json.load(sys.stdin)['devices']
           for runtime in sorted(runtimes, reverse=True):
               for device in runtimes[runtime]:
-                  if device.get('isAvailable') and 'Pro Max' in device['name']:
+                  if device.get('isAvailable') and os.environ['SIM_NAME'] in device['name']:
                       print(device['udid']); raise SystemExit
-          sys.exit('нет доступного симулятора iPhone Pro Max')
+          sys.exit('нет доступного симулятора ' + os.environ['SIM_NAME'])
           ")
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
 
@@ -102,76 +120,79 @@ jobs:
           cat /tmp/preview/marks.txt
 
       - name: Привести к требованиям Apple
+        env:
+          OUT: ${{ matrix.out }}
+          FRAME: ${{ matrix.frame }}
         run: |
           set -e
-          mkdir -p docs/appstore
+          mkdir -p "$OUT"
           # Начало мультфильма — по самому видео (P1163): часы записи и
           # часы робота расходились на 7–9 с, и вырезка уезжала. Запись
           # пишет кадры, только когда экран меняется; перед касанием
-          # «Показать ›» робот 3 с ничего не трогает — первый кадр после
-          # этой паузы, за которым 15 с без пауз, и есть касание.
+          # «Показать ›» робот 3 с ничего не трогает.
           ffprobe -v error -select_streams v -show_entries packet=pts_time \
             -of csv=p=0 /tmp/preview/raw.mov | sort -n > /tmp/preview/pts.txt
-          read start length <<< "$(python3 - <<'PY'
+          # Начало — после самой поздней паузы экрана (от 2,5 с), за которой
+          # почти весь мультфильм ещё впереди: пауза перед касанием «Показать ›»
+          # (3 с) — последняя такая до мультфильма; паузы внутри него ближе
+          # к концу записи (с 398 прежнее правило «15 с без пауз» не находило
+          # начала, P1224). Длина — до последнего кадра, в пределах 15–30 с.
+          python3 - > /tmp/preview/cut.txt <<'PY'
           pts = [float(x) for x in open('/tmp/preview/pts.txt') if x.strip()]
-          film = 24.3   # IntroPlan.end, с
+          film = 24.3   # IntroPlan.end, с — примерно
           start = None
           for i in range(1, len(pts)):
-              if pts[i] - pts[i - 1] < 2.0:
-                  continue
-              # Дальше — 15 с хода без пауз в 2 с?
-              j = i
-              while j + 1 < len(pts) and pts[j + 1] - pts[j] < 2.0 and pts[j + 1] - pts[i] < 15:
-                  j += 1
-              if pts[j] - pts[i] >= 14.5:
+              if pts[i] - pts[i - 1] >= 2.5 and pts[-1] - pts[i] >= film - 2:
                   start = pts[i] + 0.9
-                  break
           if start is None:
               raise SystemExit('не нашлось начала мультфильма')
-          print(f'{start:.2f} {film:.2f}')
+          length = min(29.5, max(15.5, pts[-1] - start + 0.8))
+          print(f'{start:.2f} {length:.2f}')
           PY
-          )"
+          read start length < /tmp/preview/cut.txt
           echo "вырезка: с $start с, длина $length с"
-          # 1320×2868 → 886×1924 → по центру 886×1920; 30 кадров; тишина стерео.
+          # Размер — по устройству (`FRAME`); 30 кадров; тишина стерео.
           # Точная вырезка фильтром (P1168): поиск по входу брал кадр до
           # начала — в ролик попадала страница приложения.
           ffmpeg -v error -y -i /tmp/preview/raw.mov \
             -f lavfi -t "$length" -i anullsrc=channel_layout=stereo:sample_rate=44100 \
-            -vf "trim=start=$start:duration=$length,setpts=PTS-STARTPTS,fps=30,scale=886:-2:flags=lanczos,crop=886:1920,format=yuv420p" \
+            -vf "trim=start=$start:duration=$length,setpts=PTS-STARTPTS,fps=30,$FRAME,format=yuv420p" \
             -c:v libx264 -profile:v high -level 4.0 -b:v 8M -maxrate 10M -bufsize 16M \
             -c:a aac -b:a 128k -shortest -movflags +faststart \
-            docs/appstore/ролик.mp4
+            "$OUT/ролик.mp4"
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration,size \
-            -of default=nw=1 docs/appstore/ролик.mp4 | tee docs/appstore/ролик.txt
+            -of default=nw=1 "$OUT/ролик.mp4" | tee "$OUT/ролик.txt"
           # Лист кадров — каждые 2 секунды, чтобы проверить глазами без видео.
-          ffmpeg -v error -y -i docs/appstore/ролик.mp4 \
+          ffmpeg -v error -y -i "$OUT/ролик.mp4" \
             -vf "fps=1/2,scale=220:-2,tile=8x2:padding=6:color=white" -frames:v 1 \
-            docs/appstore/ролик-кадры.png
+            "$OUT/ролик-кадры.png"
 
       - name: Положить ролик в репозиторий
         if: always()
+        env:
+          OUT: ${{ matrix.out }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           FRESH=$(mktemp -d)
-          cp docs/appstore/ролик* "$FRESH"/ 2>/dev/null || exit 0
+          cp "$OUT"/ролик* "$FRESH"/ 2>/dev/null || exit 0
           for try in 1 2 3 4; do
-            git add docs/appstore
+            git add "$OUT"
             if git diff --cached --quiet; then exit 0; fi
-            git commit -m "docs: ролик для App Store [skip ci]"
+            git commit -m "docs: ролик для App Store (${{ matrix.device }}) [skip ci]"
             if git push; then exit 0; fi
             sleep $((try * 5))
             git fetch origin "$GITHUB_REF_NAME" || exit 1
             git reset --hard "origin/$GITHUB_REF_NAME" || exit 1
-            cp "$FRESH"/* docs/appstore/
+            cp "$FRESH"/* "$OUT"/
           done
 
       - name: Отдать запись архивом
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: appstore-video
+          name: appstore-video-${{ matrix.device }}
           path: |
-            docs/appstore/ролик*
+            ${{ matrix.out }}/ролик*
             /tmp/preview/marks.txt
             /tmp/preview/test.log
