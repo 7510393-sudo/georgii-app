@@ -399,13 +399,17 @@ struct TodayPeek: View {
         let shown = FollowRibbon.shown(live ? ribbon.y : 0, height: size.height)
         let sheet = todaySheet && !card && live
         let sheetLow = sheet && ribbon.y > 0 && shown >= low - 0.5
-        // Лист «Сегодня» уходит вверх: надпись едет на его низу и проступает
-        // за первые 80 точек хода — ничего не вспыхивает (P893).
+        // Лист «Сегодня» уходит вверх: надпись едет на его низу (P893).
         let rising = sheet && ribbon.y < 0
         let sheetHigh = rising && shown <= FollowRibbon.topClamp(size.height) + 0.5
         let bottomEdge = shown + size.height + DayPage.under
         let topY = aloneTop ? 0 : bottomEdge - FollowRibbon.peekTop
-        let topShown: Double = aloneTop ? (lifting ? 0 : 1) : rising ? Double(min(1, -ribbon.y / 80)) : 0
+        // Надпись на низу поднимаемого листа — со второй половины пути и
+        // плавно (P1237, автор по 408: «не должна появляться в самом
+        // начале, внизу»; прежде — за первые 80 точек хода).
+        let way = rising ? min(1, max(0, shown / min(-1, FollowRibbon.topClamp(size.height)))) : 0
+        let late = min(1, max(0, (way - 0.5) / 0.35))
+        let topShown: Double = aloneTop ? (lifting ? 0 : 1) : rising ? Double(late * late * (3 - 2 * late)) : 0
         // Низ поднимаемого листа — полоска со своей бумагой и затёртым
         // скруглённым краем (P1131; P1184: срез самого листа ровный и под
         // ней). Проступает, пока уходит запас бумаги под калькой (первые

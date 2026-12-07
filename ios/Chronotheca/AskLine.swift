@@ -62,6 +62,9 @@ struct AskLine: UIViewRepresentable {
         view.autocorrectionType = .no
         view.inlinePredictionType = .no
         view.allowsEditingTextAttributes = false
+        // Перетаскивание текста — не своё долгое нажатие (P1234: на iPad
+        // оно включено само).
+        view.textDragInteraction?.isEnabled = false
         view.isScrollEnabled = false
         view.returnKeyType = .default
         context.coordinator.view = view

@@ -99,9 +99,9 @@ struct MapScreen: View {
                            save: { save($0, to: $1) })
                     // На iPad — втрое уже, в левом верхнем углу, как в
                     // «Картах» (P1229, автор: «чрезмерно растянутая в ширину
-                    // плашка»).
+                    // плашка»); на 10% шире (P1236: «слишком маленькая»).
                     .frame(width: UIDevice.current.userInterfaceIdiom == .pad
-                           ? min(AppWindow.bounds.width, max(360, AppWindow.bounds.width / 3)) : nil)
+                           ? min(AppWindow.bounds.width, max(396, AppWindow.bounds.width * 1.1 / 3)) : nil)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(selected.id)
                     .transition(.move(edge: .top).combined(with: .opacity))

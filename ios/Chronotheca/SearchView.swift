@@ -487,8 +487,12 @@ struct SearchView: View {
             // Высота — видимая часть карточки, как у её снимка.
             let card = frame.insetBy(dx: Search.cardInset, dy: 0)
             let seen = ribbon.unfold.pictures[closed]?.size.height ?? card.height
+            // Низ — на низе гнезда (P1235, автор по 408: «когда закрывается
+            // карточка прошлого, маячит белая подложка между карточками»):
+            // гнездо пустует, и рамка над ним на корешок выше оставляла под
+            // собой полосу стола. Рамка выше гнезда только верхом.
             return CGRect(x: card.minX, y: card.minY - Search.tabHeight,
-                          width: card.width, height: min(card.height, seen))
+                          width: card.width, height: min(card.height, seen) + Search.tabHeight)
         }
         /// Карточка над гнездом опустилась в него (P1167).
         var dropped = false
@@ -532,11 +536,15 @@ struct SearchView: View {
             // Сперва — вниз в гнездо на высоту корешка (P1167).
             if !dropped {
                 dropped = true
+                // Опускается только верх: низ уже на низе гнезда (P1235).
                 let high = ribbon.foldTo ?? target
-                let low = target.offsetBy(dx: 0, dy: Search.tabHeight)
+                let low = CGRect(x: target.minX, y: target.minY + Search.tabHeight,
+                                 width: target.width, height: max(1, target.height - Search.tabHeight))
                 ribbon.flight.run(0.16, step: { p in
                     guard alive() else { return }
-                    ribbon.foldTo = high.offsetBy(dx: 0, dy: (low.minY - high.minY) * p)
+                    ribbon.foldTo = CGRect(x: high.minX, y: high.minY + (low.minY - high.minY) * p,
+                                           width: high.width,
+                                           height: high.height + (low.height - high.height) * p)
                 }, then: { sit() })
                 return
             }
