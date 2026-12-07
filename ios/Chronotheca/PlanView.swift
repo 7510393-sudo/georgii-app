@@ -578,6 +578,17 @@ struct PlanView: View {
         case .moved(let way):
             guard lifted == id else { return }
             if liftAxis == nil, let axis = Self.axis(of: way) { liftAxis = axis }
+            // Ход решили «вверх-вниз», но дело ещё не сменило места, а палец
+            // ушёл вбок вдвое дальше, чем по вертикали, — значит, вели вбок
+            // (P1227, автор по 407: «при движении вправо или влево дело
+            // поднимается или опускается» — P1218 не хватило: первые 12 точек
+            // хода у пальца часто идут вниз, пока он ещё ложится).
+            if liftAxis == .vertical, dragBy == 0,
+               abs(way.width) >= 30, abs(way.width) >= abs(way.height) * 2 {
+                liftAxis = .horizontal
+                dragged = nil
+                withAnimation(Self.makeRoom) { dragOffset = 0 }
+            }
             switch liftAxis {
             case .vertical:
                 dragged = id
