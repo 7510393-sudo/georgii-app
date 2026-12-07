@@ -358,15 +358,17 @@ struct PlanView: View {
     /// Пустая плашка видна, пока все дела чем-то заполнены: начали писать в
     /// новом — под ним появляется следующая (P406).
     private var ghostShown: Bool {
-        // В прошедших днях пустой плашки нет (P421).
-        store.canEditPlan && !store.isPast && !store.tasks.contains(where: PlanRow.blank)
+        // И в прошедших днях (P1230, отменяет «в прошедших нет» P421): план
+        // прошедшего дня правится (P381), а нового дела в нём было не
+        // завести — касание под последним делом уводило во вторую строку.
+        store.canEditPlan && !store.tasks.contains(where: PlanRow.blank)
     }
 
     private func ghost(_ number: Int) -> some View {
         VStack(spacing: 0) {
             // Не «Без названия», а предложение помощи (P452).
             PlanRowLine(number: number,
-                        row: .task(PlanRow.ghostTitle),
+                        row: .task(PlanRow.ghostTitle(past: store.isPast)),
                         bellColor: Look.accent,
                         onTime: { add(roller: true) },
                         onBell: { add(roller: true) },

@@ -913,7 +913,7 @@ struct PlanPage: View {
         VStack(alignment: .leading, spacing: 0) {
             // В прошедшем дне пустой плашки нет (P421).
             PlanLayout(rows: rows, events: events,
-                       ghost: !isPast && !rows.contains { $0.isTask && PlanRow.blank($0) }) { number, e, under in
+                       ghost: !rows.contains { $0.isTask && PlanRow.blank($0) }) { number, e, under in
                 VStack(spacing: 0) {
                     PlanRowLine(number: number, row: e.row, faded: false, bellColor: bellColor,
                                 stripe: e.color.map { Color(cgColor: $0) }, past: isPast)
@@ -926,7 +926,7 @@ struct PlanPage: View {
             } extra: { _, line in
                 PlanExtraLine(line: line, resolve: resolve)
             } ghostRow: { number in
-                PlanRowLine(number: number, row: .task(PlanRow.ghostTitle),
+                PlanRowLine(number: number, row: .task(PlanRow.ghostTitle(past: isPast)),
                             bellColor: bellColor, ghost: true)
             }
             // Воздух под планом — как на открытой странице (P114).

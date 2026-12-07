@@ -51,8 +51,12 @@ struct PlanRow: Identifiable, Equatable {
     }
 
     /// Надпись пустой плашки следующего дела (P452) — одна и та же на открытой
-    /// и на соседних страницах (P114, P481).
-    static var ghostTitle: String { T("Напомню о вашем деле", "I’ll remind you about your task") }
+    /// и на соседних страницах (P114, P481). В прошедшем дне напоминать уже
+    /// не о чем — там «Дописать дело» (P1230).
+    static func ghostTitle(past: Bool) -> String {
+        past ? T("Дописать дело", "Add a task")
+             : T("Напомню о вашем деле", "I’ll remind you about your task")
+    }
 
     /// Дело ничем не заполнено: ни названия, ни времени, ни
     /// напоминания, ни подробностей (P406).
