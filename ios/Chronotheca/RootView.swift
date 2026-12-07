@@ -175,7 +175,7 @@ struct RootView: View {
                 // (P1219, вместо колонки посередине). На календаре справа —
                 // дела выбранного дня, около четверти окна (P1214); место
                 // под них оставляет сам календарь.
-                let aside = Spread.wide(windowSize) ? Spread.aside(windowSize) : nil
+                let aside = Spread.wide(windowSize) ? Spread.aside(windowSize, column: shell.calendarColumn) : nil
                 app
                     // Размер части со страницей (iPad, P1197): рамка — для
                     // всех мерок, номер — для пересборки.
@@ -192,6 +192,9 @@ struct RootView: View {
                         }
                     }
                     .animation(.easeInOut(duration: 0.35), value: calendarAside)
+                    // «Год» и «Месяц» — колонки разной ширины (P1228): дела
+                    // справа расходятся и сходятся плавно (P893).
+                    .animation(.easeInOut(duration: 0.3), value: shell.calendarColumn)
             }
         }
         .modifier(WideWatch(size: $windowSize))

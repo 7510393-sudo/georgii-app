@@ -47,6 +47,15 @@ struct CalendarView: View {
     /// «Месяц»: просьба полосе перевернуть месяц — от стрелок и «домой»
     /// (P1071). Сама полоса со своим ходом — `MonthPager`.
     @State private var turnAsk = TurnAsk(id: 0, step: 0)
+    /// Размер числа в месяцах «Года»: 14 точек, лёжа на iPad — по высоте
+    /// экрана (P1228).
+    @State private var yearDot: CGFloat = 14
+
+    /// Ширина колонки календаря на широком iPad — шапка и переключатель
+    /// той же ширины (P1228); иначе — во всю ширину.
+    private var column: CGFloat? {
+        shell.spread && shell.calendarColumn > 0 ? shell.calendarColumn : nil
+    }
 
     private var cal: Calendar { Prefs.calendar }
 
@@ -56,6 +65,7 @@ struct CalendarView: View {
             // стрелки — тем же местом, что строка поиска на карте и на
             // экране «Поиск» (P334).
             nav(for: shown)
+                .modifier(CalendarColumn(width: column))
 
             HStack(spacing: 6) {
                 ForEach(Kind.allCases) { k in
@@ -77,6 +87,8 @@ struct CalendarView: View {
             .padding(.horizontal, 12)
             .padding(.top, 12)
             .padding(.bottom, 10)
+            // Переключатель — шириной с календарь, а не с окно (P1228).
+            .modifier(CalendarColumn(width: column))
 
             // Месяцы или годы — одной лентой сверху вниз (P784, вместо
             // листания вбок): вбок — свайп между разделами.
@@ -89,7 +101,7 @@ struct CalendarView: View {
         }
         // iPad лёжа (P1219): правая четверть — под дела выбранного дня,
         // их рисует корень поверх (P1214).
-        .padding(.trailing, shell.spread ? Spread.aside(AppWindow.bounds.size) : 0)
+        .padding(.trailing, shell.spread ? Spread.aside(AppWindow.bounds.size, column: shell.calendarColumn) : 0)
         .onAppear {
             DayEvents.forgetCache()
             if top == nil { top = period(shown) }
@@ -148,17 +160,29 @@ struct CalendarView: View {
             // месяца — по высоте экрана, чтобы влезла целиком (прежде её
             // низ и строка дня уходили под нижнюю строку).
             let side = shell.spread && kind == .month
+            // Сколько окна может занять календарь: справа не меньше 240
+            // точек под дела дня (P1228).
+            let room = max(280, AppWindow.bounds.width - 264)
             // Лёжа сетка на десятую меньше, чем влезает по высоте (P1221,
             // автор по 406: «слишком большой отсек для месяца»).
-            let gridWidth = side ? min(geo.size.width, widthFitting(height: geo.size.height - 8) * 0.9) : geo.size.width
+            let gridWidth = side ? min(room, widthFitting(height: geo.size.height - 8) * 0.9) : geo.size.width
             let strip = kind == .month ? min(geo.size.height, monthHeight(width: gridWidth)) : geo.size.height
+            // «Год» лёжа (P1228, автор: «слишком большие плашки месяцев и
+            // слишком маленькие цифры»): четыре месяца в ряд, три ряда, и
+            // цифры — такие, чтобы год влез по высоте; плашки — по цифрам.
+            let cell = shell.spread ? yearCell(height: geo.size.height - below, width: room) : 14
+            let yearWidth = shell.spread ? Self.yearWidth(cell: cell) : geo.size.width
+            // Колонка календаря — слева; дела дня — во всё остальное окно.
+            let wideColumn = shell.spread ? (kind == .month ? gridWidth + 24 : yearWidth) : 0
             VStack(spacing: 0) {
                 if kind == .month {
                     monthPager(height: strip)
                         .frame(width: gridWidth)
-                        .frame(maxWidth: .infinity)
+                        .padding(.leading, side ? 12 : 0)
+                        .frame(maxWidth: .infinity, alignment: side ? .leading : .center)
                 } else {
-                    years.frame(height: strip)
+                    years.frame(width: yearWidth, height: strip)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if kind == .month && !side {
                     Rectangle().fill(Look.rule).frame(height: 1).padding(.vertical, 8)
@@ -176,6 +200,14 @@ struct CalendarView: View {
                     .animation(.easeOut(duration: 0.2), value: period(shown))
                 }
             }
+            // Ширина колонки — корню, под место дел справа (P1228); цифры
+            // «Года» — плашкам месяцев.
+            .onChange(of: wideColumn, initial: true) { _, w in
+                if shell.calendarColumn != w { shell.calendarColumn = w }
+            }
+            .onChange(of: cell, initial: true) { _, c in
+                if yearDot != c { yearDot = c }
+            }
         }
         // Тот же тёплый стол, что под поиском (P755) — и под калькой до
         // низа экрана (P1130): прежде он кончался по верху прежней нижней
@@ -188,6 +220,20 @@ struct CalendarView: View {
     private func widthFitting(height: CGFloat) -> CGFloat {
         let words: CGFloat = 70 * max(1, Prefs.textScale)
         return max(280, (height - 10 - words - 6) / 6 * 7 + 12)
+    }
+
+    /// Число в месяце «Года» лёжа (P1228): три ряда по четыре месяца
+    /// влезают по высоте; не шире, чем позволяет окно. Плашка месяца:
+    /// поля 6 + название 16 + промежуток 4 + шесть недель + поля 6.
+    private func yearCell(height: CGFloat, width: CGFloat) -> CGFloat {
+        let byHeight = (height - 4 - 6 - 20 - 2 * 16 - 3 * (6 + 16 + 4 + 10 + 6)) / 18
+        let byWidth = (width - 154) / 28
+        return min(26, max(14, min(byHeight, byWidth))).rounded(.down)
+    }
+
+    /// Ширина колонки «Года» лёжа: четыре плашки по семь чисел и поля.
+    private static func yearWidth(cell: CGFloat) -> CGFloat {
+        4 * (7 * cell + 6 * 2 + 12) + 3 * 10 + 28
     }
 
     /// Высота полосы «Месяца»: шесть недель квадратных клеток, строка дней
@@ -393,7 +439,9 @@ struct CalendarView: View {
 
     private func yearGrid(of date: Date) -> some View {
         let year = cal.component(.year, from: date)
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3),
+        // Лёжа на iPad — четыре в ряд (P1228).
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10),
+                                        count: shell.spread ? 4 : 3),
                          spacing: 16) {
             ForEach(1...12, id: \.self) { m in
                 Button {
@@ -402,12 +450,12 @@ struct CalendarView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Ru.monthNames[m - 1].capitalized)
-                            .font(Look.sans(11, weight: .medium))
+                            .font(Look.sans(yearDot > 14 ? 13 : 11, weight: .medium))
                             .foregroundStyle(Look.ink)
                         // Всегда шесть недель по высоте: панельки одинаковые,
                         // а не короче у месяцев в четыре-пять недель (P525).
                         miniMonth(year: year, month: m)
-                            .frame(height: 6 * 14 + 5 * 2, alignment: .top)
+                            .frame(height: 6 * yearDot + 5 * 2, alignment: .top)
                     }
                     .padding(6)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -483,7 +531,7 @@ struct CalendarView: View {
                         if let day = cells[i] {
                             dayDot(number: i - lead + 1, stamp: Vault.stamp(day), today: today)
                         } else {
-                            Color.clear.frame(width: 14, height: 14)
+                            Color.clear.frame(width: yearDot, height: yearDot)
                         }
                     }
                 }
@@ -501,8 +549,8 @@ struct CalendarView: View {
         let ink: Color = stamp == today ? .white : (filled ? Look.accent : Look.inkFaint)
         let ring: Color = stamp != today && filled ? Look.accent.opacity(0.8) : .clear
         return Text("\(number)")
-            .font(.system(size: 9, weight: filled ? .semibold : .regular))
-            .frame(width: 14, height: 14)
+            .font(.system(size: (yearDot * 0.64).rounded(), weight: filled ? .semibold : .regular))
+            .frame(width: yearDot, height: yearDot)
             .foregroundStyle(ink)
             .background(fill, in: Circle())
             .overlay(Circle().strokeBorder(ring, lineWidth: 1))
@@ -1178,4 +1226,22 @@ struct CalendarDayList: View {
         }
     }
 
+}
+
+
+/// Шапка и переключатель календаря — шириной с колонку календаря, у левого
+/// края (P1228, автор: «кнопка „Год“ и „Месяц“ значительно шире, чем сам
+/// календарь»). Без колонки — как прежде, во всю ширину.
+private struct CalendarColumn: ViewModifier {
+    let width: CGFloat?
+
+    func body(content: Content) -> some View {
+        if let width {
+            content
+                .frame(width: width)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            content
+        }
+    }
 }

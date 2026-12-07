@@ -12,9 +12,13 @@ enum Spread {
             && size.width > size.height && size.width >= 900
     }
 
-    /// Место справа под дела дня — около четверти окна, не уже 240 точек.
-    static func aside(_ size: CGSize) -> CGFloat {
-        max(240, size.width / 4)
+    /// Место справа под дела дня — всё, что осталось от колонки
+    /// календаря (P1228, автор: «слева слишком большое пустое пространство…
+    /// лучше дать больше места для перечисления задач справа»), не уже 240
+    /// точек. Колонка ещё не измерена — четверть окна.
+    static func aside(_ size: CGSize, column: CGFloat) -> CGFloat {
+        guard column > 0 else { return max(240, size.width / 4) }
+        return max(240, size.width - column - 24)
     }
 }
 

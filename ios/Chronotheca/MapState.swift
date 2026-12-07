@@ -21,8 +21,7 @@ final class MapState: ObservableObject {
         didSet { UserDefaults.standard.set(entries, forKey: "map.entries") }
     }
 
-    /// Просьбы к карте из её меню: показать все места, открыть список мест.
-    @Published var showAll = 0
+    /// Просьба к карте: открыть список мест (кнопка справа, P1229).
     @Published var list = false
     /// Второе нажатие на «Карту» — карта к тому месту, где человек сейчас
     /// (P577).

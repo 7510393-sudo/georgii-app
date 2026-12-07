@@ -76,7 +76,10 @@ struct MapScreen: View {
                       // Карту двигают пальцем — клавиатура уходит (P803).
                       onDrag: { hideKeyboard() },
                       onMe: here,
-                      under: below)
+                      // На широком iPad нижняя строка — посередине, вдвое
+                      // короче (P1222): «Правовые документы» слева — у самого
+                      // низа (P1229).
+                      under: shell.spread ? 10 : below)
                 // До самого низа экрана, под кальку нижней строки (P1127):
                 // прежде карта обрезалась по старой высоте строки.
                 .padding(.bottom, -below)
@@ -94,6 +97,12 @@ struct MapScreen: View {
                            remove: selected.file == nil ? nil : { ask(selected) },
                            navigate: { MapActions.navigate($0) },
                            save: { save($0, to: $1) })
+                    // На iPad — втрое уже, в левом верхнем углу, как в
+                    // «Картах» (P1229, автор: «чрезмерно растянутая в ширину
+                    // плашка»).
+                    .frame(width: UIDevice.current.userInterfaceIdiom == .pad
+                           ? min(AppWindow.bounds.width, max(360, AppWindow.bounds.width / 3)) : nil)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .id(selected.id)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -153,8 +162,6 @@ struct MapScreen: View {
         .onChange(of: mapState.focus) { _, point in
             if let point { show(point) }
         }
-        // Из меню карты: все места разом и список мест (P249).
-        .onChange(of: mapState.showAll) { _, _ in showAll() }
         // Второе нажатие на «Карту» — к тому месту, где вы сейчас (P577).
         .onChange(of: mapState.home) { _, _ in
             hideKeyboard()
@@ -256,6 +263,26 @@ struct MapScreen: View {
             .clipShape(Capsule())
             .shadow(color: .black.opacity(0.18), radius: 3, x: 1.5, y: 1.5)
 
+            // Все места списком — сразу под переключателем (P1229, автор:
+            // «„Показать все мои места“ дублирует верхнюю кнопку
+            // переключателя — убрать, кнопку поставить между переключателем и
+            // картой»). Прежде — меню из двух строк (P632).
+            Button {
+                Feel.light()
+                mapState.list = true
+            } label: {
+                Image(systemName: "list.bullet")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Look.accent)
+                    .frame(width: MapSide.button, height: MapSide.button)
+                    .background(Circle().fill(Look.chrome.opacity(0.82)))
+                    .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.4), lineWidth: 0.8))
+                    .shadow(color: .black.opacity(0.18), radius: 3, x: 1.5, y: 1.5)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("Все места списком", "All places as a list"))
+
             Button {
                 Feel.light()
                 mapState.satellite.toggle()
@@ -272,28 +299,6 @@ struct MapScreen: View {
             .accessibilityLabel(mapState.satellite ? T("Показать схему", "Show the map")
                                                    : T("Показать спутник", "Show satellite"))
 
-            // Все места — кнопкой на карте (P632; прежде в меню уголка).
-            Menu {
-                Button { mapState.showAll += 1 } label: {
-                    Label(T("Показать все мои места", "Show all my places"), systemImage: "map")
-                }
-                Button { mapState.list = true } label: {
-                    Label(T("Все места списком", "All places as a list"), systemImage: "list.bullet")
-                }
-            } label: {
-                Image(systemName: "list.bullet")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Look.accent)
-                    .frame(width: MapSide.button, height: MapSide.button)
-                    .background(Circle().fill(Look.chrome.opacity(0.82)))
-                    .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.4), lineWidth: 0.8))
-                    .shadow(color: .black.opacity(0.18), radius: 3, x: 1.5, y: 1.5)
-                    .contentShape(Circle())
-            }
-            // Без своей подложки iOS 26: иначе под кружком — квадратная
-            // кнопка, две одна на другой (P1126).
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("Все места", "All places"))
         }
         .padding(.trailing, MapSide.trailing)
         .padding(.top, MapSide.top)
@@ -649,15 +654,19 @@ struct MapScreen: View {
 private struct SwipeTab: View {
     var body: some View {
         TabOutline()
-            // Полупрозрачная (P1066): карта под ней видна.
-            .fill(Look.chrome.opacity(0.45))
-            .overlay(TabOutline().stroke(Look.inkSoft.opacity(0.5), lineWidth: 1))
+            // Полупрозрачная (P1066): карта под ней видна. Плотнее и длиннее,
+            // ниже середины (P1229, автор: «менее прозрачным процентов на
+            // 20, чуть длиннее и вниз на сантиметр»; на iPhone — немного
+            // вниз и плотнее).
+            .fill(Look.chrome.opacity(0.65))
+            .overlay(TabOutline().stroke(Look.inkSoft.opacity(0.65), lineWidth: 1))
             .overlay(
                 Image(systemName: "chevron.left")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Look.inkSoft)
                     .offset(x: 1))
-            .frame(width: 22, height: 96)
+            .frame(width: 22, height: 116)
+            .offset(y: UIDevice.current.userInterfaceIdiom == .pad ? 52 : 24)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
