@@ -110,6 +110,9 @@ struct ChronothecaApp: App {
             case .active:
                 let newDay = shell.newDaySinceLeft()
                 store.comeBack(newDay: newDay)
+                // Вернулись на сегодня — больше не «новый день»: иначе каждый
+                // заход в «Пункт управления» снова уводил бы на сегодня (P1232).
+                if newDay { shell.noteToday() }
                 // Опись папки — в стороне (P565): прежде она читалась
                 // целиком до первого кадра, и приложение открывалось долго.
                 archive.reloadSoon()
