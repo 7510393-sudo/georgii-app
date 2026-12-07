@@ -132,22 +132,25 @@ jobs:
           # «Показать ›» робот 3 с ничего не трогает.
           ffprobe -v error -select_streams v -show_entries packet=pts_time \
             -of csv=p=0 /tmp/preview/raw.mov | sort -n > /tmp/preview/pts.txt
-          # Начало — после самой поздней паузы экрана (от 2,5 с), за которой
-          # почти весь мультфильм ещё впереди: пауза перед касанием «Показать ›»
-          # (3 с) — последняя такая до мультфильма; паузы внутри него ближе
-          # к концу записи (с 398 прежнее правило «15 с без пауз» не находило
-          # начала, P1224). Длина — до последнего кадра, в пределах 15–30 с.
+          # Начало — после самой ранней паузы экрана (от 2,5 с), за которой
+          # в записи ещё весь мультфильм, но не больше чем на 12 с сверх него:
+          # это пауза перед касанием «Показать ›» (3 с); пауза после запуска
+          # (8 с) — раньше, за ней в записи больше. Длина — сам мультфильм
+          # (`IntroPlan.end`, 25,5 с) и 0,8 с кнопок в конце: после него
+          # мигает курсор за «Hello», и «до последнего кадра» давало 29,5 с
+          # с неподвижным концом (P1224).
           python3 - > /tmp/preview/cut.txt <<'PY'
           pts = [float(x) for x in open('/tmp/preview/pts.txt') if x.strip()]
-          film = 24.3   # IntroPlan.end, с — примерно
+          film = 25.5   # IntroPlan.end, с
           start = None
           for i in range(1, len(pts)):
-              if pts[i] - pts[i - 1] >= 2.5 and pts[-1] - pts[i] >= film - 2:
+              left = pts[-1] - pts[i]
+              if pts[i] - pts[i - 1] >= 2.5 and film + 0.5 <= left <= film + 12:
                   start = pts[i] + 0.9
+                  break
           if start is None:
               raise SystemExit('не нашлось начала мультфильма')
-          length = min(29.5, max(15.5, pts[-1] - start + 0.8))
-          print(f'{start:.2f} {length:.2f}')
+          print(f'{start:.2f} {min(29.5, film + 0.8):.2f}')
           PY
           read start length < /tmp/preview/cut.txt
           echo "вырезка: с $start с, длина $length с"
