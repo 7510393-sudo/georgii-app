@@ -148,7 +148,9 @@ struct CalendarView: View {
             // месяца — по высоте экрана, чтобы влезла целиком (прежде её
             // низ и строка дня уходили под нижнюю строку).
             let side = shell.spread && kind == .month
-            let gridWidth = side ? min(geo.size.width, widthFitting(height: geo.size.height - 8)) : geo.size.width
+            // Лёжа сетка на десятую меньше, чем влезает по высоте (P1221,
+            // автор по 406: «слишком большой отсек для месяца»).
+            let gridWidth = side ? min(geo.size.width, widthFitting(height: geo.size.height - 8) * 0.9) : geo.size.width
             let strip = kind == .month ? min(geo.size.height, monthHeight(width: gridWidth)) : geo.size.height
             VStack(spacing: 0) {
                 if kind == .month {

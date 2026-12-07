@@ -1024,6 +1024,16 @@ final class Unfold: ObservableObject {
         Trace.note(String(format: "карточка раскрывается с %.0f", seen.minY))
         let opened = CACurrentMediaTime()
         guard open() else { return stop() }
+        // Сторож (P1220, автор по 406 на iPad: «зависший экран, не
+        // реагирует ни на касание, ни на свайп» — лист застыл
+        // недораскрытым): пока карточка летит, картотека под ней не берёт
+        // касаний. Ход не дошёл до конца за двойное время — лист
+        // раскрывается разом, экран снова слушается.
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.fly * 2 + 0.5) { [weak self] in
+            guard let self, self.card === picture else { return }
+            Trace.note("карточка не долетела — раскрыта разом")
+            self.stop()
+        }
         // Ход — со следующего кадра, когда день уже построен (P1020).
         NextFrame.run { [weak self] in
             guard let self, self.card === picture else { return }
