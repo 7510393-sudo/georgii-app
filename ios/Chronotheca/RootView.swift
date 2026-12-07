@@ -947,6 +947,11 @@ struct RootView: View {
             BarCover()
                 .ignoresSafeArea(edges: .bottom)
         }
+        // iPad лёжа (P1222, автор: «в два раза короче — она занимает
+        // большую площадь и закрывает экран»): калька вдвое уже, посередине;
+        // по бокам видна страница.
+        .frame(width: shell.spread ? (AppWindow.bounds.width - 2 * Vellum.side) / 2 + 2 * Vellum.side : nil)
+        .frame(maxWidth: .infinity)
         // Где верх строки — по нему листок настроек кончается над значками
         // и рамкой открытого раздела (P424).
         .background {
