@@ -1880,8 +1880,18 @@ struct DiaryEditor: UIViewRepresentable {
             guard previewing || ghost != nil else { return }
             let local = view.convert(finger, from: nil)
             let at = CGPoint(x: local.x, y: local.y - Self.lift)
-            if let was = shownSpot, hypot(was.x - at.x, was.y - at.y) < 8 { return }
+            // Место меняется, когда палец ушёл заметно: на iPad снимки
+            // крупные, и 8 точек хватало, чтобы место прыгало туда-сюда на
+            // границе двух снимков (P1231, автор: «невозможно предугадать,
+            // куда покажет место, движение скачками»).
+            let still: CGFloat = UIDevice.current.userInterfaceIdiom == .pad
+                ? max(8, DiaryEditor.photoSize.width * 0.2) : 8
+            if let was = shownSpot, hypot(was.x - at.x, was.y - at.y) < still { return }
             guard Date().timeIntervalSince(shownAt) > 0.16 else { return }
+            // Прежний ход строк ещё идёт — дать ему доехать (P1231): новое
+            // место обрывало его на полпути, поле вставало на место рывком
+            // (ход 0,22 с, а новое место — каждые 0,16 с).
+            guard slideShots.isEmpty else { return }
             shownAt = Date()
             shownSpot = at
             endSlide(view)
