@@ -165,7 +165,16 @@ struct CalendarView: View {
             let room = max(280, AppWindow.bounds.width - 264)
             // Лёжа сетка на десятую меньше, чем влезает по высоте (P1221,
             // автор по 406: «слишком большой отсек для месяца»).
-            let gridWidth = side ? min(room, widthFitting(height: geo.size.height - 8) * 0.9) : geo.size.width
+            // Лёжа — чуть крупнее, почти по высоте (P1252, автор по 412:
+            // «в горизонтальном положении чуть больше места для календаря»;
+            // прежде на десятую меньше, P1221). Стоя на iPad — та же доля,
+            // что лёжа: полоса месяца чуть больше половины высоты, сетка по
+            // ней, по середине (P1252: «в вертикальном календарь слишком
+            // большой, как детская игрушка»). Телефон — во всю ширину.
+            let upright = Self.pad && !shell.spread && kind == .month
+            let gridWidth = side ? min(room, widthFitting(height: geo.size.height - 8) * 0.97)
+                : upright ? min(geo.size.width, widthFitting(height: geo.size.height * 0.56))
+                : geo.size.width
             let strip = kind == .month ? min(geo.size.height, monthHeight(width: gridWidth)) : geo.size.height
             // «Год» лёжа (P1228, автор: «слишком большие плашки месяцев и
             // слишком маленькие цифры»): четыре месяца в ряд, три ряда, и
@@ -217,6 +226,8 @@ struct CalendarView: View {
 
     /// Ширина сетки, при которой полоса «Месяца» — высотой `height`
     /// (обратное `monthHeight`, P1214).
+    private static let pad = UIDevice.current.userInterfaceIdiom == .pad
+
     private func widthFitting(height: CGFloat) -> CGFloat {
         let words: CGFloat = 70 * max(1, Prefs.textScale)
         return max(280, (height - 10 - words - 6) / 6 * 7 + 12)
@@ -722,13 +733,15 @@ struct CalendarView: View {
         CalendarDayList.entries(stamp, date, archive)
     }
 
-    /// Точек столько, сколько дел, но не больше трёх: по ним видно,
-    /// насколько день занят, не открывая его.
+    /// Точек столько, сколько дел, но не больше пяти (P1252, прежде трёх):
+    /// по ним видно, насколько день занят, не открывая его. Цвет — `inkSoft`
+    /// (P1252, автор: «точки на будущем практически не видно»; прежде
+    /// `inkFaint`).
     private func dots(count: Int, light: Bool) -> some View {
-        HStack(spacing: 2) {
-            ForEach(0..<min(count, 3), id: \.self) { _ in
+        HStack(spacing: 1.5) {
+            ForEach(0..<min(count, 5), id: \.self) { _ in
                 Circle()
-                    .fill(light ? Look.planBg : Look.inkFaint)
+                    .fill(light ? Look.planBg : Look.inkSoft)
                     .frame(width: 3.5, height: 3.5)
             }
         }
