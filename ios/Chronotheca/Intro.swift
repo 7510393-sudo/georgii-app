@@ -400,16 +400,28 @@ private struct IntroFrame: View {
     let t: Double
     let size: CGSize
 
-    /// Настоящий экран, который уменьшается: ширина iPhone в точках.
-    static let screenW: CGFloat = 390
+    /// Мультфильм на iPad — про iPad (P1239, автор: «мультик для iPad
+    /// переделать под iPad»): экраны креста — в пропорциях iPad, рамка
+    /// крупнее и с углами iPad. Прежде и на iPad крутился крест телефонов
+    /// шириной 185 точек посреди пустого стола.
+    static let pad = UIDevice.current.userInterfaceIdiom == .pad
+    /// Настоящий экран, который уменьшается: ширина iPhone (или iPad,
+    /// стоя, 3 : 4) в точках.
+    static let screenW: CGFloat = pad ? 600 : 390
     static let screenH: CGFloat = 800
+    /// Скругление углов экрана и рамки — в точках экрана.
+    static let radius: CGFloat = pad ? 30 : 46
     /// Промежуток между экранами креста.
     static let gap: CGFloat = 26
 
     var body: some View {
         let W = Self.screenW, H = Self.screenH
         // На десятую мельче (P1094): было 48 % ширины, не больше 205.
-        let frameW = min(size.width * 0.432, 185)
+        // На iPad — крупно, но так, чтобы под рамкой осталось место для
+        // подписи и кнопок, в том числе лёжа (P1239).
+        let frameW = Self.pad
+            ? min(size.width * 0.44, size.height * 0.56 * W / H, 480)
+            : min(size.width * 0.432, 185)
         let k = frameW / W
         let frameH = H * k
         let cam = IntroPlan.camera(t)
@@ -417,7 +429,7 @@ private struct IntroFrame: View {
         let pin = IntroPlan.pin(t)
         let words = IntroPlan.written(t)
         let stepX = W + Self.gap, stepY = H + Self.gap
-        let corner = 46 * k
+        let corner = Self.radius * k
         // Рамка чуть выше середины: под ней подпись и «Пропустить».
         let lift = -size.height * 0.03
 
@@ -449,7 +461,7 @@ private struct IntroFrame: View {
             ZStack {
                 ForEach(Array([IntroPlan.past, IntroPlan.future, IntroPlan.map,
                                IntroPlan.calendar, IntroPlan.today].enumerated()), id: \.offset) { _, spot in
-                    RoundedRectangle(cornerRadius: 46, style: .continuous)
+                    RoundedRectangle(cornerRadius: IntroFrame.radius, style: .continuous)
                         .strokeBorder(Look.ink.opacity(0.5), lineWidth: 1 / k)
                         .frame(width: W, height: H)
                         .offset(x: spot.x * stepX, y: spot.y * stepY)
@@ -554,7 +566,7 @@ private enum IntroScreen {
     static func place<V: View>(_ v: V, _ spot: CGPoint, _ stepX: CGFloat, _ stepY: CGFloat) -> some View {
         v.frame(width: IntroFrame.screenW, height: IntroFrame.screenH)
             // Углы — как у телефона и контура (P1094).
-            .clipShape(RoundedRectangle(cornerRadius: 46, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: IntroFrame.radius, style: .continuous))
             .offset(x: spot.x * stepX, y: spot.y * stepY)
     }
 }
