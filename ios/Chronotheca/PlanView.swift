@@ -797,7 +797,10 @@ struct PlanView: View {
                         eventFrames.byKey[e.key] = $0
                     },
                     gone: {
-                    Trace.note("план: событие \(e.key) ушло с экрана")
+                    let left = max(0, eventFrames.count[e.key, default: 1] - 1)
+                    eventFrames.count[e.key] = left
+                    // Новая копия уже на экране — мерки её, не стирать.
+                    guard left == 0 else { return }
                     eventFrames.byKey[e.key] = nil
                     PlanZones.events[e.key] = nil
                     PlanZones.marks[e.key] = nil
