@@ -169,7 +169,13 @@ struct PlanView: View {
     /// соседней страницы или стёрта ею — взятое событие не вставало на
     /// место. Своя мерка у каждой страницы; ящик, а не состояние: без
     /// перерисовки на каждом сдвиге (P833).
-    final class EventFrames { var byKey: [String: CGRect] = [:] }
+    /// Сколько копий строки события сейчас на экране: после перестановки
+    /// строка рисуется заново, и новая копия появляется раньше, чем уходит
+    /// старая, — уход старой не должен стирать мерку новой.
+    final class EventFrames {
+        var byKey: [String: CGRect] = [:]
+        var copies: [String: Int] = [:]
+    }
     @State private var eventFrames = EventFrames()
 
     /// Насколько клавиатура закрывает страницу: строку, в которой пишут,
@@ -790,6 +796,7 @@ struct PlanView: View {
         .trackFrame(appear: { frame in
                         PlanZones.events[e.key] = frame
                         eventFrames.byKey[e.key] = frame
+                        eventFrames.copies[e.key, default: 0] += 1
                         PlanZones.marks[e.key] = DayEvents.Mark(key: e.key, time: e.row.time, title: e.row.text)
                     },
                     change: {
@@ -797,8 +804,8 @@ struct PlanView: View {
                         eventFrames.byKey[e.key] = $0
                     },
                     gone: {
-                    let left = max(0, eventFrames.count[e.key, default: 1] - 1)
-                    eventFrames.count[e.key] = left
+                    let left = max(0, eventFrames.copies[e.key, default: 1] - 1)
+                    eventFrames.copies[e.key] = left
                     // Новая копия уже на экране — мерки её, не стирать.
                     guard left == 0 else { return }
                     eventFrames.byKey[e.key] = nil
