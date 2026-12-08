@@ -4,18 +4,6 @@ import ImageIO
 import AVFoundation
 import UniformTypeIdentifiers
 
-extension Photo {
-    /// Сторона, по которой читается снимок для страницы (P1245, автор по 411
-    /// на iPad: «на странице снимки карты и записи размыты, а открытые —
-    /// резкие»). Клетка снимка — четверть ширины окна: на iPhone 84 точки, на
-    /// iPad лёжа 284. Читалось по `thumbSide` (130 точек × 3 = 390 точек
-    /// картинки) — для iPad вдвое меньше нужного, и снимки экрана с мелким
-    /// текстом расплывались (фото это прощают). Теперь — по клетке и
-    /// плотности экрана; на iPhone — как прежде.
-    static var pageSide: CGFloat {
-        max(thumbSide, (DiaryEditor.photoSize.width * UIScreen.main.scale / 3).rounded(.up))
-    }
-}
 
 /// Уменьшенный снимок в клетке.
 ///
@@ -78,7 +66,7 @@ struct PhotoThumb: View {
             got = await Photo.poster(url, side: 160)
         } else {
             got = await Task.detached(priority: .userInitiated) {
-                Photo.load(url, side: Photo.pageSide)
+                Photo.load(url, side: Photo.thumbSide)
             }.value
         }
         guard let got else { return }
@@ -570,7 +558,7 @@ struct PlanPhotoThumb: View {
                 }
                 guard image == nil, let url else { return }
                 let got = await Task.detached(priority: .userInitiated) { () -> UIImage? in
-                    guard let raw = Photo.load(url, side: Photo.pageSide) else { return nil }
+                    guard let raw = Photo.load(url, side: Photo.thumbSide) else { return nil }
                     return PhotoAttachment.frame(raw)
                 }.value
                 guard let got else { return }
@@ -1055,7 +1043,7 @@ enum PhotoWarm {
         warming.async {
             for (url, plan) in items {
                 let key = plan ? PhotoAttachment.key(url) : url.path as NSString
-                guard Photo.cache.object(forKey: key) == nil, let raw = Photo.load(url, side: Photo.pageSide) else { continue }
+                guard Photo.cache.object(forKey: key) == nil, let raw = Photo.load(url, side: Photo.thumbSide) else { continue }
                 Photo.cache.setObject(plan ? PhotoAttachment.frame(raw) : raw, forKey: key)
             }
         }

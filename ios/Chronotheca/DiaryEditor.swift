@@ -391,8 +391,14 @@ struct DiaryEditor: UIViewRepresentable {
     /// (P557): отступ 16 по бокам и три промежутка. Прежде промежутков не
     /// было, а в тексте снимки в ряду разделяет пробел — четвёртый снимок
     /// не помещался и уходил на следующую строку (снимок автора).
+    /// На iPad — на 15% крупнее, чем на iPhone (P1246, автор по 411: на
+    /// iPad четверть ширины — 196–284 точки, снимок занимал пол-экрана):
+    /// от iPhone шириной 393 точки — 84 × 1,15 = 96 точек, сколько бы ни
+    /// было ширины; в ряд их помещается больше четырёх.
     static var photoSize: CGSize {
-        let side = floor((AppWindow.bounds.width - 32 - 3 * photoGap) / 4)
+        let width = UIDevice.current.userInterfaceIdiom == .pad ? 393 : AppWindow.bounds.width
+        var side = floor((width - 32 - 3 * photoGap) / 4)
+        if UIDevice.current.userInterfaceIdiom == .pad { side = floor(side * 1.15) }
         return CGSize(width: side, height: side)
     }
 
@@ -600,7 +606,7 @@ struct DiaryEditor: UIViewRepresentable {
                   let url = photo.url else { return }
             photo.loaded = true
             Task.detached(priority: .userInitiated) {
-                guard let got = Photo.load(url, side: Photo.pageSide) else { return }
+                guard let got = Photo.load(url, side: Photo.thumbSide) else { return }
                 let framed = PhotoAttachment.frame(got)
                 await MainActor.run { [weak view] in
                     Photo.cache.setObject(framed, forKey: PhotoAttachment.key(url))
