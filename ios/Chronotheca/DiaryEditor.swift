@@ -1263,7 +1263,7 @@ struct DiaryEditor: UIViewRepresentable {
             // прежнее место взятого может оказаться за концом текста — тогда
             // чтение по нему роняло приложение (сбой 27.10, P646). Снимок ли
             // это — по строке взятого, а не по полю.
-            guard let window = view.window, let page = page(over: view),
+            guard let window = view.window, page(over: view) != nil,
                   let piece = takenPiece, Self.isPhotoLine(piece)
             else { return false }
             // Считается сам палец, а не поднятая над ним картинка: её край
@@ -1274,7 +1274,14 @@ struct DiaryEditor: UIViewRepresentable {
             // считался только низ страницы — снимок из текста не возвращался.
             if let strip = StripZones.strip, y >= strip.minY - 8, y <= strip.maxY + 60 { return true }
             if let pill = KeyboardBar.pillTarget, y >= pill - KeyboardBar.attachHeight { return true }
-            return y > page.convert(page.bounds, to: window).maxY - 24
+            // Низ экрана — уже не «назад в ленту» (P1240, автор по видео 410
+            // на iPad: «фотографии по-прежнему дёргаются»): у низа страница
+            // подъезжает за пальцем (P1225) — и чем ближе к краю, тем
+            // быстрее, — а последние 24 точки считались возвратом в ленту:
+            // место под снимком пропадало и появлялось снова, текст прыгал,
+            // а отпущенный у края снимок уходил назад. Назад — только над
+            // самой лентой или строкой вложений.
+            return false
         }
 
         /// Где палец взял снимок или точку — в окне.
