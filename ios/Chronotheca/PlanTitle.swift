@@ -280,13 +280,44 @@ struct PlanTitle: UIViewRepresentable {
             switch g.state {
             case .began:
                 start = spot
+                hold(g.view, true)
                 parent.onLift?(.began)
             case .changed:
                 parent.onLift?(.moved(way))
             case .ended:
+                hold(g.view, false)
                 parent.onLift?(.ended(way))
             default:
+                hold(g.view, false)
                 parent.onLift?(.cancelled)
+            }
+        }
+
+        /// Прокрутки под поднятым делом — страница дня и листание дней.
+        private var stilled: [(UIScrollView, Bool)] = []
+
+        /// Пока дело поднято, страница под ним стоит (P1243, автор по 410
+        /// на iPad: «тяну вбок — дело движется вверх-вниз, тяну вверх-вниз —
+        /// вбок, а у края это считается закрытием страницы»): прокрутка
+        /// страницы шла вместе с пальцем — она уводила дело и у края тянула
+        /// лист в картотеку. Ход принадлежит одному делу, как у вложения в
+        /// записи (P1017): прокрутки выключены, их начатый ход оборван.
+        private func hold(_ view: UIView?, _ on: Bool) {
+            if on {
+                stilled = []
+                var выше = view?.superview
+                while let здесь = выше {
+                    if let scroll = здесь as? UIScrollView {
+                        stilled.append((scroll, scroll.isScrollEnabled))
+                        scroll.isScrollEnabled = false
+                        scroll.panGestureRecognizer.isEnabled = false
+                        scroll.panGestureRecognizer.isEnabled = true
+                    }
+                    выше = здесь.superview
+                }
+            } else {
+                for (scroll, was) in stilled { scroll.isScrollEnabled = was }
+                stilled = []
             }
         }
 
