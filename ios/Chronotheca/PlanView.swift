@@ -29,9 +29,9 @@ struct PlanLayout<Event: View, Task: View, Extra: View, Ghost: View>: View {
         let order = PlanOrder.items(rows: rows, events: events)
         let numbers = PlanOrder.numbers(order)
         let byKey = Dictionary(events.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
-        let placed = Set(events.filter(\.placed).map(\.key))
+        let placed = PlanOrder.placed(rows: rows, events: events)
         let owned = Set(events.compactMap { Plan.under($0.key, in: rows)?.id })
-        ForEach(events.filter { !$0.placed }, id: \.key) { e in
+        ForEach(events.filter { !placed.contains($0.key) }, id: \.key) { e in
             event(numbers[.event(e.key)] ?? 0, e, Plan.under(e.key, in: rows))
         }
         ForEach(rows) { row in
@@ -1126,6 +1126,8 @@ struct PlanView: View {
                 moved = next
             }
         }
+        // След для робота на iPad (P1250): на сколько строк и встало ли.
+        Trace.note("план: отпустили \(item), строк \(by), мерка \(dragBlocks[item] != nil), новый порядок \(moved != nil)")
         pendingDrop = {
             var plain = Transaction()
             plain.disablesAnimations = true

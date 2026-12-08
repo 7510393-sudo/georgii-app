@@ -1086,13 +1086,13 @@ struct DiaryEditor: UIViewRepresentable {
         private func planTask(_ g: UIGestureRecognizer) -> UUID? {
             guard let piece = takenPiece, !Diary.objects(in: piece).isEmpty
             else { return nil }
-            return parent.planTarget?(DiaryEditor.aim(g.location(in: nil)))
+            return parent.planTarget?(DiaryEditor.aim(g.location(in: g.view?.window)))
         }
 
         /// Событие Календаря под пальцем — то же для вложения (стадия 3).
         private func planEvent(_ g: UIGestureRecognizer) -> DayEvents.Mark? {
             guard let piece = takenPiece, !Diary.objects(in: piece).isEmpty else { return nil }
-            return parent.planEventTarget?(DiaryEditor.aim(g.location(in: nil)))
+            return parent.planEventTarget?(DiaryEditor.aim(g.location(in: g.view?.window)))
         }
 
         static func isPhotoLine(_ piece: String) -> Bool {
@@ -1403,7 +1403,7 @@ struct DiaryEditor: UIViewRepresentable {
             quietUntil = Date().addingTimeInterval(1.5)
             switch g.state {
             case .began:
-                takenAt = g.location(in: nil)
+                takenAt = g.location(in: g.view?.window)
                 disarm()
                 // Прочие жесты поля — лупа, выделение — отпускают палец.
                 for other in view.gestureRecognizers ?? [] where other !== g && other.isEnabled {
@@ -1423,12 +1423,12 @@ struct DiaryEditor: UIViewRepresentable {
                 } else {
                     lift(i, g, in: view)
                 }
-                finger = g.location(in: nil)
+                finger = g.location(in: g.view?.window)
                 takenPiece = DiaryEditor.plain(view.textStorage.attributedSubstring(
                     from: NSRange(location: i, length: 1)))
                 startPump()
             case .changed:
-                let spot = g.location(in: nil)
+                let spot = g.location(in: g.view?.window)
                 finger = spot
                 if ghost == nil {
                     guard hypot(spot.x - takenAt.x, spot.y - takenAt.y) >= 10 else { return }

@@ -19,8 +19,8 @@ enum PlanOrder {
     /// поставленные на место (наверху, по времени), затем дела и
     /// поставленные события — в порядке файла.
     static func items(rows: [PlanRow], events: [DayEvents.Shown]) -> [PlanItem] {
-        let placed = Set(events.filter(\.placed).map(\.key))
-        var out = events.filter { !$0.placed }.map { PlanItem.event($0.key) }
+        let placed = placed(rows: rows, events: events)
+        var out = events.filter { !placed.contains($0.key) }.map { PlanItem.event($0.key) }
         var seen = Set<String>()
         for row in rows {
             if row.isTask {
@@ -33,8 +33,20 @@ enum PlanOrder {
         }
         // Поставленное событие, чья отметка куда-то делась, — наверх, а не
         // в никуда.
-        for e in events where e.placed && !seen.contains(e.key) {
+        for e in events where placed.contains(e.key) && !seen.contains(e.key) {
             out.insert(.event(e.key), at: 0)
+        }
+        return out
+    }
+
+    /// Какие события уже поставлены на место. Смотрится и сам файл плана:
+    /// сразу после переноса события ещё не перечитаны из Календаря, и без
+    /// этого перенесённое возвращалось наверх (P1250).
+    static func placed(rows: [PlanRow], events: [DayEvents.Shown]) -> Set<String> {
+        let keys = Set(events.map(\.key))
+        var out = Set(events.filter(\.placed).map(\.key))
+        for mark in DayEvents.marks(in: rows) where mark.placed && keys.contains(mark.key) {
+            out.insert(mark.key)
         }
         return out
     }

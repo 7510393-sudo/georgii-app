@@ -42,6 +42,17 @@ final class PlanOrderTests: XCTestCase {
         XCTAssertEqual(again, [.task(a.id), .event("dentist1"), .task(b.id)])
     }
 
+    /// Сразу после переноса события ещё не перечитаны: порядок берётся из
+    /// файла, и событие не возвращается наверх (P1250).
+    func testMovedEventStaysBeforeEventsReload() {
+        let a = PlanRow.task("A")
+        let b = PlanRow.task("B")
+        let stale = [shown("dentist1")]
+        let wanted: [PlanItem] = [.task(a.id), .event("dentist1"), .task(b.id)]
+        let out = PlanOrder.arranged([a, b], order: wanted, events: stale)
+        XCTAssertEqual(PlanOrder.items(rows: out, events: stale), wanted)
+    }
+
     func testMarkLineRoundTrip() {
         let line = "- [x] 10:00 Стоматолог (calendar #k3f9a2c1 placed)"
         let mark = DayEvents.Mark.parse(line)

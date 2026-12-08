@@ -276,7 +276,7 @@ struct PlanTitle: UIViewRepresentable {
         private var start: CGPoint = .zero
 
         @objc func held(_ g: UILongPressGestureRecognizer) {
-            let spot = g.location(in: nil)
+            let spot = g.location(in: g.view?.window)
             let way = CGSize(width: spot.x - start.x, height: spot.y - start.y)
             // След для робота на iPad (P1247): где палец и куда он ушёл.
             Trace.note(String(format: "дело: палец %.0f,%.0f ход %.0f,%.0f стадия %d",

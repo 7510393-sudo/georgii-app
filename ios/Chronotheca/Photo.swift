@@ -937,7 +937,7 @@ struct HoldCatcher: UIViewRepresentable {
         init(_ parent: HoldCatcher) { self.parent = parent }
 
         @objc func pressed(_ g: UILongPressGestureRecognizer) {
-            let at = g.location(in: nil)
+            let at = g.location(in: g.view?.window)
             if g.state == .began { start = at }
             parent.hold(g.state, at, CGSize(width: at.x - start.x, height: at.y - start.y))
         }
