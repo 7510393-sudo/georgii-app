@@ -341,9 +341,11 @@ struct RootView: View {
                 canvas
                     // Лист дня уходит под кальку нижней строки (P1124).
                     .environment(\.barBelow, shell.barTop > 0 ? max(0, AppWindow.bounds.height - shell.barTop) : 0)
-                    // Сменили размер или шрифт записи — страницы собираются
-                    // заново: поля UIKit помнят свой шрифт (P274).
-                    .id("\(fontKey)|\(systemText)|\(palette)|\(windowStamp)")
+                    // Сменили шрифт записи — страницы собираются заново:
+                    // поля UIKit помнят свой шрифт (P274). Сменился размер
+                    // окна — заново только «День» и календарь, плавно; карта
+                    // остаётся (P1253).
+                    .id("\(fontKey)|\(systemText)|\(palette)")
                 tabbar
             }
             // Нижний отступ (полоса «домой») — свой, постоянный, а не
@@ -703,13 +705,23 @@ struct RootView: View {
                         .frame(width: geo.size.width, height: geo.size.height)
                         .background(Look.chrome)
                         .id(Shell.Screen.map)
+                    // Поворот iPad (P1253, автор по 412: «карта сначала плавно
+                    // поворачивается, потом моргает, пропадает и пересобирается»;
+                    // «движения дискретные»): прежде после поворота заново
+                    // собирался весь экран, с картой, — разом. Теперь заново
+                    // только страницы, что меряют окно, и новая проступает
+                    // поверх прежней (P893).
                     dayPage(geo.size)
+                        .id(windowStamp)
+                        .transition(.opacity)
                         .frame(width: geo.size.width, height: geo.size.height)
                         // Черта между разделами (P818): на ходу видно, где
                         // кончается один и начинается другой.
                         .overlay(alignment: .leading) { PageSeam() }
                         .id(Shell.Screen.today)
                     CalendarView()
+                        .id(windowStamp)
+                        .transition(.opacity)
                         .frame(width: geo.size.width, height: geo.size.height)
                         .background(Desk())
                         .overlay(alignment: .leading) { PageSeam() }
@@ -1413,7 +1425,11 @@ private struct StartAt: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 18, *) {
+            // При смене ширины (поворот iPad, P1253) лента держит открытый
+            // раздел на месте: прежде смещение оставалось в прежних точках,
+            // и на ходу поворота был виден кусок соседнего раздела.
             content.defaultScrollAnchor(anchor, for: .initialOffset)
+                .defaultScrollAnchor(anchor, for: .sizeChanges)
         } else {
             content.defaultScrollAnchor(anchor)
         }

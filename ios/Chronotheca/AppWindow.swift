@@ -64,7 +64,8 @@ struct WindowWatch: ViewModifier {
                         settle = Task { @MainActor in
                             try? await Task.sleep(for: .milliseconds(250))
                             guard !Task.isCancelled else { return }
-                            stamp &+= 1
+                            // Плавно (P1253): новая страница проступает.
+                            withAnimation(.easeInOut(duration: 0.3)) { stamp &+= 1 }
                         }
                     }
             }
