@@ -124,12 +124,6 @@ struct PlanRowLine: View {
     /// (P1115). Номера остаются столбиком — за них дело берут.
     static let wrap = badgeWidth + boxInset + 2
 
-    /// Дело сейчас держат за номер. Сбрасывается и тогда, когда жест
-    /// оборвался сам, — тогда дело опускается на место.
-    @GestureState private var holding = false
-    /// Подъём уже объявлен — второй раз не объявлять.
-    @State private var told = false
-
     var body: some View {
         // Строка — целое число клеток листа (плашка поднятого дела — на
         // самой записи, P957); строки ложатся на линии клетки (P413).
@@ -276,55 +270,13 @@ struct PlanRowLine: View {
         }
     }
 
-    /// Номер: коснуться — сделано (P383), подержать — поднять дело и вести
-    /// (P362). Один простой жест, который сам отличает касание от долгого
-    /// нажатия по времени и ходу пальца (P410). Прежде это были два жеста,
-    /// один «исключительно перед» другим (P394); на общей странице плана и
-    /// дневника касание до номера перестало доходить.
+    /// Номер — только «сделано»: коснуться — черта через номер, ещё раз —
+    /// черты нет (P1249, автор: «убрать особый статус квадратика с номером:
+    /// все движения — общим захватом»). Прежде номер ещё и поднимал дело
+    /// долгим нажатием (P362, P410); теперь дело берут только за название.
     private var handle: some Gesture {
-        // Ход пальца меряется по экрану, а не по самому номеру: номер едет
-        // вместе с делом, и мерка от него дёргала бы дело взад-вперёд
-        // (решение P195).
-        DragGesture(minimumDistance: 0, coordinateSpace: .global)
-            .updating($holding) { _, state, _ in state = true }
-            .onChanged { value in
-                if pressStart == nil {
-                    pressStart = Date()
-                    let wait = DispatchWorkItem {
-                        guard !told else { return }
-                        told = true
-                        onLift?(.began)
-                    }
-                    pressTimer = wait
-                    DispatchQueue.main.asyncAfter(deadline: .now() + Self.holdTime, execute: wait)
-                }
-                if told {
-                    onLift?(.moved(value.translation))
-                } else if hypot(value.translation.width, value.translation.height) > 10 {
-                    // Повели, не подержав, — ни касания, ни подъёма.
-                    pressTimer?.cancel()
-                }
-            }
-            .onEnded { value in
-                pressTimer?.cancel()
-                pressTimer = nil
-                let quick = Date().timeIntervalSince(pressStart ?? .distantPast) < Self.holdTime
-                pressStart = nil
-                if told {
-                    told = false
-                    onLift?(.ended(value.translation))
-                } else if quick, hypot(value.translation.width, value.translation.height) <= 10 {
-                    onCheck?()
-                }
-            }
+        TapGesture().onEnded { onCheck?() }
     }
-
-    /// Сколько держать номер, чтобы дело поднялось.
-    private static let holdTime: TimeInterval = 0.35
-
-    /// Когда палец лёг на номер и отложенный подъём дела.
-    @State private var pressStart: Date?
-    @State private var pressTimer: DispatchWorkItem?
 
     private var head: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -347,8 +299,8 @@ struct PlanRowLine: View {
 
     // MARK: - Части строки
 
-    /// Номер в выпуклом квадратике: за него, как и за текст, дело берут
-    /// долгим нажатием (P362).
+    /// Номер в выпуклом квадратике: касание — «сделано» (P1249); дело
+    /// берут за название.
     private var badge: some View {
         face
         // Номер — рукоять, а не текст: касание по нему не ставит курсор
@@ -363,19 +315,7 @@ struct PlanRowLine: View {
                                      : T("Дело \(number)", "Task \(number)"))
         .accessibilityAddTraits(onCheck != nil ? .isButton : [])
         .alignmentGuide(.firstTextBaseline) { $0[.bottom] - PlanRowLine.boxAbove }
-        .highPriorityGesture(onLift != nil || onCheck != nil ? handle : nil)
-        // Жест оборвался сам (палец увела прокрутка) — дело опускается.
-        .onChange(of: holding) { _, now in
-            guard !now else { return }
-            DispatchQueue.main.async {
-                pressTimer?.cancel()
-                pressTimer = nil
-                pressStart = nil
-                guard told else { return }
-                told = false
-                onLift?(.cancelled)
-            }
-        }
+        .highPriorityGesture(onCheck != nil ? handle : nil)
     }
 
     private var face: some View {
