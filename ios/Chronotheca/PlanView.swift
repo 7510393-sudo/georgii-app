@@ -580,16 +580,22 @@ struct PlanView: View {
         case .moved(let way):
             guard lifted == id else { return }
             if liftAxis == nil, let axis = Self.axis(of: way) { liftAxis = axis }
-            // Ход решили «вверх-вниз», но дело ещё не сменило места, а палец
-            // ушёл вбок вдвое дальше, чем по вертикали, — значит, вели вбок
-            // (P1227, автор по 407: «при движении вправо или влево дело
-            // поднимается или опускается» — P1218 не хватило: первые 12 точек
-            // хода у пальца часто идут вниз, пока он ещё ложится).
-            if liftAxis == .vertical, dragBy == 0,
-               abs(way.width) >= 30, abs(way.width) >= abs(way.height) * 2 {
+            // Ход решили «вверх-вниз», а палец ушёл вбок заметно дальше, чем
+            // по вертикали, — значит, вели вбок: дело возвращается на своё
+            // место и идёт за пальцем вбок (P1241, автор по видео 410 на
+            // iPad: «дело тянется вверх или вниз», — по кадрам дело сразу
+            // перескакивало на соседнюю строку и дальше только металось
+            // вверх-вниз; отменяет P1227 «пока дело не сменило места»:
+            // строки плана низкие, и первые точки хода, пока палец ложится,
+            // успевали переставить дело, после чего вбок было уже нельзя).
+            if liftAxis == .vertical,
+               abs(way.width) >= 36, abs(way.width) >= abs(way.height) * 1.5 {
                 liftAxis = .horizontal
-                dragged = nil
-                withAnimation(Self.makeRoom) { dragOffset = 0 }
+                withAnimation(Self.makeRoom) {
+                    dragged = nil
+                    dragBy = 0
+                    dragOffset = 0
+                }
             }
             switch liftAxis {
             case .vertical:
