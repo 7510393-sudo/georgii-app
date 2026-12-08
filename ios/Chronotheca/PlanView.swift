@@ -23,19 +23,35 @@ struct PlanLayout<Event: View, Task: View, Extra: View, Ghost: View>: View {
     @ViewBuilder let ghostRow: (_ number: Int) -> Ghost
 
     var body: some View {
-        ForEach(Array(events.enumerated()), id: \.element.key) { i, e in
-            event(i + 1, e, Plan.under(e.key, in: rows))
-        }
+        // Порядок строк — общий для дел и событий (P1248): события, ещё не
+        // поставленные на место, — наверху; поставленные — там, где их
+        // отметка в файле, между делами.
+        let order = PlanOrder.items(rows: rows, events: events)
+        let numbers = PlanOrder.numbers(order)
+        let byKey = Dictionary(events.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+        let placed = Set(events.filter(\.placed).map(\.key))
         let owned = Set(events.compactMap { Plan.under($0.key, in: rows)?.id })
-        let tasks = rows.filter(\.isTask).map(\.id)
+        ForEach(events.filter { !$0.placed }, id: \.key) { e in
+            event(numbers[.event(e.key)] ?? 0, e, Plan.under(e.key, in: rows))
+        }
         ForEach(rows) { row in
             if row.isTask {
-                task(row, events.count + (tasks.firstIndex(of: row.id) ?? 0) + 1)
-            } else if let line = row.verbatim, !owned.contains(row.id) {
-                extra(row, line)
+                task(row, numbers[.task(row.id)] ?? 0)
+            } else if let line = row.verbatim {
+                if let key = DayEvents.Mark.parse(line)?.key, placed.contains(key), let e = byKey[key],
+                   Self.first(key, row.id, in: rows) {
+                    event(numbers[.event(key)] ?? 0, e, Plan.under(key, in: rows))
+                } else if !owned.contains(row.id) {
+                    extra(row, line)
+                }
             }
         }
-        if ghost { ghostRow(events.count + tasks.count + 1) }
+        if ghost { ghostRow(order.count + 1) }
+    }
+
+    /// Первая ли это отметка события в файле: вторую такую же не рисовать.
+    private static func first(_ key: String, _ id: UUID, in rows: [PlanRow]) -> Bool {
+        rows.first { $0.verbatim.flatMap(DayEvents.Mark.parse)?.key == key }?.id == id
     }
 }
 
@@ -101,14 +117,6 @@ struct PlanView: View {
     @State private var liftedEvent: String?
     @State private var eventAxis: Axis?
     @State private var eventSlide: CGFloat = 0
-    @State private var eventDrag: CGFloat = 0
-    /// Куда среди дел встанет событие, если отпустить, — ниже блока
-    /// событий; выше — никуда.
-    @State private var eventTo: Int?
-    @State private var eventHeight: CGFloat = 0
-    @State private var eventStart: CGFloat = 0
-    @State private var eventBlockEnd: CGFloat = 0
-    @State private var eventSpots: [UUID: CGRect] = [:]
     /// Событие, о котором спрашиваем: убрать из плана или удалить.
     @State private var askingEvent: DayEvents.Shown?
     @State private var openedEvent: OpenedEvent?
@@ -140,13 +148,14 @@ struct PlanView: View {
     /// в файле — когда доехало (P631).
     @State private var pendingDrop: (() -> Void)?
 
-    /// Дело, которое сейчас ведут вверх-вниз, и на сколько оно сдвинуто.
-    @State private var dragged: UUID?
+    /// Строка плана — дело или событие Календаря (P1248), — которую сейчас
+    /// ведут вверх-вниз, и на сколько строк она сдвинута.
+    @State private var dragged: PlanItem?
     @State private var dragBy = 0
-    /// Где стоят дела вместе со снимками и точками под ними — снято, когда
-    /// дело взяли (P628): по этим меркам решается, куда встанет взятое, и на
-    /// сколько расступаются соседи.
-    @State private var dragBlocks: [UUID: CGRect] = [:]
+    /// Где стоят строки плана вместе со снимками и точками под ними — снято,
+    /// когда строку взяли (P628): по этим меркам решается, куда встанет
+    /// взятое, и на сколько расступаются соседи.
+    @State private var dragBlocks: [PlanItem: CGRect] = [:]
     /// Высота взятого дела вместе с тем, что под ним: на столько
     /// расступаются соседи.
     @State private var dragHeight: CGFloat = PlanRowLine.height
@@ -387,20 +396,20 @@ struct PlanView: View {
                 taskRow($store.planRows[i])
             }
             .modifier(Zone(id: id))
-            .offset(y: lineShift(id) + eventShift(id) + photoShift(id))
-            .animation(.easeOut(duration: 0.16), value: lineShift(id) + eventShift(id) + photoShift(id))
-            .zIndex(dragged == id || lifted == id ? 1 : 0)
+            .offset(y: lineShift(id) + photoShift(id))
+            .animation(.easeOut(duration: 0.16), value: lineShift(id) + photoShift(id))
+            .zIndex(dragged == .task(id) || lifted == id ? 1 : 0)
         }
     }
 
     private func extraItem(_ id: UUID, line: String) -> some View {
         extraLine(id: id, line: line)
-            .offset(y: lineShift(id) + eventShift(id) + photoShift(id) + blockDisplaced(id))
+            .offset(y: lineShift(id) + photoShift(id) + blockDisplaced(id))
             .animation(Self.makeRoom,
-                       value: lineShift(id) + eventShift(id) + photoShift(id) + blockDisplaced(id))
+                       value: lineShift(id) + photoShift(id) + blockDisplaced(id))
             // Снимки под взятым делом идут за пальцем вместе с ним (P628).
             .offset(y: blockDragged(id))
-            .zIndex(lineDrag == id || blockOwner(id) == dragged && dragged != nil ? 1 : 0)
+            .zIndex(lineDrag == id || (dragged != nil && blockOwner(id).map { PlanItem.task($0) } == dragged) ? 1 : 0)
     }
 
     /// Строка под делом или под событием: снимки в ряд, точка, текст (P358).
@@ -438,8 +447,9 @@ struct PlanView: View {
 
     private func taskRow(_ row: Binding<PlanRow>) -> some View {
         let id = row.wrappedValue.id
-        // События Календаря стоят первыми — дела считаются после них.
-        let shown = shownEvents.count + number(of: id) + (dragged == id ? carried : displaced(id))
+        // Номер — по месту среди дел и событий (P1248).
+        let item = PlanItem.task(id)
+        let shown = number(of: item) + (dragged == item ? carried : displaced(item))
         let up = lifted == id
 
         return PlanRowLine(
@@ -483,13 +493,13 @@ struct PlanView: View {
             // встанет (решение P163). Вбок оно идёт только своё (P362).
             .id(id)
             .offset(x: up ? slide : 0,
-                    y: dragged == id
+                    y: dragged == item
                     ? dragOffset
-                    : CGFloat(displaced(id)) * dragHeight)
-            .animation(dragged == id ? nil : Self.makeRoom, value: displaced(id))
-            .shadow(color: .black.opacity(dragged == id ? 0.18 : 0),
+                    : CGFloat(displaced(item)) * dragHeight)
+            .animation(dragged == item ? nil : Self.makeRoom, value: displaced(item))
+            .shadow(color: .black.opacity(dragged == item ? 0.18 : 0),
                     radius: 8, x: 3, y: 3)
-            .zIndex(dragged == id || up ? 1 : 0)
+            .zIndex(dragged == item || up ? 1 : 0)
             .contentShape(Rectangle())
             // Короткое нажатие ставит курсор в текст дела. Сделано —
             // касанием по номеру (P383; прежде — сдвигом вправо, P362, а
@@ -566,16 +576,8 @@ struct PlanView: View {
             liftAxis = nil
             slide = 0
             armedLine = nil
-            var blocks: [UUID: CGRect] = [:]
-            for task in store.tasks {
-                var frame = CGRect.null
-                for rowID in store.blockIDs(of: task.id) {
-                    if let f = PlanZones.rows[rowID] { frame = frame.union(f) }
-                }
-                if !frame.isNull { blocks[task.id] = frame }
-            }
-            dragBlocks = blocks
-            dragHeight = blocks[id]?.height ?? PlanRowLine.height
+            dragBlocks = takeBlocks()
+            dragHeight = dragBlocks[.task(id)]?.height ?? PlanRowLine.height
             withAnimation(.easeOut(duration: 0.12)) { lifted = id }
         case .moved(let way):
             guard lifted == id else { return }
@@ -602,10 +604,10 @@ struct PlanView: View {
                               way.width, way.height))
             switch liftAxis {
             case .vertical:
-                dragged = id
+                dragged = .task(id)
                 dragOffset = way.height
                 // Место сменилось — тихий щелчок: видно, что соседи уступили.
-                let steps = dragSteps(id, way.height)
+                let steps = dragSteps(.task(id), way.height)
                 if steps != dragBy { Feel.tick() }
                 dragBy = steps
             case .horizontal:
@@ -623,7 +625,7 @@ struct PlanView: View {
             let real: Bool
             if case .ended = phase { real = true } else { real = false }
             if axis == .vertical {
-                drop(id)
+                drop(.task(id))
                 Feel.thud()
             }
             liftAxis = nil
@@ -738,17 +740,23 @@ struct PlanView: View {
 
     /// Событие и снимки под ним — одним куском, как дело, над делами (P376, P625).
     private func eventItem(_ e: DayEvents.Shown, number: Int, under: PlanRow?) -> some View {
-        let i = number - 1
-        let list = shownEvents
+        let item = PlanItem.event(e.key)
+        let up = dragged == item
+        let room = belowEventPhoto(item) ? PlanPhotoLine.height + 1 : 0
         return VStack(spacing: 0) {
-            eventRow(e, number: number)
+            eventRow(e, number: number + (up ? carried : displaced(item)))
             if let under, let line = under.verbatim {
                 extraLine(id: under.id, line: line)
             }
         }
-        .offset(y: eventPhotoShift(after: i, in: list))
-        .animation(.easeOut(duration: 0.16), value: eventPhotoShift(after: i, in: list))
-        .zIndex(liftedEvent == e.key ? 1 : 0)
+        .offset(y: room)
+        .animation(.easeOut(duration: 0.16), value: room)
+        // Взятое событие идёт за пальцем вместе с вложениями под ним, прочие
+        // строки расступаются (P1248, как у дела P163).
+        .offset(y: up ? dragOffset : CGFloat(displaced(item)) * dragHeight)
+        .animation(up ? nil : Self.makeRoom, value: displaced(item))
+        .shadow(color: .black.opacity(up ? 0.18 : 0), radius: 8, x: 3, y: 3)
+        .zIndex(liftedEvent == e.key || up ? 1 : 0)
     }
 
     private func eventRow(_ e: DayEvents.Shown, number: Int) -> some View {
@@ -780,8 +788,7 @@ struct PlanView: View {
                     PlanZones.events[e.key] = nil
                     PlanZones.marks[e.key] = nil
                 })
-        .offset(x: up ? eventSlide : 0, y: up ? eventDrag : 0)
-        .shadow(color: .black.opacity(up && eventDrag != 0 ? 0.18 : 0), radius: 8, x: 3, y: 3)
+        .offset(x: up ? eventSlide : 0)
         .zIndex(up ? 1 : 0)
     }
 
@@ -802,11 +809,12 @@ struct PlanView: View {
         if !e.row.done { Feel.done() } else { Feel.light() }
     }
 
-    /// Событие подняли долгим нажатием (P376) — как дело: влево — убрать
-    /// или удалить, вниз под блок событий — в свои дела, на то место, где
-    /// расступились строки. Вправо событие не ходит: его день назначен в
-    /// Календаре, а сделано — касанием по номеру (P383).
+    /// Событие подняли долгим нажатием (P376) — как дело (P1248): вверх-вниз
+    /// — встаёт между любыми строками плана, там, где расступились строки;
+    /// влево — убрать или удалить. Вправо событие не ходит: его день назначен
+    /// в Календаре, а сделано — касанием по номеру (P383).
     private func eventLift(_ e: DayEvents.Shown, _ phase: Lift) {
+        let item = PlanItem.event(e.key)
         switch phase {
         case .began:
             guard store.canEditPlan else { return shell.closed(store.closedReason, plan: true) }
@@ -814,33 +822,38 @@ struct PlanView: View {
                 hideKeyboard()
                 typingIn = nil
             }
+            // Прежняя строка ещё доезжала — довести, прежде чем брать новую.
+            if let settle = pendingDrop {
+                pendingDrop = nil
+                settle()
+            }
             Feel.lift()
             eventAxis = nil
             eventSlide = 0
-            eventDrag = 0
-            eventTo = nil
             armedLine = nil
-            eventSpots = PlanZones.rows
-            let frame = PlanZones.events[e.key]
-            eventHeight = frame?.height ?? PlanRowLine.height
-            eventStart = frame?.midY ?? 0
-            eventBlockEnd = PlanZones.events.values.map(\.maxY).max() ?? 0
+            dragBlocks = takeBlocks()
+            dragHeight = dragBlocks[item]?.height ?? PlanRowLine.height
             withAnimation(.easeOut(duration: 0.12)) { liftedEvent = e.key }
         case .moved(let way):
             guard liftedEvent == e.key else { return }
             if eventAxis == nil, let axis = Self.axis(of: way) { eventAxis = axis }
+            // Вели вбок заметно дальше, чем вверх-вниз, — вбок (как у дела, P1241).
+            if eventAxis == .vertical,
+               abs(way.width) >= 36, abs(way.width) >= abs(way.height) * 1.5 {
+                eventAxis = .horizontal
+                withAnimation(Self.makeRoom) {
+                    dragged = nil
+                    dragBy = 0
+                    dragOffset = 0
+                }
+            }
             switch eventAxis {
             case .vertical:
-                eventDrag = way.height
-                let y = eventStart + way.height
-                var to: Int?
-                if y > eventBlockEnd {
-                    to = store.tasks.filter { (eventSpots[$0.id]?.midY ?? .infinity) < y }.count
-                }
-                if to != eventTo {
-                    eventTo = to
-                    if to != nil { Feel.tick() }
-                }
+                dragged = item
+                dragOffset = way.height
+                let steps = dragSteps(item, way.height)
+                if steps != dragBy { Feel.tick() }
+                dragBy = steps
             case .horizontal:
                 let was = abs(eventSlide) >= Self.swipe
                 eventSlide = min(0, way.width)
@@ -852,33 +865,24 @@ struct PlanView: View {
             guard liftedEvent == e.key else { return }
             let axis = eventAxis
             let by = eventSlide
-            let to = eventTo
             let real: Bool
             if case .ended = phase { real = true } else { real = false }
+            if axis == .vertical {
+                drop(item)
+                Feel.thud()
+            }
             eventAxis = nil
             withAnimation(.easeOut(duration: 0.2)) {
                 liftedEvent = nil
                 eventSlide = 0
-                eventDrag = 0
-                eventTo = nil
             }
             guard real else { return }
             if axis == nil {
                 // Подержал на месте — меню события (P626).
                 Feel.light()
                 askingEvent = e
-            } else if axis == .horizontal {
-                if by <= -Self.swipe {
-                    askingEvent = e
-                }
-            } else if axis == .vertical, let to {
-                var row = PlanRow.task(time: e.row.time, e.row.text)
-                row.done = e.row.done
-                withAnimation(.easeOut(duration: 0.2)) {
-                    store.insertTask(row, beforeTask: to)
-                    markEvent(e) { $0.hidden = true }
-                }
-                Feel.thud()
+            } else if axis == .horizontal, by <= -Self.swipe {
+                askingEvent = e
             }
         }
     }
@@ -1020,11 +1024,11 @@ struct PlanView: View {
     /// открывается место под новый ряд — если ряда снимков там ещё нет.
     private func photoShift(_ id: UUID) -> CGFloat {
         // Свой снимок из-под дела — или снимок из дневника и полоски (P409).
-        // Под событием Календаря: события стоят над делами, так что место
-        // под новый ряд открывается у всех дел сразу (P625).
-        if photoCarry != nil, let key = photoToEvent, store.eventPhotoRow(key) == nil {
-            return PlanPhotoLine.height + 1
-        }
+        // Под событием Календаря (P625): место под новый ряд открывается у
+        // всех строк ниже события — события стоят и между делами (P1248).
+        let item: PlanItem? = store.index(of: id).map { store.planRows[$0].isTask } == true
+            ? .task(id) : owner(of: id).map { .task($0) }
+        if belowEventPhoto(item) { return PlanPhotoLine.height + 1 }
         let target = photoCarry != nil ? photoTo
             : (shell.planHover?.photo == true ? shell.planHover?.id : nil)
         guard let to = target, let t = store.index(of: to),
@@ -1036,21 +1040,15 @@ struct PlanView: View {
         return PlanPhotoLine.height + 1
     }
 
-    /// На сколько сдвинуты события ниже того, под которое несут снимок (P625).
-    private func eventPhotoShift(after i: Int, in list: [DayEvents.Shown]) -> CGFloat {
-        guard photoCarry != nil, let key = photoToEvent,
-              let t = list.firstIndex(where: { $0.key == key }), i > t,
-              store.eventPhotoRow(key) == nil else { return 0 }
-        return PlanPhotoLine.height + 1
-    }
-
-    /// На сколько сдвинута строка, пока событие несут к делам.
-    private func eventShift(_ id: UUID) -> CGFloat {
-        guard let to = eventTo else { return 0 }
-        let list = store.tasks
-        guard to < list.count, let anchor = store.index(of: list[to].id),
-              let mine = store.index(of: id) else { return 0 }
-        return mine >= anchor ? eventHeight : 0
+    /// Строка ниже события, под которое несут снимок, а ряда под событием
+    /// ещё нет (P625): ей уступить место под новый ряд. Строка без хозяина
+    /// — ниже.
+    private func belowEventPhoto(_ item: PlanItem?) -> Bool {
+        guard photoCarry != nil, let key = photoToEvent, store.eventPhotoRow(key) == nil else { return false }
+        let list = order
+        guard let t = list.firstIndex(of: .event(key)) else { return false }
+        guard let item, let mine = list.firstIndex(of: item) else { return true }
+        return mine > t
     }
 
     /// Поправить отметку события в файле плана.
@@ -1108,16 +1106,24 @@ struct PlanView: View {
     /// Оно плавно доезжает до освобождённого места (P631) и только потом
     /// переставляется в файле: прежде оно прыгало с того места, где его
     /// отпустили, на новое.
-    private func drop(_ id: UUID) {
+    private func drop(_ item: PlanItem) {
         let by = dragBy
-        let list = store.tasks
+        let list = order
+        let events = shownEvents
         // Куда оно сядет: низом на низ блока, на место которого встаёт, или
         // верхом на его верх.
         var land: CGFloat = 0
-        if by != 0, let from = list.firstIndex(where: { $0.id == id }), let mine = dragBlocks[id] {
+        var moved: [PlanItem]?
+        if by != 0, let from = list.firstIndex(of: item), let mine = dragBlocks[item] {
             let to = min(max(from + by, 0), list.count - 1)
-            if let target = dragBlocks[list[to].id] {
+            if let target = dragBlocks[list[to]] {
                 land = by > 0 ? target.maxY - mine.maxY : target.minY - mine.minY
+            }
+            if to != from {
+                var next = list
+                next.remove(at: from)
+                next.insert(item, at: to)
+                moved = next
             }
         }
         pendingDrop = {
@@ -1129,7 +1135,8 @@ struct PlanView: View {
                 dragOffset = 0
                 dragBlocks = [:]
                 dragHeight = PlanRowLine.height
-                if by != 0 { for _ in 0..<abs(by) { store.move(id, by: by > 0 ? 1 : -1) } }
+                // Дела и события — в новом порядке, со всем, что под ними (P1248).
+                if let moved { store.arrange(moved, events: events) }
             }
         }
         withAnimation(Self.makeRoom) { dragOffset = land }
@@ -1160,73 +1167,98 @@ struct PlanView: View {
         store.save()
     }
 
-    /// Куда встанет взятое дело: столько строк оно пройдёт на самом деле.
-    /// За края списка вынести его нельзя, поэтому ход подрезан.
+    /// Строки плана по порядку на странице — дела и события (P1248).
+    private var order: [PlanItem] { PlanOrder.items(rows: store.planRows, events: shownEvents) }
+
+    /// Где стоят строки плана вместе с тем, что под ними (P628): дела — со
+    /// снимками и точками, события — с рядом вложений под ними (P625).
+    private func takeBlocks() -> [PlanItem: CGRect] {
+        var blocks: [PlanItem: CGRect] = [:]
+        for task in store.tasks {
+            var frame = CGRect.null
+            for rowID in store.blockIDs(of: task.id) {
+                if let f = PlanZones.rows[rowID] { frame = frame.union(f) }
+            }
+            if !frame.isNull { blocks[.task(task.id)] = frame }
+        }
+        for e in shownEvents {
+            guard var frame = PlanZones.events[e.key] else { continue }
+            if let under = Plan.under(e.key, in: store.planRows), let f = PlanZones.rows[under.id] {
+                frame = frame.union(f)
+            }
+            blocks[.event(e.key)] = frame
+        }
+        return blocks
+    }
+
+    /// Куда встанет взятая строка: столько строк она пройдёт на самом деле.
+    /// За края списка вынести её нельзя, поэтому ход подрезан.
     private var carried: Int {
-        guard let dragged,
-              let from = store.tasks.firstIndex(where: { $0.id == dragged })
-        else { return 0 }
-        let to = min(max(from + dragBy, 0), store.tasks.count - 1)
+        let list = order
+        guard let dragged, let from = list.firstIndex(of: dragged) else { return 0 }
+        let to = min(max(from + dragBy, 0), list.count - 1)
         return to - from
     }
 
-    /// На сколько строк отодвигается соседнее дело, пока над ним проносят
-    /// другое. Место под взятым делом должно освобождаться: иначе человек
-    /// отпускает его поверх чужой строки и не понимает, куда оно встанет.
-    private func displaced(_ id: UUID) -> Int {
-        guard let dragged, dragged != id,
-              let from = store.tasks.firstIndex(where: { $0.id == dragged }),
-              let mine = store.tasks.firstIndex(where: { $0.id == id })
+    /// На сколько строк отодвигается соседняя строка, пока над ней проносят
+    /// другую. Место под взятой должно освобождаться: иначе человек
+    /// отпускает её поверх чужой строки и не понимает, куда она встанет.
+    private func displaced(_ item: PlanItem) -> Int {
+        let list = order
+        guard let dragged, dragged != item,
+              let from = list.firstIndex(of: dragged),
+              let mine = list.firstIndex(of: item)
         else { return 0 }
-        let to = min(max(from + dragBy, 0), store.tasks.count - 1)
+        let to = min(max(from + dragBy, 0), list.count - 1)
         if to > from, mine > from, mine <= to { return -1 }
         if to < from, mine < from, mine >= to { return 1 }
         return 0
     }
 
-    /// Какое дело взять за хозяина строки под ним — только пока дело тащат.
+    /// Какое дело взять за хозяина строки под ним — только пока строку тащат.
     private func blockOwner(_ row: UUID) -> UUID? {
         dragged == nil ? nil : owner(of: row)
     }
 
     /// Снимки и точки под взятым делом идут за пальцем (P628).
     private func blockDragged(_ row: UUID) -> CGFloat {
-        guard let dragged, blockOwner(row) == dragged else { return 0 }
+        guard let dragged, let owner = blockOwner(row), PlanItem.task(owner) == dragged else { return 0 }
         return dragOffset
     }
 
     /// Снимки и точки под делом, которое расступается, едут вместе с ним.
     private func blockDisplaced(_ row: UUID) -> CGFloat {
-        guard let dragged, let owner = blockOwner(row), owner != dragged else { return 0 }
-        return CGFloat(displaced(owner)) * dragHeight
+        guard let dragged, let owner = blockOwner(row), PlanItem.task(owner) != dragged else { return 0 }
+        return CGFloat(displaced(.task(owner))) * dragHeight
     }
 
-    /// На сколько дел сдвинулось бы взятое, если отпустить: когда его
+    /// На сколько строк сдвинулась бы взятая, если отпустить: когда её
     /// середина перешла середину соседа — вместе со снимками соседа. Меряется
     /// по снятым меркам, а не по высоте одной строки (P628): у дел со
     /// снимками и в две строки она другая, и место под взятым не сходилось с
     /// тем, где его отпускали.
-    private func dragSteps(_ id: UUID, _ dy: CGFloat) -> Int {
-        let list = store.tasks
-        guard let from = list.firstIndex(where: { $0.id == id }), let mine = dragBlocks[id]
+    private func dragSteps(_ item: PlanItem, _ dy: CGFloat) -> Int {
+        let list = order
+        guard let from = list.firstIndex(of: item), let mine = dragBlocks[item]
         else { return Int((dy / PlanRowLine.height).rounded()) }
         let centre = mine.midY + dy
         var to = from
         if dy > 0 {
             for j in (from + 1)..<list.count {
-                guard let b = dragBlocks[list[j].id], centre > b.midY else { break }
+                guard let b = dragBlocks[list[j]], centre > b.midY else { break }
                 to = j
             }
         } else {
             for j in stride(from: from - 1, through: 0, by: -1) {
-                guard let b = dragBlocks[list[j].id], centre < b.midY else { break }
+                guard let b = dragBlocks[list[j]], centre < b.midY else { break }
                 to = j
             }
         }
         return to - from
     }
 
-    private func number(of id: UUID) -> Int {
-        (store.tasks.firstIndex { $0.id == id } ?? 0) + 1
+    /// Номер строки — по её месту среди дел и событий (P1248).
+    private func number(of item: PlanItem) -> Int {
+        (order.firstIndex(of: item) ?? 0) + 1
     }
 }

@@ -55,6 +55,9 @@ enum DayEvents {
 
     /// События этого дня из Календаря, по времени: сперва на весь день.
     static func items(for day: Date) -> [Item] {
+        if Vault.isUITest, ProcessInfo.processInfo.environment["CHRONOTHECA_FAKE_EVENTS"] == "1" {
+            return fakeItems(for: day)
+        }
         guard on, allowed, !Vault.isPreview else { return [] }
         let cal = Calendar.current
         let start = cal.startOfDay(for: day)
@@ -84,6 +87,18 @@ enum DayEvents {
             case (_, nil): return false
             default: return a.start < b.start
             }
+        }
+    }
+
+    /// Два события на каждый день — только роботу (P1248): в симуляторе
+    /// Календарь пуст, а перенос событий проверять надо.
+    private static func fakeItems(for day: Date) -> [Item] {
+        let cal = Calendar.current
+        let start = cal.startOfDay(for: day)
+        let color = CGColor(red: 0.2, green: 0.5, blue: 0.9, alpha: 1)
+        return [("Dentist", 10, "robot0010"), ("Team call", 15, "robot0015")].map { title, hour, key in
+            Item(key: key, title: title, time: String(format: "%02d:00", hour), bell: nil, repeats: false,
+                 color: color, start: cal.date(byAdding: .hour, value: hour, to: start) ?? start)
         }
     }
 
@@ -154,10 +169,13 @@ enum DayEvents {
         var key: String
         var done = false
         var hidden = false
+        /// Событие поставили на своё место среди дел (P1248): оно стоит там,
+        /// где строка-отметка в файле плана. Без пометки — наверху плана.
+        var placed = false
         var time: String?
         var title: String
 
-        private static let tail = #"\s*\(calendar #([a-z0-9]{4,16})( hidden)?\)$"#
+        private static let tail = #"\s*\(calendar #([a-z0-9]{4,16})( hidden| placed)?\)$"#
 
         static func parse(_ line: String) -> Mark? {
             guard line.hasPrefix("- [x] ") || line.hasPrefix("- [ ] ") || line.hasPrefix("- [X] "),
@@ -175,6 +193,7 @@ enum DayEvents {
             return Mark(key: String(suffix[k].dropFirst()),
                         done: !line.hasPrefix("- [ ]"),
                         hidden: suffix.contains(" hidden"),
+                        placed: suffix.contains(" placed"),
                         time: time, title: rest)
         }
 
@@ -182,7 +201,8 @@ enum DayEvents {
             var out = done ? "- [x] " : "- [ ] "
             if let time { out += time + " " }
             out += title.replacingOccurrences(of: "\n", with: " ")
-            out += hidden ? " (calendar #\(key) hidden)" : " (calendar #\(key))"
+            out += hidden ? " (calendar #\(key) hidden)"
+                : placed ? " (calendar #\(key) placed)" : " (calendar #\(key))"
             return out
         }
     }
@@ -194,9 +214,11 @@ enum DayEvents {
         let key: String
         var row: PlanRow
         var color: CGColor?
+        /// Стоит на своём месте среди дел (P1248), а не наверху.
+        var placed = false
         var id: String { key }
 
-        static func == (a: Shown, b: Shown) -> Bool { a.key == b.key && a.row == b.row }
+        static func == (a: Shown, b: Shown) -> Bool { a.key == b.key && a.row == b.row && a.placed == b.placed }
     }
 
     static func shown(_ items: [Item], marks: [Mark]) -> [Shown] {
@@ -209,12 +231,12 @@ enum DayEvents {
             var row = PlanRow.task(time: item.time, bell: item.bell, item.title)
             row.done = mark?.done ?? false
             if item.repeats { row.repeats = Repeat(every: .month, series: "calendar") }
-            out.append(Shown(key: item.key, row: row, color: item.color))
+            out.append(Shown(key: item.key, row: row, color: item.color, placed: mark?.placed ?? false))
         }
         for mark in marks where !seen.contains(mark.key) && mark.done && !mark.hidden {
             var row = PlanRow.task(time: mark.time, mark.title)
             row.done = true
-            out.append(Shown(key: mark.key, row: row, color: nil))
+            out.append(Shown(key: mark.key, row: row, color: nil, placed: mark.placed))
         }
         return out
     }

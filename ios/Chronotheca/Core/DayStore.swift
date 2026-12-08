@@ -341,24 +341,11 @@ final class DayStore: ObservableObject {
         save()
     }
 
-    /// Событие Календаря становится своим делом — на место `index` среди
-    /// дел (в конец, если дальше дел нет).
-    func insertTask(_ row: PlanRow, beforeTask index: Int) {
+    /// Строки плана — в новом порядке (P1248): дела и события Календаря
+    /// ставят пальцем между любыми строками, со всем, что под ними.
+    func arrange(_ order: [PlanItem], events: [DayEvents.Shown]) {
         guard canEditPlan else { return }
-        let list = tasks
-        if index < list.count, let at = self.index(of: list[index].id) {
-            planRows.insert(row, at: at)
-        } else if let last = list.last, var at = self.index(of: last.id) {
-            // После последнего дела и строк под ним (снимки, точки).
-            at += 1
-            while at < planRows.count, let line = planRows[at].verbatim,
-                  Plan.isAttachmentRow(line) {
-                at += 1
-            }
-            planRows.insert(row, at: at)
-        } else {
-            planRows.insert(row, at: 0)
-        }
+        planRows = PlanOrder.arranged(planRows, order: order, events: events)
         save()
     }
 
@@ -522,27 +509,6 @@ final class DayStore: ObservableObject {
         }
         noteSeries()
         syncUpcomingReminders()
-    }
-
-    /// Переставить дело выше или ниже соседнего дела.
-    func move(_ id: UUID, by step: Int) {
-        guard canEditPlan, let i = index(of: id), planRows[i].isTask else { return }
-        // Дело уходит вместе со снимками и точками под ним (P627): прежде
-        // менялись местами только две строки дел, а снимки оставались там,
-        // где стояли, и оказывались под чужим делом.
-        let end = blockEnd(of: i)
-        let block = Array(planRows[i..<end])
-        if step < 0 {
-            guard let p = planRows[..<i].lastIndex(where: { $0.isTask }) else { return }
-            planRows.removeSubrange(i..<end)
-            planRows.insert(contentsOf: block, at: p)
-        } else {
-            guard let n = planRows[end...].firstIndex(where: { $0.isTask }) else { return }
-            let nextEnd = blockEnd(of: n)
-            planRows.removeSubrange(i..<end)
-            planRows.insert(contentsOf: block, at: nextEnd - block.count)
-        }
-        save()
     }
 
     /// Строки дела и всего, что стоит прямо под ним (P628).
