@@ -164,6 +164,14 @@ struct PlanView: View {
     /// вплотную, а расступаются соседи уже по целым строкам.
     @State private var dragOffset: CGFloat = 0
 
+    /// Где стоят события на этой странице (P1251). У повторяющегося события
+    /// ключ один во все дни, и общая мерка `PlanZones.events` бывала от
+    /// соседней страницы или стёрта ею — взятое событие не вставало на
+    /// место. Своя мерка у каждой страницы; ящик, а не состояние: без
+    /// перерисовки на каждом сдвиге (P833).
+    final class EventFrames { var byKey: [String: CGRect] = [:] }
+    @State private var eventFrames = EventFrames()
+
     /// Насколько клавиатура закрывает страницу: строку, в которой пишут,
     /// страница держит над ней.
     @State private var keyboard: CGFloat = 0
@@ -781,10 +789,15 @@ struct PlanView: View {
         // Без пересчёта на каждом кадре свайпа вбок (P833).
         .trackFrame(appear: { frame in
                         PlanZones.events[e.key] = frame
+                        eventFrames.byKey[e.key] = frame
                         PlanZones.marks[e.key] = DayEvents.Mark(key: e.key, time: e.row.time, title: e.row.text)
                     },
-                    change: { PlanZones.events[e.key] = $0 },
+                    change: {
+                        PlanZones.events[e.key] = $0
+                        eventFrames.byKey[e.key] = $0
+                    },
                     gone: {
+                    eventFrames.byKey[e.key] = nil
                     PlanZones.events[e.key] = nil
                     PlanZones.marks[e.key] = nil
                 })
@@ -1184,7 +1197,7 @@ struct PlanView: View {
             if !frame.isNull { blocks[.task(task.id)] = frame }
         }
         for e in shownEvents {
-            guard var frame = PlanZones.events[e.key] else { continue }
+            guard var frame = eventFrames.byKey[e.key] else { continue }
             if let under = Plan.under(e.key, in: store.planRows), let f = PlanZones.rows[under.id] {
                 frame = frame.union(f)
             }
