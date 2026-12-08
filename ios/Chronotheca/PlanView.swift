@@ -797,6 +797,7 @@ struct PlanView: View {
                         eventFrames.byKey[e.key] = $0
                     },
                     gone: {
+                    Trace.note("план: событие \(e.key) ушло с экрана")
                     eventFrames.byKey[e.key] = nil
                     PlanZones.events[e.key] = nil
                     PlanZones.marks[e.key] = nil
@@ -1127,9 +1128,11 @@ struct PlanView: View {
         // верхом на его верх.
         var land: CGFloat = 0
         var moved: [PlanItem]?
-        if by != 0, let from = list.firstIndex(of: item), let mine = dragBlocks[item] {
+        // Без мерки строка всё равно встаёт туда, куда её донесли (P1251):
+        // мерка нужна только, чтобы плавно доехать.
+        if by != 0, let from = list.firstIndex(of: item) {
             let to = min(max(from + by, 0), list.count - 1)
-            if let target = dragBlocks[list[to]] {
+            if let mine = dragBlocks[item], let target = dragBlocks[list[to]] {
                 land = by > 0 ? target.maxY - mine.maxY : target.minY - mine.minY
             }
             if to != from {
@@ -1196,6 +1199,7 @@ struct PlanView: View {
             }
             if !frame.isNull { blocks[.task(task.id)] = frame }
         }
+        Trace.note("план: мерки событий \(eventFrames.byKey.keys.sorted()), показаны \(shownEvents.map(\.key))")
         for e in shownEvents {
             guard var frame = eventFrames.byKey[e.key] else { continue }
             if let under = Plan.under(e.key, in: store.planRows), let f = PlanZones.rows[under.id] {
