@@ -1,0 +1,76 @@
+    2 Thread_64405   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 2 start  (in dyld) + 6992  [0x1011a04e4]
+    +   2 start_sim  (in dyld_sim) + 20  [0x1012e30e4]
+    +     2 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1034f7484]  ChronothecaApp.swift:0
+    +       2 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x1034f73d8]  /<compiler-generated>:0
+    +         2 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    +           2 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x1034f7470]  /<compiler-generated>:0
+    +             2 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x1034f3268]  ChronothecaApp.swift:33
+    +               2 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x103c12950]  Vault.swift:0
+    +                 2 Vault.init()  (in Chronotheca.debug.dylib) + 1688  [0x103c12ff4]  Vault.swift:219
+    +                   2 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x103c13930]  Vault.swift:258
+    +                     2 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 7764  [0x103c17cc8]  Vault.swift:404
+    +                       2 static SeedPictures.make()  (in Chronotheca.debug.dylib) + 240  [0x10386c7cc]  Pictures.swift:196
+    +                         2 Sequence.compactMap<A>(_:)  (in libswiftCore.dylib) + 12  [0x1983bc7f0]
+    +                           2 Sequence._compactMap<A>(_:)  (in libswiftCore.dylib) + 700  [0x1983bcab4]
+    +                             2 partial apply for closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 32  [0x10386caf0]  /<compiler-generated>:0
+    +                               2 closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 352  [0x10386c99c]  Pictures.swift:197
+    +                                 2 -[UIGraphicsImageRenderer imageWithActions:]  (in UIKitCore) + 140  [0x185f8f484]
+    +                                   2 -[UIGraphicsRenderer runDrawingActions:completionActions:error:]  (in UIKitCore) + 88  [0x185f9617c]
+    +                                     2 -[UIGraphicsRenderer runDrawingActions:completionActions:format:error:]  (in UIKitCore) + 344  [0x185f962fc]
+    +                                       2 __44-[UIGraphicsImageRenderer imageWithActions:]_block_invoke  (in UIKitCore) + 24  [0x185f8f51c]
+    +                                         2 -[UIGraphicsImageRendererContext currentImage]  (in UIKitCore) + 28  [0x185f8eb9c]
+    +                                           2 rip_auto_context_create_image  (in CoreGraphics) + 76  [0x18d1e2a74]
+    +                                             2 rip_auto_context_rasterization_loop  (in CoreGraphics) + 2160  [0x18d1e3338]
+    +                                               2 CGDisplayListDrawInContextDelegate  (in CoreGraphics) + 308  [0x18d47b770]
+    +                                                 2 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 4944  [0x18d47a390]
+    +                                                   2 ripc_DrawPath  (in CoreGraphics) + 484  [0x18d3ff9f0]
+    +                                                     1 ripc_Render  (in CoreGraphics) + 116  [0x18d3fdb14]
+    +                                                     ! 1 RIPRenderCoverage  (in CoreGraphics) + 2072  [0x18d4b9e08]
+    +                                                     !   1 aa_render  (in CoreGraphics) + 2572  [0x18d464220]
+    +                                                     1 ripc_Render  (in CoreGraphics) + 504  [0x18d3fdc98]
+    +                                                       1 RIPLayerBltShape  (in CoreGraphics) + 1052  [0x18d4cd958]
+    +                                                         1 argb32_mark  (in CoreGraphics) + 812  [0x18d41c258]
+    +                                                           1 argb32_mark_constmask  (in CoreGraphics) + 3936  [0x18d42c678]
+    +                                                             1 DplusDM.13824  (in CoreGraphics) + 120  [0x18d422a0c]
+
+Sort by top of stack, same collapsed (when >= 5):
+
+Binary Images:
+       0x100f78000 -        0x100f7b507 +Chronotheca (1.1 - 0) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/8000B8A2-4767-4911-B762-58B760BFF2B3/Chronotheca.app/Chronotheca
+       0x100f8c000 -        0x100fc6ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x10101c000 -        0x10105f65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x101180000 -        0x101233523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x1012d8000 -        0x101326e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x101394000 -        0x10139c3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x10143c000 -        0x10144810b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x1014cc000 -        0x1015652af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x101c5c000 -        0x101c5edff +SpeakTypingServices (3191.35) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x101c78000 -        0x101c8003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x101d8c000 -        0x101d8cb99 +AXGuestPassServices (3191.35) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x101d9c000 -        0x101da739f +AXFrontBoardUtils (3191.35) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x101dc0000 -        0x101dc3e5f +SpeakThisServices (3191.35) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x101de0000 -        0x101de949f +AccessibilityUI (3191.35) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x101e04000 -        0x101e0ab7f +AccessibilityUIShared (3191.35) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x101e24000 -        0x101e2b2df +AutomationMode (31) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x101e44000 -        0x101e486ff +FileProviderOverride (4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x102000000 -        0x1020031ff +iCloudDriveFileProviderOverride (4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x1022a0000 -        0x1022b927f +AccessibilitySettingsLoader (3191.35) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x1022f0000 -        0x1022f5407 +XCTestSupport (24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x1023ec000 -        0x102647bbf +_StoreKit_SwiftUI (1.0 - 815.5.6) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x102c68000 -        0x102c8acff +AccessibilityPlatformTranslation (545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x102d00000 -        0x102d26f5f +DTXConnectionServices (64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x102d4c000 -        0x102dbbcbf +UIUnderstanding (2.8) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x102ebc000 -        0x1030afd3f +UIKit (3005.28) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x10334c000 -        0x10338615f +AccessibilityAudit (187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x1033f8000 -        0x103d65b37 +Chronotheca.debug.dylib (0) <837C1745-F80B-31F7-B8F4-A4E89DD4E660> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/8000B8A2-4767-4911-B762-58B760BFF2B3/Chronotheca.app/Chronotheca.debug.dylib
+       0x104c88000 -        0x104cdb7bf +XCTAutomationSupport (24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x107dfc000 -        0x107dff8ff +AuthKitUI (3005.28) <B8CC0012-C435-3F5C-AAA9-B375481B9197> /Volumes/*/AuthKitUI
+       0x107f04000 -        0x107f0ef1f +SafariServices (3005.28) <16932754-8F9B-3ABC-B970-DBB2542B3447> /Volumes/*/SafariServices
+       0x107fbc000 -        0x107fc17df +LinkPresentation (3005.28) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
+       0x110f00000 -        0x110f0a15f +SpringBoardUIServices (3005.28) <635CC60A-E8BA-31F5-BB86-9D9BCA16CD22> /Volumes/*/SpringBoardUIServices
+       0x110f44000 -        0x110f4c8ff +WebKitLegacy (3005.28) <94FD1998-F544-375C-BC46-48D0BFCD4F97> /Volumes/*/WebKitLegacy
+       0x110f68000 -        0x110f8235f +EventKitUIFramework (3005.28) <3384BCFE-9AA3-3224-A57A-8FBCE7CADFF1> /Volumes/*/EventKitUIFramework
+       0x110fc4000 -        0x110fc8a5f +Pegasus (3005.28) <0FBF63D2-9902-3A7B-B6B4-F29EB5638A1A> /Volumes/*/Pegasus
+       0x112164000 -        0x112165f7f +RealityFoundation (3005.28) <6C245B7D-6C04-31D7-9CA0-27091B29C32E> /Volumes/*/RealityFoundation
+       0x11b474000 -        0x11b478bbf +ShareSheet (3005.28) <C5BE704E-C3B6-38E3-9E48-286503E9EF24> /Volumes/*/ShareSheet
