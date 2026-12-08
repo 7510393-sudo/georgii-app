@@ -1314,7 +1314,7 @@ struct FollowRibbon: ViewModifier {
         // полоска (P912; в 285 лист торчал на сто точек, показывал шаги и
         // закрывал завтрашнюю карточку). Добавка набирается по ходу листа.
         let rest = peekTop - height
-        let extra = (DayPage.under - 20) * min(1, max(0, y / rest))
+        let extra = (DayPage.under - DayPage.cover) * min(1, max(0, y / rest))
         return max(ahead - extra, topClamp(height))
     }
 }

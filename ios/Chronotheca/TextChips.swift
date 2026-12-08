@@ -265,7 +265,9 @@ final class PhotoAttachment: NSTextAttachment {
 
     required init?(coder: NSCoder) { nil }
 
-    static func key(_ url: URL) -> NSString { ("в тексте:" + url.path) as NSString }
+    // Со стороной (P1245): повернули iPad — клетка другая, и прежняя
+    // картинка не годится.
+    static func key(_ url: URL) -> NSString { ("в тексте:\(Int(Photo.pageSide)):" + url.path) as NSString }
 
     /// Пустая клетка, пока картинка идёт с диска.
     static let empty: UIImage = UIGraphicsImageRenderer(size: DiaryEditor.photoSize).image { _ in
