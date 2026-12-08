@@ -597,6 +597,9 @@ struct PlanView: View {
                     dragOffset = 0
                 }
             }
+            Trace.note(String(format: "дело: ось %@ ход %.0f,%.0f",
+                              liftAxis == .vertical ? "вверх-вниз" : liftAxis == .horizontal ? "вбок" : "нет",
+                              way.width, way.height))
             switch liftAxis {
             case .vertical:
                 dragged = id

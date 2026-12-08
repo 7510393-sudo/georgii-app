@@ -99,6 +99,7 @@ struct PlanTitle: UIViewRepresentable {
         // оно включено само (на iPhone — нет) и перехватывает долгое нажатие
         // у переноса дела (P362), как прежде у записи (P374).
         view.textDragInteraction?.isEnabled = false
+        view.accessibilityIdentifier = "planTitle"
         // Поле меряется по тексту и не прокручивает в себе ничего: строка
         // плана растёт вниз вместе с названием.
         view.isScrollEnabled = false
@@ -277,6 +278,9 @@ struct PlanTitle: UIViewRepresentable {
         @objc func held(_ g: UILongPressGestureRecognizer) {
             let spot = g.location(in: nil)
             let way = CGSize(width: spot.x - start.x, height: spot.y - start.y)
+            // След для робота на iPad (P1247): где палец и куда он ушёл.
+            Trace.note(String(format: "дело: палец %.0f,%.0f ход %.0f,%.0f стадия %d",
+                              spot.x, spot.y, way.width, way.height, g.state.rawValue))
             switch g.state {
             case .began:
                 start = spot

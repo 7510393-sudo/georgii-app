@@ -284,7 +284,10 @@ jobs:
               -destination "id=$PAD" \
               -derivedDataPath build-pad \
               -only-testing:ChronothecaUITests/PadLandscapeShots \
-              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|Test Case|error|skipped" || true
+              -only-testing:ChronothecaUITests/PadDragTrace \
+              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|ПЕРЕНОС|Test Case|error|skipped" || true
+          # Перенос дела и снимка роботом (P1247): след — в снимках iPad.
+          cat ../docs/screens/ipad/след-перенос.txt 2>/dev/null | head -150 || true
           xcrun simctl shutdown "$PAD" || true
           ls -la ../docs/screens/ipad
 

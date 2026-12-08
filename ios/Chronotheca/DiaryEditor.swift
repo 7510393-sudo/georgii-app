@@ -622,6 +622,19 @@ struct DiaryEditor: UIViewRepresentable {
                         storage.addAttribute(.attachment, value: photo, range: r)
                         storage.endEditing()
                         stop.pointee = true
+                        // Где снимок в окне — роботу на iPad (P1247), чтобы
+                        // взять его пальцем.
+                        if Vault.isUITest, view.window != nil,
+                           let a = view.position(from: view.beginningOfDocument, offset: r.location),
+                           let b = view.position(from: a, offset: 1),
+                           let range = view.textRange(from: a, to: b) {
+                            let box = view.convert(view.firstRect(for: range), to: nil)
+                            if !box.isNull, !box.isInfinite {
+                                Trace.note(String(format: "снимок в тексте: %.0f,%.0f окно %.0f,%.0f",
+                                                  box.midX, box.midY,
+                                                  view.window?.bounds.width ?? 0, view.window?.bounds.height ?? 0))
+                            }
+                        }
                     }
                 }
             }
@@ -1425,6 +1438,12 @@ struct DiaryEditor: UIViewRepresentable {
                 let local = g.location(in: ghost?.superview ?? view)
                 let off = carryOffset()
                 ghost?.center = CGPoint(x: local.x + off.x, y: local.y + off.y)
+                // След для робота на iPad (P1247): палец и копия — в окне.
+                if let ghost, let host = ghost.superview {
+                    let c = host.convert(ghost.center, to: nil)
+                    Trace.note(String(format: "вложение: палец %.0f,%.0f копия %.0f,%.0f сдвиг %.0f,%.0f",
+                                      spot.x, spot.y, c.x, c.y, off.x, off.y))
+                }
                 // Над полоской снимок бледнеет — видно, что отпустить здесь
                 // значит вернуть его вниз; над заголовком — то же для точки.
                 // Над делом плана — встанет под него (P409): план подсвечивает
@@ -1882,6 +1901,9 @@ struct DiaryEditor: UIViewRepresentable {
             let local = host.convert(finger, from: nil)
             let off = carryOffset()
             ghost.center = CGPoint(x: local.x + off.x, y: local.y + off.y)
+            let c = host.convert(ghost.center, to: nil)
+            Trace.note(String(format: "вложение: страница едет, палец %.0f,%.0f копия %.0f,%.0f",
+                              finger.x, finger.y, c.x, c.y))
         }
 
         /// Показать, как ляжет взятое, — но не чаще раза в 0,16 секунды и
