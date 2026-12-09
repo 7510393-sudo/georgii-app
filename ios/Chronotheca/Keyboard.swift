@@ -50,3 +50,20 @@ extension View {
         modifier(KeyboardHeight(height: height, toScreenEdge: toScreenEdge))
     }
 }
+
+/// Поле, в котором сейчас курсор (P1259): спрашивается у самого iPhone —
+/// действие без адресата доходит до того, кто держит клавиатуру.
+enum FirstResponder {
+    fileprivate static weak var found: UIResponder?
+
+    static func current() -> UIResponder? {
+        found = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.chronothecaNoteFirst),
+                                        to: nil, from: nil, for: nil)
+        return found
+    }
+}
+
+extension UIResponder {
+    @objc fileprivate func chronothecaNoteFirst() { FirstResponder.found = self }
+}

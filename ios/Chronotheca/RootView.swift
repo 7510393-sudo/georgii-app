@@ -44,6 +44,9 @@ struct RootView: View {
     @State private var windowStamp = 0
     /// Ждёт, пока размер окна устоится (P1197).
     @State private var pageSettle: Task<Void, Never>?
+    /// Пишут в маленьком «Дне» внизу колонки трёх частей (P1259): черта
+    /// между ним и картой поднимается над клавиатурой.
+    @State private var dayKeys = false
     /// Окно широкое — слева оглавление (iPad лёжа, P1199).
     /// Размер всего окна (P1212): по нему — колонка на широком iPad.
     @State private var windowSize: CGSize = .zero
@@ -709,7 +712,11 @@ struct RootView: View {
             // только расставляют иначе (`Sections`): при повороте и обмене
             // местами ни карта, ни день не собираются заново.
             let trio = shell.spread
-            let slots = trio ? Self.trio(geo.size, main: current, below: barBelowHere)
+            // Пишут в маленьком «Дне» внизу колонки (P1259) — верх клавиатуры
+            // в мерке экрана: по нему поднимается черта над «Днём».
+            let keysTop: CGFloat? = trio && dayKeys && keyboard.height > 0
+                ? keyboard.top - geo.frame(in: .global).minY : nil
+            let slots = trio ? Self.trio(geo.size, main: current, below: barBelowHere, keysTop: keysTop)
                              : Self.strip(geo.size)
             ScrollView(.horizontal) {
                 // Карта слева, календарь справа (P805).
@@ -765,6 +772,8 @@ struct RootView: View {
                 // Обмен местами — одним плавным ходом (P1254, P893): большая
                 // часть уходит в маленькую, маленькая растёт на её место.
                 .animation(.spring(response: 0.42, dampingFraction: 0.92), value: trio ? current : nil)
+                // Черта над маленьким «Днём» — тем же плавным ходом (P1259, P893).
+                .animation(.spring(response: 0.42, dampingFraction: 0.92), value: keysTop)
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $pageAt)
@@ -789,6 +798,20 @@ struct RootView: View {
             // (P1254, `AppWindow.page`). Обменялись местами — страница
             // собирается заново сразу, по новой мерке, и проступает на ходу;
             // окно меняется (поворот, окно рядом с другим) — когда устоялось.
+            // Где пишут — смотрится, когда клавиатура встала или курсор
+            // перешёл в другое поле (P1259).
+            .onChange(of: keyboard.height > 0) { _, _ in
+                noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
+            }
+            .onChange(of: current) { _, _ in
+                noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in
+                noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in
+                noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
+            }
             .onChange(of: PageKey(main: current, size: slots.day.size), initial: true) { old, now in
                 let swapped = old.main != now.main
                 pageSettle?.cancel()
@@ -812,6 +835,22 @@ struct RootView: View {
                 }
             }
         }
+    }
+
+    /// Пишут ли в маленьком «Дне» внизу колонки трёх частей (P1259): так
+    /// бывает, когда большой — календарь; «День» тогда внизу, и клавиатура
+    /// закрывает его почти целиком. Поле, в котором курсор, стоит в
+    /// колонке слева и заходит в часть «Дня» — значит, пишут в нём; в
+    /// маленькой карте над ним — нет.
+    private func noteTyping(day: CGRect, origin: CGPoint) {
+        var now = false
+        if shell.spread, current == .calendar, keyboard.height > 0,
+           let view = FirstResponder.current() as? UIView, view.window != nil {
+            let frame = view.convert(view.bounds, to: nil)
+            let part = day.offsetBy(dx: origin.x, dy: origin.y)
+            now = frame.minX < part.maxX - 1 && frame.maxY > part.minY + 1
+        }
+        if dayKeys != now { dayKeys = now }
     }
 
     /// Сколько нижняя строка закрывает снизу у страницы (P1124).
@@ -847,10 +886,17 @@ struct RootView: View {
     /// (автор: «день будет сворачиваться вверх»). Колонка слева — до низа
     /// окна, под нижней строкой (`below`): строка лежит только под большой
     /// частью. Клавиатура закрывает нижнюю — календарь, в нём не печатают.
-    static func trio(_ size: CGSize, main: Shell.Screen, below: CGFloat) -> Slots {
+    /// Пишут в маленьком «Дне» внизу (`keysTop` — верх клавиатуры, P1259):
+    /// черта между картой и «Днём» поднимается так, чтобы над клавиатурой
+    /// у «Дня» было 320 точек, но у карты оставалось не меньше 120.
+    static func trio(_ size: CGSize, main: Shell.Screen, below: CGFloat,
+                     keysTop: CGFloat? = nil) -> Slots {
         let side = trioSide(size.width)
         let column = size.height + below
-        let top = (column * 0.42).rounded()
+        var top = (column * 0.42).rounded()
+        if let keysTop, main == .calendar {
+            top = min(top, max(120, keysTop - 320)).rounded()
+        }
         let big = CGRect(x: side, y: 0, width: size.width - side, height: size.height)
         let up = CGRect(x: 0, y: 0, width: side, height: top)
         let down = CGRect(x: 0, y: top, width: side, height: column - top)
