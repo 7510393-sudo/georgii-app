@@ -315,7 +315,7 @@ struct DayPage: View {
     /// Ширина имени дня с «⋯»: корешок листа (`folder.tabShare` ширины) без
     /// отступа слева (8 + 14) и зазора до его скругления справа.
     private static var titleWidth: CGFloat {
-        AppWindow.bounds.width * folder.tabShare - 22 - 14
+        AppWindow.page.width * folder.tabShare - 22 - 14
     }
 
     /// Контур листа «Дня» (P797): корешок во всю высоту шапки, шире, чем у
@@ -988,7 +988,7 @@ struct DayCloud: View {
            !Remembered.has(Vault.stamp(date), in: read) {
             // Те же размеры, что на прежнем корешке: половина его ширины,
             // а корешок был в половину страницы.
-            let half = (AppWindow.bounds.width - 30) / 2
+            let half = (AppWindow.page.width - 30) / 2
             let width = half * 0.50
             let height = width / RememberCloud.ratio
             RememberCloud(width: width) { if live { open() } }

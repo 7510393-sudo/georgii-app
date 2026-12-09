@@ -7,6 +7,15 @@ import UIKit
 /// Так можно заглянуть в дату, не теряя места, где стоишь.
 struct CalendarView: View {
 
+    /// Где стоит календарь (P1254): во весь экран (телефон, iPad стоя);
+    /// большой частью трёх частей iPad — сетка слева, дела справа (P1214);
+    /// маленькой частью слева внизу — только месяц, касание открывает день.
+    enum Mode { case plain, wide, small }
+
+    /// Ширина его части окна (P1254).
+    var pane: CGFloat = 0
+    var mode: Mode = .plain
+
     enum Kind: String, CaseIterable, Identifiable {
         case year = "Год", month = "Месяц"
         var id: String { rawValue }
@@ -54,7 +63,7 @@ struct CalendarView: View {
     /// Ширина колонки календаря на широком iPad — шапка и переключатель
     /// той же ширины (P1228); иначе — во всю ширину.
     private var column: CGFloat? {
-        shell.spread && shell.calendarColumn > 0 ? shell.calendarColumn : nil
+        mode == .wide && shell.calendarColumn > 0 ? shell.calendarColumn : nil
     }
 
     private var cal: Calendar { Prefs.calendar }
@@ -67,28 +76,31 @@ struct CalendarView: View {
             nav(for: shown)
                 .modifier(CalendarColumn(width: column))
 
-            HStack(spacing: 6) {
-                ForEach(Kind.allCases) { k in
-                    Button { choose(k) } label: {
-                        Text(k.title)
-                            .font(Look.sans(13))
-                            .foregroundStyle(kind == k ? Look.planBg : Look.inkSoft)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                            .background(kind == k ? Look.accent : .clear,
-                                        in: RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8)
-                                .strokeBorder(kind == k ? Look.accent : Look.rule))
+            // Маленькой частью (P1254) — без переключателя: только месяц.
+            if mode != .small {
+                HStack(spacing: 6) {
+                    ForEach(Kind.allCases) { k in
+                        Button { choose(k) } label: {
+                            Text(k.title)
+                                .font(Look.sans(13))
+                                .foregroundStyle(kind == k ? Look.planBg : Look.inkSoft)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                                .background(kind == k ? Look.accent : .clear,
+                                            in: RoundedRectangle(cornerRadius: 8))
+                                .overlay(RoundedRectangle(cornerRadius: 8)
+                                    .strokeBorder(kind == k ? Look.accent : Look.rule))
+                        }
+                        .accessibilityHint(kind == k ? homeHint(k) : "")
+                        .accessibilityIdentifier("kind.\(k.rawValue)")
                     }
-                    .accessibilityHint(kind == k ? homeHint(k) : "")
-                    .accessibilityIdentifier("kind.\(k.rawValue)")
                 }
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                .padding(.bottom, 10)
+                // Переключатель — шириной с календарь, а не с окно (P1228).
+                .modifier(CalendarColumn(width: column))
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 12)
-            .padding(.bottom, 10)
-            // Переключатель — шириной с календарь, а не с окно (P1228).
-            .modifier(CalendarColumn(width: column))
 
             // Месяцы или годы — одной лентой сверху вниз (P784, вместо
             // листания вбок): вбок — свайп между разделами.
@@ -101,7 +113,7 @@ struct CalendarView: View {
         }
         // iPad лёжа (P1219): правая четверть — под дела выбранного дня,
         // их рисует корень поверх (P1214).
-        .padding(.trailing, shell.spread ? Spread.aside(AppWindow.bounds.size, column: shell.calendarColumn) : 0)
+        .padding(.trailing, mode == .wide ? Spread.aside(pane, column: shell.calendarColumn) : 0)
         .onAppear {
             DayEvents.forgetCache()
             if top == nil { top = period(shown) }
@@ -159,10 +171,10 @@ struct CalendarView: View {
             // Широкий iPad (P1214): дела дня — справа от колонки, а сетка
             // месяца — по высоте экрана, чтобы влезла целиком (прежде её
             // низ и строка дня уходили под нижнюю строку).
-            let side = shell.spread && kind == .month
+            let side = mode == .wide && kind == .month
             // Сколько окна может занять календарь: справа не меньше 240
             // точек под дела дня (P1228).
-            let room = max(280, AppWindow.bounds.width - 264)
+            let room = max(280, pane - 264)
             // Лёжа сетка на десятую меньше, чем влезает по высоте (P1221,
             // автор по 406: «слишком большой отсек для месяца»).
             // Лёжа — чуть крупнее, почти по высоте (P1252, автор по 412:
@@ -171,18 +183,21 @@ struct CalendarView: View {
             // что лёжа: полоса месяца чуть больше половины высоты, сетка по
             // ней, по середине (P1252: «в вертикальном календарь слишком
             // большой, как детская игрушка»). Телефон — во всю ширину.
-            let upright = Self.pad && !shell.spread && kind == .month
+            let upright = Self.pad && mode == .plain && kind == .month
+            // Маленькой частью (P1254) — месяц целиком по высоте части.
+            let small = mode == .small && kind == .month
             let gridWidth = side ? min(room, widthFitting(height: geo.size.height - 8) * 0.97)
                 : upright ? min(geo.size.width, widthFitting(height: geo.size.height * 0.56))
+                : small ? min(geo.size.width, widthFitting(height: geo.size.height - 8))
                 : geo.size.width
             let strip = kind == .month ? min(geo.size.height, monthHeight(width: gridWidth)) : geo.size.height
             // «Год» лёжа (P1228, автор: «слишком большие плашки месяцев и
             // слишком маленькие цифры»): четыре месяца в ряд, три ряда, и
             // цифры — такие, чтобы год влез по высоте; плашки — по цифрам.
-            let cell = shell.spread ? yearCell(height: geo.size.height - below, width: room) : 14
-            let yearWidth = shell.spread ? Self.yearWidth(cell: cell) : geo.size.width
+            let cell = mode == .wide ? yearCell(height: geo.size.height - below, width: room) : 14
+            let yearWidth = mode == .wide ? Self.yearWidth(cell: cell) : geo.size.width
             // Колонка календаря — слева; дела дня — во всё остальное окно.
-            let wideColumn = shell.spread ? (kind == .month ? gridWidth + 24 : yearWidth) : 0
+            let wideColumn = mode == .wide ? (kind == .month ? gridWidth + 24 : yearWidth) : 0
             VStack(spacing: 0) {
                 if kind == .month {
                     monthPager(height: strip)
@@ -193,7 +208,7 @@ struct CalendarView: View {
                     years.frame(width: yearWidth, height: strip)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if kind == .month && !side {
+                if kind == .month && !side && !small {
                     Rectangle().fill(Look.rule).frame(height: 1).padding(.vertical, 8)
                     // Дела дня — своей прокруткой в остатке экрана (P792).
                     // До низа экрана, под кальку (P1130): в покое конец
@@ -452,7 +467,7 @@ struct CalendarView: View {
         let year = cal.component(.year, from: date)
         // Лёжа на iPad — четыре в ряд (P1228).
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10),
-                                        count: shell.spread ? 4 : 3),
+                                        count: mode == .wide ? 4 : 3),
                          spacing: 16) {
             ForEach(1...12, id: \.self) { m in
                 Button {
@@ -772,7 +787,12 @@ struct CalendarView: View {
     // MARK: - Касания
 
     private func pick(_ stamp: String, _ date: Date) {
-        if selected == stamp { open(date) } else { selected = stamp }
+        // Маленький календарь (P1254) — дел под ним нет: касание сразу
+        // открывает день.
+        if selected == stamp || mode == .small {
+            selected = stamp
+            open(date)
+        } else { selected = stamp }
     }
 
     private func open(_ date: Date) {

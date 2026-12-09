@@ -23,6 +23,21 @@ enum AppWindow {
         return scene?.keyWindow ?? scene?.windows.first
     }
 
+    /// Мерка страницы «Дня» (P1254): во всё окно — ширина окна; в трёх
+    /// частях iPad — та часть, где «День». По ней меряется всё, что на его
+    /// странице берёт ширину (листы, карточки, снимки в плане).
+    private(set) static var page: CGSize = UIScreen.main.bounds.size
+
+    /// Запомнить мерку «Дня». Вернёт, изменилась ли ширина — по ней
+    /// страница собирается заново; высоту меряет сама страница.
+    @discardableResult
+    static func notePage(_ size: CGSize) -> Bool {
+        guard size.width > 0, size.height > 0, size != page else { return false }
+        let wider = size.width != page.width
+        page = size
+        return wider
+    }
+
     /// Запомнить размер заново. Вернёт, изменился ли он.
     @discardableResult
     static func note(_ size: CGSize) -> Bool {
@@ -46,28 +61,15 @@ enum AppWindow {
     }
 }
 
-/// Следит за размером окна у корня (P1197): запоминает рамку и, когда
-/// размер устоялся, даёт новый номер — страницы собираются заново, как при
-/// смене шрифта (P274). На iPhone размер окна не меняется — номер стоит.
+/// Следит за размером окна у корня (P1197): запоминает рамку. Страницы
+/// собирает заново корень — по мерке «Дня» (P1254).
 struct WindowWatch: ViewModifier {
-    @Binding var stamp: Int
-    @State private var settle: Task<Void, Never>?
-
     func body(content: Content) -> some View {
         content.background {
             GeometryReader { g in
                 Color.clear
                     .onAppear { AppWindow.note(g.size) }
-                    .onChange(of: g.size) { _, now in
-                        guard AppWindow.note(now) else { return }
-                        settle?.cancel()
-                        settle = Task { @MainActor in
-                            try? await Task.sleep(for: .milliseconds(250))
-                            guard !Task.isCancelled else { return }
-                            // Плавно (P1253): новая страница проступает.
-                            withAnimation(.easeInOut(duration: 0.3)) { stamp &+= 1 }
-                        }
-                    }
+                    .onChange(of: g.size) { _, now in AppWindow.note(now) }
             }
             .ignoresSafeArea()
         }

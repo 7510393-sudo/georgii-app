@@ -45,7 +45,7 @@ struct SearchView: View {
             .task(id: PageTexture.grey) {
                 try? await Task.sleep(for: .seconds(8))
                 guard !UserDefaults.standard.bool(forKey: Prefs.plainPast) else { return }
-                let w = AppWindow.bounds.width - 2 * (10 + Search.cardInset)
+                let w = AppWindow.page.width - 2 * (10 + Search.cardInset)
                 let h = Search.tabHeight + 8 + Search.body + Search.overlap + 6
                 for v in 0..<24 {
                     let order = PageTexture.agedOrder(size: CGSize(width: w, height: h), band: 12,
@@ -438,7 +438,7 @@ struct SearchView: View {
         // Рамка карточки там, куда она встанет; пока её не мерили — на глаз.
         let about = ribbon.frames[closed].map {
             CGRect(x: $0.minX, y: spot.top, width: $0.width, height: $0.height)
-        } ?? CGRect(x: 10, y: spot.top, width: AppWindow.bounds.width - 20, height: Ribbon.cardHeight)
+        } ?? CGRect(x: 10, y: spot.top, width: AppWindow.page.width - 20, height: Ribbon.cardHeight)
         DeckTrail.mark(String(format: "закрыт %@, гнездо на %.0f — %@", closed, spot.top,
                               spot.inPlace ? "стоит на месте" : known ? "навести" : "карточки нет"))
         // Гнездо карточки пустует, пока она летит (P895).
@@ -454,7 +454,7 @@ struct SearchView: View {
         /// Откуда схема летит — лист, каким его отпустили, — и куда.
         let lead = FollowRibbon.shown(ribbon.y, height: height, stick: ribbon.stick)
         let under: CGFloat = side < 0 ? FollowRibbon.futureTop : 0
-        var from = CGRect(x: 0, y: lead + under, width: AppWindow.bounds.width, height: height - under)
+        var from = CGRect(x: 0, y: lead + under, width: AppWindow.page.width, height: height - under)
         // Лист стоит, где его отпустили, и сворачивается вверх (P1015).
         let fold = ribbon.fold
         withTransaction(quiet) {
@@ -628,7 +628,7 @@ struct SearchView: View {
         /// до неё, на снимке проступает сама карточка; там она опускается
         /// в гнездо (`sit`).
         func shutUp() {
-            let width = AppWindow.bounds.width
+            let width = AppWindow.page.width
             // Карточка в ленте уже рамки на поля по бокам (P1034).
             let cardWidth = max(1, about.width - 2 * Search.cardInset)
             let picture = ribbon.unfold.pictures[closed]

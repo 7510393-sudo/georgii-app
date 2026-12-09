@@ -543,7 +543,7 @@ struct DiaryPage: View {
 
     private func askRow(_ task: PlanRow) -> some View {
         AskLine(label: Self.short(Geo.stripped(task.text),
-                                  width: (AppWindow.bounds.width - 40) * 0.8),
+                                  width: (AppWindow.page.width - 40) * 0.8),
                 answer: Binding(get: { answer(task.text) },
                                 set: { setAnswer?(task.text, $0) }),
                 editable: editable && setAnswer != nil,

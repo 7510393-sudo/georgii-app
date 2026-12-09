@@ -951,7 +951,7 @@ struct HoldCatcher: UIViewRepresentable {
 enum PlanPhotoLine {
     /// Высота одного ряда с запасом снизу — столько места открывается под
     /// делом, куда несут первое вложение.
-    static var height: CGFloat { PlanPhotoGrid.side(in: AppWindow.bounds.width) + below }
+    static var height: CGFloat { PlanPhotoGrid.side(in: AppWindow.page.width) + below }
     /// Запас под рядами до следующей плашки (P651: сверху ряд вплотную).
     static let below: CGFloat = 8
 }
@@ -979,7 +979,7 @@ struct PlanPhotoGrid: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? AppWindow.bounds.width
+        let width = proposal.width ?? AppWindow.page.width
         let side = Self.side(in: width)
         let rows = (subviews.count + Self.columns - 1) / Self.columns
         guard rows > 0 else { return CGSize(width: width, height: 0) }

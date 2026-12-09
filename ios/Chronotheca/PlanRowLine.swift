@@ -101,7 +101,7 @@ struct PlanRowLine: View {
     /// шла от края листа, а плашка — с отступа 10, и 22 не делило ширину
     /// экрана: края плашки ложились между линиями. Строки плана во всю
     /// ширину листа, лист — во всю ширину экрана.
-    static var side: CGFloat { inset(width: AppWindow.bounds.width) }
+    static var side: CGFloat { inset(width: AppWindow.page.width) }
     /// Сколько клеток помещается при отступе не меньше 8, остаток —
     /// поровну на оба края (8–19 точек на разных iPhone).
     static func inset(width: CGFloat) -> CGFloat {

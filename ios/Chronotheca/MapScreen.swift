@@ -15,6 +15,9 @@ import MapKit
 /// по файлу на место.
 struct MapScreen: View {
 
+    /// Ширина своей части окна в трёх частях iPad (P1254); во весь экран — нет.
+    var pane: CGFloat? = nil
+
     @EnvironmentObject private var vault: Vault
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var archive: Archive
@@ -100,8 +103,9 @@ struct MapScreen: View {
                     // На iPad — втрое уже, в левом верхнем углу, как в
                     // «Картах» (P1229, автор: «чрезмерно растянутая в ширину
                     // плашка»); на 10% шире (P1236: «слишком маленькая»).
+                    // В трёх частях (P1254) — не шире своей части.
                     .frame(width: UIDevice.current.userInterfaceIdiom == .pad
-                           ? min(AppWindow.bounds.width, max(396, AppWindow.bounds.width * 1.1 / 3)) : nil)
+                           ? min(pane ?? AppWindow.bounds.width, max(396, AppWindow.bounds.width * 1.1 / 3)) : nil)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(selected.id)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -114,7 +118,8 @@ struct MapScreen: View {
         // Вкладка у правого края посередине (P855): подсказывает, что
         // экран смахивается к «Дневнику». Касаний не берёт — край
         // по-прежнему тянется пальцем (P840). Возвращена (P1150).
-        .overlay(alignment: .trailing) { SwipeTab() }
+        // В трёх частях (P1254) вбок не смахивают — вкладки нет.
+        .overlay(alignment: .trailing) { if pane == nil { SwipeTab() } }
         .background(Look.chrome)
         .background(GeometryReader { geo in
             let bottom = geo.frame(in: .global).maxY

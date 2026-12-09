@@ -39,8 +39,11 @@ struct RootView: View {
     @State private var homeBar: CGFloat = 0
     /// Полоса «домой» по окну: читается один раз, не в теле вида (P495).
     @State private var windowBottom: CGFloat = 0
-    /// Окно сменило размер (iPad, P1197) — страницы собираются заново.
+    /// Сменилась мерка «Дня» (iPad: поворот, обмен местами в трёх частях,
+    /// P1197, P1254) — страницы собираются заново.
     @State private var windowStamp = 0
+    /// Ждёт, пока размер окна устоится (P1197).
+    @State private var pageSettle: Task<Void, Never>?
     /// Окно широкое — слева оглавление (iPad лёжа, P1199).
     /// Размер всего окна (P1212): по нему — колонка на широком iPad.
     @State private var windowSize: CGSize = .zero
@@ -175,11 +178,14 @@ struct RootView: View {
                 // (P1219, вместо колонки посередине). На календаре справа —
                 // дела выбранного дня, около четверти окна (P1214); место
                 // под них оставляет сам календарь.
-                let aside = Spread.wide(windowSize) ? Spread.aside(windowSize, column: shell.calendarColumn) : nil
+                // В трёх частях (P1254) календарь — в большой части справа:
+                // дела — у её правого края, по её ширине.
+                let aside = Spread.wide(windowSize)
+                    ? Spread.aside(windowSize.width - Self.trioSide(windowSize.width), column: shell.calendarColumn) : nil
                 app
                     // Размер части со страницей (iPad, P1197): рамка — для
                     // всех мерок, номер — для пересборки.
-                    .modifier(WindowWatch(stamp: $windowStamp))
+                    .modifier(WindowWatch())
                     .overlay(alignment: .topTrailing) {
                         if let aside {
                             // Сверху — под уголком настроек, снизу — над
@@ -698,12 +704,24 @@ struct RootView: View {
     /// своей странице. Без круга: от карты — только назад к «Дневнику».
     private var screen: some View {
         GeometryReader { geo in
+            // iPad лёжа — три части (P1254): справа большая, слева одна над
+            // другой две маленькие. Те же три страницы, что в ленте, — их
+            // только расставляют иначе (`Sections`): при повороте и обмене
+            // местами ни карта, ни день не собираются заново.
+            let trio = shell.spread
+            let slots = trio ? Self.trio(geo.size, main: current, below: barBelowHere)
+                             : Self.strip(geo.size)
             ScrollView(.horizontal) {
                 // Карта слева, календарь справа (P805).
-                HStack(spacing: 0) {
-                    mapPage(width: geo.size.width)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                Sections(rects: [slots.map, slots.day, slots.calendar], content: slots.content) {
+                    mapPage(width: slots.map.width)
+                        .frame(width: slots.map.width, height: slots.map.height)
                         .background(Look.chrome)
+                        .environment(\.barBelow, trio && current != .map ? 0 : barBelowHere)
+                        .overlay(alignment: current == .map ? .leading : .trailing) {
+                            if trio { PaneRule(vertical: true) }
+                        }
+                        .modifier(ClipIf(on: trio && current != .map))
                         .id(Shell.Screen.map)
                     // Поворот iPad (P1253, автор по 412: «карта сначала плавно
                     // поворачивается, потом моргает, пропадает и пересобирается»;
@@ -711,24 +729,42 @@ struct RootView: View {
                     // собирался весь экран, с картой, — разом. Теперь заново
                     // только страницы, что меряют окно, и новая проступает
                     // поверх прежней (P893).
-                    dayPage(geo.size)
+                    dayPage(slots.day.size)
                         .id(windowStamp)
                         .transition(.opacity)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: slots.day.width, height: slots.day.height)
+                        .environment(\.barBelow, trio && current != .today ? 0 : barBelowHere)
                         // Черта между разделами (P818): на ходу видно, где
                         // кончается один и начинается другой.
-                        .overlay(alignment: .leading) { PageSeam() }
+                        .overlay(alignment: .leading) { if !trio { PageSeam() } }
+                        .overlay(alignment: trio && current != .today ? .trailing : .leading) {
+                            if trio { PaneRule(vertical: true) }
+                        }
+                        .overlay(alignment: .top) { if trio && current != .today { PaneRule(vertical: false) } }
+                        // Маленькая часть — в своих краях; во весь экран карточки
+                        // ленты заходят под нижнюю строку (P744).
+                        .modifier(ClipIf(on: trio && current != .today))
                         .id(Shell.Screen.today)
-                    CalendarView()
+                    CalendarView(pane: slots.calendar.width,
+                                 mode: !trio ? .plain : current == .calendar ? .wide : .small)
                         .id(windowStamp)
                         .transition(.opacity)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: slots.calendar.width, height: slots.calendar.height)
+                        .environment(\.barBelow, trio && current != .calendar ? 0 : barBelowHere)
                         .background(Desk())
-                        .overlay(alignment: .leading) { PageSeam() }
+                        .overlay(alignment: .leading) { if !trio { PageSeam() } }
+                        .overlay(alignment: trio && current != .calendar ? .trailing : .leading) {
+                            if trio { PaneRule(vertical: true) }
+                        }
+                        .overlay(alignment: .top) { if trio && current != .calendar { PaneRule(vertical: false) } }
+                        .modifier(ClipIf(on: trio && current != .calendar))
                         .id(Shell.Screen.calendar)
                 }
                 .scrollTargetLayout()
                 .modifier(PullShift(pull: mapPull))
+                // Обмен местами — одним плавным ходом (P1254, P893): большая
+                // часть уходит в маленькую, маленькая растёт на её место.
+                .animation(.spring(response: 0.42, dampingFraction: 0.92), value: trio ? current : nil)
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $pageAt)
@@ -741,14 +777,88 @@ struct RootView: View {
             .scrollIndicators(.hidden)
             // Карточки ленты заходят под нижнюю строку (P744).
             .scrollClipDisabled()
-            .scrollDisabled(!pagingFree)
+            .scrollDisabled(trio || !pagingFree)
             // Толчок — когда страница перевалила за середину; раздел
             // меняется, когда лента встала (P800: прежде менялся на ходу,
             // экран перестраивался посреди хода и дёргался в миг толчка).
             .modifier(PageWatch(at: $pageAt,
-                                skip: { $0 == current }, feel: { Feel.thud() }, landed: { landed(on: $0) },
-                                watch: true))
+                                skip: { $0 == current || shell.spread }, feel: { Feel.thud() },
+                                landed: { landed(on: $0) },
+                                watch: !trio))
+            // Мерка «Дня» — для всего, что на его странице меряет ширину
+            // (P1254, `AppWindow.page`). Обменялись местами — страница
+            // собирается заново сразу, по новой мерке, и проступает на ходу;
+            // окно меняется (поворот, окно рядом с другим) — когда устоялось.
+            .onChange(of: PageKey(main: current, size: slots.day.size), initial: true) { old, now in
+                let swapped = old.main != now.main
+                pageSettle?.cancel()
+                if old == now {
+                    // Первый замер — до первого кадра, без хода.
+                    if AppWindow.notePage(now.size) { windowStamp &+= 1 }
+                    return
+                }
+                if swapped {
+                    if AppWindow.notePage(now.size) {
+                        withAnimation(.easeInOut(duration: 0.3)) { windowStamp &+= 1 }
+                    }
+                    return
+                }
+                pageSettle = Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(250))
+                    guard !Task.isCancelled else { return }
+                    if AppWindow.notePage(now.size) {
+                        withAnimation(.easeInOut(duration: 0.3)) { windowStamp &+= 1 }
+                    }
+                }
+            }
         }
+    }
+
+    /// Сколько нижняя строка закрывает снизу у страницы (P1124).
+    private var barBelowHere: CGFloat {
+        shell.barTop > 0 ? max(0, AppWindow.bounds.height - shell.barTop) : 0
+    }
+
+    /// Где стоят карта, «День» и календарь.
+    struct Slots {
+        var map: CGRect
+        var day: CGRect
+        var calendar: CGRect
+        var content: CGSize
+    }
+
+    /// Лента вбок (P799): три страницы во всю ширину, рядом.
+    static func strip(_ size: CGSize) -> Slots {
+        let w = size.width, h = size.height
+        return Slots(map: CGRect(x: 0, y: 0, width: w, height: h),
+                     day: CGRect(x: w, y: 0, width: w, height: h),
+                     calendar: CGRect(x: 2 * w, y: 0, width: w, height: h),
+                     content: CGSize(width: 3 * w, height: h))
+    }
+
+    /// Ширина левой колонки «трёх частей» (P1254): около трети окна.
+    static func trioSide(_ width: CGFloat) -> CGFloat {
+        min(420, max(320, width * 0.32)).rounded()
+    }
+
+    /// Три части (P1254): открытый раздел — справа, большой; два других —
+    /// слева, по порядку «карта, день, календарь»: сверху карта, снизу
+    /// календарь; ушедший с большого места встаёт на освободившееся
+    /// (автор: «день будет сворачиваться вверх»). Колонка слева — до низа
+    /// окна, под нижней строкой (`below`): строка лежит только под большой
+    /// частью. Клавиатура закрывает нижнюю — календарь, в нём не печатают.
+    static func trio(_ size: CGSize, main: Shell.Screen, below: CGFloat) -> Slots {
+        let side = trioSide(size.width)
+        let column = size.height + below
+        let top = (column * 0.42).rounded()
+        let big = CGRect(x: side, y: 0, width: size.width - side, height: size.height)
+        let up = CGRect(x: 0, y: 0, width: side, height: top)
+        let down = CGRect(x: 0, y: top, width: side, height: column - top)
+        let order: [Shell.Screen] = [.map, .today, .calendar].filter { $0 != main }
+        func rect(_ s: Shell.Screen) -> CGRect {
+            s == main ? big : (order.first == s ? up : down)
+        }
+        return Slots(map: rect(.map), day: rect(.today), calendar: rect(.calendar), content: size)
     }
 
     /// Страница «Дневника»: лист дня, под ним — лента картотеки (P777).
@@ -844,52 +954,58 @@ struct RootView: View {
     /// иначе мягко возвращается.
     private func mapPage(width: CGFloat) -> some View {
         ZStack(alignment: .trailing) {
-            if mapReady || shell.screen == .map { MapScreen() } else { Color.clear }
+            // В трёх частях (P1254) карта видна всегда — собрана сразу.
+            if mapReady || shell.screen == .map || shell.spread {
+                MapScreen(pane: shell.spread ? width : nil)
+            } else { Color.clear }
             // Полоска — ниже кнопок карты справа сверху (P1103, автор: «очень
             // плохо нажимаются кнопки спутника и режима»): с P1016 кнопки
             // стоят у самого края, и полоска шириной 18 лежала поверх их
             // правой трети — касание там уходило полоске, а не кнопке.
-            Color.clear
-                .frame(width: 18)
-                .contentShape(Rectangle())
-                .padding(.top, MapSide.column + 70)
-                .gesture(DragGesture(minimumDistance: 8, coordinateSpace: .global)
-                    .onChanged { drag in
-                        if mapPull.x == 0 { Feel.warm() }
-                        mapPull.x = min(0, drag.translation.width)
-                    }
-                    .onEnded { drag in
-                        let go = drag.translation.width < -width / 4
-                            || drag.predictedEndTranslation.width < -width / 2
-                        let glide = Animation.spring(response: 0.35, dampingFraction: 0.9)
-                        guard go else {
-                            withAnimation(glide) { mapPull.x = 0 }
-                            return
+            // В трёх частях (P1254) ленты вбок нет — нет и полоски.
+            if !shell.spread {
+                Color.clear
+                    .frame(width: 18)
+                    .contentShape(Rectangle())
+                    .padding(.top, MapSide.column + 70)
+                    .gesture(DragGesture(minimumDistance: 8, coordinateSpace: .global)
+                        .onChanged { drag in
+                            if mapPull.x == 0 { Feel.warm() }
+                            mapPull.x = min(0, drag.translation.width)
                         }
-                        // Скорость и ширина — для хода одним движением (P857, `follow`).
-                        mapPull.speed = drag.velocity.width
-                        mapPull.width = width
-                        // Замер (P1019): здесь на видео «Дневник» прыгал.
-                        FrameWatch.shared.start("с карты полоской, отпустили")
-                        // Взмах не листает ленту дальше «Дневника» (P1024).
-                        mapSettling = true
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            mapSettling = false
-                            // След (P1028): где лента и сдвиг, когда её отперли.
-                            DeckTrail.mark(String(format: "полоска карты: лента снова листается, раздел %@, сдвиг %.0f",
-                                                  "\(pageAt.map { "\($0)" } ?? "?")", mapPull.x))
-                        }
-                        // Сперва раздел (P840): на карте лента разделов
-                        // заперта — палец двигает карту, — и ход ленты,
-                        // заказанный до смены раздела, не шёл (P829: карта
-                        // возвращалась, потом мелькал календарь). Раздел
-                        // меняется — лента отпирается, и `follow` ведёт её к
-                        // «Дневнику» тем же ходом, каким уходит сдвиг за
-                        // пальцем: одно движение с места, где отпустили.
-                        tapSection(.today)
-                    })
+                        .onEnded { drag in
+                            let go = drag.translation.width < -width / 4
+                                || drag.predictedEndTranslation.width < -width / 2
+                            let glide = Animation.spring(response: 0.35, dampingFraction: 0.9)
+                            guard go else {
+                                withAnimation(glide) { mapPull.x = 0 }
+                                return
+                            }
+                            // Скорость и ширина — для хода одним движением (P857, `follow`).
+                            mapPull.speed = drag.velocity.width
+                            mapPull.width = width
+                            // Замер (P1019): здесь на видео «Дневник» прыгал.
+                            FrameWatch.shared.start("с карты полоской, отпустили")
+                            // Взмах не листает ленту дальше «Дневника» (P1024).
+                            mapSettling = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                mapSettling = false
+                                // След (P1028): где лента и сдвиг, когда её отперли.
+                                DeckTrail.mark(String(format: "полоска карты: лента снова листается, раздел %@, сдвиг %.0f",
+                                                      "\(pageAt.map { "\($0)" } ?? "?")", mapPull.x))
+                            }
+                            // Сперва раздел (P840): на карте лента разделов
+                            // заперта — палец двигает карту, — и ход ленты,
+                            // заказанный до смены раздела, не шёл (P829: карта
+                            // возвращалась, потом мелькал календарь). Раздел
+                            // меняется — лента отпирается, и `follow` ведёт её к
+                            // «Дневнику» тем же ходом, каким уходит сдвиг за
+                            // пальцем: одно движение с места, где отпустили.
+                            tapSection(.today)
+                        })
+            }
         }
-        .accessibilityHidden(shell.screen != .map)
+        .accessibilityHidden(!shell.spread && shell.screen != .map)
     }
 
     /// Ленту разделов можно листать пальцем: не на карте, не пока тянут
@@ -918,7 +1034,8 @@ struct RootView: View {
     /// Лента встала на страницу. Если её пролистали пальцем — раздел
     /// меняется, как по касанию внизу; если её повела кнопка — уже сменился.
     private func landed(on page: Shell.Screen) {
-        guard page != current else { return }
+        // В трёх частях (P1254) лента не листается — раздел меняют кнопки.
+        guard page != current, !shell.spread else { return }
         // Раздел меняется, когда лента встала (P1019): замер — что после.
         FrameWatch.shared.start("встала на \(page), раздел меняется")
         // С картотеки на карту или календарь — картотека остаётся как была,
@@ -966,7 +1083,10 @@ struct RootView: View {
         // большую площадь и закрывает экран»): калька вдвое уже, посередине;
         // по бокам видна страница.
         .frame(width: shell.spread ? (AppWindow.bounds.width - 2 * Vellum.side) / 2 + 2 * Vellum.side : nil)
-        .frame(maxWidth: .infinity)
+        // В трёх частях (P1254) — посередине большой части, справа; слева
+        // под ней колонка карты и календаря идёт до низа окна.
+        .frame(width: shell.spread ? AppWindow.bounds.width - Self.trioSide(AppWindow.bounds.width) : nil)
+        .frame(maxWidth: .infinity, alignment: .trailing)
         // Где верх строки — по нему листок настроек кончается над значками
         // и рамкой открытого раздела (P424).
         .background {
@@ -1433,5 +1553,64 @@ private struct StartAt: ViewModifier {
         } else {
             content.defaultScrollAnchor(anchor)
         }
+    }
+}
+
+/// Мерка «Дня» и что открыто большим (P1254).
+private struct PageKey: Equatable {
+    let main: Shell.Screen
+    let size: CGSize
+}
+
+/// Расстановка разделов (P1254): лентой вбок — рядом во всю ширину; в трёх
+/// частях — по местам. Те же три страницы, своими местами: смена расстановки
+/// идёт ходом, а не сборкой заново.
+private struct Sections: Layout {
+    let rects: [CGRect]
+    let content: CGSize
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        content
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (i, view) in subviews.enumerated() where i < rects.count {
+            let r = rects[i]
+            view.place(at: CGPoint(x: bounds.minX + r.minX, y: bounds.minY + r.minY),
+                       anchor: .topLeading, proposal: ProposedViewSize(r.size))
+        }
+    }
+}
+
+/// Тонкая черта между частями (P1254).
+private struct PaneRule: View {
+    let vertical: Bool
+
+    var body: some View {
+        Rectangle()
+            .fill(Look.rule)
+            .frame(width: vertical ? 1 : nil, height: vertical ? nil : 1)
+            .allowsHitTesting(false)
+    }
+}
+
+/// Обрезать по краям — только маленькую часть (P1254). Одной формой,
+/// без ветвей: страница при обмене местами остаётся той же.
+private struct ClipIf: ViewModifier {
+    let on: Bool
+
+    /// Только iPad: на телефоне частей нет, и страница не обрезается вовсе.
+    private static let pad = UIDevice.current.userInterfaceIdiom == .pad
+
+    func body(content: Content) -> some View {
+        if Self.pad { content.clipShape(PaneClip(open: !on)) } else { content }
+    }
+}
+
+private struct PaneClip: Shape {
+    let open: Bool
+
+    func path(in r: CGRect) -> Path {
+        Path(open ? r.insetBy(dx: -3000, dy: -3000) : r)
     }
 }

@@ -16,9 +16,9 @@ enum Spread {
     /// календаря (P1228, автор: «слева слишком большое пустое пространство…
     /// лучше дать больше места для перечисления задач справа»), не уже 240
     /// точек. Колонка ещё не измерена — четверть окна.
-    static func aside(_ size: CGSize, column: CGFloat) -> CGFloat {
-        guard column > 0 else { return max(240, size.width / 4) }
-        return max(240, size.width - column - 24)
+    static func aside(_ width: CGFloat, column: CGFloat) -> CGFloat {
+        guard column > 0 else { return max(240, width / 4) }
+        return max(240, width - column - 24)
     }
 }
 
