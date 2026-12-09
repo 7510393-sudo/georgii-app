@@ -576,6 +576,17 @@ final class Ribbon: ObservableObject {
         }
     }
 
+    /// С какой стороны «Сегодня» от собранных карточек (P1269): 1 — их
+    /// больше в прошлом, -1 — в будущем; пусто — дней среди них нет.
+    static func side<S: Sequence>(of ids: S, today: String) -> Int? where S.Element == String {
+        var past = 0, ahead = 0
+        for id in ids where Vault.date(from: id) != nil {
+            if id < today { past += 1 } else if id > today { ahead += 1 }
+        }
+        guard past + ahead > 0 else { return nil }
+        return past >= ahead ? 1 : -1
+    }
+
     func lost() {
         Slow.late(Slow.slot) { [weak self] in self?.gone() }
     }
@@ -589,9 +600,19 @@ final class Ribbon: ObservableObject {
         // последнему замеру места и нынешней прокрутке (P923): лента всегда
         // собрана вокруг сегодня, место дня в ней не переезжает. Прежние
         // подсказки «с какой стороны сегодня» (P906, P907) убраны.
+        // Сторона — прежде всего по самим карточкам, что собраны в ленте
+        // (P1269, автор по 416 на iPad: «то сверху, то снизу» — при
+        // карточках прошлого «Сегодня» стоял полоской вверху): лента
+        // меняет ширину вместе с частью, карточки переносят строки, и
+        // прежний замер места уже не годится. Прошлые дни — «Сегодня» снизу,
+        // будущие — сверху. Нет карточек — по замеру, как прежде.
         if farSide == 0 {
-            let offset = box.view?.contentOffset.y ?? 0
-            farSide = (known ? slotTop - offset : y) >= 0 ? 1 : -1
+            if let side = Self.side(of: frames.keys, today: Vault.stamp(DayStore.today())) {
+                farSide = side
+            } else {
+                let offset = box.view?.contentOffset.y ?? 0
+                farSide = (known ? slotTop - offset : y) >= 0 ? 1 : -1
+            }
         }
         if let scroll = box.view { follow(scroll.contentOffset.y) }
     }
