@@ -190,7 +190,7 @@ struct CalendarView: View {
             let small = mode == .small && kind == .month
             let gridWidth = side ? min(room, widthFitting(height: geo.size.height - 8) * 0.97)
                 : upright ? min(geo.size.width, widthFitting(height: geo.size.height * 0.56))
-                : small ? min(geo.size.width, widthFitting(height: geo.size.height - 8))
+                : small ? min(geo.size.width, smallWidth(height: geo.size.height - 4))
                 : geo.size.width
             let strip = kind == .month ? min(geo.size.height, monthHeight(width: gridWidth)) : geo.size.height
             // «Год» лёжа (P1228, автор: «слишком большие плашки месяцев и
@@ -248,6 +248,13 @@ struct CalendarView: View {
     private func widthFitting(height: CGFloat) -> CGFloat {
         let words: CGFloat = 70 * max(1, Prefs.textScale)
         return max(280, (height - 10 - words - 6) / 6 * 7 + 12)
+    }
+
+    /// Маленький календарь в трёх частях (P1259): строка дней недели без
+    /// сводки под сеткой — шесть недель влезают в окно под картой.
+    private func smallWidth(height: CGFloat) -> CGFloat {
+        let words: CGFloat = 34 * max(1, Prefs.textScale)
+        return max(200, (height - 10 - words - 6) / 6 * 7 + 12)
     }
 
     /// Число в месяце «Года» лёжа (P1228): три ряда по четыре месяца

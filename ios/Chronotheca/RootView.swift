@@ -44,6 +44,12 @@ struct RootView: View {
     @State private var windowStamp = 0
     /// Ждёт, пока размер окна устоится (P1197).
     @State private var pageSettle: Task<Void, Never>?
+    /// Три части (P1254, P1259): что сейчас большое, и что растёт на большое
+    /// место — откуда и насколько (0 — в прежнем окне, 1 — на месте).
+    @State private var shownMain: Shell.Screen = .today
+    @State private var growScreen: Shell.Screen?
+    @State private var growFrom: CGRect = .zero
+    @State private var growT: CGFloat = 1
     /// Окно широкое — слева оглавление (iPad лёжа, P1199).
     /// Размер всего окна (P1212): по нему — колонка на широком iPad.
     @State private var windowSize: CGSize = .zero
@@ -181,7 +187,7 @@ struct RootView: View {
                 // В трёх частях (P1254) календарь — в большой части справа:
                 // дела — у её правого края, по её ширине.
                 let aside = Spread.wide(windowSize)
-                    ? Spread.aside(windowSize.width - Self.trioSide(windowSize.width), column: shell.calendarColumn) : nil
+                    ? Spread.aside(windowSize.width - Self.trioSide(windowSize.width) - Self.gap, column: shell.calendarColumn) : nil
                 app
                     // Размер части со страницей (iPad, P1197): рамка — для
                     // всех мерок, номер — для пересборки.
@@ -709,7 +715,10 @@ struct RootView: View {
             // только расставляют иначе (`Sections`): при повороте и обмене
             // местами ни карта, ни день не собираются заново.
             let trio = shell.spread
-            let slots = trio ? Self.trio(geo.size, main: current, below: barBelowHere)
+            // Что сейчас большое (P1259): в трёх частях — `shownMain`, его
+            // меняют вместе с ходом обмена; лентой вбок — открытый раздел.
+            let main = trio ? shownMain : current
+            let slots = trio ? Self.trio(geo.size, main: main, below: barBelowHere)
                              : Self.strip(geo.size)
             ScrollView(.horizontal) {
                 // Карта слева, календарь справа (P805).
@@ -717,11 +726,12 @@ struct RootView: View {
                     mapPage(width: slots.map.width)
                         .frame(width: slots.map.width, height: slots.map.height)
                         .background(Look.chrome)
-                        .environment(\.barBelow, trio && current != .map ? 0 : barBelowHere)
-                        .overlay(alignment: current == .map ? .leading : .trailing) {
+                        .environment(\.barBelow, trio && main != .map ? 0 : barBelowHere)
+                        .overlay(alignment: main == .map ? .leading : .trailing) {
                             if trio { PaneRule(vertical: true) }
                         }
-                        .modifier(ClipIf(on: trio && current != .map))
+                        .modifier(ClipIf(on: trio && main != .map))
+                        .modifier(grow(.map, to: slots.map))
                         .id(Shell.Screen.map)
                     // Поворот iPad (P1253, автор по 412: «карта сначала плавно
                     // поворачивается, потом моргает, пропадает и пересобирается»;
@@ -733,38 +743,39 @@ struct RootView: View {
                         .id(windowStamp)
                         .transition(.opacity)
                         .frame(width: slots.day.width, height: slots.day.height)
-                        .environment(\.barBelow, trio && current != .today ? 0 : barBelowHere)
+                        .environment(\.barBelow, trio && main != .today ? 0 : barBelowHere)
                         // Черта между разделами (P818): на ходу видно, где
                         // кончается один и начинается другой.
                         .overlay(alignment: .leading) { if !trio { PageSeam() } }
-                        .overlay(alignment: trio && current != .today ? .trailing : .leading) {
+                        .overlay(alignment: trio && main != .today ? .trailing : .leading) {
                             if trio { PaneRule(vertical: true) }
                         }
-                        .overlay(alignment: .top) { if trio && current != .today { PaneRule(vertical: false) } }
+                        .overlay(alignment: .top) { if trio && main != .today { PaneRule(vertical: false) } }
                         // Маленькая часть — в своих краях; во весь экран карточки
                         // ленты заходят под нижнюю строку (P744).
-                        .modifier(ClipIf(on: trio && current != .today))
+                        .modifier(ClipIf(on: trio && main != .today))
+                        .modifier(grow(.today, to: slots.day))
                         .id(Shell.Screen.today)
+                    // Календарь меряет свою часть сам (P1259) — заново не
+                    // собирается: прежде при обмене он мигал и терял месяц.
                     CalendarView(pane: slots.calendar.width,
-                                 mode: !trio ? .plain : current == .calendar ? .wide : .small)
-                        .id(windowStamp)
-                        .transition(.opacity)
+                                 mode: !trio ? .plain : main == .calendar ? .wide : .small)
                         .frame(width: slots.calendar.width, height: slots.calendar.height)
-                        .environment(\.barBelow, trio && current != .calendar ? 0 : barBelowHere)
+                        .environment(\.barBelow, trio && main != .calendar ? 0 : barBelowHere)
                         .background(Desk())
                         .overlay(alignment: .leading) { if !trio { PageSeam() } }
-                        .overlay(alignment: trio && current != .calendar ? .trailing : .leading) {
+                        .overlay(alignment: trio && main != .calendar ? .trailing : .leading) {
                             if trio { PaneRule(vertical: true) }
                         }
-                        .overlay(alignment: .top) { if trio && current != .calendar { PaneRule(vertical: false) } }
-                        .modifier(ClipIf(on: trio && current != .calendar))
+                        .overlay(alignment: .top) { if trio && main != .calendar { PaneRule(vertical: false) } }
+                        .modifier(ClipIf(on: trio && main != .calendar))
+                        .modifier(grow(.calendar, to: slots.calendar))
                         .id(Shell.Screen.calendar)
                 }
                 .scrollTargetLayout()
                 .modifier(PullShift(pull: mapPull))
-                // Обмен местами — одним плавным ходом (P1254, P893): большая
-                // часть уходит в маленькую, маленькая растёт на её место.
-                .animation(.spring(response: 0.42, dampingFraction: 0.92), value: trio ? current : nil)
+                // Перемычки между частями (P1259) — тёмные, как рамка окна.
+                .background(trio ? Self.gutter : Color.clear)
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $pageAt)
@@ -785,34 +796,68 @@ struct RootView: View {
                                 skip: { $0 == current || shell.spread }, feel: { Feel.thud() },
                                 landed: { landed(on: $0) },
                                 watch: !trio))
+            // Обмен местами (P1259, автор по 414: «перестройка дёрганая,
+            // моргания, непредсказуемые движения»; вместо хода всех трёх
+            // частей пружиной P1255). Части встают на новые места сразу;
+            // двигается одна — та, что выходит на большое место: растёт из
+            // своего маленького окна, поверх всего. Ушедшая с большого места
+            // уже стоит в освободившемся окне — под ней, без хода.
+            .onChange(of: current, initial: true) { _, now in
+                guard trio else { shownMain = now; return }
+                guard now != shownMain else { return }
+                let before = Self.trio(geo.size, main: shownMain, below: barBelowHere)
+                let after = Self.trio(geo.size, main: now, below: barBelowHere)
+                var still = Transaction()
+                still.disablesAnimations = true
+                withTransaction(still) {
+                    growScreen = now
+                    growFrom = before.rect(now)
+                    growT = 0
+                    shownMain = now
+                    // «День» сменил мерку — собирается сразу по новой, до
+                    // первого кадра хода.
+                    if AppWindow.notePage(after.day.size) { windowStamp &+= 1 }
+                }
+                NextFrame.run {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.92)) {
+                        growT = 1
+                    } completion: {
+                        growScreen = nil
+                    }
+                }
+            }
+            // Повернули iPad — что открыто, то и большое.
+            .onChange(of: trio) { _, _ in shownMain = current }
             // Мерка «Дня» — для всего, что на его странице меряет ширину
-            // (P1254, `AppWindow.page`). Обменялись местами — страница
-            // собирается заново сразу, по новой мерке, и проступает на ходу;
-            // окно меняется (поворот, окно рядом с другим) — когда устоялось.
-            .onChange(of: PageKey(main: current, size: slots.day.size), initial: true) { old, now in
-                let swapped = old.main != now.main
+            // (P1254, `AppWindow.page`). Окно меняется (поворот, окно рядом
+            // с другим) — страница собирается заново, когда размер устоялся.
+            .onChange(of: slots.day.size, initial: true) { old, now in
                 pageSettle?.cancel()
                 if old == now {
                     // Первый замер — до первого кадра, без хода.
-                    if AppWindow.notePage(now.size) { windowStamp &+= 1 }
-                    return
-                }
-                if swapped {
-                    if AppWindow.notePage(now.size) {
-                        withAnimation(.easeInOut(duration: 0.3)) { windowStamp &+= 1 }
-                    }
+                    if AppWindow.notePage(now) { windowStamp &+= 1 }
                     return
                 }
                 pageSettle = Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(250))
                     guard !Task.isCancelled else { return }
-                    if AppWindow.notePage(now.size) {
+                    if AppWindow.notePage(now) {
                         withAnimation(.easeInOut(duration: 0.3)) { windowStamp &+= 1 }
                     }
                 }
             }
         }
     }
+
+    /// Рост части, что выходит на большое место (P1259): из прежнего окна
+    /// в своё новое, поверх остальных. Остальные — на месте.
+    private func grow(_ screen: Shell.Screen, to rect: CGRect) -> GrowFrom {
+        let on = growScreen == screen
+        return GrowFrom(t: on ? growT : 1, from: on ? growFrom : rect, to: rect, lifted: on)
+    }
+
+    /// Цвет перемычек между частями (P1259).
+    static let gutter = Color(light: 0x3A342C, dark: 0x0E0D0B)
 
     /// Сколько нижняя строка закрывает снизу у страницы (P1124).
     private var barBelowHere: CGFloat {
@@ -825,6 +870,14 @@ struct RootView: View {
         var day: CGRect
         var calendar: CGRect
         var content: CGSize
+
+        func rect(_ s: Shell.Screen) -> CGRect {
+            switch s {
+            case .map: return map
+            case .calendar: return calendar
+            default: return day
+            }
+        }
     }
 
     /// Лента вбок (P799): три страницы во всю ширину, рядом.
@@ -837,9 +890,16 @@ struct RootView: View {
     }
 
     /// Ширина левой колонки «трёх частей» (P1254): около трети окна.
+    /// Как iPhone в руке (P1259, автор: «левые части на 7 мм уже — ровно
+    /// такими, как iPhone»; прежде треть окна, 378 точек на iPad 11″): точка
+    /// iPad крупнее точки iPhone примерно на шестую, и 340 точек iPad — это
+    /// ширина iPhone, 393 точки.
     static func trioSide(_ width: CGFloat) -> CGFloat {
-        min(420, max(320, width * 0.32)).rounded()
+        min(340, width * 0.4).rounded()
     }
+
+    /// Ширина перемычки между частями (P1259).
+    static let gap: CGFloat = 6
 
     /// Три части (P1254): открытый раздел — справа, большой; два других —
     /// слева, по порядку «карта, день, календарь»: сверху карта, снизу
@@ -850,10 +910,13 @@ struct RootView: View {
     static func trio(_ size: CGSize, main: Shell.Screen, below: CGFloat) -> Slots {
         let side = trioSide(size.width)
         let column = size.height + below
-        let top = (column * 0.42).rounded()
-        let big = CGRect(x: side, y: 0, width: size.width - side, height: size.height)
+        // Карте — больше (P1259, автор: «клавиатура не перекрывает нижний
+        // экран целиком, он торчит над ней — лучше дать это место карте»;
+        // прежде 42%): верх календаря — ниже верха клавиатуры лёжа.
+        let top = (column * 0.57).rounded()
+        let big = CGRect(x: side + gap, y: 0, width: size.width - side - gap, height: size.height)
         let up = CGRect(x: 0, y: 0, width: side, height: top)
-        let down = CGRect(x: 0, y: top, width: side, height: column - top)
+        let down = CGRect(x: 0, y: top + gap, width: side, height: column - top - gap)
         let order: [Shell.Screen] = [.map, .today, .calendar].filter { $0 != main }
         func rect(_ s: Shell.Screen) -> CGRect {
             s == main ? big : (order.first == s ? up : down)
@@ -911,7 +974,9 @@ struct RootView: View {
                 // Сворачивается вверх шторкой и уходит, когда в гнездо
                 // полетела его полоса (P1015; вместо таяния листа над схемой
                 // P886).
-                .allowsHitTesting(shell.screen == .today)
+                // В трёх частях (P1259, автор: «маленький „День“ — заглушка,
+                // ничего не листается, не отмечается») — живой и маленьким.
+                .allowsHitTesting(shell.screen == .today || (shell.spread && shell.screen != .search))
                 .modifier(UnfoldVeil(unfold: shell.ribbon.unfold, flight: shell.ribbon.unfold.flight))
                 .modifier(FoldVeil(fold: shell.ribbon.fold, landing: shell.deck.isLanding))
             // «Сегодня» с открытого дня — сразу, поверх него (P924).
@@ -1085,7 +1150,7 @@ struct RootView: View {
         .frame(width: shell.spread ? (AppWindow.bounds.width - 2 * Vellum.side) / 2 + 2 * Vellum.side : nil)
         // В трёх частях (P1254) — посередине большой части, справа; слева
         // под ней колонка карты и календаря идёт до низа окна.
-        .frame(width: shell.spread ? AppWindow.bounds.width - Self.trioSide(AppWindow.bounds.width) : nil)
+        .frame(width: shell.spread ? AppWindow.bounds.width - Self.trioSide(AppWindow.bounds.width) - Self.gap : nil)
         .frame(maxWidth: .infinity, alignment: .trailing)
         // Где верх строки — по нему листок настроек кончается над значками
         // и рамкой открытого раздела (P424).
@@ -1556,12 +1621,6 @@ private struct StartAt: ViewModifier {
     }
 }
 
-/// Мерка «Дня» и что открыто большим (P1254).
-private struct PageKey: Equatable {
-    let main: Shell.Screen
-    let size: CGSize
-}
-
 /// Расстановка разделов (P1254): лентой вбок — рядом во всю ширину; в трёх
 /// частях — по местам. Те же три страницы, своими местами: смена расстановки
 /// идёт ходом, а не сборкой заново.
@@ -1612,5 +1671,41 @@ private struct PaneClip: Shape {
 
     func path(in r: CGRect) -> Path {
         Path(open ? r.insetBy(dx: -3000, dy: -3000) : r)
+    }
+}
+
+/// Часть растёт из прежнего окна на своё место (P1259): та же страница,
+/// уже собранная по новой мерке, сжата в прежнее окно и разжимается —
+/// без перекладки на каждом кадре. Пока растёт — поверх остальных.
+struct GrowFrom: ViewModifier {
+    let t: CGFloat
+    let from: CGRect
+    let to: CGRect
+    let lifted: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(GrowEffect(t: t, from: from, to: to))
+            .zIndex(lifted ? 1 : 0)
+    }
+}
+
+private struct GrowEffect: GeometryEffect {
+    var t: CGFloat
+    let from: CGRect
+    let to: CGRect
+
+    var animatableData: CGFloat {
+        get { t }
+        set { t = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        guard t < 1, to.width > 0, to.height > 0 else { return ProjectionTransform() }
+        let sx = (from.width + (to.width - from.width) * t) / to.width
+        let sy = (from.height + (to.height - from.height) * t) / to.height
+        let x = (from.minX - to.minX) * (1 - t)
+        let y = (from.minY - to.minY) * (1 - t)
+        return ProjectionTransform(CGAffineTransform(a: sx, b: 0, c: 0, d: sy, tx: x, ty: y))
     }
 }
