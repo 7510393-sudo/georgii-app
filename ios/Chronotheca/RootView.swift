@@ -47,6 +47,12 @@ struct RootView: View {
     /// Три части (P1254, P1259): что сейчас большое, и что растёт на большое
     /// место — откуда и насколько (0 — в прежнем окне, 1 — на месте).
     @State private var shownMain: Shell.Screen = .today
+    /// Что большое в трёх частях (P1261, автор: «карточка в маленьком дне
+    /// открывается там же, в маленьком окне; экраны меняются местами только
+    /// при нажатии на кнопку нижней строки»). Ставит его только нижняя
+    /// строка (`tapSection`); раздел, открытый касанием внутри части
+    /// (картотека, «Открыть день», точка из текста), его не меняет.
+    @State private var bigPane: Shell.Screen = .today
     @State private var growScreen: Shell.Screen?
     @State private var growFrom: CGRect = .zero
     @State private var growT: CGFloat = 1
@@ -58,7 +64,7 @@ struct RootView: View {
     /// открыты настройки, снимок или окно переноса — дел не видно: они
     /// лежат над приложением и закрыли бы листок.
     private var calendarAside: Bool {
-        shell.spread && shell.screen == .calendar && !overlays.showingSettings
+        shell.spread && bigPane == .calendar && !overlays.showingSettings
             && overlays.openedPhoto == nil && overlays.movingTask == nil
     }
 
@@ -802,7 +808,7 @@ struct RootView: View {
             // двигается одна — та, что выходит на большое место: растёт из
             // своего маленького окна, поверх всего. Ушедшая с большого места
             // уже стоит в освободившемся окне — под ней, без хода.
-            .onChange(of: current, initial: true) { _, now in
+            .onChange(of: bigPane) { _, now in
                 guard trio else { shownMain = now; return }
                 guard now != shownMain else { return }
                 let before = Self.trio(geo.size, main: shownMain, below: barBelowHere)
@@ -827,7 +833,14 @@ struct RootView: View {
                 }
             }
             // Повернули iPad — что открыто, то и большое.
-            .onChange(of: trio) { _, _ in shownMain = current }
+            .onChange(of: trio, initial: true) { _, _ in
+                bigPane = current
+                shownMain = current
+            }
+            // Снимки для CI открывают раздел сами, без нижней строки.
+            .onChange(of: current) { _, now in
+                if Vault.isPreview || !trio { bigPane = now }
+            }
             // Мерка «Дня» — для всего, что на его странице меряет ширину
             // (P1254, `AppWindow.page`). Окно меняется (поворот, окно рядом
             // с другим) — страница собирается заново, когда размер устоялся.
@@ -1268,6 +1281,17 @@ struct RootView: View {
             return
         }
         store.prune()
+        // Три части (P1261): большой раздел меняет только эта строка. Раздел
+        // уже открыт касанием внутри своей части (день из календаря,
+        // картотека в маленьком «Дне») — только обмен местами: второе
+        // нажатие (домой, на сегодня) — уже по большому.
+        if shell.spread {
+            let big: Shell.Screen = target == .search ? .today : target
+            if bigPane != big {
+                bigPane = big
+                if current == big { return }
+            }
+        }
         // «Дневник» из картотеки, когда открыт прошедший день, — на сегодня
         // (P850): прежде лента доезжала к открытому дню, и кнопка вела в
         // прошлое. Сразу, без хода, как касание карточки (P796).
@@ -1327,7 +1351,8 @@ struct RootView: View {
                          system: Bool = false) -> some View {
         // Картотека — часть «Дневника» (P893): кнопка горит и в ней, а не
         // вспыхивает, когда лист «Сегодня» встал на место.
-        let on = current == target
+        // В трёх частях горит то, что большое (P1261).
+        let on = (shell.spread ? bigPane : current) == target
         let k = SectionsRow.scale
         let act = { tapSection(target) }
         // Срабатывает в миг касания (P565), а не когда палец отпустили, как
