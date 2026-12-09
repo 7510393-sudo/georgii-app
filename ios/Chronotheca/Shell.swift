@@ -55,7 +55,9 @@ final class Shell: ObservableObject {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                         to: nil, from: nil, for: nil)
         map.focus = point
-        screen = .map
+        // В трёх частях iPad (P1256) карта показывает точку там, где стоит:
+        // большой её делает только нижняя строка.
+        if !spread { screen = .map }
     }
 
     /// Только для снимков: показать вместо открытой страницы ту же страницу,

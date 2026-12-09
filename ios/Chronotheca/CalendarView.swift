@@ -801,7 +801,9 @@ struct CalendarView: View {
         // Из календаря — всегда на план (P424).
         shell.asks.landOnDiary = false
         shell.asks.landing += 1
-        shell.screen = .today
+        // Маленький календарь в трёх частях (P1256): день открывается на
+        // своём месте; большим его делает только нижняя строка.
+        if mode != .small { shell.screen = .today }
     }
 }
 

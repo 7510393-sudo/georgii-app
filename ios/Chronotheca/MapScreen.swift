@@ -95,7 +95,7 @@ struct MapScreen: View {
             if let selected, panel == .naming {
                 // Новая булавка — новая панель: поля не должны
                 // остаться от прежней точки.
-                PointPanel(place: selected, typeAtOnce: selected.file == nil && me == nil,
+                PointPanel(place: selected, typeAtOnce: selected.file == nil && me == nil && (pane == nil || shell.screen == .map),
                            done: name,
                            remove: selected.file == nil ? nil : { ask(selected) },
                            navigate: { MapActions.navigate($0) },
@@ -649,7 +649,9 @@ struct MapScreen: View {
     private func openDay(_ date: Date) {
         store.go(to: date)
         shell.tab = .diary
-        shell.screen = .today
+        // Маленькая карта в трёх частях (P1256): день открывается на своём
+        // месте, большим его делает только нижняя строка.
+        if pane == nil || shell.screen == .map { shell.screen = .today }
     }
 }
 
