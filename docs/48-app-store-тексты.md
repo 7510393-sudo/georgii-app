@@ -320,8 +320,9 @@ The diary is free, always. The plan and unlimited attachments - two weeks free, 
 
 ## 12. Отправка 1.1 (сборка 408 или новее) — после отказа 1.0.4 по 2.1(b) (7.12, P1224)
 
-Файлы — в ветке `claude/awesome-hopper-cbzaan`, папка `docs/appstore/`
-(на GitHub: открыть файл → «Download raw file»):
+Файлы — в ветке `claude/laughing-dirac-njcom6` (9.12: сняты на 415,
+P1264; прежде — `claude/awesome-hopper-cbzaan`), папка `docs/appstore/`
+(на GitHub: открыть файл → «Download raw file»). Сборка — **416** (9.12).
 
 | Что | iPhone 6.9″ | iPad 13″ |
 |---|---|---|
@@ -350,7 +351,7 @@ The diary is free, always. The plan and unlimited attachments - two weeks free, 
 **What’s New (1.1):**
 
 ```
-RollingDays is now on iPad - upright or on its side, the page fills the screen.
+RollingDays is now on iPad. Upright, the page fills the screen; on its side, the day, the map and the calendar sit side by side.
 New: Sync. Keep your iPhone and iPad in step over your own Wi-Fi - no cloud, no account. Compare a six-digit code, and your entries are exchanged directly.
 The full version is easier to find: Settings, right under Language.
 Smoother moving of tasks and photos, and many small fixes.
@@ -378,7 +379,7 @@ Hello,
 
 Thank you for the review. In version 1.0.4 the purchase sheet could be
 covered by the first-launch animation, and the purchase row was at the
-very bottom of Settings. In 1.1 (build 408):
+very bottom of Settings. In 1.1 (build 416):
 
 - The purchase sheet opens once after the first-launch animation and the
   folder choice are finished.
