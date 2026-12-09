@@ -190,9 +190,11 @@ struct CalendarView: View {
             let small = mode == .small && kind == .month
             let gridWidth = side ? min(room, widthFitting(height: geo.size.height - 8) * 0.97)
                 : upright ? min(geo.size.width, widthFitting(height: geo.size.height * 0.56))
-                : small ? min(geo.size.width, smallWidth(height: geo.size.height - 4))
+                : small ? min(geo.size.width, smallWidth(height: geo.size.height - 4 - Self.smallList))
                 : geo.size.width
-            let strip = kind == .month ? min(geo.size.height, monthHeight(width: gridWidth)) : geo.size.height
+            // Маленький — полоса ровно по сетке, под ней дела (P1266).
+            let strip = small ? min(geo.size.height, Self.smallStrip(width: gridWidth))
+                : kind == .month ? min(geo.size.height, monthHeight(width: gridWidth)) : geo.size.height
             // «Год» лёжа (P1228, автор: «слишком большие плашки месяцев и
             // слишком маленькие цифры»): четыре месяца в ряд, три ряда, и
             // цифры — такие, чтобы год влез по высоте; плашки — по цифрам.
@@ -209,6 +211,18 @@ struct CalendarView: View {
                 } else {
                     years.frame(width: yearWidth, height: strip)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                // Маленький календарь (P1266, автор по 416: «надо, чтобы туда
+                // помещались дела, по одной строке на каждое дело»): дела
+                // выбранного дня, без выбора — сегодняшнего; лишние —
+                // прокруткой.
+                if small {
+                    ScrollView {
+                        CalendarDayList(stamp: selected ?? Vault.stamp(DayStore.today()), open: open, compact: true)
+                            .padding(.top, 6)
+                            .padding(.bottom, 12)
+                    }
+                    .frame(maxHeight: .infinity, alignment: .top)
                 }
                 if kind == .month && !side && !small {
                     Rectangle().fill(Look.rule).frame(height: 1).padding(.vertical, 8)
@@ -254,10 +268,21 @@ struct CalendarView: View {
     /// должны быть меньше телефонных»): шапка со стрелками (54), строка дней
     /// недели, шесть недель клеток во всю ширину колонки и воздух над полосой
     /// «домой». По ней корень отмеряет календарю низ колонки, карте — остальное.
+    /// Под сеткой — дела дня в три строки (P1266): шапка в одну строку
+    /// (P1265) и отсек выше на 7 мм.
     static func smallHeight(width: CGFloat) -> CGFloat {
-        let cell = (width - 6 - 6) / 7
-        return (54 + 10 + 34 * max(1, Prefs.textScale) + cell * 6 + 6 + 4 + 16).rounded(.up)
+        (54 + smallStrip(width: width) + smallList + 16).rounded(.up)
     }
+
+    /// Полоса маленького месяца — ровно по сетке: строка дней недели и
+    /// шесть недель клеток (`monthGrid`: поля по 3 точки, промежуток в точку).
+    static func smallStrip(width: CGFloat) -> CGFloat {
+        let cell = (width - 6 - 6) / 7
+        return (20 * max(1, Prefs.textScale) + cell * 6 + 6 + 6).rounded(.up)
+    }
+
+    /// Место под дела в маленьком календаре: три строки (P1266).
+    static var smallList: CGFloat { 8 + 3 * 20 * max(1, Prefs.textScale) }
 
     /// Маленький календарь в трёх частях (P1259): строка дней недели без
     /// сводки под сеткой — шесть недель влезают в окно под картой.
@@ -1228,6 +1253,9 @@ private struct VerticalPan: UIViewRepresentable {
 struct CalendarDayList: View {
     let stamp: String?
     let open: (Date) -> Void
+    /// Маленький календарь (P1266): каждое дело — одной строкой, без
+    /// строки даты (выбранный день виден в сетке).
+    var compact = false
     @EnvironmentObject private var archive: Archive
 
     static func entries(_ stamp: String, _ date: Date, _ archive: Archive) -> [PlanRow] {
@@ -1238,7 +1266,8 @@ struct CalendarDayList: View {
 
     var body: some View {
         if let stamp, let date = Vault.date(from: stamp) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: compact ? 4 : 8) {
+                if !compact {
                 HStack {
                     // Как под именем листа (P1053): «23 ноября ’26,
                     // понедельник»; сначала число, справа день недели (P467).
@@ -1250,11 +1279,14 @@ struct CalendarDayList: View {
                         .font(Look.sans(13))
                         .foregroundStyle(Look.accent)
                 }
+                }
                 let tasks = CalendarDayList.entries(stamp, date, archive)
                 if tasks.isEmpty {
                     Text(T("На этот день дел нет — он свободен.", "No tasks on this day — it’s free."))
                         .font(Look.sans(13))
                         .foregroundStyle(Look.inkFaint)
+                        .lineLimit(compact ? 1 : nil)
+                        .minimumScaleFactor(compact ? 0.8 : 1)
                 } else {
                     ForEach(tasks) { task in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1268,12 +1300,14 @@ struct CalendarDayList: View {
                                 .font(Look.sans(13))
                                 .foregroundStyle(Look.ink)
                                 .opacity(task.done ? 0.45 : 1)
+                                .lineLimit(compact ? 1 : nil)
+                                .truncationMode(.tail)
                         }
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, compact ? 10 : 20)
         } else {
             Text(T("Нажмите дату, чтобы увидеть дела этого дня.", "Tap a date to see its tasks."))
                 .font(Look.sans(13))

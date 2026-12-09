@@ -914,10 +914,20 @@ struct TodayGrip: View {
 /// Корешок «Сегодня» сам по себе (P860) — когда листа нет: прошедший день
 /// закрыт в карточку. Тот же контур, цвет, имя и дата, что у шапки листа.
 struct TodayTab: View {
+    /// Бока листа стоят: корешок сам по себе не прокручивается.
+    @StateObject private var scroll = PageScroll()
+
     var body: some View {
         let today = DayStore.today()
         ZStack(alignment: .topLeading) {
-            Ru.tint(today)
+            // Бумага и затёртый край — те же, что у листа «Сегодня» (P1266,
+            // автор по 416: «в режиме старой бумаги корешок сегодняшнего дня
+            // внизу становится просто абрикосовым, с него резко пропадает
+            // фактурная кромка»): прежде — ровная заливка цвета дня.
+            Ru.tint(today).overlay(PageTexture(tab: .diary, aged: Ru.aged(today)))
+            // Лист продолжается за низ экрана (`tail`): бока и низ листа с
+            // их износом — там, их не видно.
+            PageSides(aged: Ru.aged(today), seed: PageTexture.seed(today), scroll: scroll)
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(DayPage.title(for: today))
@@ -943,10 +953,17 @@ struct TodayTab: View {
             .padding(.leading, 8)
             .padding(.top, 2)
         }
-        .frame(height: FollowRibbon.peekBottom + DayPage.under)
+        .frame(height: FollowRibbon.peekBottom + Self.tail)
+        // Фактура отсчитывается от верха корешка — как у листа от его верха.
+        .coordinateSpace(name: PageTexture.space)
         .clipShape(DayPage.folder)
+        // Край — чёткой линией, как у самого листа (P802).
         .overlay { DayPage.folder.stroke(DayPage.edge, lineWidth: 1) }
     }
+
+    /// Сколько листа под корешком, за низом экрана: износ низа и бока,
+    /// сходящие на нет к низу листа, остаются за краем.
+    static let tail: CGFloat = DayPage.reach + 160
 }
 
 /// Замер смены раздела (P1019, видео автора к 333: с карты в «Дневник» и

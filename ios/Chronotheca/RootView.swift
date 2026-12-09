@@ -56,6 +56,16 @@ struct RootView: View {
     @State private var growScreen: Shell.Screen?
     @State private var growFrom: CGRect = .zero
     @State private var growT: CGFloat = 1
+    /// Ушедшая с большого места часть (P1266, автор по 416: «большой экран
+    /// не должен выключаться — карта наползает на дневник, который никак не
+    /// меняется»): пока растёт новая, прежняя стоит на большом месте под
+    /// ней, как была; в своё маленькое окно встаёт, когда её закрыли.
+    @State private var leaveScreen: Shell.Screen?
+    /// Встаёт в маленькое окно — проступает (P893), а не появляется разом.
+    @State private var arriveScreen: Shell.Screen?
+    @State private var arriveT: Double = 1
+    /// Номер обмена: поздний конец прежнего хода не трогает новый.
+    @State private var swapID = 0
     /// Пишут в маленьком «Дне» внизу колонки трёх частей (P1263): черта
     /// между ним и картой поднимается над клавиатурой.
     @State private var dayKeys = false
@@ -731,19 +741,28 @@ struct RootView: View {
             // в мерке экрана: по нему поднимается черта над «Днём».
             let keysTop: CGFloat? = trio && dayKeys && keyboard.height > 0
                 ? keyboard.top - geo.frame(in: .global).minY : nil
-            let slots = trio ? Self.trio(geo.size, main: main, below: barBelowHere, keysTop: keysTop)
-                             : Self.strip(geo.size)
+            let placed = trio ? Self.trio(geo.size, main: main, below: barBelowHere, keysTop: keysTop)
+                              : Self.strip(geo.size)
+            // Ушедшая с большого места — пока на нём (P1266).
+            let leave = trio ? leaveScreen : nil
+            let slots = Self.holding(placed, leave, big: placed.rect(main))
+            // Большая ли часть: открытая — и та, что ещё стоит на большом месте.
+            let big: (Shell.Screen) -> Bool = { $0 == main || $0 == leave }
+            // Окно, куда встанет ушедшая: пока она не встала — стол, а не
+            // тёмная подложка (P1266).
+            let waiting: CGRect? = (leave ?? (trio ? arriveScreen : nil)).map { placed.rect($0) }
             ScrollView(.horizontal) {
                 // Карта слева, календарь справа (P805).
                 Sections(rects: [slots.map, slots.day, slots.calendar], content: slots.content) {
                     mapPage(width: slots.map.width)
                         .frame(width: slots.map.width, height: slots.map.height)
                         .background(Look.chrome)
-                        .environment(\.barBelow, trio && main != .map ? 0 : barBelowHere)
-                        .overlay(alignment: main == .map ? .leading : .trailing) {
+                        .environment(\.barBelow, trio && !big(.map) ? 0 : barBelowHere)
+                        .overlay(alignment: big(.map) ? .leading : .trailing) {
                             if trio { PaneRule(vertical: true) }
                         }
-                        .modifier(ClipIf(on: trio && main != .map))
+                        .modifier(ClipIf(on: trio && !big(.map)))
+                        .opacity(arriving(.map))
                         .modifier(grow(.map, to: slots.map))
                         .id(Shell.Screen.map)
                     // Поворот iPad (P1253, автор по 412: «карта сначала плавно
@@ -756,17 +775,18 @@ struct RootView: View {
                         .id(windowStamp)
                         .transition(.opacity)
                         .frame(width: slots.day.width, height: slots.day.height)
-                        .environment(\.barBelow, trio && main != .today ? 0 : barBelowHere)
+                        .environment(\.barBelow, trio && !big(.today) ? 0 : barBelowHere)
                         // Черта между разделами (P818): на ходу видно, где
                         // кончается один и начинается другой.
                         .overlay(alignment: .leading) { if !trio { PageSeam() } }
-                        .overlay(alignment: trio && main != .today ? .trailing : .leading) {
+                        .overlay(alignment: trio && !big(.today) ? .trailing : .leading) {
                             if trio { PaneRule(vertical: true) }
                         }
-                        .overlay(alignment: .top) { if trio && main != .today { PaneRule(vertical: false) } }
+                        .overlay(alignment: .top) { if trio && !big(.today) { PaneRule(vertical: false) } }
                         // Маленькая часть — в своих краях; во весь экран карточки
                         // ленты заходят под нижнюю строку (P744).
-                        .modifier(ClipIf(on: trio && main != .today))
+                        .modifier(ClipIf(on: trio && !big(.today)))
+                        .opacity(arriving(.today))
                         .modifier(grow(.today, to: slots.day))
                         .id(Shell.Screen.today)
                     // Календарь меряет свою часть сам (P1259) — заново не
@@ -774,21 +794,38 @@ struct RootView: View {
                     CalendarView(pane: slots.calendar.width,
                                  mode: !trio ? .plain : main == .calendar ? .wide : .small)
                         .frame(width: slots.calendar.width, height: slots.calendar.height)
-                        .environment(\.barBelow, trio && main != .calendar ? 0 : barBelowHere)
+                        .environment(\.barBelow, trio && !big(.calendar) ? 0 : barBelowHere)
                         .background(Desk())
                         .overlay(alignment: .leading) { if !trio { PageSeam() } }
-                        .overlay(alignment: trio && main != .calendar ? .trailing : .leading) {
+                        .overlay(alignment: trio && !big(.calendar) ? .trailing : .leading) {
                             if trio { PaneRule(vertical: true) }
                         }
-                        .overlay(alignment: .top) { if trio && main != .calendar { PaneRule(vertical: false) } }
-                        .modifier(ClipIf(on: trio && main != .calendar))
+                        .overlay(alignment: .top) { if trio && !big(.calendar) { PaneRule(vertical: false) } }
+                        .modifier(ClipIf(on: trio && !big(.calendar)))
+                        .opacity(arriving(.calendar))
                         .modifier(grow(.calendar, to: slots.calendar))
                         .id(Shell.Screen.calendar)
                 }
                 .scrollTargetLayout()
                 .modifier(PullShift(pull: mapPull))
                 // Перемычки между частями (P1259) — тёмные, как рамка окна.
-                .background(trio ? Self.gutter : Color.clear)
+                // Черта между колонкой и большой частью — до низа экрана,
+                // под нижнюю строку, как сама колонка (P1266, автор по 416:
+                // «вертикальная полоса не доходит до края экрана внизу»).
+                .background(alignment: .topLeading) {
+                    if trio {
+                        ZStack(alignment: .topLeading) {
+                            Self.gutter.frame(width: geo.size.width, height: geo.size.height)
+                            Self.gutter.frame(width: Self.gap, height: geo.size.height + barBelowHere)
+                                .offset(x: Self.trioSide(geo.size.width))
+                            if let waiting {
+                                Desk().frame(width: waiting.width, height: waiting.height)
+                                    .offset(x: waiting.minX, y: waiting.minY)
+                            }
+                        }
+                        .allowsHitTesting(false)
+                    }
+                }
                 // Черта над маленьким «Днём» — плавным ходом (P1263, P893).
                 .animation(.spring(response: 0.42, dampingFraction: 0.92), value: keysTop)
             }
@@ -817,27 +854,56 @@ struct RootView: View {
             // двигается одна — та, что выходит на большое место: растёт из
             // своего маленького окна, поверх всего. Ушедшая с большого места
             // уже стоит в освободившемся окне — под ней, без хода.
+            // P1266 (автор по 416: «большой экран сворачивается, внизу тёмная
+            // подложка, потом наезжает расширяющийся маленький — мелькание»):
+            // ушедшая часть до конца хода стоит на большом месте как была, и
+            // новая наползает на неё; окно, из которого вышла новая, — стол.
+            // Закрытая целиком, ушедшая встаёт в это окно и проступает.
             .onChange(of: bigPane) { _, now in
                 guard trio else { shownMain = now; return }
                 guard now != shownMain else { return }
-                let before = Self.trio(geo.size, main: shownMain, below: barBelowHere)
+                let old = shownMain
+                let before = Self.trio(geo.size, main: old, below: barBelowHere)
                 let after = Self.trio(geo.size, main: now, below: barBelowHere)
-                var still = Transaction()
-                still.disablesAnimations = true
+                let during = Self.holding(after, old, big: after.rect(now))
+                swapID &+= 1
+                let id = swapID
+                let still: Transaction = {
+                    var t = Transaction()
+                    t.disablesAnimations = true
+                    return t
+                }()
                 withTransaction(still) {
                     growScreen = now
                     growFrom = before.rect(now)
                     growT = 0
+                    leaveScreen = old
+                    arriveScreen = nil
+                    arriveT = 1
                     shownMain = now
                     // «День» сменил мерку — собирается сразу по новой, до
                     // первого кадра хода.
-                    if AppWindow.notePage(after.day.size) { windowStamp &+= 1 }
+                    if AppWindow.notePage(during.day.size) { windowStamp &+= 1 }
                 }
                 NextFrame.run {
                     withAnimation(.spring(response: 0.42, dampingFraction: 0.92)) {
                         growT = 1
                     } completion: {
-                        growScreen = nil
+                        guard id == swapID else { return }
+                        withTransaction(still) {
+                            growScreen = nil
+                            leaveScreen = nil
+                            arriveScreen = old
+                            arriveT = 0
+                            if AppWindow.notePage(after.day.size) { windowStamp &+= 1 }
+                        }
+                        NextFrame.run {
+                            withAnimation(.easeOut(duration: 0.22)) {
+                                arriveT = 1
+                            } completion: {
+                                if id == swapID { arriveScreen = nil }
+                            }
+                        }
                     }
                 }
             }
@@ -857,6 +923,10 @@ struct RootView: View {
             }
             // Повернули iPad — что открыто, то и большое.
             .onChange(of: trio, initial: true) { _, _ in
+                swapID &+= 1
+                leaveScreen = nil
+                arriveScreen = nil
+                arriveT = 1
                 bigPane = current
                 shownMain = current
             }
@@ -906,6 +976,23 @@ struct RootView: View {
     private func grow(_ screen: Shell.Screen, to rect: CGRect) -> GrowFrom {
         let on = growScreen == screen
         return GrowFrom(t: on ? growT : 1, from: on ? growFrom : rect, to: rect, lifted: on)
+    }
+
+    /// Проступает ли часть в своём маленьком окне (P1266).
+    private func arriving(_ screen: Shell.Screen) -> Double {
+        arriveScreen == screen ? arriveT : 1
+    }
+
+    /// Ушедшая с большого места часть — пока на нём (P1266).
+    static func holding(_ s: Slots, _ leave: Shell.Screen?, big: CGRect) -> Slots {
+        guard let leave else { return s }
+        var r = s
+        switch leave {
+        case .map: r.map = big
+        case .calendar: r.calendar = big
+        default: r.day = big
+        }
+        return r
     }
 
     /// Цвет перемычек между частями (P1259).
