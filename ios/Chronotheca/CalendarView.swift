@@ -435,10 +435,13 @@ struct CalendarView: View {
         }
         // Отступ от уголков шестерёнки и точек — тот же, что у строки
         // поиска на карте и на экране «Поиск» (P334).
-        .padding(.leading, Corner.size + 8)
-        .padding(.trailing, Corner.size + 8)
+        // Маленький календарь (P1265, снимок 416: «December 2026» ломался
+        // в две строки) — уголков над ним нет, поля узкие, название в строку.
+        .padding(.leading, mode == .small ? 8 : Corner.size + 8)
+        .padding(.trailing, mode == .small ? 8 : Corner.size + 8)
         .padding(.top, DayPage.airAbove)
         .padding(.bottom, 8)
+        .lineLimit(1)
     }
 
     /// Стрелка. Та, что смотрит в сторону сегодняшнего месяца, горит: уйдя
