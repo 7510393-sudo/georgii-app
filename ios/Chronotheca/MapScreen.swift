@@ -510,13 +510,16 @@ struct MapScreen: View {
     /// выбор снят (P228).
     private func tapEmpty() {
         // Палец, поставивший точку, отпускают уже после неё — это не
-        // касание по пустому месту (P235).
-        guard Date().timeIntervalSince(picked) > 0.8 else { return }
+        // касание по пустому месту (P235). Касание после долгого нажатия
+        // и так не срабатывает (`require(toFail: press)`), здесь —
+        // запас на треть секунды (P1272; было 0,8 с: передумавший и
+        // тут же коснувшийся карты не получал ответа).
+        guard Date().timeIntervalSince(picked) > 0.3 else { return }
         guard selected != nil || panel != nil else { return }
         hideKeyboard()
         me = nil
         selected = nil
-        withAnimation { panel = nil }
+        withAnimation(.easeOut(duration: 0.2)) { panel = nil }
     }
 
     private func cancel() {

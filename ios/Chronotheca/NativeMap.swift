@@ -70,16 +70,14 @@ struct NativeMap: UIViewRepresentable {
         press.minimumPressDuration = 0.45
         map.addGestureRecognizer(press)
 
-        // Касание по пустому месту — закрыть панель. Ждёт, не будет ли
-        // второго касания: двойное касание остаётся приближением.
+        // Касание по пустому месту — закрыть панель. Сразу, не дожидаясь,
+        // будет ли второе касание (P1272, автор: «плашка убирается долго —
+        // впечатление, что система тормозит»; прежде касание ждало,
+        // не двойное ли оно, — около трети секунды). Двойное касание
+        // по-прежнему приближает: первое из двух закрывает панель.
         let tap = UITapGestureRecognizer(target: context.coordinator,
                                          action: #selector(Coordinator.tapped(_:)))
         tap.delegate = context.coordinator
-        let inner = (map.gestureRecognizers ?? [])
-            + map.subviews.flatMap { $0.gestureRecognizers ?? [] }
-        for case let double as UITapGestureRecognizer in inner where double.numberOfTapsRequired == 2 {
-            tap.require(toFail: double)
-        }
         // Долгое нажатие — не касание: отпущенный после него палец не
         // должен тут же закрывать только что поставленную точку (P235).
         tap.require(toFail: press)
