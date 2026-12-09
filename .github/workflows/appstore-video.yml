@@ -157,14 +157,23 @@ jobs:
           # Размер — по устройству (`FRAME`); 30 кадров; тишина стерео.
           # Точная вырезка фильтром (P1168): поиск по входу брал кадр до
           # начала — в ролик попадала страница приложения.
+          # Длина — жёстко `-t` (P1260): симулятор пишет кадры только при
+          # смене экрана, последний кадр мультфильма стоит долго, и `fps`
+          # дотягивал его — ролик iPhone выходил 41 с при пределе Apple 30.
           ffmpeg -v error -y -i /tmp/preview/raw.mov \
             -f lavfi -t "$length" -i anullsrc=channel_layout=stereo:sample_rate=44100 \
             -vf "trim=start=$start:duration=$length,setpts=PTS-STARTPTS,fps=30,$FRAME,format=yuv420p" \
             -c:v libx264 -profile:v high -level 4.0 -b:v 8M -maxrate 10M -bufsize 16M \
-            -c:a aac -b:a 128k -shortest -movflags +faststart \
+            -c:a aac -b:a 128k -shortest -t "$length" -movflags +faststart \
             "$OUT/ролик.mp4"
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration,size \
             -of default=nw=1 "$OUT/ролик.mp4" | tee "$OUT/ролик.txt"
+          # Apple берёт 15–30 с (P1260): иначе прогон красный.
+          python3 -c "
+          import sys
+          d = [float(l.split('=')[1]) for l in open('$OUT/ролик.txt') if l.startswith('duration=')][0]
+          sys.exit(0 if 15 <= d <= 30 else f'ролик {d:.1f} с — Apple берёт 15–30 с')
+          "
           # Лист кадров — каждые 2 секунды, чтобы проверить глазами без видео.
           ffmpeg -v error -y -i "$OUT/ролик.mp4" \
             -vf "fps=1/2,scale=220:-2,tile=8x2:padding=6:color=white" -frames:v 1 \
