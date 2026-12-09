@@ -93,6 +93,23 @@ final class SyncPlanTests: XCTestCase {
         XCTAssertEqual(вместе.components(separatedBy: "08:15 Утро.").count, 2, "общая строка задвоилась")
     }
 
+    func testНазваниеДняНеПропадает() {
+        // Разные названия на двух устройствах (P1270): другое — под пометкой.
+        let здесь = "---\ndate: 2026-12-06\ntitle: Туман\n---\n\n08:15 Утро.\n"
+        let там = "---\ndate: 2026-12-06\ntitle: Первый снег\n---\n\n08:15 Утро.\n\n21:00 Вечер.\n"
+        let вместе = Sync.merge(здесь, with: там, from: "iPad", diary: true)
+        XCTAssertEqual(DayFile(text: вместе).value("title"), "Туман")
+        XCTAssertTrue(вместе.contains("(iPad)\nПервый снег\n21:00 Вечер."), вместе)
+        // Только название другое — оно всё равно переносится.
+        let тамБезСтрок = "---\ndate: 2026-12-06\ntitle: Первый снег\n---\n\n08:15 Утро.\n"
+        XCTAssertTrue(Sync.merge(здесь, with: тамБезСтрок, from: "iPad", diary: true).contains("(iPad)\nПервый снег"))
+        // Своего названия нет — берётся чужое, без задвоения в тексте.
+        let безНазвания = "---\ndate: 2026-12-06\n---\n\n08:15 Утро.\n"
+        let взяли = Sync.merge(безНазвания, with: там, from: "iPad", diary: true)
+        XCTAssertEqual(DayFile(text: взяли).value("title"), "Первый снег")
+        XCTAssertFalse(взяли.contains("(iPad)\nПервый снег"), взяли)
+    }
+
     func testПланСПометкойУстройства() {
         let здесь = "---\ndate: 2026-12-06\n---\n- [ ] Позвонить\n"
         let там = "---\ndate: 2026-12-06\n---\n- [ ] Позвонить\n- [ ] Купить хлеб\n  чёрный\n"

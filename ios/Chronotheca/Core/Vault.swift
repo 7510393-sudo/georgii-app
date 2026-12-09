@@ -1264,14 +1264,23 @@ final class Vault: ObservableObject {
             guard !k.isEmpty, !have.contains(k), !extra.map(key).contains(k) else { continue }
             extra.append(line)
         }
-        guard !extra.isEmpty else { return file.text }
+        // Название дня из другой версии (P1270, автор: «при сверке
+        // заголовки пропадают — они тоже должны входить в переносимый
+        // текст»): в шапке одно название, и при разных названиях другое
+        // терялось. Теперь оно идёт первой строкой под пометкой устройства.
+        let ownTitle = (file.value("title") ?? "").trimmingCharacters(in: .whitespaces)
+        let theirTitle = diary ? (theirs.value("title") ?? "").trimmingCharacters(in: .whitespaces) : ""
+        let title: String? = !theirTitle.isEmpty && theirTitle != ownTitle && !have.contains(theirTitle)
+            && !extra.map(key).contains(theirTitle) ? theirTitle : nil
+        guard !extra.isEmpty || title != nil else { return file.text }
         let body = file.body.trimmingCharacters(in: .newlines)
         if diary {
             let mark = device.map { "(\($0))" }
                 ?? "— " + T("записано на другом устройстве", "written on another device") + " —"
             file.body = (body.isEmpty ? "" : body + "\n\n")
                 + mark + "\n"
-                + extra.joined(separator: "\n") + "\n"
+                + (title.map { $0 + "\n" } ?? "")
+                + extra.joined(separator: "\n") + (extra.isEmpty ? "" : "\n")
         } else {
             // Пометка — у дела, не у его продолжения под ним (P652).
             let marked = device.map { d in

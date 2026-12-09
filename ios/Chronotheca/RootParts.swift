@@ -441,8 +441,12 @@ struct TodayPeek: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             if (aloneBottom && (open || !live)) || (open && sheetLow) {
+                // За всю торчащую полосу, а не только за корешок (P1271,
+                // автор: «нажимаешь на правую часть страницы, которая
+                // торчит, — не реагирует; любое касание за торчащую часть
+                // должно поднимать её»).
                 TodayGrip(up: true, go: go)
-                    .frame(width: size.width * DayPage.folder.tabShare, height: FollowRibbon.peekBottom)
+                    .frame(width: size.width, height: FollowRibbon.peekBottom)
                     .offset(y: low)
             } else if (aloneTop && (open || !live)) || (open && sheetHigh) {
                 // Справа вверху — шестерёнка настроек: полоска до неё.
@@ -920,7 +924,7 @@ struct TodayTab: View {
     var body: some View {
         let today = DayStore.today()
         ZStack(alignment: .topLeading) {
-            // Бумага и затёртый край — те же, что у листа «Сегодня» (P1266,
+            // Бумага и затёртый край — те же, что у листа «Сегодня» (P1267,
             // автор по 416: «в режиме старой бумаги корешок сегодняшнего дня
             // внизу становится просто абрикосовым, с него резко пропадает
             // фактурная кромка»): прежде — ровная заливка цвета дня.
