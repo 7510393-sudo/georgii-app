@@ -35,11 +35,16 @@ jobs:
             out: docs/appstore
             # 1320×2868 → 886×1924 → по центру 886×1920.
             frame: "scale=886:-2:flags=lanczos,crop=886:1920"
+            # Сколько после касания уходят настройки (P1260).
+            lead: "0.9"
           - device: ipad
             sim_name: "iPad Pro 13"
             out: docs/appstore/ipad
             # 2064×2752 → ровно 1200×1600 (3:4): размер ролика для iPad 13″.
             frame: "scale=1200:1600:flags=lanczos"
+            # iPad убирает настройки дольше: на 0,9 с в ролик попадали
+            # настройки и 2,6 с страницы (9.12, P1260).
+            lead: "3.5"
     steps:
       - uses: actions/checkout@v4
 
@@ -134,6 +139,7 @@ jobs:
         env:
           OUT: ${{ matrix.out }}
           FRAME: ${{ matrix.frame }}
+          LEAD: ${{ matrix.lead }}
         run: |
           set -e
           mkdir -p "$OUT"
@@ -143,14 +149,15 @@ jobs:
           ffprobe -v error -select_streams v -show_entries packet=pts_time \
             -of csv=p=0 /tmp/preview/raw.mov | sort -n > /tmp/preview/pts.txt
           python3 - > /tmp/preview/cut.txt <<'PY'
-          import sys
+          import os, sys
           pts = [float(x) for x in open('/tmp/preview/pts.txt') if x.strip()]
           film = 25.5   # IntroPlan.end, с
           moved = [t for t in pts if t >= 0.6]
           if not moved:
               raise SystemExit('в записи нет касания')
           print(f'касание на {moved[0]:.2f} с, кадров {len(pts)}', file=sys.stderr)
-          print(f'{moved[0] + 0.9:.2f} {min(29.5, film + 0.8):.2f}')
+          lead = float(os.environ['LEAD'])
+          print(f'{moved[0] + lead:.2f} {min(29.5, film + 0.8):.2f}')
           PY
           read start length < /tmp/preview/cut.txt
           echo "вырезка: с $start с, длина $length с"
