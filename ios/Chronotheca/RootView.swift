@@ -910,10 +910,11 @@ struct RootView: View {
     static func trio(_ size: CGSize, main: Shell.Screen, below: CGFloat) -> Slots {
         let side = trioSide(size.width)
         let column = size.height + below
-        // Карте — больше (P1259, автор: «клавиатура не перекрывает нижний
-        // экран целиком, он торчит над ней — лучше дать это место карте»;
-        // прежде 42%): верх календаря — ниже верха клавиатуры лёжа.
-        let top = (column * 0.57).rounded()
+        // Календарю внизу — ровно по клеткам телефонного размера (P1260,
+        // автор: «клетки не должны быть меньше телефонных»; вместо 43% колонки
+        // P1259), карте — всё остальное (P1259: «лучше дать место карте» —
+        // клавиатура лёжа закрывает календарь почти целиком).
+        let top = max(column * 0.4, column - CalendarView.smallHeight(width: side) - gap).rounded()
         let big = CGRect(x: side + gap, y: 0, width: size.width - side - gap, height: size.height)
         let up = CGRect(x: 0, y: 0, width: side, height: top)
         let down = CGRect(x: 0, y: top + gap, width: side, height: column - top - gap)
