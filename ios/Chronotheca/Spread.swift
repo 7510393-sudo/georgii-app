@@ -32,8 +32,14 @@ struct WideWatch: ViewModifier {
                 Color.clear
                     .onAppear { size = g.size }
                     .onChange(of: g.size) { _, now in
-                        guard Spread.wide(now) != Spread.wide(size) else { size = now; return }
-                        withAnimation(.easeInOut(duration: 0.3)) { size = now }
+                        // Поворот (P1278, автор по 418: «через весь экран
+                        // возникает календарь и летит в другой угол»): части
+                        // встают на новые места сразу, без своего хода —
+                        // поворот iPad сам плавно сменяет одно окно другим.
+                        // Прежде части перетекали 0,3 с поверх поворота.
+                        var quiet = Transaction()
+                        quiet.disablesAnimations = true
+                        withTransaction(quiet) { size = now }
                     }
             }
             .ignoresSafeArea()

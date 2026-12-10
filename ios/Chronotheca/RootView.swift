@@ -229,7 +229,12 @@ struct RootView: View {
             }
         }
         .modifier(WideWatch(size: $windowSize))
-        .onChange(of: Spread.wide(windowSize), initial: true) { _, wide in shell.spread = wide }
+        .onChange(of: Spread.wide(windowSize), initial: true) { _, wide in
+            // При повороте — без хода частей (P1278).
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) { shell.spread = wide }
+        }
         // Колонка трёх частей — для «＋» над клавиатурой (P1275).
         .onChange(of: Spread.wide(windowSize) ? Self.trioSide(windowSize.width) : 0, initial: true) { _, side in
             KeyboardBar.column = side
@@ -935,12 +940,16 @@ struct RootView: View {
                 if shell.screen == .search { shell.screen = .today }
             }
             .onChange(of: trio, initial: true) { _, _ in
-                swapID &+= 1
-                leaveScreen = nil
-                arriveScreen = nil
-                arriveT = 1
-                bigPane = current
-                shownMain = current
+                var quiet = Transaction()
+                quiet.disablesAnimations = true
+                withTransaction(quiet) {
+                    swapID &+= 1
+                    leaveScreen = nil
+                    arriveScreen = nil
+                    arriveT = 1
+                    bigPane = current
+                    shownMain = current
+                }
             }
             // Снимки для CI открывают раздел сами, без нижней строки.
             .onChange(of: current) { _, now in
