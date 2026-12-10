@@ -324,7 +324,7 @@ struct DayPage: View {
     /// окна (`AppWindow.page`) после поворота могла остаться от маленькой
     /// части трёх частей. Пока лист не измерен — по мерке окна.
     private var titleWidth: CGFloat {
-        (sheetWidth > 0 ? sheetWidth : AppWindow.page.width) * folder.tabShare - 22 - 14
+        (sheetWidth > 0 ? sheetWidth : AppWindow.page.width) * Self.folder.tabShare - 22 - 14
     }
 
     /// Контур листа «Дня» (P797): корешок во всю высоту шапки, шире, чем у
