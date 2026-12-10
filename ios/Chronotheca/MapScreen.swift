@@ -118,7 +118,7 @@ struct MapScreen: View {
             // Поиск — лупой внизу справа, строка над клавиатурой (P803;
             // прежде вверху между уголками, P283).
         }
-        .animation(.easeOut(duration: 0.15), value: panel)
+        .animation(.easeOut(duration: Motion.tap), value: panel)
         .overlay(alignment: .bottom) { bar }
         // Вкладка у правого края посередине (P855): подсказывает, что
         // экран смахивается к «Дневнику». Касаний не берёт — край
@@ -381,7 +381,7 @@ struct MapScreen: View {
 
     private var buttons: some View {
         Button {
-            withAnimation(.easeOut(duration: 0.2)) { searching = true }
+            withAnimation(.easeOut(duration: Motion.change)) { searching = true }
         } label: {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 19, weight: .semibold))
@@ -511,7 +511,7 @@ struct MapScreen: View {
         hideKeyboard()
         me = nil
         selected = place
-        withAnimation(.easeOut(duration: 0.15)) { panel = .naming }
+        withAnimation(.easeOut(duration: Motion.tap)) { panel = .naming }
     }
 
     /// Касание по пустому месту карты: плашка уходит, клавиатура опускается,
@@ -527,7 +527,7 @@ struct MapScreen: View {
         hideKeyboard()
         me = nil
         selected = nil
-        withAnimation(.easeOut(duration: 0.2)) { panel = nil }
+        withAnimation(.easeOut(duration: Motion.change)) { panel = nil }
     }
 
     private func cancel() {

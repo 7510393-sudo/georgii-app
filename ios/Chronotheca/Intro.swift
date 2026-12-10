@@ -98,7 +98,7 @@ struct IntroFilm: View {
                 endButtons.transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.3), value: ended)
+        .animation(.easeInOut(duration: Motion.big), value: ended)
         .task(id: round) {
             guard !intro.still else { return }
             // Ход — всегда, и при «Уменьшении движения» (P1069): это урок,
@@ -180,9 +180,9 @@ struct IntroFilm: View {
     /// Сначала: кадр тает, счёт времени заново — крест проступает, как в
     /// первый раз.
     private func replay() {
-        withAnimation(.easeIn(duration: 0.25)) { dimmed = true }
+        withAnimation(.easeIn(duration: Motion.change)) { dimmed = true }
         ended = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + Motion.change) {
             start = Date()
             dimmed = false
             round += 1

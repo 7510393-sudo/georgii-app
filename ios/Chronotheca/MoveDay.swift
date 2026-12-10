@@ -155,7 +155,7 @@ struct MoveDaySticker: View {
 
     private func move(to day: Date) {
         var gone = false
-        withAnimation(.easeOut(duration: 0.2)) { gone = store.moveTask(task.id, to: day) }
+        withAnimation(.easeOut(duration: Motion.change)) { gone = store.moveTask(task.id, to: day) }
         if gone {
             Feel.thud()
             shell.say(T("Дело перенесено на ", "Task moved to ") + Ru.shortDate(day))

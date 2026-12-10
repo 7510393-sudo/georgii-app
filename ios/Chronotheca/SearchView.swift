@@ -407,7 +407,7 @@ struct SearchView: View {
             land(closed, at)
         }
         }
-        .animation(.easeOut(duration: 0.25), value: keyboard)
+        .animation(.easeOut(duration: Motion.change), value: keyboard)
     }
 
     /// Сколько летит схема из листа к гнезду (P895).
@@ -540,7 +540,7 @@ struct SearchView: View {
                 let high = ribbon.foldTo ?? target
                 let low = CGRect(x: target.minX, y: target.minY + Search.tabHeight,
                                  width: target.width, height: max(1, target.height - Search.tabHeight))
-                ribbon.flight.run(0.16, step: { p in
+                ribbon.flight.run(Motion.tap, step: { p in
                     guard alive() else { return }
                     ribbon.foldTo = CGRect(x: high.minX, y: high.minY + (low.minY - high.minY) * p,
                                            width: high.width,
@@ -550,11 +550,11 @@ struct SearchView: View {
             }
             if lost {
                 // Карточки нет — схема тает у края, а не пропадает разом.
-                withAnimation(.easeOut(duration: 0.25)) {
+                withAnimation(.easeOut(duration: Motion.change)) {
                     landing.stage = .lost
                     fold.fading = true
                 }
-                ribbon.flight.run(0.25, then: { finish() })
+                ribbon.flight.run(Motion.change, then: { finish() })
                 return
             }
             if landing.bare {
@@ -569,23 +569,23 @@ struct SearchView: View {
                     }
                     NextFrame.run { finish() }
                 } else {
-                    withAnimation(.easeOut(duration: 0.2)) {
+                    withAnimation(.easeOut(duration: Motion.change)) {
                         landing.stage = .done
                         fold.fading = true
                     }
-                    ribbon.flight.run(0.2, then: { finish() })
+                    ribbon.flight.run(Motion.change, then: { finish() })
                 }
                 return
             }
             withTransaction(quiet) { landing.stage = .hover }
             DispatchQueue.main.async {
                 guard alive() else { return }
-                withAnimation(.easeOut(duration: 0.22)) { fold.fading = true }
-                withAnimation(.easeInOut(duration: 0.3)) { landing.stage = .down }
-                ribbon.flight.run(0.3, then: {
+                withAnimation(.easeOut(duration: Motion.change)) { fold.fading = true }
+                withAnimation(.easeInOut(duration: Motion.big)) { landing.stage = .down }
+                ribbon.flight.run(Motion.big, then: {
                     guard alive() else { return }
-                    withAnimation(.easeOut(duration: 0.25)) { landing.stage = .done }
-                    ribbon.flight.run(0.25, then: { finish() })
+                    withAnimation(.easeOut(duration: Motion.change)) { landing.stage = .done }
+                    ribbon.flight.run(Motion.change, then: { finish() })
                 })
             }
         }
@@ -799,7 +799,7 @@ struct SearchView: View {
     private func unfold(_ key: String?) {
         guard unfolded != key else { return }
         Feel.light()
-        withAnimation(.easeInOut(duration: 0.3)) { unfolded = key }
+        withAnimation(.easeInOut(duration: Motion.big)) { unfolded = key }
     }
 
     /// Мягкая подсказка, как раскрыть стопку (P988, тон P482).
@@ -1452,7 +1452,7 @@ private struct Landed: ViewModifier {
         // Под полосой листа (P1034) — без своего хода: её сменяют в один
         // кадр или общим таянием, которое задаёт посадка.
         content
-            .animation(landing.bare ? nil : .easeOut(duration: 0.2)) { $0.opacity(stage == .away ? 0 : 1) }
+            .animation(landing.bare ? nil : .easeOut(duration: Motion.change)) { $0.opacity(stage == .away ? 0 : 1) }
             .overlay {
                 if stage == .hover || stage == .down || stage == .done {
                     // Меняется вместе со ступенью — её ходом (P923), своего нет:
@@ -1854,9 +1854,9 @@ struct SearchBar: View {
         .opacity(shell.screen == .search ? 1 : 0)
         .allowsHitTesting(shell.screen == .search)
         .accessibilityHidden(shell.screen != .search)
-        .animation(.easeOut(duration: 0.2), value: shell.screen == .search)
+        .animation(.easeOut(duration: Motion.change), value: shell.screen == .search)
         // Тем же ходом, каким поднимается страница (P931).
-        .animation(.easeOut(duration: 0.25), value: shown)
+        .animation(.easeOut(duration: Motion.change), value: shown)
         .keyboardHeight($keyboard)
         .onChange(of: typing) { _, now in
             if search.typing != now { search.typing = now }

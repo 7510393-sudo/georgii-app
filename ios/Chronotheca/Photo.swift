@@ -292,7 +292,7 @@ struct PlanPhotoRow: View {
             }
         }
         .padding(.bottom, PlanPhotoLine.below)
-        .animation(.easeOut(duration: 0.18), value: shown)
+        .animation(.easeOut(duration: Motion.tap), value: shown)
         // Касание пустого места ряда убирает курсор из дела (P660): прежде
         // касание сюда съедалось, и курсор оставался в плашке.
         .contentShape(Rectangle())
@@ -430,7 +430,7 @@ struct ThumbCarry: ViewModifier {
                     }
                 }
                 .scaleEffect(lifted && !away ? 1.05 : 1)
-                .animation(.easeOut(duration: 0.12), value: lifted && !away)
+                .animation(.easeOut(duration: Motion.tap), value: lifted && !away)
                 .overlay(HoldCatcher(hold: { state, spot, moved in
                     held(state, spot, moved, report)
                 }, tap: tap))
@@ -447,7 +447,7 @@ struct ThumbCarry: ViewModifier {
                     }
                 }
                 .scaleEffect(lifted && !away ? 1.05 : 1)
-                .animation(.easeOut(duration: 0.12), value: lifted && !away)
+                .animation(.easeOut(duration: Motion.tap), value: lifted && !away)
                 .gesture(LongPressGesture(minimumDuration: Cross.hold)
                     .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
                     .updating($holding) { value, state, _ in
@@ -610,7 +610,7 @@ struct PhotoViewer: View {
                     .offset(x: pulled.width * 0.6, y: pulled.height)
                     .gesture(MagnificationGesture()
                         .onChanged { scale = max(1, $0) }
-                        .onEnded { _ in withAnimation(.easeOut(duration: 0.2)) { scale = 1 } })
+                        .onEnded { _ in withAnimation(.easeOut(duration: Motion.change)) { scale = 1 } })
             } else {
                 ProgressView().tint(.white)
             }
@@ -672,17 +672,17 @@ struct PhotoViewer: View {
                 let flung = up ? -v.predictedEndTranslation.height : v.predictedEndTranslation.height
                 if pull > 110 || flung > 280 {
                     Feel.light()
-                    withAnimation(.easeOut(duration: 0.2)) {
+                    withAnimation(.easeOut(duration: Motion.change)) {
                         pulled = CGSize(width: pulled.width,
                                         height: (up ? -1 : 1) * AppWindow.bounds.height)
                     }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + Motion.change) {
                         var still = Transaction()
                         still.disablesAnimations = true
                         withTransaction(still) { close() }
                     }
                 } else {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) { pulled = .zero }
+                    withAnimation(.glide) { pulled = .zero }
                 }
             }
     }
@@ -838,7 +838,7 @@ struct StripViewer: View {
         let far = abs(x) > width * 0.25 || abs(predicted) > width * 0.5
         guard far, (0..<count).contains(next) else {
             if far { Feel.light() }
-            withAnimation(.spring(response: 0.3, dampingFraction: 1), completionCriteria: .removed) {
+            withAnimation(.spring(response: Motion.glide, dampingFraction: 1), completionCriteria: .removed) {
                 drag = 0
             } completion: {
                 if drag == 0 { moving = false }
@@ -1025,7 +1025,7 @@ struct PointSquare: View {
             .onChange(of: dark) { _, now in PointTiles.want(point.at, dark: now) }
             .onReceive(NotificationCenter.default.publisher(for: PointTiles.ready)) { note in
                 guard note.object as? String == PointTiles.key(point.at) else { return }
-                withAnimation(.easeOut(duration: 0.3)) { fresh += 1 }
+                withAnimation(.easeOut(duration: Motion.big)) { fresh += 1 }
             }
     }
 }

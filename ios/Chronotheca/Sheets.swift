@@ -273,7 +273,7 @@ struct SettingsSticker: View {
                 info: T("Короткая мысль в этот час — если в дневнике сегодня пусто.",
                         "A short thought at this hour — if today’s diary is empty.")) {
             Lever(isOn: Binding(get: { evening >= 0 }, set: { on in
-                withAnimation(.easeInOut(duration: 0.25)) { setEvening(on ? eveningLast : -1) }
+                withAnimation(.easeInOut(duration: Motion.change)) { setEvening(on ? eveningLast : -1) }
             }))
         }
         if evening >= 0 {
@@ -1036,7 +1036,7 @@ struct PaperButtonStyle: ButtonStyle {
             .overlay(RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(prominent ? Color.clear : Look.stickerEdge, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.75 : (enabled ? 1 : 0.6))
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(.easeOut(duration: Motion.tap), value: configuration.isPressed)
     }
 }
 

@@ -219,7 +219,7 @@ struct PlanRowLine: View {
         // перегружено»; отменяет «⋯ всегда, полупрозрачная» P1116): место
         // под неё держится всегда, проступает и тает без скачка.
         .opacity(!ghost && typing && onMenu != nil ? 1 : 0)
-        .animation(.easeOut(duration: 0.2), value: typing)
+        .animation(.easeOut(duration: Motion.change), value: typing)
         .allowsHitTesting(!ghost && typing && onMenu != nil)
         .accessibilityLabel(T("Действия дела", "Task actions"))
     }
@@ -254,7 +254,7 @@ struct PlanRowLine: View {
                     .frame(width: max(0, g.size.width - Self.side * 2), height: lines * PageTexture.cell)
                     .offset(x: Self.side, y: -PlanTitle.lead)
             }
-            .animation(.easeOut(duration: 0.2), value: typing)
+            .animation(.easeOut(duration: Motion.change), value: typing)
             .allowsHitTesting(false)
         }
     }

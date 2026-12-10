@@ -481,7 +481,7 @@ struct DayPage: View {
                                  // Ход по кадрам (P926); палец потянул
                                  // снова — ход обрывается (ниже).
                                  let from = ribbon.y
-                                 ribbon.lifting.run(0.25, step: { p in ribbon.carry(from * (1 - p)) }) {
+                                 ribbon.lifting.run(Motion.change, step: { p in ribbon.carry(from * (1 - p)) }) {
                                      shell.go(.pullBack)
                                  }
                                  return
@@ -1039,7 +1039,7 @@ private struct DayDots: View {
             .frame(width: 30, height: 30)
             .background(Circle().fill(Look.inkFaint.opacity(0.16)))
             .opacity(active ? 1 : 0.3)
-            .animation(.easeOut(duration: 0.2), value: active)
+            .animation(.easeOut(duration: Motion.change), value: active)
             .accessibilityHidden(true)
     }
 }

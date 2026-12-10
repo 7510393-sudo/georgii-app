@@ -239,7 +239,7 @@ struct CalendarView: View {
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
                     .padding(.bottom, -below)
-                    .animation(.easeOut(duration: 0.2), value: period(shown))
+                    .animation(.easeOut(duration: Motion.change), value: period(shown))
                 }
             }
             // Ширина колонки — корню, под место дел справа (P1228); цифры
@@ -428,7 +428,7 @@ struct CalendarView: View {
             // один ход: траектория та же, что у пальца (P1068).
             turn(by: steps)
         } else {
-            withAnimation(.easeInOut(duration: 0.35)) { top = period(DayStore.today()) }
+            withAnimation(.easeInOut(duration: Motion.big)) { top = period(DayStore.today()) }
         }
         shell.say(kind == .year ? T("Вернулись на этот год", "Back to this year")
                                 : T("Вернулись на этот месяц", "Back to this month"))
@@ -490,7 +490,7 @@ struct CalendarView: View {
                 if kind == .month {
                     turn(by: step)
                 } else {
-                    withAnimation(.easeInOut(duration: 0.3)) { top = shift(period(shown), by: step) }
+                    withAnimation(.easeInOut(duration: Motion.big)) { top = shift(period(shown), by: step) }
                 }
             }
             .accessibilityLabel(label)
@@ -573,7 +573,7 @@ struct CalendarView: View {
                 )
                 .scaleEffect(down ? 0.96 : 1)
                 .brightness(down ? -0.03 : 0)
-                .animation(.easeOut(duration: 0.12), value: down)
+                .animation(.easeOut(duration: Motion.tap), value: down)
         }
     }
 
@@ -754,7 +754,7 @@ struct CalendarView: View {
                     .transition(.opacity)
                 }
             }
-            .animation(.easeOut(duration: 0.15), value: isSelected)
+            .animation(.easeOut(duration: Motion.tap), value: isSelected)
             // Касание — по всей клетке (P1100, автор: «превью дня реагирует
             // только после 5–6 прикосновений»): бумага прошедшего дня и снимок
             // касаний не ловят, и клетка отзывалась, только если попасть в
@@ -972,7 +972,7 @@ private struct CalendarShot: View {
                     // Проступает только сам снимок (P1071): прежде общий ход
                     // подхватывал и место клетки, и снимок слетал в неё.
                     .opacity(visible ? 1 : 0)
-                    .animation(.easeOut(duration: 0.25), value: visible)
+                    .animation(.easeOut(duration: Motion.change), value: visible)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

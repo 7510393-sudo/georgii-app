@@ -233,7 +233,7 @@ extension DiaryView {
     fileprivate func hover(_ id: UUID?, photo: Bool) {
         let next = id.map { Shell.PlanHover(id: $0, photo: photo) }
         guard shell.planHover != next else { return }
-        withAnimation(.easeOut(duration: 0.16)) { shell.planHover = next }
+        withAnimation(.easeOut(duration: Motion.tap)) { shell.planHover = next }
         if next != nil { Feel.tick() }
     }
 
@@ -660,7 +660,7 @@ struct DiaryPage: View {
                            armed: armedPoint == line,
                            open: { onOpenPoint?(points[k].point) },
                            arm: editable ? { on in
-                               withAnimation(.easeOut(duration: 0.15)) { armedPoint = on ? line : nil }
+                               withAnimation(.easeOut(duration: Motion.tap)) { armedPoint = on ? line : nil }
                            } : nil,
                            down: editable ? { onPointFromTitle?(line) } : nil,
                            delete: editable ? {
@@ -774,7 +774,7 @@ private struct TitlePoint: View {
             .onEnded { value in
                 lifted = false
                 let way = drop
-                withAnimation(.easeOut(duration: 0.15)) { drop = 0 }
+                withAnimation(.easeOut(duration: Motion.tap)) { drop = 0 }
                 guard case .second(true, _) = value else { return }
                 // Потянули вниз, под черту заголовка, — назад в текст.
                 if way > 24 {

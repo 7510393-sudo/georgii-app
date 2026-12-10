@@ -46,7 +46,7 @@ enum KeyboardBar {
             if frame.maxX <= column + 1 { right = max(0, AppWindow.bounds.width - column) }
         }
         guard lane.right != right else { return }
-        withAnimation(.easeOut(duration: 0.2)) { lane.right = right }
+        withAnimation(.easeOut(duration: Motion.change)) { lane.right = right }
     }
 
     private static var holder: UIView?

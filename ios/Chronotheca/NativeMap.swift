@@ -394,7 +394,7 @@ struct NativeMap: UIViewRepresentable {
             for case let mark as PlaceMark in map.annotations {
                 guard let view = map.view(for: mark) else { continue }
                 if fade {
-                    UIView.transition(with: view, duration: 0.3, options: [.transitionCrossDissolve, .curveEaseInOut]) {
+                    UIView.transition(with: view, duration: Motion.big, options: [.transitionCrossDissolve, .curveEaseInOut]) {
                         self.paint(view, mark, map)
                     }
                 } else {
