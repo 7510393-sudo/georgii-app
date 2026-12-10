@@ -446,6 +446,16 @@ struct SettingsSticker: View {
             // есть и у «Хранения».
             .accessibilityIdentifier("settings.intro")
         }
+        // Письмо автору (P1289, `docs/93` п. 6): из почты самого человека, с
+        // версией и устройством; само приложение ничего не отправляет.
+        NoteRow(title: T("Написать автору", "Write to the author"),
+                detail: T("Из вашей почты, с версией приложения и устройством.",
+                          "From your own mail, with the app version and device.")) {
+            NoteButton(title: T("Написать ›", "Write ›")) {
+                if let url = Feedback.mail { UIApplication.shared.open(url) }
+            }
+            .accessibilityIdentifier("settings.write")
+        }
     }
 
     @State private var storageBytes: Int64? = SettingsSticker.cachedBytes
@@ -1291,6 +1301,39 @@ private struct SpeedSheet: View {
                     Button(T("Готово", "Done")) { dismiss() }
                 }
             }
+        }
+    }
+}
+
+
+/// Письмо автору (P1289): адрес, тема и строка о версии и устройстве — в
+/// почте человека; что отправить и отправлять ли, решает он сам.
+enum Feedback {
+    static let address = "support@rollingdays.app"
+
+    static var mail: URL? {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        let device = machine
+        let os = UIDevice.current.systemVersion
+        var parts = URLComponents()
+        parts.scheme = "mailto"
+        parts.path = address
+        parts.queryItems = [
+            URLQueryItem(name: "subject", value: T("RollingDays: письмо автору", "RollingDays: a note to the author")),
+            URLQueryItem(name: "body", value: "\n\n—\n" + T("Версия \(version) (\(build)), \(device), iOS \(os)",
+                                                         "Version \(version) (\(build)), \(device), iOS \(os)")),
+        ]
+        return parts.url
+    }
+
+    /// Модель устройства, например «iPhone15,2».
+    private static var machine: String {
+        var info = utsname()
+        uname(&info)
+        return withUnsafeBytes(of: &info.machine) { raw in
+            String(decoding: raw.prefix(while: { $0 != 0 }), as: UTF8.self)
         }
     }
 }
