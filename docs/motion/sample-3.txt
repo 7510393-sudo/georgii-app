@@ -1,275 +1,119 @@
-    20 Thread_74847   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 20 start  (in dyld) + 6992  [0x10239c4e4]
-    +   20 start_sim  (in dyld_sim) + 20  [0x1022a30e4]
-    +     20 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104795b0c]  ChronothecaApp.swift:0
-    +       20 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104795a60]  /<compiler-generated>:0
-    +         20 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           20 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             20 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               20 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 20 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   20 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     20 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       20 __CFRunLoopRun  (in CoreFoundation) + 2280  [0x180421df8]
-    +                         20 __CFRunLoopDoBlocks  (in CoreFoundation) + 340  [0x1804224b4]
-    +                           20 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 20  [0x180422d28]
-    +                             20 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 392  [0x10456bca4]
-    +                               20 __56-[XCTElementSnapshotRequest loadSnapshotAndReturnError:]_block_invoke_2  (in XCTAutomationSupport) + 52  [0x1045527e0]
-    +                                 20 -[XCTElementSnapshotRequest(PlatformImplementation) accessibilitySnapshotOrError:]  (in XCTAutomationSupport) + 940  [0x104554ad4]
-    +                                   20 -[XCTAccessibilityFramework userTestingSnapshotForElement:options:error:]  (in XCTAutomationSupport) + 376  [0x10454b444]
-    +                                     20 AXUIElementCopyParameterizedAttributeValue  (in AXRuntime) + 92  [0x1938ed258]
-    +                                       20 AXUIElementCopyParameterizedAttributeValueRecursive  (in AXRuntime) + 616  [0x1938ed554]
-    +                                         20 _AXXMIGCopyParameterizedAttributeValue  (in AXRuntime) + 432  [0x1938f3c28]
-    +                                           20 _handleNonMainThreadCallback  (in AXRuntime) + 52  [0x1938f35e0]
-    +                                             20 ___AXXMIGCopyParameterizedAttributeValue_block_invoke  (in AXRuntime) + 60  [0x1938f3de0]
-    +                                               20 _copyParameterizedAttributeValueCallback  (in UIAccessibility) + 360  [0x195268268]
-    +                                                 20 -[UIApplicationAccessibility _iosAccessibilityAttributeValue:forParameter:]  (in UIKit) + 1596  [0x111e746c4]
-    +                                                   20 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:forParameter:]  (in UIAccessibility) + 1440  [0x1952885b0]
-    +                                                     20 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotWithOptions:]  (in UIAccessibility) + 884  [0x1952b95d4]
-    +                                                       10 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotDescendantsWithAttributes:maxDepth:maxChildren:maxArrayCount:honorsModalViews:]  (in UIAccessibility) + 732  [0x1952b7fe4]
-    +                                                       ! 10 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 9608  [0x19528db54]
-    +                                                       !   10 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingChildrenCount]  (in UIAccessibility) + 176  [0x1952b766c]
-    +                                                       !     10 -[AccessibilityNodeAccessibility automationElements]  (in SwiftUI) + 160  [0x12353da74]
-    +                                                       !       10 @objc AccessibilityNode.accessibilityUserInputLabels.getter  (in SwiftUI) + 40  [0x1d2df22c4]
-    +                                                       !         10 AccessibilityNode.automationElements.getter  (in SwiftUI) + 340  [0x1d2df2458]
-    +                                                       !           10 AccessibilityNode.supplementaryLinkElements.getter  (in SwiftUI) + 132  [0x1d3041978]
-    +                                                       !             10 AccessibilityNode.linkRotor.getter  (in SwiftUI) + 1068  [0x1d30415b4]
-    +                                                       !               9 specialized AccessibilityNode.resolvedAttributedTexts(_:options:separator:)  (in SwiftUI) + 1396  [0x1d304ee14]
-    +                                                       !               : 8 static AccessibilityCore.textsResolvedToAttributedText(_:in:options:idiom:separator:)  (in SwiftUICore) + 220  [0x1d3990318]
-    +                                                       !               : | 7 static AccessibilityCore.textResolvedToAttributedText(_:in:options:idiom:)  (in SwiftUICore) + 256  [0x1d398e838]
-    +                                                       !               : | + 6 Text.resolveAttributedString(in:includeDefaultAttributes:options:idiom:)  (in SwiftUICore) + 512  [0x1d3c0ace0]
-    +                                                       !               : | + ! 6 specialized Text.resolve<A>(into:in:with:)  (in SwiftUICore) + 348  [0x1d3990d90]
-    +                                                       !               : | + !   6 LocalizedTextStorage.resolve<A>(into:in:with:)  (in SwiftUICore) + 76  [0x1d3bfb890]
-    +                                                       !               : | + !     5 LocalizedStringKey.resolve<A>(into:in:options:table:bundle:)  (in SwiftUICore) + 2292  [0x1d3bf8ce0]
-    +                                                       !               : | + !     : 5 specialized LocalizedStringKey.resolveArguments<A>(from:into:in:options:isUniqueSizeVariant:)  (in SwiftUICore) + 304  [0x1d3bfd1e8]
-    +                                                       !               : | + !     :   5 Text.Resolved.append(_:in:with:isUniqueSizeVariant:)  (in SwiftUICore) + 296  [0x1d41b4ff0]
-    +                                                       !               : | + !     :     5 -[NSAttributedString enumerateAttributesInRange:options:usingBlock:]  (in Foundation) + 248  [0x181031a74]
-    +                                                       !               : | + !     :       5 thunk for @escaping @callee_guaranteed (@guaranteed [NSAttributedStringKey : Any], @unowned _NSRange, @unowned UnsafeMutablePointer<ObjCBool>) -> ()  (in SwiftUICore) + 108  [0x1d39900b8]
-    +                                                       !               : | + !     :         5 <deduplicated_symbol>  (in SwiftUICore) + 20  [0x1d3990040]
-    +                                                       !               : | + !     :           5 partial apply for closure #1 in Text.Resolved.append(_:in:with:isUniqueSizeVariant:)  (in SwiftUICore) + 32  [0x1d41b81f0]
-    +                                                       !               : | + !     :             5 closure #1 in Text.Resolved.append(_:in:with:isUniqueSizeVariant:)  (in SwiftUICore) + 788  [0x1d41b53b8]
-    +                                                       !               : | + !     :               3 Text.Style.nsAttributes(content:environment:includeDefaultAttributes:with:properties:)  (in SwiftUICore) + 2916  [0x1d3c0bcc0]
-    +                                                       !               : | + !     :               | 3 Text.Style.TextStyleColor.resolve(in:with:properties:includeDefaultAttributes:)  (in SwiftUICore) + 284  [0x1d41b3aa0]
-    +                                                       !               : | + !     :               |   3 ColorBox.resolveHDR(in:)  (in SwiftUICore) + 60  [0x1d416d074]
-    +                                                       !               : | + !     :               |     3 protocol witness for ColorProvider.resolveHDR(in:) in conformance UIKitPlatformColorProvider  (in SwiftUICore) + 40  [0x1d3b4f920]
-    +                                                       !               : | + !     :               |       2 specialized PlatformColorProvider.resolveHDR(in:)  (in SwiftUICore) + 128  [0x1d3d7b7bc]
-    +                                                       !               : | + !     :               |       + 1 static UIKitPlatformColorDefinition.resolvedHDRColor(_:environment:)  (in SwiftUI) + 344  [0x1d32977f4]
-    +                                                       !               : | + !     :               |       + ! 1 ???  (in UIKitCore)  load address 0x185289000 + 0xb7274  [0x185340274]
-    +                                                       !               : | + !     :               |       + !   1 -[UITraitCollection traitCollectionByModifyingTraits:]  (in UIKitCore) + 92  [0x185ff05cc]
-    +                                                       !               : | + !     :               |       + !     1 -[UITraitCollection _traitCollectionByModifyingTraitsCopyOnWrite:]  (in UIKitCore) + 172  [0x185ff0700]
-    +                                                       !               : | + !     :               |       + !       1 __54-[UITraitCollection traitCollectionByModifyingTraits:]_block_invoke  (in UIKitCore) + 28  [0x185ff063c]
-    +                                                       !               : | + !     :               |       + !         1 __66-[UITraitCollection _traitCollectionByModifyingTraitsCopyOnWrite:]_block_invoke_2  (in UIKitCore) + 128  [0x185ff3be8]
-    +                                                       !               : | + !     :               |       + !           1 -[__NSDictionaryM mutableCopy]  (in CoreFoundation) + 108  [0x180532434]
-    +                                                       !               : | + !     :               |       + !             1 __CFAllocateObject  (in CoreFoundation) + 16  [0x1804da8f8]
-    +                                                       !               : | + !     :               |       + !               1 class_createInstance  (in libobjc.A.dylib) + 72  [0x180057034]
-    +                                                       !               : | + !     :               |       + !                 1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 132  [0x1801e9c64]
-    +                                                       !               : | + !     :               |       + 1 static UIKitPlatformColorDefinition.resolvedHDRColor(_:environment:)  (in SwiftUI) + 428  [0x1d3297848]
-    +                                                       !               : | + !     :               |       +   1 -[UIDynamicColor resolvedColorWithTraitCollection:]  (in UIKitCore) + 40  [0x185f73fa4]
-    +                                                       !               : | + !     :               |       +     1 -[UIDynamicProviderColor _resolvedColorWithTraitCollection:]  (in UIKitCore) + 92  [0x185f78ae4]
-    +                                                       !               : | + !     :               |       +       1 thunk for @escaping @callee_guaranteed (@guaranteed UITraitCollection) -> (@owned UIColor)  (in Chronotheca.debug.dylib) + 72  [0x1049a3134]  /<compiler-generated>:0
-    +                                                       !               : | + !     :               |       +         1 closure #1 in Color.init(light:dark:)  (in Chronotheca.debug.dylib) + 200  [0x104d2e608]  Ru.swift:133
-    +                                                       !               : | + !     :               |       +           1 UIColor.init(rgb:)  (in Chronotheca.debug.dylib) + 108  [0x104d2e684]  Ru.swift:140
-    +                                                       !               : | + !     :               |       +             1 CGFloat.init<A>(_:)  (in Chronotheca.debug.dylib) + 252  [0x104764acc]  /<compiler-generated>:0
-    +                                                       !               : | + !     :               |       +               1 <deduplicated_symbol>  (in libswiftCore.dylib) + 0  [0x1981d9b4c]
-    +                                                       !               : | + !     :               |       1 specialized PlatformColorProvider.resolveHDR(in:)  (in SwiftUICore) + 288  [0x1d3d7b85c]
-    +                                                       !               : | + !     :               |         1 objc_autoreleasePoolPop  (in libobjc.A.dylib) + 256  [0x180062258]
-    +                                                       !               : | + !     :               |           1 AutoreleasePoolPage::releaseUntil(objc_object**)  (in libobjc.A.dylib) + 212  [0x180062394]
-    +                                                       !               : | + !     :               |             1 -[UITraitCollection dealloc]  (in UIKitCore) + 36  [0x185ff3e90]
-    +                                                       !               : | + !     :               |               1 -[__NSDictionaryM dealloc]  (in CoreFoundation) + 144  [0x1805322b8]
-    +                                                       !               : | + !     :               |                 1 cow_cleanup  (in CoreFoundation) + 156  [0x1805323a4]
-    +                                                       !               : | + !     :               |                   1 objc_release  (in libobjc.A.dylib) + 24  [0x18003968c]
-    +                                                       !               : | + !     :               2 Text.Style.nsAttributes(content:environment:includeDefaultAttributes:with:properties:)  (in SwiftUICore) + 7176  [0x1d3c0cd64]
-    +                                                       !               : | + !     :                 2 Text.Style.resolveAccessibilityTextAttributes(into:environment:)  (in SwiftUICore) + 128  [0x1d39907b4]
-    +                                                       !               : | + !     :                   1 specialized static SwiftUIAccessibilityTextResolver.resolveDefaultAttributes(_:)  (in SwiftUI) + 68  [0x1d2e8c6cc]
-    +                                                       !               : | + !     :                   + 1 specialized __RawDictionaryStorage.find<A>(_:)  (in SwiftUI) + 40  [0x1d2a32dcc]
-    +                                                       !               : | + !     :                   +   1 static String._unconditionallyBridgeFromObjectiveC(_:)  (in Foundation) + 56  [0x180e381b4]
-    +                                                       !               : | + !     :                   +     1 objc_msgSend  (in libobjc.A.dylib) + 52  [0x18003ac34]
-    +                                                       !               : | + !     :                   1 specialized static SwiftUIAccessibilityTextResolver.resolveDefaultAttributes(_:)  (in SwiftUI) + 468  [0x1d2e8c85c]
-    +                                                       !               : | + !     :                     1 AXNameFromColor  (in Accessibility) + 1752  [0x1cc579d18]
-    +                                                       !               : | + !     :                       1 AXColorDescriptionFromAttributeDescriptions  (in Accessibility) + 208  [0x1cc579e20]
-    +                                                       !               : | + !     :                         1 +[NSString localizedStringWithFormat:]  (in Foundation) + 84  [0x181142bb8]
-    +                                                       !               : | + !     :                           1 _CFStringCreateWithFormatAndArgumentsAux2  (in CoreFoundation) + 40  [0x18044c368]
-    +                                                       !               : | + !     :                             1 _CFStringCreateWithFormatAndArgumentsReturningMetadata  (in CoreFoundation) + 180  [0x18044c428]
-    +                                                       !               : | + !     :                               1 __CFStringAppendFormatCore  (in CoreFoundation) + 10488  [0x18044b81c]
-    +                                                       !               : | + !     :                                 1 _os_feature_enabled_SLOWPATH  (in libsystem_featureflags.dylib) + 100  [0x1cc2c1afc]
-    +                                                       !               : | + !     :                                   1 -[OS_object retain]  (in libdispatch.dylib) + 0  [0x180187320]
-    +                                                       !               : | + !     1 LocalizedStringKey.resolve<A>(into:in:options:table:bundle:)  (in SwiftUICore) + 1368  [0x1d3bf8944]
-    +                                                       !               : | + !       1 specialized LocalizedStringKey.getArgumentsForInflection(for:in:idiom:with:including:)  (in SwiftUICore) + 308  [0x1d3bfd468]
-    +                                                       !               : | + !         1 type metadata accessor for Morphology  (in Foundation) + 0  [0x1808d5460]
-    +                                                       !               : | + 1 Text.resolveAttributedString(in:includeDefaultAttributes:options:idiom:)  (in SwiftUICore) + 892  [0x1d3c0ae5c]
-    +                                                       !               : | +   1 swift_release  (in libswiftCore.dylib) + 80  [0x19818c85c]
-    +                                                       !               : | 1 static AccessibilityCore.textResolvedToAttributedText(_:in:options:idiom:)  (in SwiftUICore) + 1732  [0x1d398edfc]
-    +                                                       !               : |   1 -[NSAttributedString enumerateAttributesInRange:options:usingBlock:]  (in Foundation) + 248  [0x181031a74]
-    +                                                       !               : |     1 thunk for @escaping @callee_guaranteed (@guaranteed [NSAttributedStringKey : Any], @unowned _NSRange, @unowned UnsafeMutablePointer<ObjCBool>) -> ()  (in SwiftUICore) + 88  [0x1d39900a4]
-    +                                                       !               : |       1 static Dictionary._unconditionallyBridgeFromObjectiveC(_:)  (in Foundation) + 868  [0x180f681b4]
-    +                                                       !               : |         1 _NativeDictionary.init(_unsafeUninitializedCapacity:allowingDuplicates:initializingWith:)  (in Foundation) + 476  [0x180f6f058]
-    +                                                       !               : |           1 protocol witness for Hashable._rawHashValue(seed:) in conformance NSAttributedStringKey  (in SwiftUICore) + 32  [0x1d38cac24]
-    +                                                       !               : |             1 static String._unconditionallyBridgeFromObjectiveC(_:)  (in Foundation) + 224  [0x180e3825c]
-    +                                                       !               : 1 static AccessibilityCore.textsResolvedToAttributedText(_:in:options:idiom:separator:)  (in SwiftUICore) + 816  [0x1d399056c]
-    +                                                       !               :   1 -[NSConcreteMutableAttributedString replaceCharactersInRange:withAttributedString:]  (in Foundation) + 76  [0x181033bb4]
-    +                                                       !               :     1 -[NSTaggedPointerString length]  (in CoreFoundation) + 0  [0x18039eb2c]
-    +                                                       !               1 specialized AccessibilityNode.resolvedAttributedTexts(_:options:separator:)  (in SwiftUI) + 576  [0x1d304eae0]
-    +                                                       !                 1 AccessibilityNode.resolvedPlainText(_:)  (in SwiftUI) + 1332  [0x1d304ba3c]
-    +                                                       !                   1 static AccessibilityCore.textResolvedToPlainText(_:in:options:idiom:)  (in SwiftUICore) + 460  [0x1d398e354]
-    +                                                       !                     1 <deduplicated_symbol>  (in SwiftUICore) + 44  [0x1d38ff56c]
-    +                                                       !                       1 destroy for Text.ResolvedString  (in SwiftUICore) + 276  [0x1d41be31c]
-    +                                                       6 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotDescendantsWithAttributes:maxDepth:maxChildren:maxArrayCount:honorsModalViews:]  (in UIAccessibility) + 656  [0x1952b7f98]
-    +                                                       ! 4 _accessibilityAttributesForObject  (in UIAccessibility) + 956  [0x1952b893c]
-    +                                                       ! : 4 _fetchAttributesIfNecessary  (in UIAccessibility) + 124  [0x1952b9824]
-    +                                                       ! :   3 _accessibilityAttributesForObject  (in UIAccessibility) + 252  [0x1952b867c]
-    +                                                       ! :   | 1 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 10004  [0x19528dce0]
-    +                                                       ! :   | + 1 @objc AccessibilityNode.accessibilityTraits.getter  (in SwiftUI) + 24  [0x1d2defd1c]
-    +                                                       ! :   | +   1 AccessibilityNode.accessibilityTraits.getter  (in SwiftUI) + 80  [0x1d2defd84]
-    +                                                       ! :   | +     1 AccessibilityNode.resolvedTraits.getter  (in SwiftUI) + 3916  [0x1d3040d3c]
-    +                                                       ! :   | +       1 AccessibilityProperties.subscript.getter  (in SwiftUICore) + 20  [0x1d4317d84]
-    +                                                       ! :   | 1 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 10016  [0x19528dcec]
-    +                                                       ! :   | + 1 -[NSObject(AXSideStorage) _accessibilityBoolValueForKey:]  (in AXCoreUtilities) + 16  [0x192abdcc4]
-    +                                                       ! :   | +   1 -[NSObject(AXSideStorage) _accessibilityValueForKey:]  (in AXCoreUtilities) + 172  [0x192abdb64]
-    +                                                       ! :   | +     1 objc_retain_x21  (in libobjc.A.dylib) + 56  [0x1800394b8]
-    +                                                       ! :   | 1 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 10048  [0x19528dd0c]
-    +                                                       ! :   |   1 -[UIResponder(UITextAccessibilityUtilities) _accessibilityHasTextOperations]  (in UIKit) + 796  [0x111f52c58]
-    +                                                       ! :   |     1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |       1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |         1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |           1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |             1 @objc UIHostingController.undoManager.getter  (in SwiftUI) + 24  [0x1d347f6cc]
-    +                                                       ! :   |               1 UIHostingController.undoManager.getter  (in SwiftUI) + 224  [0x1d347f7c4]
-    +                                                       ! :   |                 1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |                   1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |                     1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |                       1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |                         1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |                           1 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       ! :   |                             1 -[UIResponder undoManager]  (in UIKitCore) + 24  [0x1864d37cc]
-    +                                                       ! :   |                               1 @objc HostingScrollView.PlatformContainer.next.getter  (in SwiftUI) + 24  [0x1d2c9e500]
-    +                                                       ! :   |                                 1 HostingScrollView.PlatformContainer.next.getter  (in SwiftUI) + 92  [0x1d2c9e574]
-    +                                                       ! :   |                                   1 ViewResponder.parentGestureContainer.getter  (in SwiftUI) + 68  [0x1d2d9b668]
-    +                                                       ! :   |                                     1 type metadata accessor for GraphHost  (in SwiftUICore) + 0  [0x1d3f4b338]
-    +                                                       ! :   1 _accessibilityAttributesForObject  (in UIAccessibility) + 500  [0x1952b8774]
-    +                                                       ! :     1 UIAXRuntimeConvertOutgoingParameterizedValue  (in UIAccessibility) + 264  [0x1952696e0]
-    +                                                       ! :       1 AXConvertOutgoingValue  (in AXRuntime) + 3496  [0x1938fcd78]
-    +                                                       ! :         1 __AXCreateAXUIElementWithElement  (in AXRuntime) + 180  [0x1938ebd48]
-    +                                                       ! :           1 _AXIsInElementCache  (in AXRuntime) + 108  [0x1938fb0cc]
-    +                                                       ! :             1 AX_PERFORM_WITH_LOCK  (in AXCoreUtilities) + 32  [0x192ac8bd8]
-    +                                                       ! :               1 DYLD-STUB$$os_unfair_lock_lock  (in AXCoreUtilities) + 4  [0x192b57e80]
-    +                                                       ! 2 _accessibilityAttributesForObject  (in UIAccessibility) + 252  [0x1952b867c]
-    +                                                       !   2 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 10048  [0x19528dd0c]
-    +                                                       !     2 -[UIResponder(UITextAccessibilityUtilities) _accessibilityHasTextOperations]  (in UIKit) + 796  [0x111f52c58]
-    +                                                       !       2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !         2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !           2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !             2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !               2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !                 2 @objc UIHostingController.undoManager.getter  (in SwiftUI) + 24  [0x1d347f6cc]
-    +                                                       !                   2 UIHostingController.undoManager.getter  (in SwiftUI) + 224  [0x1d347f7c4]
-    +                                                       !                     2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !                       2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !                         2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !                           2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !                             2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !                               2 -[UIResponder undoManager]  (in UIKitCore) + 60  [0x1864d37f0]
-    +                                                       !                                 2 -[UIResponder undoManager]  (in UIKitCore) + 24  [0x1864d37cc]
-    +                                                       !                                   2 @objc HostingScrollView.PlatformContainer.next.getter  (in SwiftUI) + 24  [0x1d2c9e500]
-    +                                                       !                                     1 HostingScrollView.PlatformContainer.next.getter  (in SwiftUI) + 40  [0x1d2c9e540]
-    +                                                       !                                     | 1 specialized static GestureContainerFeature.isEnabled.getter  (in SwiftUICore) + 192  [0x1d3b8d9cc]
-    +                                                       !                                     |   1 ???  (in FeatureFlags)  load address 0x1dbc30000 + 0x6a4  [0x1dbc306a4]
-    +                                                       !                                     |     1 ???  (in FeatureFlags)  load address 0x1dbc30000 + 0x824  [0x1dbc30824]
-    +                                                       !                                     |       1 _os_feature_enabled_SLOWPATH  (in libsystem_featureflags.dylib) + 92  [0x1cc2c1af4]
-    +                                                       !                                     |         1 xpc_dictionary_get_value  (in libxpc.dylib) + 0  [0x1800d562c]
-    +                                                       !                                     1 HostingScrollView.PlatformContainer.next.getter  (in SwiftUI) + 92  [0x1d2c9e574]
-    +                                                       !                                       1 ViewResponder.parentGestureContainer.getter  (in SwiftUI) + 360  [0x1d2d9b78c]
-    +                                                       4 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotDescendantsWithAttributes:maxDepth:maxChildren:maxArrayCount:honorsModalViews:]  (in UIAccessibility) + 908  [0x1952b8094]
-    +                                                         4 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 200  [0x19528b694]
-    +                                                           4 -[AccessibilityNodeAccessibility automationElements]  (in SwiftUI) + 160  [0x12353da74]
-    +                                                             4 @objc AccessibilityNode.accessibilityUserInputLabels.getter  (in SwiftUI) + 40  [0x1d2df22c4]
-    +                                                               4 AccessibilityNode.automationElements.getter  (in SwiftUI) + 340  [0x1d2df2458]
-    +                                                                 4 AccessibilityNode.supplementaryLinkElements.getter  (in SwiftUI) + 132  [0x1d3041978]
-    +                                                                   4 AccessibilityNode.linkRotor.getter  (in SwiftUI) + 1068  [0x1d30415b4]
-    +                                                                     4 specialized AccessibilityNode.resolvedAttributedTexts(_:options:separator:)  (in SwiftUI) + 1396  [0x1d304ee14]
-    +                                                                       4 static AccessibilityCore.textsResolvedToAttributedText(_:in:options:idiom:separator:)  (in SwiftUICore) + 220  [0x1d3990318]
-    +                                                                         3 static AccessibilityCore.textResolvedToAttributedText(_:in:options:idiom:)  (in SwiftUICore) + 256  [0x1d398e838]
-    +                                                                         : 3 Text.resolveAttributedString(in:includeDefaultAttributes:options:idiom:)  (in SwiftUICore) + 512  [0x1d3c0ace0]
-    +                                                                         :   3 specialized Text.resolve<A>(into:in:with:)  (in SwiftUICore) + 348  [0x1d3990d90]
-    +                                                                         :     3 LocalizedTextStorage.resolve<A>(into:in:with:)  (in SwiftUICore) + 76  [0x1d3bfb890]
-    +                                                                         :       2 LocalizedStringKey.resolve<A>(into:in:options:table:bundle:)  (in SwiftUICore) + 2292  [0x1d3bf8ce0]
-    +                                                                         :       | 2 specialized LocalizedStringKey.resolveArguments<A>(from:into:in:options:isUniqueSizeVariant:)  (in SwiftUICore) + 304  [0x1d3bfd1e8]
-    +                                                                         :       |   2 Text.Resolved.append(_:in:with:isUniqueSizeVariant:)  (in SwiftUICore) + 296  [0x1d41b4ff0]
-    +                                                                         :       |     2 -[NSAttributedString enumerateAttributesInRange:options:usingBlock:]  (in Foundation) + 248  [0x181031a74]
-    +                                                                         :       |       2 thunk for @escaping @callee_guaranteed (@guaranteed [NSAttributedStringKey : Any], @unowned _NSRange, @unowned UnsafeMutablePointer<ObjCBool>) -> ()  (in SwiftUICore) + 108  [0x1d39900b8]
-    +                                                                         :       |         2 <deduplicated_symbol>  (in SwiftUICore) + 20  [0x1d3990040]
-    +                                                                         :       |           2 partial apply for closure #1 in Text.Resolved.append(_:in:with:isUniqueSizeVariant:)  (in SwiftUICore) + 32  [0x1d41b81f0]
-    +                                                                         :       |             1 closure #1 in Text.Resolved.append(_:in:with:isUniqueSizeVariant:)  (in SwiftUICore) + 788  [0x1d41b53b8]
-    +                                                                         :       |             + 1 Text.Style.nsAttributes(content:environment:includeDefaultAttributes:with:properties:)  (in SwiftUICore) + 1524  [0x1d3c0b750]
-    +                                                                         :       |             +   1 <deduplicated_symbol>  (in SwiftUICore) + 28  [0x1d38d1e1c]
-    +                                                                         :       |             +     1 type metadata accessor for TypesettingLanguage  (in SwiftUICore) + 0  [0x1d3df2ad8]
-    +                                                                         :       |             1 closure #1 in Text.Resolved.append(_:in:with:isUniqueSizeVariant:)  (in SwiftUICore) + 892  [0x1d41b5420]
-    +                                                                         :       |               1 Text.Resolved.append(_:with:in:)  (in SwiftUICore) + 636  [0x1d41b4e9c]
-    +                                                                         :       |                 1 -[NSConcreteMutableAttributedString initWithString:attributes:]  (in Foundation) + 164  [0x1810338d4]
-    +                                                                         :       |                   1 +[NSAttributeDictionary newWithDictionary:]  (in UIFoundation) + 132  [0x185179e84]
-    +                                                                         :       |                     1 -[NSConcreteHashTable getItem:]  (in Foundation) + 56  [0x18108e7b8]
-    +                                                                         :       |                       1 hashProbe  (in Foundation) + 352  [0x18108e49c]
-    +                                                                         :       |                         1 -[NSAttributeDictionary isEqualToDictionary:]  (in UIFoundation) + 872  [0x18517ad70]
-    +                                                                         :       |                           1 @objc _SwiftDeferredNSDictionary.object(forKey:)  (in libswiftCore.dylib) + 52  [0x1983cd0b0]
-    +                                                                         :       |                             1 _SwiftDeferredNSDictionary.object(forKey:)  (in libswiftCore.dylib) + 96  [0x1982e4440]
-    +                                                                         :       |                               1 __swift_instantiateCanonicalPrespecializedGenericMetadata  (in libswiftCore.dylib) + 36  [0x1985279f0]
-    +                                                                         :       |                                 1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib) + 260  [0x198198e88]
-    +                                                                         :       |                                   1 swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 84  [0x1981a97ac]
-    +                                                                         :       |                                     1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)14>, swift::Mutex>::getOrInsert<swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataWaitQueue::Worker&, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)  (in libswiftCore.dylib) + 184  [0x1981a9af4]
-    +                                                                         :       |                                       1 swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::find<swift::MetadataCacheKey>(swift::MetadataCacheKey const&, swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::IndexStorage, unsigned long, swift::HashMapElementWrapper<swift::GenericCacheEntry>*)  (in libswiftCore.dylib) + 260  [0x1981a7f10]
-    +                                                                         :       |                                         1 swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCore.dylib) + 16  [0x1981a7b94]
-    +                                                                         :       1 LocalizedStringKey.resolve<A>(into:in:options:table:bundle:)  (in SwiftUICore) + 2236  [0x1d3bf8ca8]
-    +                                                                         :         1 -[NSAttributedString(NSAttributedStringFormattingSPI) __initWithFormat:attributeOptions:formattingOptions:locale:context:arguments:]  (in Foundation) + 288  [0x1810b7974]
-    +                                                                         :           1 _CFStringCreateWithFormatAndArgumentsReturningMetadata  (in CoreFoundation) + 180  [0x18044c428]
-    +                                                                         :             1 __CFStringAppendFormatCore  (in CoreFoundation) + 1984  [0x1804496e4]
-    +                                                                         1 static AccessibilityCore.textResolvedToAttributedText(_:in:options:idiom:)  (in SwiftUICore) + 1732  [0x1d398edfc]
-    +                                                                           1 -[NSAttributedString enumerateAttributesInRange:options:usingBlock:]  (in Foundation) + 248  [0x181031a74]
-    +                                                                             1 thunk for @escaping @callee_guaranteed (@guaranteed [NSAttributedStringKey : Any], @unowned _NSRange, @unowned UnsafeMutablePointer<ObjCBool>) -> ()  (in SwiftUICore) + 108  [0x1d39900b8]
-    +                                                                               1 <deduplicated_symbol>  (in SwiftUICore) + 20  [0x1d3990f08]
-    +                                                                                 1 partial apply for closure #1 in static AccessibilityCore.resolveAttributedTextAttributes(in:environment:options:)  (in SwiftUICore) + 40  [0x1d39911a0]
-    +                                                                                   1 closure #1 in static AccessibilityCore.resolveAttributedTextAttributes(in:environment:options:)  (in SwiftUICore) + 2016  [0x1d398fb40]
-    +                                                                                     1 specialized _NativeDictionary.copy()  (in SwiftUICore) + 292  [0x1d3a24210]
-    +                                                                                       1 outlined init with copy of Any  (in SwiftUICore) + 44  [0x1d38ccfb8]
-    +                                                                                         1 swift::metadataimpl::BufferValueWitnesses<swift::metadataimpl::ValueWitnesses<swift::metadataimpl::ObjCRetainableBox>, true, 8ul, 8ul, (swift::metadataimpl::FixedPacking)1>::initializeBufferWithCopyOfBuffer(swift::TargetValueBuffer<swift::InProcess>*, swift::TargetValueBuffer<swift::InProcess>*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 24  [0x198191344]
-    +                                                                                           1 -[UICTFont retain]  (in UIFoundation) + 20  [0x1851f87d0]
-    +                                                                                             1 _CFNonObjCRetain  (in CoreFoundation) + 0  [0x180424a5c]
+    4 Thread_48709   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 4 start  (in dyld) + 6992  [0x102f484e4]
+    +   4 start_sim  (in dyld_sim) + 20  [0x102e070e4]
+    +     4 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1053419f8]  ChronothecaApp.swift:0
+    +       4 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10534194c]  /<compiler-generated>:0
+    +         4 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           4 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             4 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               4 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 4 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   4 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     4 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       3 __CFRunLoopRun  (in CoreFoundation) + 2280  [0x180421df8]
+    +                       ! 3 __CFRunLoopDoBlocks  (in CoreFoundation) + 340  [0x1804224b4]
+    +                       !   3 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 20  [0x180422d28]
+    +                       !     3 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 392  [0x104b6fca4]
+    +                       !       3 __90-[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]_block_invoke  (in XCTAutomationSupport) + 156  [0x104b52a24]
+    +                       !         3 +[XCTRuntimeIssueContext captureIssuesWithContext:inScope:]  (in XCTAutomationSupport) + 196  [0x104b5c7ec]
+    +                       !           3 __90-[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]_block_invoke_2  (in XCTAutomationSupport) + 328  [0x104b52b90]
+    +                       !             3 -[XCTElementQuery _firstMatchingSnapshotForInput:transformersSubarrays:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 256  [0x104b5323c]
+    +                       !               2 -[XCTElementQuery _firstMatchingSnapshotForInput:transformers:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 560  [0x104b53764]
+    +                       !               : 2 -[XCTElementFilteringTransformer iteratorForInput:]  (in XCTAutomationSupport) + 56  [0x104b4c4d4]
+    +                       !               :   2 -[XCTFilteringTransformerIterator initWithInput:filteringTransformer:]  (in XCTAutomationSupport) + 248  [0x104b4c69c]
+    +                       !               :     2 -[XCElementSnapshot descendantEnumerator]  (in XCTAutomationSupport) + 36  [0x104b6b2a8]
+    +                       !               :       2 -[XCTElementSnapshotDescendantsEnumerator initWithElementSnapshot:]  (in XCTAutomationSupport) + 112  [0x104b6e26c]
+    +                       !               :         2 -[XCElementSnapshot childEnumerator]  (in XCTAutomationSupport) + 16  [0x104b6b254]
+    +                       !               :           2 -[XCElementSnapshot children]  (in XCTAutomationSupport) + 124  [0x104b692f8]
+    +                       !               :             2 -[XCElementSnapshot _fetchSimpleValueForKey:]  (in XCTAutomationSupport) + 264  [0x104b66270]
+    +                       !               :               2 -[XCTAutomationSession attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 76  [0x104b76ca4]
+    +                       !               :                 1 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 360  [0x104b4ed28]
+    +                       !               :                 | 1 -[XCTAccessibilityFramework attributes:forElement:error:]  (in XCTAutomationSupport) + 128  [0x104b4ff2c]
+    +                       !               :                 |   1 AXUIElementCopyMultipleAttributeValues  (in AXRuntime) + 584  [0x1938ee088]
+    +                       !               :                 |     1 _AXXMIGCopyMultipleAttributeValues  (in AXRuntime) + 596  [0x1938f3960]
+    +                       !               :                 |       1 _handleNonMainThreadCallback  (in AXRuntime) + 52  [0x1938f35e0]
+    +                       !               :                 |         1 ___AXXMIGCopyMultipleAttributeValues_block_invoke  (in AXRuntime) + 60  [0x1938f3a60]
+    +                       !               :                 |           1 _copyMultipleAttributeValuesCallback  (in UIAccessibility) + 552  [0x1952685b4]
+    +                       !               :                 |             1 -[UIApplicationAccessibility _iosAccessibilityAttributeValue:]  (in UIKit) + 2112  [0x11368111c]
+    +                       !               :                 |               1 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 200  [0x19528b694]
+    +                       !               :                 |                 1 -[UIApplicationAccessibility automationElements]  (in UIKit) + 32  [0x113679e44]
+    +                       !               :                 |                   1 -[UIApplicationAccessibility _accessibilityWindows]  (in UIKit) + 40  [0x11367a0c8]
+    +                       !               :                 |                     1 -[UIApplicationAccessibility _accessibilityWindowsIgnoringWindowsWithHiddenElements:]  (in UIKit) + 188  [0x113679f0c]
+    +                       !               :                 |                       1 -[NSArray(AXExtras) ax_filteredArrayUsingBlock:]  (in AXCoreUtilities) + 20  [0x192ac79ec]
+    +                       !               :                 |                         1 __NSArrayGetIndexesPassingTest  (in CoreFoundation) + 440  [0x1804278dc]
+    +                       !               :                 |                           1 __NSARRAY_IS_CALLING_OUT_TO_A_BOOL_BLOCK__  (in CoreFoundation) + 16  [0x180426e88]
+    +                       !               :                 |                             1 __85-[UIApplicationAccessibility _accessibilityWindowsIgnoringWindowsWithHiddenElements:]_block_invoke_2  (in UIKit) + 88  [0x11367a078]
+    +                       !               :                 |                               1 -[UIWindowAccessibility accessibilityElementsHidden]  (in UIKit) + 72  [0x1137978e4]
+    +                       !               :                 |                                 1 -[UIViewAccessibility accessibilityElementsHidden]  (in UIKit) + 32  [0x113788dbc]
+    +                       !               :                 |                                   1 -[NSObjectAccessibility storedAccessibilityElementsHidden]  (in UIAccessibility) + 28  [0x1952a3c2c]
+    +                       !               :                 |                                     1 -[NSObject(UIAccessibility) _accessibilityGetBlockForAttribute:]  (in UIKitCore) + 52  [0x185770554]
+    +                       !               :                 |                                       1 -[NSObject(AXSideStorage) _accessibilityValueForKey:]  (in AXCoreUtilities) + 88  [0x192abdb10]
+    +                       !               :                 |                                         1 objc_msgSend$_axDictionaryQueue  (in AXCoreUtilities) + 0  [0x192b83000]
+    +                       !               :                 1 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 524  [0x104b4edcc]
+    +                       !               :                   1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
+    +                       !               :                     1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
+    +                       !               :                       1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9660  [0x1800b6854]
+    +                       !               :                         1 _os_log_impl_mirror_to_stderr  (in libsystem_trace.dylib) + 364  [0x1800b70c4]
+    +                       !               :                           1 os_trace_blob_add_localtime  (in libsystem_trace.dylib) + 84  [0x1800ab514]
+    +                       !               :                             1 localtime_r  (in libsystem_c.dylib) + 48  [0x1801556a0]
+    +                       !               :                               1 tzsetwall_basic  (in libsystem_c.dylib) + 72  [0x1801537e4]
+    +                       !               :                                 1 notify_check_tz  (in libsystem_c.dylib) + 40  [0x180153c5c]
+    +                       !               :                                   1 notify_check  (in libsystem_notify.dylib) + 804  [0x1834215c0]
+    +                       !               :                                     1 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102cbcef0]
+    +                       !               :                                       1 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102cc4c44]
+    +                       !               :                                         1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102ccde84]
+    +                       !               :                                           1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102cbcb70]
+    +                       !               1 -[XCTElementQuery _firstMatchingSnapshotForInput:transformers:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 284  [0x104b53650]
+    +                       !                 1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
+    +                       !                   1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
+    +                       !                     1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9660  [0x1800b6854]
+    +                       !                       1 _os_log_impl_mirror_to_stderr  (in libsystem_trace.dylib) + 552  [0x1800b7180]
+    +                       !                         1 _os_trace_writev  (in libsystem_trace.dylib) + 92  [0x1800b93cc]
+    +                       !                           1 writev  (in libsystem_kernel.dylib) + 8  [0x102cc0600]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                         1 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                           1 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102cbcef0]
+    +                             1 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102cc4c44]
+    +                               1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102ccde84]
+    +                                 1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102cbcb70]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        79
-        mach_msg2_trap  (in libsystem_kernel.dylib)        20
-        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        20
-        semaphore_wait_trap  (in libsystem_kernel.dylib)        20
+        __workq_kernreturn  (in libsystem_kernel.dylib)        8
+        mach_msg2_trap  (in libsystem_kernel.dylib)        6
 
 Binary Images:
-       0x102144000 -        0x102147507 +com.kobiashvili.diary (1.1 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/BE4F2B8F-DD93-450A-8D0F-75043325276D/Chronotheca.app/Chronotheca
-       0x102158000 -        0x102192ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x1021d8000 -        0x1021e03d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x102298000 -        0x1022e6e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x10237c000 -        0x10242f523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x1024d4000 -        0x10251765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x102628000 -        0x1026c12af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x102ce0000 -        0x102cec10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x102e20000 -        0x102e22dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x102e3c000 -        0x102e4403f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x102f50000 -        0x102f50b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x102f60000 -        0x102f6b39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x102f84000 -        0x102f87e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x102fa4000 -        0x102fad49f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x102fc8000 -        0x102fceb7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x102fe8000 -        0x102fef2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x103008000 -        0x10300c6ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x1032c0000 -        0x1032c31ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x1034b8000 -        0x1034d127f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x103508000 -        0x10350d407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x103548000 -        0x1037a3bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x103e6c000 -        0x103e8ecff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x103f04000 -        0x103f2af5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x103f50000 -        0x103f8a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
-       0x104544000 -        0x1045977bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x104668000 -        0x104669a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
-       0x104694000 -        0x10504d38b +Chronotheca.debug.dylib (0) <6D73BAF4-00DB-35A3-826F-9469AB16CF21> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/BE4F2B8F-DD93-450A-8D0F-75043325276D/Chronotheca.app/Chronotheca.debug.dylib
-       0x1061e4000 -        0x106253cbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
-       0x1063dc000 -        0x1063ddf7f  com.apple.RealityFoundation.axbundle (1.0 - 1.0) <6C245B7D-6C04-31D7-9CA0-27091B29C32E> /Volumes/*/RealityFoundation
-       0x108f90000 -        0x108f9585f  com.apple.TelephonyUIFramework.axbundle (1.0 - 1.0) <3B6B5DA7-09A6-3441-8C4B-A04351314E29> /Volumes/*/TelephonyUIFramework
-       0x111e20000 -        0x112013d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
-       0x112db4000 -        0x112db6bdf  com.apple.GeoServices.axbundle (1.0 - 1.0) <69D2FB7A-6D7C-3EDE-9495-629B7904ED32> /Volumes/*/GeoServices
-       0x11d3cc000 -        0x11d3cd43f  com.apple.IntentsUI.axbundle (1.0 - 1.0) <2CEAAC55-35DD-3814-93AD-6A5B4C7FA2DE> /Volumes/*/IntentsUI
+       0x102ca8000 -        0x102cab507 +com.kobiashvili.diary (1.1 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/903A9B03-959D-49D6-9371-0EA104D55190/Chronotheca.app/Chronotheca
+       0x102cbc000 -        0x102cf6ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x102d3c000 -        0x102d443d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x102dfc000 -        0x102e4ae9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x102eb8000 -        0x102ec410b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x102f28000 -        0x102fdb523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x103080000 -        0x1030c365f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x1031d4000 -        0x10326d2af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x103984000 -        0x103986dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x1039a0000 -        0x1039a803f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x103ab4000 -        0x103ab4b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x103ac4000 -        0x103acf39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x103ae8000 -        0x103aebe5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x103b08000 -        0x103b1149f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x103b2c000 -        0x103b32b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x103b4c000 -        0x103b532df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x103b6c000 -        0x103b706ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x103d2c000 -        0x103d2f1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x10400c000 -        0x10402527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x10405c000 -        0x104061407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x1040f4000 -        0x10434fbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x1049e0000 -        0x104a02cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x104a78000 -        0x104a9ef5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x104b48000 -        0x104b9b7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x105224000 -        0x105225f7f  com.apple.RealityFoundation.axbundle (1.0 - 1.0) <6C245B7D-6C04-31D7-9CA0-27091B29C32E> /Volumes/*/RealityFoundation
+       0x105240000 -        0x105bfb32b +Chronotheca.debug.dylib (0) <C7410EEF-3733-3F3F-954A-E545B9271FD3> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/903A9B03-959D-49D6-9371-0EA104D55190/Chronotheca.app/Chronotheca.debug.dylib
+       0x106c0c000 -        0x106c4615f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x106ca8000 -        0x106d17cbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x106f2c000 -        0x106f2d43f  com.apple.IntentsUI.axbundle (1.0 - 1.0) <2CEAAC55-35DD-3814-93AD-6A5B4C7FA2DE> /Volumes/*/IntentsUI
+       0x109af0000 -        0x109af141f  com.apple.SearchFoundation.axbundle (1.0 - 1.0) <9E05692B-6173-3F48-A416-8E3DDA1F97A5> /Volumes/*/SearchFoundation
+       0x109b90000 -        0x109b92bdf  com.apple.GeoServices.axbundle (1.0 - 1.0) <69D2FB7A-6D7C-3EDE-9495-629B7904ED32> /Volumes/*/GeoServices
+       0x10be74000 -        0x10be8433f  com.apple.PDFKit.axbundle (1.0 - 1) <28C3836E-26BF-33E8-B314-C410734F7B1A> /Volumes/*/PDFKit
+       0x10beac000 -        0x10beb185f  com.apple.TelephonyUIFramework.axbundle (1.0 - 1.0) <3B6B5DA7-09A6-3441-8C4B-A04351314E29> /Volumes/*/TelephonyUIFramework
+       0x112f30000 -        0x112f3129f  com.apple.DocumentManager.axbundle (1.0 - 1.0) <58EF3BA3-E06C-3BD1-ACBE-35B08C6967F7> /Volumes/*/DocumentManager
+       0x112f44000 -        0x112f4a29f  com.apple.SpringBoardFoundation.axbundle (1.0 - 1.0) <52B4D5A8-2690-3BC9-8673-D7A62836A1A3> /Volumes/*/SpringBoardFoundation

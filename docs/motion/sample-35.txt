@@ -1,191 +1,41 @@
-    815 Thread_184426   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 815 start  (in dyld) + 6992  [0x10067c4e4]
-    +   815 start_sim  (in dyld_sim) + 20  [0x1009030e4]
-    +     815 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x102c75b0c]  ChronothecaApp.swift:0
-    +       815 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x102c75a60]  /<compiler-generated>:0
-    +         815 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           815 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             815 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               815 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 815 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   815 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     815 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       815 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
-    +                         815 __CFRunLoopDoSources0  (in CoreFoundation) + 220  [0x180422634]
-    +                           815 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
-    +                             815 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
-    +                               815 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
-    +                                 815 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
-    +                                   815 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
-    +                                     815 ???  (in UIKitCore)  load address 0x185289000 + 0x169788  [0x1853f2788]
-    +                                       815 ???  (in UIKitCore)  load address 0x185289000 + 0x169c88  [0x1853f2c88]
-    +                                         815 static ViewGraphHostUpdate.dispatchImmediately<A>(_:)  (in SwiftUICore) + 40  [0x1d3a49218]
-    +                                           815 static Update.dispatchImmediately<A>(reason:_:)  (in SwiftUICore) + 332  [0x1d3d0a8c4]
-    +                                             815 ???  (in UIKitCore)  load address 0x185289000 + 0x1ea30  [0x1852a7a30]
-    +                                               815 ???  (in UIKitCore)  load address 0x185289000 + 0x169994  [0x1853f2994]
-    +                                                 815 ???  (in UIKitCore)  load address 0x185289000 + 0xac264  [0x185335264]
-    +                                                   815 partial apply for closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 64  [0x1d295e28c]
-    +                                                     815 static Update.ensure<A>(_:)  (in SwiftUICore) + 96  [0x1d3d0a2f0]
-    +                                                       815 closure #1 in static Update.ensure<A>(_:)  (in SwiftUICore) + 48  [0x1d3d0b718]
-    +                                                         815 partial apply for closure #1 in closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 20  [0x1d295e2b0]
-    +                                                           815 closure #1 in closure #1 in closure #1 in _UIHostingView.beginTransaction()  (in SwiftUI) + 144  [0x1d2954830]
-    +                                                             815 ViewGraphRootValueUpdater.updateGraph<A>(body:)  (in SwiftUICore) + 136  [0x1d43bf084]
-    +                                                               815 ViewGraphRootValueUpdater._updateViewGraph<A>(body:)  (in SwiftUICore) + 200  [0x1d43c079c]
-    +                                                                 815 <deduplicated_symbol>  (in SwiftUICore) + 20  [0x1d41904c0]
-    +                                                                   815 <deduplicated_symbol>  (in SwiftUI) + 20  [0x1d2954860]
-    +                                                                     815 GraphHost.flushTransactions()  (in SwiftUICore) + 176  [0x1d3f322dc]
-    +                                                                       807 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 352  [0x1d3f4ca50]
-    +                                                                       ! 807 AG::Subgraph::update(unsigned int)  (in AttributeGraph) + 952  [0x1c42da590]
-    +                                                                       !   806 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 488  [0x1c42cb6c0]
-    +                                                                       !   : 803 specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 20  [0x1d404d5f4]
-    +                                                                       !   : | 801 specialized LazySubviewPlacements.updateValue()  (in SwiftUICore) + 3324  [0x1d401e064]
-    +                                                                       !   : | + 488 LazyLayoutViewCache.updatePrefetchPhases()  (in SwiftUICore) + 1368  [0x1d41c5f0c]
-    +                                                                       !   : | + ! 483 specialized _ArrayBuffer._consumeAndCreateNew(bufferIsUnique:minimumCapacity:growForAppend:)  (in SwiftUICore) + 240  [0x1d391de74]
-    +                                                                       !   : | + ! : 414 swift_arrayInitWithCopy  (in libswiftCore.dylib) + 216  [0x19817582c]
-    +                                                                       !   : | + ! : | 238 initializeWithCopy for Update.Action  (in SwiftUICore) + 20,40,...  [0x1d3d0c214,0x1d3d0c228,...]
-    +                                                                       !   : | + ! : | 176 initializeWithCopy for Update.Action  (in SwiftUICore) + 48  [0x1d3d0c230]
-    +                                                                       !   : | + ! : |   147 swift_retain  (in libswiftCore.dylib) + 4,56,...  [0x19818cae8,0x19818cb1c,...]
-    +                                                                       !   : | + ! : |   29 DYLD-STUB$$swift_retain  (in SwiftUICore) + 4,0  [0x1d43eb6b8,0x1d43eb6b4]
-    +                                                                       !   : | + ! : 38 initializeWithCopy for Update.Action  (in SwiftUICore) + 56  [0x1d3d0c238]
-    +                                                                       !   : | + ! : 31 swift_arrayInitWithCopy  (in libswiftCore.dylib) + 200,216  [0x19817581c,0x19817582c]
-    +                                                                       !   : | + ! 3 specialized _ArrayBuffer._consumeAndCreateNew(bufferIsUnique:minimumCapacity:growForAppend:)  (in SwiftUICore) + 140  [0x1d391de10]
-    +                                                                       !   : | + ! : 3 swift_allocObject  (in libswiftCore.dylib) + 56  [0x19818bf80]
-    +                                                                       !   : | + ! 1 specialized _ArrayBuffer._consumeAndCreateNew(bufferIsUnique:minimumCapacity:growForAppend:)  (in SwiftUICore) + 124  [0x1d391de00]
-    +                                                                       !   : | + ! : 1 <deduplicated_symbol>  (in SwiftUICore) + 0  [0x1d38d2dc4]
-    +                                                                       !   : | + ! 1 specialized _ArrayBuffer._consumeAndCreateNew(bufferIsUnique:minimumCapacity:growForAppend:)  (in SwiftUICore) + 148  [0x1d391de18]
-    +                                                                       !   : | + !   1 malloc_size  (in libsystem_malloc.dylib) + 120  [0x1801fa0bc]
-    +                                                                       !   : | + !     1 xzm_malloc_zone_size  (in libsystem_malloc.dylib) + 80  [0x1801f2cfc]
-    +                                                                       !   : | + 307 LazyLayoutViewCache.updatePrefetchPhases()  (in SwiftUICore) + 1288  [0x1d41c5ebc]
-    +                                                                       !   : | + ! 307 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)  (in libswiftCore.dylib) + 164  [0x19818faec]
-    +                                                                       !   : | + !   307 _swift_release_dealloc  (in libswiftCore.dylib) + 44  [0x19818efc8]
-    +                                                                       !   : | + !     267 _ContiguousArrayStorage.__deallocating_deinit  (in libswiftCore.dylib) + 44  [0x1982c6bac]
-    +                                                                       !   : | + !     : 208 swift_arrayDestroy  (in libswiftCore.dylib) + 172  [0x198175dd0]
-    +                                                                       !   : | + !     : | 156 swift_release  (in libswiftCore.dylib) + 56,4,...  [0x19818c844,0x19818c810,...]
-    +                                                                       !   : | + !     : | 47 DYLD-STUB$$swift_release  (in SwiftUICore) + 4,0  [0x1d43eb6a0,0x1d43eb69c]
-    +                                                                       !   : | + !     : | 5 <deduplicated_symbol>  (in SwiftUICore) + 0  [0x1d39310dc]
-    +                                                                       !   : | + !     : 59 swift_arrayDestroy  (in libswiftCore.dylib) + 172,156  [0x198175dd0,0x198175dc0]
-    +                                                                       !   : | + !     38 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 388  [0x1801cdb2c]
-    +                                                                       !   : | + !     : 38 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 12  [0x1801d9ea4]
-    +                                                                       !   : | + !     :   38 madvise  (in libsystem_kernel.dylib) + 8  [0x1007b7554]
-    +                                                                       !   : | + !     1 _ContiguousArrayStorage.__deallocating_deinit  (in libswiftCore.dylib) + 44  [0x1982c6bac]
-    +                                                                       !   : | + !     1 _xzm_free_large_huge  (in libsystem_malloc.dylib) + 32  [0x1801f2308]
-    +                                                                       !   : | + !       1 DYLD-STUB$$os_unfair_lock_lock_with_options  (in libsystem_malloc.dylib) + 0  [0x180206dfc]
-    +                                                                       !   : | + 2 LazyLayoutViewCache.updatePrefetchPhases()  (in SwiftUICore) + 996  [0x1d41c5d98]
-    +                                                                       !   : | + ! 2 specialized find1<A>(_:key:filter:)  (in SwiftUICore) + 0,104  [0x1d3a812e0,0x1d3a81348]
-    +                                                                       !   : | + 2 LazyLayoutViewCache.updatePrefetchPhases()  (in SwiftUICore) + 1068  [0x1d41c5de0]
-    +                                                                       !   : | + ! 1 DYLD-STUB$$swift_endAccess  (in SwiftUICore) + 4  [0x1d43eb418]
-    +                                                                       !   : | + ! 1 swift::runtime::SwiftTLSContext::get()  (in libswiftCore.dylib) + 116  [0x1981d8a5c]
-    +                                                                       !   : | + 1 LazyLayoutViewCache.updatePrefetchPhases()  (in SwiftUICore) + 536  [0x1d41c5bcc]
-    +                                                                       !   : | + ! 1 LazyLayoutViewCache.resetMaxDisplayListSubviews(item:)  (in SwiftUICore) + 60  [0x1d41c8edc]
-    +                                                                       !   : | + !   1 swift_bridgeObjectRetain_n  (in libswiftCore.dylib) + 76  [0x1981dd0cc]
-    +                                                                       !   : | + !     1 swift_retain_n  (in libswiftCore.dylib) + 60  [0x19818d874]
-    +                                                                       !   : | + 1 LazyLayoutViewCache.updatePrefetchPhases()  (in SwiftUICore) + 468  [0x1d41c5b88]
-    +                                                                       !   : | 1 specialized LazySubviewPlacements.updateValue()  (in SwiftUICore) + 2508  [0x1d401dd34]
-    +                                                                       !   : | + 1 specialized LazySubviewPlacements.placeSubviews(placementContext:in:nearestVisibleRect:containingVisibleRect:)  (in SwiftUICore) + 484  [0x1d401ee34]
-    +                                                                       !   : | +   1 _LazyLayoutViewCache.withMutableCacheState<A, B>(type:_:)  (in SwiftUICore) + 248  [0x1d41ced14]
-    +                                                                       !   : | +     1 <deduplicated_symbol>  (in SwiftUICore) + 72  [0x1d3a7a600]
-    +                                                                       !   : | +       1 partial apply for closure #1 in _LazyLayoutViewCache.withMutableCacheState<A, B>(type:_:)  (in SwiftUICore) + 24  [0x1d41d3588]
-    +                                                                       !   : | +         1 partial apply for specialized closure #1 in LazySubviewPlacements.placeSubviews(placementContext:in:nearestVisibleRect:containingVisibleRect:)  (in SwiftUICore) + 36  [0x1d4056a8c]
-    +                                                                       !   : | +           1 specialized closure #1 in LazySubviewPlacements.placeSubviews(placementContext:in:nearestVisibleRect:containingVisibleRect:)  (in SwiftUICore) + 208  [0x1d4020954]
-    +                                                                       !   : | +             1 specialized LazyStack<>.place(subviews:context:cache:in:)  (in SwiftUICore) + 1828  [0x1d3fd9bdc]
-    +                                                                       !   : | +               1 _ViewList_Node.applyNodes(from:style:transform:to:)  (in SwiftUICore) + 168  [0x1d3e2e29c]
-    +                                                                       !   : | +                 1 protocol witness for ViewList.applyNodes(from:style:list:transform:to:) in conformance _ViewList_Group  (in SwiftUICore) + 100  [0x1d3e35890]
-    +                                                                       !   : | +                   1 applyNode #1 (start:style:node:transform:) in _LazyLayout_Subviews.applyNodes(from:style:to:)  (in SwiftUICore) + 424  [0x1d3ec4560]
-    +                                                                       !   : | +                     1 protocol witness for ViewList.applyNodes(from:style:list:transform:to:) in conformance ForEachList<A, B, C>  (in SwiftUICore) + 68  [0x1d42eabb0]
-    +                                                                       !   : | +                       1 specialized ForEachList.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 68  [0x1d42ee698]
-    +                                                                       !   : | +                         1 ForEachState.forEachItem(from:style:do:)  (in SwiftUICore) + 1244  [0x1d42dddd4]
-    +                                                                       !   : | +                           1 closure #1 in ForEachState.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 752  [0x1d42e6b3c]
-    +                                                                       !   : | +                             1 _ViewList_TemporarySublistTransform.withPushedItem<A, B>(_:do:)  (in SwiftUICore) + 176  [0x1d3e2d4dc]
-    +                                                                       !   : | +                               1 closure #2 in closure #1 in ForEachState.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 156  [0x1d42e712c]
-    +                                                                       !   : | +                                 1 DynamicViewList.WrappedList.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 156  [0x1d41963d8]
-    +                                                                       !   : | +                                   1 _ViewList_TemporarySublistTransform.withPushedItem<A, B>(_:do:)  (in SwiftUICore) + 176  [0x1d3e2d4dc]
-    +                                                                       !   : | +                                     1 <deduplicated_symbol>  (in SwiftUICore) + 48  [0x1d419a5ec]
-    +                                                                       !   : | +                                       1 <deduplicated_symbol>  (in SwiftUICore) + 140  [0x1d4196484]
-    +                                                                       !   : | +                                         1 DynamicViewList.WrappedList.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 156  [0x1d41963d8]
-    +                                                                       !   : | +                                           1 _ViewList_TemporarySublistTransform.withPushedItem<A, B>(_:do:)  (in SwiftUICore) + 176  [0x1d3e2d4dc]
-    +                                                                       !   : | +                                             1 <deduplicated_symbol>  (in SwiftUICore) + 48  [0x1d419a5ec]
-    +                                                                       !   : | +                                               1 <deduplicated_symbol>  (in SwiftUICore) + 140  [0x1d4196484]
-    +                                                                       !   : | +                                                 1 ModifiedViewList.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 264  [0x1d3e377a4]
-    +                                                                       !   : | +                                                   1 ModifiedViewList.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 264  [0x1d3e377a4]
-    +                                                                       !   : | +                                                     1 ModifiedViewList.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 264  [0x1d3e377a4]
-    +                                                                       !   : | +                                                       1 BaseViewList.applyNodes(from:style:list:transform:to:)  (in SwiftUICore) + 308  [0x1d3e33bec]
-    +                                                                       !   : | +                                                         1 applyNode #1 (start:style:node:transform:) in _LazyLayout_Subviews.applyNodes(from:style:to:)  (in SwiftUICore) + 1160  [0x1d3ec4840]
-    +                                                                       !   : | +                                                           1 partial apply for specialized closure #1 in StackPlacement.place(subviews:from:position:stopping:style:)  (in SwiftUICore) + 40  [0x1d4056cb0]
-    +                                                                       !   : | +                                                             1 specialized closure #1 in StackPlacement.place(subviews:from:position:stopping:style:)  (in SwiftUICore) + 280  [0x1d3fefe10]
-    +                                                                       !   : | +                                                               1 _LazyLayout_Subviews.apply(from:style:to:)  (in SwiftUICore) + 192  [0x1d3ec0988]
-    +                                                                       !   : | +                                                                 1 _ViewList_Node.applyNodes(from:style:transform:to:)  (in SwiftUICore) + 512  [0x1d3e2e3f4]
-    +                                                                       !   : | +                                                                   1 closure #1 in closure #1 in _LazyLayout_Subviews.apply(from:style:to:)  (in SwiftUICore) + 480  [0x1d3ec40f8]
-    +                                                                       !   : | +                                                                     1 partial apply for specialized closure #2 in StackPlacement.placeSection(_:from:)  (in SwiftUICore) + 32  [0x1d4056d80]
-    +                                                                       !   : | +                                                                       1 specialized closure #1 in closure #1 in StackPlacement.place(subviews:from:position:stopping:style:)  (in SwiftUICore) + 156  [0x1d3ff1d84]
-    +                                                                       !   : | +                                                                         1 specialized StackPlacement.flushMinorGroup()  (in SwiftUICore) + 104  [0x1d3ff097c]
-    +                                                                       !   : | +                                                                           1 specialized LazyHVStack<>.lengthAndSpacing(subviews:predecessors:minorGeometry:)  (in SwiftUICore) + 72  [0x1d3fd810c]
-    +                                                                       !   : | +                                                                             1 outlined init with copy of _LazyLayout_Subview  (in SwiftUICore) + 44  [0x1d3ca9c60]
-    +                                                                       !   : | +                                                                               1 <deduplicated_symbol>  (in SwiftUICore) + 68  [0x1d3ec9724]
-    +                                                                       !   : | +                                                                                 1 <deduplicated_symbol>  (in SwiftUICore) + 68  [0x1d3ec9724]
-    +                                                                       !   : | +                                                                                   1 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::incrementSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)  (in libswiftCore.dylib) + 132  [0x1981d5d28]
-    +                                                                       !   : | 1 specialized LazySubviewPlacements.updateValue()  (in SwiftUICore) + 3020  [0x1d401df34]
-    +                                                                       !   : |   1 specialized PositionState.mainID<A>(subviews:context:layout:)  (in SwiftUICore) + 1308  [0x1d40202d0]
-    +                                                                       !   : |     1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 76  [0x1d418fa80]
-    +                                                                       !   : |       1 ???  (in SwiftUICore)  load address 0x1d38ba000 + 0x4e4400  [0x1d3d9e400]
-    +                                                                       !   : |         1 UnaryLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 696  [0x1d3d9e6dc]
-    +                                                                       !   : |           1 swift_beginAccess  (in libswiftCore.dylib) + 32  [0x19818a100]
-    +                                                                       !   : 2 partial apply for implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 28  [0x1d3a882d4]
-    +                                                                       !   : | 1 DynamicBody.updateValue()  (in SwiftUICore) + 476  [0x1d3d072e0]
-    +                                                                       !   : | + 1 initializeWithCopy for Button  (in SwiftUI) + 364  [0x1d34ec048]
-    +                                                                       !   : | +   1 DYLD-STUB$$swift_retain  (in SwiftUI) + 0  [0x1d3612ed0]
-    +                                                                       !   : | 1 GeometryActionBinder.updateValue()  (in SwiftUICore) + 156  [0x1d3c7d984]
-    +                                                                       !   : |   1 swift_getTupleTypeMetadata2  (in libswiftCore.dylib) + 44  [0x19819c1c4]
-    +                                                                       !   : |     1 swift_getTupleTypeMetadata  (in libswiftCore.dylib) + 48  [0x19819af44]
-    +                                                                       !   : 1 specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 132  [0x1d3e47d38]
-    +                                                                       !   :   1 specialized Dictionary.filter(_:)  (in SwiftUICore) + 184  [0x1d3e567d0]
-    +                                                                       !   :     1 specialized closure #1 in _NativeDictionary.filter(_:)  (in SwiftUICore) + 540  [0x1d3e561fc]
-    +                                                                       !   :       1 swift_retain  (in libswiftCore.dylib) + 56  [0x19818cb1c]
-    +                                                                       !   1 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 212  [0x1c42cb5ac]
-    +                                                                       8 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 308  [0x1d3f4ca24]
-    +                                                                         8 protocol witness for GraphMutation.apply() in conformance LazyLayoutCacheItem.AllItemsPhaseMutation  (in SwiftUICore) + 32  [0x1d41c66bc]
-    +                                                                           8 LazyLayoutViewCache.updateItemPhases()  (in SwiftUICore) + 164  [0x1d41c6528]
-    +                                                                             8 LazyLayoutViewCache.updateItemPhase(_:)  (in SwiftUICore) + 80  [0x1d41c6788]
-    +                                                                               6 AGGraphGetValue  (in AttributeGraph) + 276  [0x1c42eaacc]
-    +                                                                               2 AGGraphGetValue  (in AttributeGraph) + 312  [0x1c42eaaf0]
-    +                                                                                 2 AG::Graph::value_ref(AG::AttributeID, unsigned int, AGSwiftMetadata const*, unsigned char&)  (in AttributeGraph) + 396  [0x1c42d2bd0]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        815
-        mach_msg2_trap  (in libsystem_kernel.dylib)        815
-        semaphore_wait_trap  (in libsystem_kernel.dylib)        815
-        initializeWithCopy for Update.Action  (in SwiftUICore)        276
-        swift_release  (in libswiftCore.dylib)        156
-        swift_retain  (in libswiftCore.dylib)        148
-        swift_arrayDestroy  (in libswiftCore.dylib)        59
-        DYLD-STUB$$swift_release  (in SwiftUICore)        47
-        madvise  (in libsystem_kernel.dylib)        38
-        swift_arrayInitWithCopy  (in libswiftCore.dylib)        31
-        DYLD-STUB$$swift_retain  (in SwiftUICore)        29
+        __workq_kernreturn  (in libsystem_kernel.dylib)        1288
+        mach_msg2_trap  (in libsystem_kernel.dylib)        1079
+        __semwait_signal  (in libsystem_kernel.dylib)        452
+        writev  (in libsystem_kernel.dylib)        365
+        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        207
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        191
+        objc_msgSend  (in libobjc.A.dylib)        11
+        pthread_getspecific  (in libsystem_pthread.dylib)        7
         <deduplicated_symbol>  (in SwiftUICore)        6
-        AGGraphGetValue  (in AttributeGraph)        6
+        _platform_memmove  (in libsystem_platform.dylib)        6
+        __CF_IS_OBJC  (in CoreFoundation)        5
+        swift_retain  (in libswiftCore.dylib)        5
 
 Binary Images:
-       0x1005ec000 -        0x1005ef507 +com.kobiashvili.diary (1.1 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/BE4F2B8F-DD93-450A-8D0F-75043325276D/Chronotheca.app/Chronotheca
-       0x100600000 -        0x1006083d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x10065c000 -        0x10070f523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x1007b4000 -        0x1007eeee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x10089c000 -        0x1008a810b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x1008f8000 -        0x100946e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x1009b4000 -        0x1009f765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x100b08000 -        0x100ba12af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x1012cc000 -        0x1012cedff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x1012e8000 -        0x1012f003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x1013fc000 -        0x1013fcb99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x10140c000 -        0x10141739f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x101430000 -        0x101433e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x101450000 -        0x10145949f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x101474000 -        0x10147ab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x1014c0000 -        0x1014c46ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x101714000 -        0x10171b2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x101734000 -        0x101739407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x10197c000 -        0x10199527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x1019cc000 -        0x1019f2f5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x101a28000 -        0x101c83bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x10234c000 -        0x10239f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x102800000 -        0x10283a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
-       0x10289c000 -        0x1028becff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x104f00000 -        0x104f03507 +com.kobiashvili.diary (1.1 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/903A9B03-959D-49D6-9371-0EA104D55190/Chronotheca.app/Chronotheca
+       0x104f14000 -        0x104f4eee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x104f94000 -        0x104f9c3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x105054000 -        0x1050a2e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x105110000 -        0x10511c10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x1051e4000 -        0x1051ec03f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x105204000 -        0x1052b7523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x10535c000 -        0x10539f65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x1054b0000 -        0x1055492af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x105cf4000 -        0x105cf6dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x105d10000 -        0x105d10b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x105d20000 -        0x105d2b39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x105d44000 -        0x105d47e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x105d64000 -        0x105d6d49f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x105d8c000 -        0x105da527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x106200000 -        0x106206b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x106220000 -        0x106225407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x10627c000 -        0x10627f1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x106290000 -        0x1062972df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x106384000 -        0x1063aaf5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x1063d0000 -        0x10662bbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x106c4c000 -        0x106c506ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x106cf4000 -        0x106d16cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x106ebc000 -        0x106f0f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x106fe0000 -        0x106fe141f  com.apple.SearchFoundation.axbundle (1.0 - 1.0) <9E05692B-6173-3F48-A416-8E3DDA1F97A5> /Volumes/*/SearchFoundation
