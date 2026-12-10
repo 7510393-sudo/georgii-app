@@ -56,11 +56,15 @@ struct RootView: View {
     @State private var growScreen: Shell.Screen?
     @State private var growFrom: CGRect = .zero
     @State private var growT: CGFloat = 1
-    /// Ушедшая с большого места часть (P1266, автор по 416: «большой экран
-    /// не должен выключаться — карта наползает на дневник, который никак не
-    /// меняется»): пока растёт новая, прежняя стоит на большом месте под
-    /// ней, как была; в своё маленькое окно встаёт, когда её закрыли.
-    @State private var leaveScreen: Shell.Screen?
+    /// Снимок ушедшей с большого места части (P1283, автор по 420: «на том
+    /// месте, откуда ушёл маленький экран, сразу появлялся тот экран, который
+    /// там будет, без промежуточного пустого»; отменяет P1266 — прежде живая
+    /// часть стояла на большом месте до конца хода, а её маленькое окно было
+    /// пустым). Сама часть сразу встаёт в своё маленькое окно и проступает;
+    /// большое место до конца роста держит её неподвижный снимок — большой
+    /// экран не выключается (P1266).
+    @State private var leftover: UIView?
+    @State private var leftoverRect: CGRect = .zero
     /// Встаёт в маленькое окно — проступает (P893), а не появляется разом.
     @State private var arriveScreen: Shell.Screen?
     @State private var arriveT: Double = 1
@@ -757,14 +761,13 @@ struct RootView: View {
                 ? keyboard.top - geo.frame(in: .global).minY : nil
             let placed = trio ? Self.trio(geo.size, main: main, below: barBelowHere, keysTop: keysTop)
                               : Self.strip(geo.size)
-            // Ушедшая с большого места — пока на нём (P1266).
-            let leave = trio ? leaveScreen : nil
-            let slots = Self.holding(placed, leave, big: placed.rect(main))
-            // Большая ли часть: открытая — и та, что ещё стоит на большом месте.
-            let big: (Shell.Screen) -> Bool = { $0 == main || $0 == leave }
-            // Окно, куда встанет ушедшая: пока она не встала — стол, а не
-            // тёмная подложка (P1266).
-            let waiting: CGRect? = (leave ?? (trio ? arriveScreen : nil)).map { placed.rect($0) }
+            let slots = placed
+            let big: (Shell.Screen) -> Bool = { $0 == main }
+            // Окно, где проступает ушедшая: под ней стол, а не тёмная
+            // подложка (P1266).
+            let waiting: CGRect? = (trio ? arriveScreen : nil).map { placed.rect($0) }
+            // Снимок ушедшей — на большом месте, пока растёт новая (P1283).
+            let shot: UIView? = trio ? leftover : nil
             ScrollView(.horizontal) {
                 // Карта слева, календарь справа (P805).
                 Sections(rects: [slots.map, slots.day, slots.calendar], content: slots.content) {
@@ -839,6 +842,11 @@ struct RootView: View {
                                 Desk().frame(width: waiting.width, height: waiting.height)
                                     .offset(x: waiting.minX, y: waiting.minY)
                             }
+                            if let shot {
+                                Frozen(view: shot)
+                                    .frame(width: leftoverRect.width, height: leftoverRect.height)
+                                    .offset(x: leftoverRect.minX, y: leftoverRect.minY)
+                            }
                         }
                         .allowsHitTesting(false)
                     }
@@ -889,7 +897,7 @@ struct RootView: View {
                     swapID &+= 1
                     dissolve {
                         growScreen = nil
-                        leaveScreen = nil
+                        leftover = nil
                         arriveScreen = nil
                         arriveT = 1
                         shownMain = now
@@ -897,7 +905,12 @@ struct RootView: View {
                     }
                     return
                 }
-                let during = Self.holding(after, old, big: after.rect(now))
+                // Снимок большой части, как она есть сейчас (P1283): лежит на
+                // большом месте под растущей, пока та его не закроет.
+                let origin = geo.frame(in: .global).origin
+                let frozen = AppWindow.current?.resizableSnapshotView(
+                    from: before.rect(old).offsetBy(dx: origin.x, dy: origin.y),
+                    afterScreenUpdates: false, withCapInsets: .zero)
                 swapID &+= 1
                 let id = swapID
                 let still: Transaction = {
@@ -909,32 +922,28 @@ struct RootView: View {
                     growScreen = now
                     growFrom = before.rect(now)
                     growT = 0
-                    leaveScreen = old
-                    arriveScreen = nil
-                    arriveT = 1
+                    leftover = frozen
+                    leftoverRect = after.rect(now)
+                    // Ушедшая — сразу в своём маленьком окне, проступает
+                    // вместе с ростом новой (P1283, P893).
+                    arriveScreen = old
+                    arriveT = 0
                     shownMain = now
                     // «День» сменил мерку — собирается сразу по новой, до
                     // первого кадра хода.
-                    if AppWindow.notePage(during.day.size) { windowStamp &+= 1 }
+                    if AppWindow.notePage(after.day.size) { windowStamp &+= 1 }
                 }
                 NextFrame.run {
+                    withAnimation(.easeOut(duration: 0.25)) { arriveT = 1 }
                     withAnimation(.spring(response: 0.42, dampingFraction: 0.92)) {
                         growT = 1
                     } completion: {
                         guard id == swapID else { return }
                         withTransaction(still) {
                             growScreen = nil
-                            leaveScreen = nil
-                            arriveScreen = old
-                            arriveT = 0
-                            if AppWindow.notePage(after.day.size) { windowStamp &+= 1 }
-                        }
-                        NextFrame.run {
-                            withAnimation(.easeOut(duration: 0.22)) {
-                                arriveT = 1
-                            } completion: {
-                                if id == swapID { arriveScreen = nil }
-                            }
+                            leftover = nil
+                            arriveScreen = nil
+                            arriveT = 1
                         }
                     }
                 }
@@ -964,7 +973,7 @@ struct RootView: View {
                 quiet.disablesAnimations = true
                 withTransaction(quiet) {
                     swapID &+= 1
-                    leaveScreen = nil
+                    leftover = nil
                     arriveScreen = nil
                     arriveT = 1
                     bigPane = current
@@ -1024,17 +1033,6 @@ struct RootView: View {
         arriveScreen == screen ? arriveT : 1
     }
 
-    /// Ушедшая с большого места часть — пока на нём (P1266).
-    static func holding(_ s: Slots, _ leave: Shell.Screen?, big: CGRect) -> Slots {
-        guard let leave else { return s }
-        var r = s
-        switch leave {
-        case .map: r.map = big
-        case .calendar: r.calendar = big
-        default: r.day = big
-        }
-        return r
-    }
 
     /// Цвет перемычек между частями (P1259).
     static let gutter = Color(light: 0x3A342C, dark: 0x0E0D0B)
@@ -1929,5 +1927,30 @@ private struct GrowEffect: GeometryEffect {
         let x = (from.minX - to.minX) * (1 - t)
         let y = (from.minY - to.minY) * (1 - t)
         return ProjectionTransform(CGAffineTransform(a: sx, b: 0, c: 0, d: sy, tx: x, ty: y))
+    }
+}
+
+/// Неподвижный снимок части (P1283): держит большое место, пока на него
+/// растёт новая. Снимок делает сам iPhone — с картой и снимками как есть.
+private struct Frozen: UIViewRepresentable {
+    let view: UIView
+
+    func makeUIView(context: Context) -> UIView {
+        let box = UIView()
+        box.isUserInteractionEnabled = false
+        box.clipsToBounds = true
+        put(view, in: box)
+        return box
+    }
+
+    func updateUIView(_ box: UIView, context: Context) {
+        if view.superview !== box { put(view, in: box) }
+    }
+
+    private func put(_ shot: UIView, in box: UIView) {
+        box.subviews.forEach { $0.removeFromSuperview() }
+        shot.frame = box.bounds
+        shot.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        box.addSubview(shot)
     }
 }

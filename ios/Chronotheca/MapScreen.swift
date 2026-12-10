@@ -86,7 +86,8 @@ struct MapScreen: View {
                       // На широком iPad нижняя строка — посередине, вдвое
                       // короче (P1222): «Правовые документы» слева — у самого
                       // низа (P1229).
-                      under: small ? 0 : shell.spread ? 10 : below)
+                      under: small ? 0 : shell.spread ? 10 : below,
+                      small: small)
                 // До самого низа экрана, под кальку нижней строки (P1127):
                 // прежде карта обрезалась по старой высоте строки.
                 .padding(.bottom, -below)
@@ -309,8 +310,8 @@ struct MapScreen: View {
                                                    : T("Показать спутник", "Show satellite"))
 
         }
-        .padding(.trailing, small ? 8 : MapSide.trailing)
-        .padding(.top, small ? 8 : MapSide.top)
+        .padding(.trailing, small ? MapSide.smallEdge : MapSide.trailing)
+        .padding(.top, small ? MapSide.smallEdge : MapSide.top)
     }
 
     private func sideMode(entries on: Bool, icon: String, label: String) -> some View {
@@ -386,8 +387,10 @@ struct MapScreen: View {
                 .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(Look.ink)
                 .frame(width: 52, height: 52)
+                // Полупрозрачный кружок, как кнопки столбика (P1282, автор:
+                // «сделать полупрозрачным круг лупы»; прежде — матовый).
                 .background(Circle()
-                    .fill(.regularMaterial)
+                    .fill(Look.chrome.opacity(0.7))
                     .shadow(color: .black.opacity(0.16), radius: 4, x: 2, y: 2))
                 .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.7), lineWidth: 1))
         }

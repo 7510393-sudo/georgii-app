@@ -47,6 +47,9 @@ struct NativeMap: UIViewRepresentable {
     /// Сколько карты лежит под нижней строкой (P1127): знак «Карты» и
     /// «Правовые» — над ней (P1129), в промежуток под ней они не влезли.
     var under: CGFloat = 0
+    /// Маленькая карта трёх частей (P1282): столбик кнопок у самого угла,
+    /// «где я» — под ним, на той же оси.
+    var small = false
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView()
@@ -103,10 +106,18 @@ struct NativeMap: UIViewRepresentable {
             control.translatesAutoresizingMaskIntoConstraints = false
             map.addSubview(control)
         }
+        // Место «где я» — по размеру карты (P1282): у маленькой столбик
+        // кнопок ближе к углу, и прежде стрелка ложилась на лупу.
+        let ringX = ring.centerXAnchor.constraint(equalTo: map.trailingAnchor,
+                                                  constant: -MapSide.axisFor(small))
+        let ringTop = ring.topAnchor.constraint(equalTo: map.topAnchor,
+                                                constant: MapSide.columnFor(small) + 8)
+        context.coordinator.ringX = ringX
+        context.coordinator.ringTop = ringTop
         NSLayoutConstraint.activate([
             // Справа сверху, под уголком с тремя точками (P228).
             // Середина — на одной линии с шестерёнкой и кнопками над ней (P1016).
-            ring.centerXAnchor.constraint(equalTo: map.trailingAnchor, constant: -MapSide.axis),
+            ringX,
             ring.widthAnchor.constraint(equalToConstant: MapSide.button),
             ring.heightAnchor.constraint(equalToConstant: MapSide.button),
             track.centerXAnchor.constraint(equalTo: ring.centerXAnchor),
@@ -116,7 +127,7 @@ struct NativeMap: UIViewRepresentable {
             // Под всем столбиком — и под «Все места» (P1148, автор: «кнопки
             // одна под другой, под списком видна стрелочка»: прежде отступ
             // считался без «Все места», P632, и «где я» лежала под ней).
-            ring.topAnchor.constraint(equalTo: map.topAnchor, constant: MapSide.column + 8),
+            ringTop,
             compass.centerXAnchor.constraint(equalTo: ring.centerXAnchor),
             compass.topAnchor.constraint(equalTo: ring.bottomAnchor, constant: 10),
         ])
@@ -127,6 +138,11 @@ struct NativeMap: UIViewRepresentable {
         let keeper = context.coordinator
         keeper.parent = self
         if map.layoutMargins.bottom != 4 + under { map.layoutMargins.bottom = 4 + under }
+        // Карта стала маленькой или большой (обмен частей) — «где я» за
+        // столбиком кнопок (P1282).
+        let x = -MapSide.axisFor(small), top = MapSide.columnFor(small) + 8
+        if let c = keeper.ringX, c.constant != x { c.constant = x }
+        if let c = keeper.ringTop, c.constant != top { c.constant = top }
         let kind: MKMapType = satellite ? .hybrid : .standard
         if map.mapType != kind {
             map.mapType = kind
@@ -151,6 +167,9 @@ struct NativeMap: UIViewRepresentable {
         var parent: NativeMap
         var focused: MapFocus?
         var shown = false
+        /// Где стоит «где я» (P1282): меняется вместе с размером карты.
+        var ringX: NSLayoutConstraint?
+        var ringTop: NSLayoutConstraint?
         /// Что сейчас стоит на карте — по метке на каждую: чтобы не
         /// переставлять метки зря.
         private var drawn: [String: MKAnnotation] = [:]
@@ -418,6 +437,14 @@ enum MapSide {
     /// спутник», «все места». Полоска возврата к «Дневнику» у правого края
     /// начинается ниже (P1103).
     static var column: CGFloat { top + 2 * segment + 1 + 8 + button + 8 + button }
+    /// У маленькой карты трёх частей столбик — в 8 точках от угла (P1274).
+    static let smallEdge: CGFloat = 8
+    /// Середина столбика от правого края — для большой и маленькой карты.
+    static func axisFor(_ small: Bool) -> CGFloat { small ? smallEdge + button / 2 : axis }
+    /// Низ столбика — для большой и маленькой карты (P1282).
+    static func columnFor(_ small: Bool) -> CGFloat {
+        small ? smallEdge + 2 * segment + 1 + 8 + button + 8 + button : column
+    }
 }
 
 /// День на карте «Записи» — на одном из своих мест (P451).
