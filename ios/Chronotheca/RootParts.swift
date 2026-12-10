@@ -450,7 +450,8 @@ struct TodayPeek: View {
                 // И ниже страницы, до низа окна (P1273, автор по 418: «в том
                 // числе правее и левее нижней строки» — на iPad лёжа строка
                 // уже экрана, и по бокам от неё видна та же полоса). Сама
-                // строка лежит поверх и нажимается.
+                // строка лежит поверх и нажимается. Над плечом справа от
+                // корешка — не полоса, а открытый день с «＋» (P1285).
                 TodayGrip(up: true, go: go)
                     .frame(width: size.width, height: FollowRibbon.peekBottom + below)
                     .offset(y: low)
@@ -903,8 +904,12 @@ struct TodayGrip: View {
     let go: () -> Void
 
     var body: some View {
+        // Снизу — ровно по контуру корешка (P1285, автор по 421: «при
+        // нажатии на плюс поднимается страница „Сегодня“»): справа от
+        // корешка полоса ниже, и над её плечом — «＋» открытого дня;
+        // прямоугольник во всю ширину накрывал его.
         Color.clear
-            .contentShape(Rectangle())
+            .contentShape(up ? AnyShape(DayPage.folder) : AnyShape(Rectangle()))
             .onTapGesture { go() }
             .gesture(DragGesture(minimumDistance: 10).onEnded { drag in
                 // Быстрый короткий взмах — тоже (P1105, тестировщик по 371:
