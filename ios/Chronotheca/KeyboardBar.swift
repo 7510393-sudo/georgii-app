@@ -27,6 +27,28 @@ enum KeyboardBar {
 
     private static var host: UIHostingController<KeyboardBarView>?
 
+    /// Ширина левой колонки трёх частей iPad лёжа (0 — колонки нет).
+    static var column: CGFloat = 0
+
+    /// Где «＋» (P1275): пишут в маленьком «Дне» колонки — у её правого
+    /// края, а не у края всего окна, над большой частью.
+    final class Lane: ObservableObject {
+        /// Отступ «＋» от правого края окна сверх обычных 12 точек.
+        @Published var right: CGFloat = 0
+    }
+    static let lane = Lane()
+
+    /// Найти поле с курсором: в колонке оно — «＋» к краю колонки.
+    static func place() {
+        var right: CGFloat = 0
+        if column > 0, let field = FirstResponder.current() as? UIView, field.window != nil {
+            let frame = field.convert(field.bounds, to: nil)
+            if frame.maxX <= column + 1 { right = max(0, AppWindow.bounds.width - column) }
+        }
+        guard lane.right != right else { return }
+        withAnimation(.easeOut(duration: 0.2)) { lane.right = right }
+    }
+
     private static var holder: UIView?
 
     /// Одна приставка на все поля: видна она только у того, в котором пишут.
@@ -58,12 +80,20 @@ enum KeyboardBar {
             forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
             refresh()
         }
+        // Курсор перешёл в другое поле при поднятой клавиатуре (P1275).
+        for name in [UITextView.textDidBeginEditingNotification,
+                     UITextField.textDidBeginEditingNotification] {
+            _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                place()
+            }
+        }
         return box
     }
 
     /// Перерисовать строку в нынешней гамме — сейчас, до хода клавиатуры.
     static func refresh() {
         guard let host else { return }
+        place()
         host.rootView = KeyboardBarView(palette: UserDefaults.standard.string(forKey: Prefs.calendarTint) ?? "")
         host.view.setNeedsLayout()
         host.view.layoutIfNeeded()
@@ -85,8 +115,9 @@ enum KeyboardBar {
 final class PassBox: UIView {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         // «＋» — 44 точки у правого края с отступом 12, и немного воздуха.
-        let plusLeft = bounds.width - 12 - 44 - 8
-        if point.y < KeyboardBar.attachRoom, point.x < plusLeft { return false }
+        let plusRight = bounds.width - KeyboardBar.lane.right
+        let plusLeft = plusRight - 12 - 44 - 8
+        if point.y < KeyboardBar.attachRoom, point.x < plusLeft || point.x > plusRight { return false }
         return super.point(inside: point, with: event)
     }
 }
@@ -95,6 +126,8 @@ struct KeyboardBarView: View {
     /// Гамма, в которой строка нарисована (P674): другая гамма — другой вид,
     /// и строка перерисовывается.
     var palette = ""
+
+    @ObservedObject var lane = KeyboardBar.lane
 
     var body: some View {
         // Над клавиатурой — только «＋» справа (P799, вместо строки разделов
@@ -112,6 +145,8 @@ struct KeyboardBarView: View {
             PlusMenu(id: "keyboard.plus")
         }
         .padding(.horizontal, 12)
+        // У края маленького «Дня», когда пишут в нём (P1275).
+        .padding(.trailing, lane.right)
     }
 }
 

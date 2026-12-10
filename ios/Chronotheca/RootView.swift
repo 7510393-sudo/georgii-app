@@ -230,6 +230,10 @@ struct RootView: View {
         }
         .modifier(WideWatch(size: $windowSize))
         .onChange(of: Spread.wide(windowSize), initial: true) { _, wide in shell.spread = wide }
+        // Колонка трёх частей — для «＋» над клавиатурой (P1275).
+        .onChange(of: Spread.wide(windowSize) ? Self.trioSide(windowSize.width) : 0, initial: true) { _, side in
+            KeyboardBar.column = side
+        }
         // Мультфильм первого запуска (P1057) — самым первым, до папки;
         // кончился — тает, под ним выбор папки или день.
         .overlay {
