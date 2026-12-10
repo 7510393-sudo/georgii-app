@@ -231,10 +231,10 @@ struct RootView: View {
                                 .allowsHitTesting(calendarAside)
                         }
                     }
-                    .animation(.easeInOut(duration: 0.35), value: calendarAside)
+                    .animation(.easeInOut(duration: Motion.big), value: calendarAside)
                     // «Год» и «Месяц» — колонки разной ширины (P1228): дела
                     // справа расходятся и сходятся плавно (P893).
-                    .animation(.easeInOut(duration: 0.3), value: shell.calendarColumn)
+                    .animation(.easeInOut(duration: Motion.big), value: shell.calendarColumn)
             }
         }
         .modifier(WideWatch(size: $windowSize))
@@ -256,7 +256,7 @@ struct RootView: View {
                     IntroFilm().transition(.opacity)
                 }
             }
-            .animation(.easeInOut(duration: 0.35), value: intro.shown(noFolder: vault.root == nil))
+            .animation(.easeInOut(duration: Motion.big), value: intro.shown(noFolder: vault.root == nil))
         }
         // Клавиатура с приставкой (P546) не сдвигает экран: со 140-й,
         // пока её смахивали, весь экран вместе с верхней строкой уезжал
@@ -998,7 +998,7 @@ struct RootView: View {
                     try? await Task.sleep(for: .milliseconds(250))
                     guard !Task.isCancelled else { return }
                     if AppWindow.notePage(now) {
-                        withAnimation(.easeInOut(duration: 0.3)) { windowStamp &+= 1 }
+                        withAnimation(.easeInOut(duration: Motion.big)) { windowStamp &+= 1 }
                     }
                 }
             }
@@ -1186,7 +1186,7 @@ struct RootView: View {
         // над ней целиком — находки стоят у низа экрана и были бы под
         // клавиатурой. Стол остаётся на месте. Открыли найденную карточку —
         // день встаёт сразу на своё место, без хода вниз. Ход — пружина
-        // клавиатуры (P1284): страница едет вместе с ней, а не обгоняет.
+        // клавиатуры (P1286): страница едет вместе с ней, а не обгоняет.
         .animation(shell.screen == .search ? SearchBar.keysMove : nil) {
             $0.offset(y: shell.screen == .search && shell.deck.isFile ? -shell.searchLift : 0)
         }
@@ -1228,9 +1228,8 @@ struct RootView: View {
                         .onEnded { drag in
                             let go = drag.translation.width < -width / 4
                                 || drag.predictedEndTranslation.width < -width / 2
-                            let glide = Animation.spring(response: 0.35, dampingFraction: 0.9)
                             guard go else {
-                                withAnimation(glide) { mapPull.x = 0 }
+                                withAnimation(.glide) { mapPull.x = 0 }
                                 return
                             }
                             // Скорость и ширина — для хода одним движением (P857, `follow`).
@@ -1643,7 +1642,7 @@ struct RootView: View {
             // раздела держит телефон 0,05–0,09 с, и ход, начатый в тот же
             // такт, показывал первый кадр уже на трети пути).
             NextFrame.run {
-                withAnimation(.interpolatingSpring(duration: 0.35, bounce: 0, initialVelocity: speed)) {
+                withAnimation(.interpolatingSpring(duration: Motion.glide, bounce: 0, initialVelocity: speed)) {
                     mapPull.x = -width
                 } completion: {
                     // Лента отперта кадром раньше: встаёт сама, а не пока
@@ -1680,7 +1679,7 @@ struct RootView: View {
             // лента, — вместе одно движение. Со следующего кадра (P1020):
             // раздел уже сменился, экран перестроен, ход — с начала.
             NextFrame.run {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) {
+                withAnimation(.glide) {
                     pageAt = page
                     mapPull.x = 0
                 }
@@ -1694,10 +1693,10 @@ struct RootView: View {
     private func dissolve(_ change: @escaping () -> Void) {
         var still = Transaction()
         still.disablesAnimations = true
-        withAnimation(.easeOut(duration: 0.1)) { veil = 0.35 } completion: {
+        withAnimation(.easeOut(duration: Motion.tap)) { veil = 0.35 } completion: {
             withTransaction(still) { change() }
             NextFrame.run {
-                withAnimation(.easeIn(duration: 0.15)) { veil = 1 }
+                withAnimation(.easeIn(duration: Motion.tap)) { veil = 1 }
             }
         }
     }
@@ -1755,7 +1754,7 @@ struct RootView: View {
             withTransaction(still) { todayRise = store.isFuture ? -1 : 1 }
             // Ход — по кадрам экрана (P926): день под листом меняется на
             // сегодня ровно тогда, когда лист лёг.
-            rise.glide.run(0.38, step: { rise.p = $0 }) {
+            rise.glide.run(Motion.big, step: { rise.p = $0 }) {
                 withTransaction(still) {
                     ribbon.reset()
                     store.go(to: DayStore.today())
@@ -1786,7 +1785,7 @@ struct RootView: View {
         quiet.disablesAnimations = true
         let still = quiet
         let from = ribbon.hold(top ? -1 : 1)
-        ribbon.lifting.run(0.38, step: { p in ribbon.carry(from * (1 - p)) }) { [shell] in
+        ribbon.lifting.run(Motion.big, step: { p in ribbon.carry(from * (1 - p)) }) { [shell] in
             let on: Bool = withTransaction(still) {
                 guard shell.go(.backInDay) else { return false }
                 shell.screen = .today

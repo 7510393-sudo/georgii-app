@@ -761,7 +761,7 @@ struct DiaryEditor: UIViewRepresentable {
                 label.alpha = 0
                 view.addSubview(label)
                 stampGhost = label
-                UIView.animate(withDuration: 0.2) { label.alpha = 1 }
+                UIView.animate(withDuration: Motion.change) { label.alpha = 1 }
             }
             placeGhost(view)
             StampTrace.note(String(format: "диктовка: время нарисовано у %.0f,%.0f, %.0f×%.0f (знак %ld из %ld)",
@@ -805,7 +805,7 @@ struct DiaryEditor: UIViewRepresentable {
             if label.frame.origin != spot {
                 // Уже видно — переезжает плавно, а не скачком (P893).
                 if label.frame.minY != 0 {
-                    UIView.animate(withDuration: 0.15) { label.frame.origin = spot }
+                    UIView.animate(withDuration: Motion.tap) { label.frame.origin = spot }
                 } else {
                     label.frame.origin = spot
                 }
@@ -1109,7 +1109,7 @@ struct DiaryEditor: UIViewRepresentable {
         /// взлёта.
         private var liftFrom = CGPoint(x: 0, y: -70)
         private var liftBegan: CFTimeInterval = 0
-        private static let liftTime: CFTimeInterval = 0.22
+        private static let liftTime: CFTimeInterval = Motion.change
 
         /// Где центр несомого от пальца сейчас: от места, где оно стояло, к
         /// месту над пальцем.
@@ -1889,7 +1889,7 @@ struct DiaryEditor: UIViewRepresentable {
             let highest = max(-page.adjustedContentInset.top,
                               page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height)
             if page.contentOffset.y > highest {
-                UIView.animate(withDuration: 0.3, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
+                UIView.animate(withDuration: Motion.big, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
                     page.contentOffset.y = highest
                 }
             }
@@ -1949,7 +1949,7 @@ struct DiaryEditor: UIViewRepresentable {
                 host.addSubview(shot)
                 slideShots = [shot]
                 let mark = slideMark
-                UIView.animate(withDuration: 0.18, delay: 0, options: [.allowUserInteraction]) {
+                UIView.animate(withDuration: Motion.tap, delay: 0, options: [.allowUserInteraction]) {
                     shot.alpha = 0
                 } completion: { [weak self, weak view] _ in
                     guard let self, let view, mark == self.slideMark else { return }
@@ -2056,7 +2056,7 @@ struct DiaryEditor: UIViewRepresentable {
             let mark = slideMark
             let linesShift = linesTo - lines.minY
             let slotShift = newTop - old.top
-            UIView.animate(withDuration: 0.22, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
+            UIView.animate(withDuration: Motion.change, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
                 movingLines.frame.origin.y += linesShift
                 movingSlot.frame.origin.y += slotShift
             } completion: { [weak self, weak view] _ in

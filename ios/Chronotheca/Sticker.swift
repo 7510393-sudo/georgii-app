@@ -159,7 +159,7 @@ extension Animation {
     /// Листок уходит плавно до конца (P673): прежнее разгоняющееся
     /// движение (easeIn) кончалось самыми длинными шагами — на последних
     /// кадрах листок прыгал.
-    static let tuck = Animation.easeInOut(duration: 0.32)
+    static let tuck = Animation.easeInOut(duration: Motion.big)
 }
 
 /// Обводка бумажки: низ и внутренний бок. Сверху и со своего края она

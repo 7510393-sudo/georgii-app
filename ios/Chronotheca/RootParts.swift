@@ -287,7 +287,7 @@ struct PageSeam: View {
         }
         .offset(x: -9)
         .opacity(moving.on ? 1 : 0)
-        .animation(.easeInOut(duration: 0.2), value: moving.on)
+        .animation(.easeInOut(duration: Motion.change), value: moving.on)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -354,11 +354,11 @@ struct RibbonFade: ViewModifier {
         content
             .opacity(shown > 0 ? 1 : 0)
             .overlay { Desk().opacity(1 - shown).allowsHitTesting(false) }
-            .animation(.easeOut(duration: 0.15), value: calm)
+            .animation(.easeOut(duration: Motion.tap), value: calm)
             // Под садящейся карточкой проступает, когда лента встала (P913,
             // P923): ступени посадки «летит» и «ждёт ленту». Лента стоит на
             // месте (P1028) — ей проступать незачем, она и не уходила.
-            .animation(.easeInOut(duration: 0.2)) { $0.opacity(ribbon.deck.isVeiled && !calm ? 0 : 1) }
+            .animation(.easeInOut(duration: Motion.change)) { $0.opacity(ribbon.deck.isVeiled && !calm ? 0 : 1) }
     }
 }
 
@@ -429,7 +429,7 @@ struct TodayPeek: View {
                 .frame(width: size.width)
                 .offset(y: low)
                 .opacity(aloneBottom && !lifting ? 1 : 0)
-                .animation(.easeOut(duration: 0.35), value: aloneBottom)
+                .animation(.easeOut(duration: Motion.big), value: aloneBottom)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             // На листе, который уходит вверх, — только надпись на его чистом
@@ -439,7 +439,7 @@ struct TodayPeek: View {
                 .frame(width: size.width, height: FollowRibbon.peekTop)
                 .offset(y: topY)
                 .opacity(topShown)
-                .animation(.easeOut(duration: 0.35), value: aloneTop)
+                .animation(.easeOut(duration: Motion.big), value: aloneTop)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             if (aloneBottom && (open || !live)) || (open && sheetLow) {
@@ -450,7 +450,8 @@ struct TodayPeek: View {
                 // И ниже страницы, до низа окна (P1273, автор по 418: «в том
                 // числе правее и левее нижней строки» — на iPad лёжа строка
                 // уже экрана, и по бокам от неё видна та же полоса). Сама
-                // строка лежит поверх и нажимается.
+                // строка лежит поверх и нажимается. Над плечом справа от
+                // корешка — не полоса, а открытый день с «＋» (P1285).
                 TodayGrip(up: true, go: go)
                     .frame(width: size.width, height: FollowRibbon.peekBottom + below)
                     .offset(y: low)
@@ -664,7 +665,7 @@ struct TodayCrown: View {
             .frame(height: 120)
             .frame(maxHeight: .infinity, alignment: .top)
             .opacity(shown)
-            .animation(.easeOut(duration: 0.35), value: alone && above)
+            .animation(.easeOut(duration: Motion.big), value: alone && above)
             .allowsHitTesting(false)
     }
 }
@@ -903,8 +904,12 @@ struct TodayGrip: View {
     let go: () -> Void
 
     var body: some View {
+        // Снизу — ровно по контуру корешка (P1285, автор по 421: «при
+        // нажатии на плюс поднимается страница „Сегодня“»): справа от
+        // корешка полоса ниже, и над её плечом — «＋» открытого дня;
+        // прямоугольник во всю ширину накрывал его.
         Color.clear
-            .contentShape(Rectangle())
+            .contentShape(up ? AnyShape(DayPage.folder) : AnyShape(Rectangle()))
             .onTapGesture { go() }
             .gesture(DragGesture(minimumDistance: 10).onEnded { drag in
                 // Быстрый короткий взмах — тоже (P1105, тестировщик по 371:

@@ -142,7 +142,7 @@ struct PlanView: View {
     /// Как расступаются строки под взятым делом: пружина без рывка (P631) —
     /// прежнее быстрое замедление (0,16 с) дёргало места, когда палец
     /// стоял у границы.
-    static let makeRoom = Animation.spring(response: 0.3, dampingFraction: 0.9)
+    static let makeRoom = Animation.glide
 
     /// Дело отпущено, но ещё доезжает до своего места: настоящая перестановка
     /// в файле — когда доехало (P631).
@@ -221,7 +221,7 @@ struct PlanView: View {
                     .contentShape(Rectangle())
                     .onTapGesture {
                         hideKeyboard()
-                        withAnimation(.easeOut(duration: 0.15)) { armedLine = nil }
+                        withAnimation(.easeOut(duration: Motion.tap)) { armedLine = nil }
                     }
             }
             // Касание по свободному месту вне плашек убирает курсор (P652):
@@ -266,7 +266,7 @@ struct PlanView: View {
                             titleVisibility: .visible, presenting: askingDelete) { id in
             Button(T("Удалить", "Delete"), role: .destructive) {
                 askingDelete = nil
-                withAnimation(.easeOut(duration: 0.2)) { store.delete(id) }
+                withAnimation(.easeOut(duration: Motion.change)) { store.delete(id) }
                 Feel.light()
             }
             Button(T("Оставить", "Keep"), role: .cancel) { askingDelete = nil }
@@ -297,7 +297,7 @@ struct PlanView: View {
                     holdMenu = nil
                     let r = store.planRows[i]
                     if r.repeats != nil || (r.text.isEmpty && r.details.isEmpty) {
-                        withAnimation(.easeOut(duration: 0.2)) { store.delete(id) }
+                        withAnimation(.easeOut(duration: Motion.change)) { store.delete(id) }
                         Feel.light()
                     } else {
                         askingDelete = id
@@ -364,7 +364,7 @@ struct PlanView: View {
     private func show(_ id: UUID?, _ proxy: ScrollViewProxy) {
         guard let id else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-            withAnimation(.easeOut(duration: 0.2)) {
+            withAnimation(.easeOut(duration: Motion.change)) {
                 proxy.scrollTo(id, anchor: .center)
             }
         }
@@ -411,7 +411,7 @@ struct PlanView: View {
             }
             .modifier(Zone(id: id))
             .offset(y: lineShift(id) + photoShift(id))
-            .animation(.easeOut(duration: 0.16), value: lineShift(id) + photoShift(id))
+            .animation(.easeOut(duration: Motion.tap), value: lineShift(id) + photoShift(id))
             .zIndex(dragged == .task(id) || lifted == id ? 1 : 0)
         }
     }
@@ -439,12 +439,12 @@ struct PlanView: View {
                       onDelete: store.canEditPlan
                           ? {
                               armedLine = nil
-                              withAnimation(.easeOut(duration: 0.2)) { store.delete(id) }
+                              withAnimation(.easeOut(duration: Motion.change)) { store.delete(id) }
                           } : nil,
                       armed: armedLine == id,
                       carried: lineDrag == id,
                       onArm: { on in
-                          withAnimation(.easeOut(duration: 0.15)) { armedLine = on ? id : nil }
+                          withAnimation(.easeOut(duration: Motion.tap)) { armedLine = on ? id : nil }
                       },
                       onPhoto: store.canEditPlan
                           ? { carryPhoto($0, from: id, $1, at: $2) } : nil,
@@ -592,7 +592,7 @@ struct PlanView: View {
             armedLine = nil
             dragBlocks = takeBlocks()
             dragHeight = dragBlocks[.task(id)]?.height ?? PlanRowLine.height
-            withAnimation(.easeOut(duration: 0.12)) { lifted = id }
+            withAnimation(.easeOut(duration: Motion.tap)) { lifted = id }
         case .moved(let way):
             guard lifted == id else { return }
             if liftAxis == nil, let axis = Self.axis(of: way) { liftAxis = axis }
@@ -643,7 +643,7 @@ struct PlanView: View {
                 Feel.thud()
             }
             liftAxis = nil
-            withAnimation(.easeOut(duration: 0.2)) {
+            withAnimation(.easeOut(duration: Motion.change)) {
                 lifted = nil
                 slide = 0
             }
@@ -659,7 +659,7 @@ struct PlanView: View {
                 // свой вопрос, P359) — сразу; остальное — после вопроса.
                 let r = row.wrappedValue
                 if r.repeats != nil || (r.text.isEmpty && r.details.isEmpty) {
-                    withAnimation(.easeOut(duration: 0.2)) { store.delete(id) }
+                    withAnimation(.easeOut(duration: Motion.change)) { store.delete(id) }
                     Feel.light()
                 } else {
                     askingDelete = id
@@ -686,7 +686,7 @@ struct PlanView: View {
             }
             Feel.lift()
             lineDrag = nil
-            withAnimation(.easeOut(duration: 0.15)) { armedLine = id }
+            withAnimation(.easeOut(duration: Motion.tap)) { armedLine = id }
         case .moved:
             let order = store.shownRowIDs
             if lineDrag == nil {
@@ -695,7 +695,7 @@ struct PlanView: View {
                 lineFrom = from
                 lineTo = from
                 lineHeight = lineSpots[id]?.height ?? 41
-                withAnimation(.easeOut(duration: 0.15)) { armedLine = nil }
+                withAnimation(.easeOut(duration: Motion.tap)) { armedLine = nil }
                 lineDrag = id
             }
             // Место — сколько прочих строк выше пальца. Над первым делом
@@ -764,7 +764,7 @@ struct PlanView: View {
             }
         }
         .offset(y: room)
-        .animation(.easeOut(duration: 0.16), value: room)
+        .animation(.easeOut(duration: Motion.tap), value: room)
         // Взятое событие идёт за пальцем вместе с вложениями под ним, прочие
         // строки расступаются (P1248, как у дела P163).
         .offset(y: up ? dragOffset : CGFloat(displaced(item)) * dragHeight)
@@ -857,7 +857,7 @@ struct PlanView: View {
             armedLine = nil
             dragBlocks = takeBlocks()
             dragHeight = dragBlocks[item]?.height ?? PlanRowLine.height
-            withAnimation(.easeOut(duration: 0.12)) { liftedEvent = e.key }
+            withAnimation(.easeOut(duration: Motion.tap)) { liftedEvent = e.key }
         case .moved(let way):
             guard liftedEvent == e.key else { return }
             if eventAxis == nil, let axis = Self.axis(of: way) { eventAxis = axis }
@@ -896,7 +896,7 @@ struct PlanView: View {
                 Feel.thud()
             }
             eventAxis = nil
-            withAnimation(.easeOut(duration: 0.2)) {
+            withAnimation(.easeOut(duration: Motion.change)) {
                 liftedEvent = nil
                 eventSlide = 0
             }
@@ -985,7 +985,7 @@ struct PlanView: View {
                 if toEvent != nil, toEvent == store.eventOwner(of: row) { toEvent = nil }
             }
             if to != photoTo || toEvent != photoToEvent || back != photoBack {
-                withAnimation(.easeOut(duration: 0.16)) {
+                withAnimation(.easeOut(duration: Motion.tap)) {
                     photoTo = to
                     photoToEvent = toEvent
                     photoBack = back
@@ -1002,7 +1002,7 @@ struct PlanView: View {
             let slot = photoSlot
             let real: Bool
             if case .ended = phase { real = true } else { real = false }
-            withAnimation(.easeOut(duration: 0.2)) {
+            withAnimation(.easeOut(duration: Motion.change)) {
                 photoCarry = nil
                 photoTo = nil
                 photoToEvent = nil
@@ -1098,7 +1098,7 @@ struct PlanView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(e) }
         }
         Button(T("Убрать из плана этого дня", "Remove from this day’s plan")) {
-            withAnimation(.easeOut(duration: 0.2)) { markEvent(e) { $0.hidden = true } }
+            withAnimation(.easeOut(duration: Motion.change)) { markEvent(e) { $0.hidden = true } }
         }
         if let event = DayEvents.event(e.key, on: store.date), event.calendar.allowsContentModifications {
             if event.hasRecurrenceRules {
@@ -1168,7 +1168,7 @@ struct PlanView: View {
             }
         }
         withAnimation(Self.makeRoom) { dragOffset = land }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + Motion.glide - 0.02) {
             if let settle = pendingDrop {
                 pendingDrop = nil
                 settle()

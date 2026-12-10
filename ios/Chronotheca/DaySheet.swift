@@ -241,7 +241,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
             // она часть клавиатуры (P546; P545 отменён).
             .scrollDismissesKeyboard(.interactively)
             // Ход плавный и один: клавиатура и страница едут вместе.
-            .animation(.easeOut(duration: 0.25), value: keyboard)
+            .animation(.easeOut(duration: Motion.change), value: keyboard)
         }
         .keyboardHeight($keyboard)
     }
@@ -258,7 +258,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
         let natural = view.contentSize.height - hold
         let lowest = max(-inset.top, natural - view.bounds.height + inset.bottom)
         guard view.contentOffset.y > lowest + 0.5 else { hold = 0; return }
-        UIView.animate(withDuration: 0.3, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+        UIView.animate(withDuration: Motion.big, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
             view.contentOffset.y = lowest
         } completion: { _ in
             hold = 0

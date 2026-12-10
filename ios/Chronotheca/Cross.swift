@@ -94,7 +94,7 @@ enum Cross {
         window.addSubview(cover)
         veil = cover
         dismissed = onDismiss
-        UIView.animate(withDuration: 0.15) {
+        UIView.animate(withDuration: Motion.tap) {
             copy.transform = CGAffineTransform(scaleX: grow, y: grow)
             cross.alpha = 1
         }

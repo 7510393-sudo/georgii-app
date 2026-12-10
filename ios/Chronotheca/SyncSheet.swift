@@ -24,7 +24,7 @@ struct SyncSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
                         .background(Look.chrome, in: RoundedRectangle(cornerRadius: 10))
-                        .animation(.easeInOut(duration: 0.25), value: link.phase)
+                        .animation(.easeInOut(duration: Motion.change), value: link.phase)
                     Text(T("В общественных сетях устройства часто не видят друг друга.",
                            "On public networks devices often can’t see each other."))
                         .font(Look.sans(13)).foregroundStyle(Look.inkSoft)

@@ -84,7 +84,7 @@ final class Overlays: ObservableObject {
         // ушёл (P515).
         Feel.paper()
         withAnimation(.tuck) { settingsPull = 1 }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.34) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + Motion.big + 0.02) {
             var still = Transaction()
             still.disablesAnimations = true
             withTransaction(still) {
