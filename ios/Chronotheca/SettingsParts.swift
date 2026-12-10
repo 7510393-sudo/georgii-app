@@ -362,8 +362,10 @@ struct Tag: ViewModifier {
     }
 }
 
-/// Кнопка, которую пора нажать (P428): красная и мигает — резервная копия
-/// давно не делалась. Мигание просил автор: строка должна звать сама.
+/// Кнопка, которую пора нажать (P428): красная — резервная копия давно не
+/// делалась. Три мягкие вспышки, когда показалась, и дальше ровный красный
+/// (P1281, вместо бесконечного мигания: WCAG 2.2.2 — само не движется
+/// дольше 5 секунд; `docs/92-движение-оценка.md`).
 struct DueButton: View {
     let title: String
     let action: () -> Void
@@ -383,8 +385,14 @@ struct DueButton: View {
                 .background(RoundedRectangle(cornerRadius: 6).fill(Color.red.opacity(dim ? 0.45 : 0.9)))
         }
         .buttonStyle(.plain)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { dim = true }
+        .task {
+            for _ in 0..<3 {
+                withAnimation(.easeInOut(duration: 0.6)) { dim = true }
+                try? await Task.sleep(for: .milliseconds(600))
+                withAnimation(.easeInOut(duration: 0.6)) { dim = false }
+                try? await Task.sleep(for: .milliseconds(600))
+                if Task.isCancelled { return }
+            }
         }
     }
 }

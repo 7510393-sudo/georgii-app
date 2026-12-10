@@ -83,6 +83,11 @@ struct RootView: View {
 
     // Настройки (P249): замок, скрытие страницы, тема.
     @Environment(\.scenePhase) private var phase
+    /// «Уменьшение движения» в настройках iPhone (P1281): разделы и части
+    /// не едут, а сменяются мягким растворением.
+    @Environment(\.accessibilityReduceMotion) private var calm
+    /// Прозрачность разделов во время растворения (P1281).
+    @State private var veil: Double = 1
     /// Размер текста iPhone (P465): сменили — страницы собираются заново.
     @Environment(\.dynamicTypeSize) private var systemText
     @AppStorage(Prefs.lock) private var lockOn = false
@@ -852,6 +857,7 @@ struct RootView: View {
             .scrollIndicators(.hidden)
             // Карточки ленты заходят под нижнюю строку (P744).
             .scrollClipDisabled()
+            .opacity(veil)
             .scrollDisabled(trio || !pagingFree)
             // Толчок — когда страница перевалила за середину; раздел
             // меняется, когда лента встала (P800: прежде менялся на ходу,
@@ -877,6 +883,20 @@ struct RootView: View {
                 let old = shownMain
                 let before = Self.trio(geo.size, main: old, below: barBelowHere)
                 let after = Self.trio(geo.size, main: now, below: barBelowHere)
+                // «Уменьшение движения» (P1281): части меняются местами
+                // растворением, без роста.
+                if calm {
+                    swapID &+= 1
+                    dissolve {
+                        growScreen = nil
+                        leaveScreen = nil
+                        arriveScreen = nil
+                        arriveT = 1
+                        shownMain = now
+                        if AppWindow.notePage(after.day.size) { windowStamp &+= 1 }
+                    }
+                    return
+                }
                 let during = Self.holding(after, old, big: after.rect(now))
                 swapID &+= 1
                 let id = swapID
@@ -1647,6 +1667,13 @@ struct RootView: View {
             var still = Transaction()
             still.disablesAnimations = true
             withTransaction(still) { pageAt = page }
+        } else if calm {
+            // «Уменьшение движения» (P1281): раздел сменяется растворением.
+            Feel.thud()
+            dissolve {
+                pageAt = page
+                mapPull.x = 0
+            }
         } else {
             // Толчок — вместе с нажатием (P268).
             Feel.thud()
@@ -1658,6 +1685,20 @@ struct RootView: View {
                     pageAt = page
                     mapPull.x = 0
                 }
+            }
+        }
+    }
+
+    /// Мягкая смена без хода (P1281, «Уменьшение движения»; Apple HIG:
+    /// вместо полёта — растворение): разделы бледнеют, меняются и
+    /// проступают снова, всего около четверти секунды.
+    private func dissolve(_ change: @escaping () -> Void) {
+        var still = Transaction()
+        still.disablesAnimations = true
+        withAnimation(.easeOut(duration: 0.1)) { veil = 0.35 } completion: {
+            withTransaction(still) { change() }
+            NextFrame.run {
+                withAnimation(.easeIn(duration: 0.15)) { veil = 1 }
             }
         }
     }
