@@ -387,7 +387,7 @@ struct TodayPeek: View {
     var lifting = false
     let size: CGSize
     /// Сказать оболочке, торчит ли полоска снизу (P1291).
-    var low: (Bool) -> Void = { _ in }
+    var onLow: (Bool) -> Void = { _ in }
     let go: () -> Void
     /// Сколько под страницей до низа окна — под нижней строкой (P1124).
     @Environment(\.barBelow) private var below
@@ -465,7 +465,7 @@ struct TodayPeek: View {
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .onChange(of: gripLow, initial: true) { _, now in low(now) }
+        .onChange(of: gripLow, initial: true) { _, now in onLow(now) }
     }
 }
 

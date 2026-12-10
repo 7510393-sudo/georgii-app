@@ -1184,7 +1184,7 @@ struct RootView: View {
                       open: shell.screen == .search && shell.deck.isOpen,
                       card: shell.deck.isLanding, todaySheet: store.isToday,
                       future: store.isFuture, lifting: todayRise != 0, size: size,
-                      low: { now in if shell.todayLow != now { shell.todayLow = now } }) { riseToday() }
+                      onLow: { now in if shell.todayLow != now { shell.todayLow = now } }) { riseToday() }
                 .modifier(SpineHeld(shell: shell))
         }
         // Клавиатура поиска в картотеке прошлого (P931): страница поднимается
