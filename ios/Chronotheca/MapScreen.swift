@@ -52,6 +52,9 @@ struct MapScreen: View {
     /// Насколько клавиатура закрывает низ карты — кнопки внизу поднимаются
     /// над ней, когда открыта панель «Точка» с полем названия (P306).
     @State private var keyboard: CGFloat = 0
+    /// Лупу коснулись, клавиатура ещё не тронулась (P1287): строка поиска
+    /// ждёт её и встаёт над ней одним ходом, а не внизу и прыжком.
+    @State private var rising = false
     /// Сколько от низа карты до низа экрана — там нижняя строка разделов.
     /// Клавиатура закрывает и её, так что кнопки поднимаются не на всю
     /// высоту клавиатуры, а только на то, что она закрывает у самой карты
@@ -355,6 +358,15 @@ struct MapScreen: View {
                          : small ? 8 : 6)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
+        // Над клавиатурой — её же ходом (P1287, как поиск картотеки P1286):
+        // прежде строка вставала на место разом. Закрыли поиск — лупа
+        // проступает, а не появляется разом.
+        .animation(SearchBar.keysMove, value: keyboard)
+        .animation(.easeOut(duration: Motion.tap), value: rising)
+        .animation(.easeOut(duration: Motion.change), value: searching)
+        .onChange(of: keyboard > 0) { _, up in
+            if up { rising = false }
+        }
     }
 
     /// Клавиатура — своя, карты: открыт раздел «Карта» и пишут название
@@ -374,6 +386,7 @@ struct MapScreen: View {
             MapSearch(open: $searching, places: places,
                       region: { seen.region }, pick: found)
                 .padding(.horizontal, 8)
+                .opacity(rising ? 0 : 1)
         } else {
             buttons
         }
@@ -381,7 +394,11 @@ struct MapScreen: View {
 
     private var buttons: some View {
         Button {
+            // Строка ждёт клавиатуру (P1287); внешняя клавиатура iPad
+            // экранной не поднимет — тогда ждёт недолго.
+            rising = keyboard == 0
             withAnimation(.easeOut(duration: Motion.change)) { searching = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { rising = false }
         } label: {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 19, weight: .semibold))
