@@ -17,6 +17,10 @@ struct MapScreen: View {
 
     /// Ширина своей части окна в трёх частях iPad (P1254); во весь экран — нет.
     var pane: CGFloat? = nil
+    /// Маленькая часть трёх частей (P1274, автор: «у маленькой карты кнопки
+    /// — к правому верхнему углу, лупу — к правому нижнему, надпись карты —
+    /// к левому нижнему»): над ней нет уголка шестерёнки и нижней строки.
+    var small = false
 
     @EnvironmentObject private var vault: Vault
     @EnvironmentObject private var store: DayStore
@@ -82,7 +86,7 @@ struct MapScreen: View {
                       // На широком iPad нижняя строка — посередине, вдвое
                       // короче (P1222): «Правовые документы» слева — у самого
                       // низа (P1229).
-                      under: shell.spread ? 10 : below)
+                      under: small ? 0 : shell.spread ? 10 : below)
                 // До самого низа экрана, под кальку нижней строки (P1127):
                 // прежде карта обрезалась по старой высоте строки.
                 .padding(.bottom, -below)
@@ -305,8 +309,8 @@ struct MapScreen: View {
                                                    : T("Показать спутник", "Show satellite"))
 
         }
-        .padding(.trailing, MapSide.trailing)
-        .padding(.top, MapSide.top)
+        .padding(.trailing, small ? 8 : MapSide.trailing)
+        .padding(.top, small ? 8 : MapSide.top)
     }
 
     private func sideMode(entries on: Bool, icon: String, label: String) -> some View {
@@ -347,7 +351,7 @@ struct MapScreen: View {
             barRow
                 .padding(.bottom, ownKeyboard
                          ? max(6, g.frame(in: .global).maxY - (AppWindow.bounds.height - keyboard))
-                         : 6)
+                         : small ? 8 : 6)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
     }
@@ -389,8 +393,9 @@ struct MapScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("Поиск на карте", "Search the map"))
-        // Правее — полоска возврата к «Дневнику» (P805).
-        .padding(.trailing, 22)
+        // Правее — полоска возврата к «Дневнику» (P805); у маленькой
+        // карты её нет — лупа в самом углу (P1274).
+        .padding(.trailing, small ? 8 : 22)
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 

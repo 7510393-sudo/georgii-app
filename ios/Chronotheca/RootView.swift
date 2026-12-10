@@ -754,7 +754,7 @@ struct RootView: View {
             ScrollView(.horizontal) {
                 // Карта слева, календарь справа (P805).
                 Sections(rects: [slots.map, slots.day, slots.calendar], content: slots.content) {
-                    mapPage(width: slots.map.width)
+                    mapPage(width: slots.map.width, small: trio && !big(.map))
                         .frame(width: slots.map.width, height: slots.map.height)
                         .background(Look.chrome)
                         .environment(\.barBelow, trio && !big(.map) ? 0 : barBelowHere)
@@ -1172,11 +1172,11 @@ struct RootView: View {
     /// Лента едет за пальцем (P819; прежде стояла и по отпусканию прыгала):
     /// отпустили дальше четверти экрана или взмахом — доезжает до «Дневника»,
     /// иначе мягко возвращается.
-    private func mapPage(width: CGFloat) -> some View {
+    private func mapPage(width: CGFloat, small: Bool) -> some View {
         ZStack(alignment: .trailing) {
             // В трёх частях (P1254) карта видна всегда — собрана сразу.
             if mapReady || shell.screen == .map || shell.spread {
-                MapScreen(pane: shell.spread ? width : nil)
+                MapScreen(pane: shell.spread ? width : nil, small: small)
             } else { Color.clear }
             // Полоска — ниже кнопок карты справа сверху (P1103, автор: «очень
             // плохо нажимаются кнопки спутника и режима»): с P1016 кнопки
