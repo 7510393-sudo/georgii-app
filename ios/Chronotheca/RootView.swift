@@ -1150,6 +1150,9 @@ struct RootView: View {
                        height: size.height - (store.isFuture ? FollowRibbon.futureTop : 0))
                 .frame(width: size.width, height: size.height, alignment: .bottom)
                 .modifier(FollowRibbon(ribbon: shell.ribbon, fold: shell.ribbon.fold, live: shell.deck.isLive))
+                // Лист «Сегодня» внизу картотеки прошлого — под клавиатурой
+                // поиска, над ней не едет (P1288).
+                .modifier(SpineHeld(shell: shell))
                 // У края остаётся только лист сегодняшнего дня (P863).
                 .onChange(of: store.isToday, initial: true) { _, today in shell.ribbon.stick = today }
                 // День закрыт в карточку (P834) — листа нет: место дня из
@@ -1181,6 +1184,7 @@ struct RootView: View {
                       open: shell.screen == .search && shell.deck.isOpen,
                       card: shell.deck.isLanding, todaySheet: store.isToday,
                       future: store.isFuture, lifting: todayRise != 0, size: size) { riseToday() }
+                .modifier(SpineHeld(shell: shell))
         }
         // Клавиатура поиска в картотеке прошлого (P931): страница поднимается
         // над ней целиком — находки стоят у низа экрана и были бы под
@@ -1952,5 +1956,20 @@ private struct Frozen: UIViewRepresentable {
         shot.frame = box.bounds
         shot.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         box.addSubview(shot)
+    }
+}
+
+
+/// Лист и корешок «Сегодня» остаются внизу, пока страница картотеки прошлого
+/// поднята над клавиатурой поиска (P1288, автор: «корешок поднимать над
+/// клавиатурой не нужно, пусть клавиатура его закрывает»): тот же ход, что
+/// у страницы, в обратную сторону — они стоят.
+struct SpineHeld: ViewModifier {
+    @ObservedObject var shell: Shell
+
+    func body(content: Content) -> some View {
+        content.animation(shell.screen == .search ? SearchBar.keysMove : nil) {
+            $0.offset(y: shell.screen == .search && shell.deck.isFile ? shell.searchSpine : 0)
+        }
     }
 }

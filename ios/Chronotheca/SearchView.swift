@@ -1892,8 +1892,11 @@ struct SearchBar: View {
             if now.isEmpty && !typing { search.open = false }
         }
         // Насколько поднять страницу над клавиатурой поиска — оболочке (P931).
-        .onChange(of: pageLift, initial: true) { _, lift in
-            if shell.searchLift != lift { shell.searchLift = lift }
+        // Корешок «Сегодня» остаётся внизу — в том же такте, чтобы его ход
+        // и ход страницы гасили друг друга (P1288).
+        .onChange(of: [pageLift, spineHeld], initial: true) { _, now in
+            if shell.searchLift != now[0] { shell.searchLift = now[0] }
+            if shell.searchSpine != now[1] { shell.searchSpine = now[1] }
         }
         // Ушли из картотеки — клавиатура поиска уходит тоже (P931).
         .onChange(of: shell.screen) { _, screen in
@@ -1934,7 +1937,18 @@ struct SearchBar: View {
     private var pageLift: CGFloat {
         // Клавиатуру ждут — страница стоит (P1286): прежде она сперва
         // поднималась на высоту строки, потом ещё раз — с клавиатурой.
-        underSpine && !rising ? keys + fieldHeight : 0
+        guard underSpine && !rising else { return 0 }
+        // Клавиатура поднята — корешок «Сегодня» остаётся под ней (P1288,
+        // автор: «корешок поднимать над клавиатурой не нужно, пусть
+        // клавиатура его закрывает»): находки — вплотную над строкой, без
+        // корешка между ними.
+        return keys > 0 ? max(0, keys + fieldHeight - FollowRibbon.peekBottom) : fieldHeight
+    }
+
+    /// Насколько лист и корешок «Сегодня» держатся внизу, пока страница
+    /// поднята над клавиатурой (P1288).
+    private var spineHeld: CGFloat {
+        underSpine && !rising && keys > 0 ? pageLift : 0
     }
 
     /// Насколько поднять строку поиска над нижней строкой разделов (P797).
