@@ -110,6 +110,25 @@ final class MovementTests: XCTestCase {
         save("01-сегодня-после-вчера")
     }
 
+    /// Полоска «Сегодня» снизу поднимается касанием сбоку от нижней строки,
+    /// где страница видна мимо кальки (P1273, P1291; автор по 422: «нажимаю
+    /// на уровне фиксированной строки — никакой реакции»). И за корешок.
+    func testTodayStripBesideBar() {
+        for (name, spot) in [("корешок", 1), ("сбоку", 0)] {
+            launch("past")
+            XCTAssertNotEqual(openDay, "today", "образец «вчера» не открылся")
+            let bar = app.buttons["bottom.today"].firstMatch.frame
+            let window = app.windows.firstMatch.frame
+            let point = spot == 0 ? CGPoint(x: 20, y: bar.midY)
+                                  : CGPoint(x: window.width * 0.25, y: bar.minY - 26)
+            app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+            XCTAssertTrue(waitDay { $0 == "today" }, "касание \(name) (\(point)) не подняло «Сегодня»: \(openDay)")
+            save("01-сегодня-касание-\(name)")
+            app.terminate()
+        }
+    }
+
     /// Раздел помнит, где его оставили (P576): с прошлого дня — на карту и
     /// обратно, день тот же; второе нажатие — на сегодня.
     func testTodayRemembersDay() {
