@@ -842,6 +842,11 @@ struct CalendarView: View {
     }
 
     private func open(_ date: Date) {
+        // Маленький календарь при открытой картотеке (P1273, автор по 418:
+        // «если на большом экране картотека, нажатый день не возникает»;
+        // «лист „Сегодня“ поднят — перескакивает вниз, а вокруг остаётся
+        // будущее»): картотека закрывается, день встаёт на место.
+        if mode == .small, shell.deck.isLive || shell.screen == .search { shell.dayFromCalendar += 1 }
         store.go(to: date)
         shell.tab = .plan
         // Из календаря — всегда на план (P424).

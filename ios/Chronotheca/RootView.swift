@@ -791,8 +791,11 @@ struct RootView: View {
                         .id(Shell.Screen.today)
                     // Календарь меряет свою часть сам (P1259) — заново не
                     // собирается: прежде при обмене он мигал и терял месяц.
+                    // Уходящий с большого места — большим до конца хода
+                    // (P1273, видео автора по 418: «скачет экран» — календарь
+                    // на большом месте разом перестраивался в маленький).
                     CalendarView(pane: slots.calendar.width,
-                                 mode: !trio ? .plain : main == .calendar ? .wide : .small)
+                                 mode: !trio ? .plain : big(.calendar) ? .wide : .small)
                         .frame(width: slots.calendar.width, height: slots.calendar.height)
                         .environment(\.barBelow, trio && !big(.calendar) ? 0 : barBelowHere)
                         .background(Desk())
@@ -922,6 +925,11 @@ struct RootView: View {
                 noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
             }
             // Повернули iPad — что открыто, то и большое.
+            // Маленький календарь открыл день при открытой картотеке (P1273).
+            .onChange(of: shell.dayFromCalendar) { _, _ in
+                closeRibbonNow()
+                if shell.screen == .search { shell.screen = .today }
+            }
             .onChange(of: trio, initial: true) { _, _ in
                 swapID &+= 1
                 leaveScreen = nil

@@ -66,6 +66,8 @@ struct DayPage: View {
     @EnvironmentObject private var archive: Archive
 
     @State private var remembering = false
+    /// Ширина листа, как он стоит (P1273): по ней — где «⋯» на корешке.
+    @State private var sheetWidth: CGFloat = 0
     /// Куда прокручен лист — для боков страницы (P737).
     @StateObject private var scroll = PageScroll()
 
@@ -207,6 +209,9 @@ struct DayPage: View {
         .padding(.top, 2)
         .padding(.bottom, 4)
         .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in
+            if abs(w - sheetWidth) > 0.5 { sheetWidth = w }
+        }
         .contentShape(Rectangle())
         .onTapGesture { hideKeyboard() }
     }
@@ -309,13 +314,17 @@ struct DayPage: View {
         // сегодняшнем дне всё в порядке, в прошлом и будущем не на том
         // месте»): прежде она шла сразу за текстом — у короткой даты
         // посреди корешка, у длинной — за его краем, на плече листа.
-        .frame(width: Self.titleWidth, alignment: .leading)
+        .frame(width: titleWidth, alignment: .leading)
     }
 
     /// Ширина имени дня с «⋯»: корешок листа (`folder.tabShare` ширины) без
     /// отступа слева (8 + 14) и зазора до его скругления справа.
-    private static var titleWidth: CGFloat {
-        AppWindow.page.width * folder.tabShare - 22 - 14
+    /// Ширина — по самому листу (P1273, автор по 418 на iPad: «лёжа три
+    /// точки на месте, повернёшь стоя — они в середине корешка»): мерка
+    /// окна (`AppWindow.page`) после поворота могла остаться от маленькой
+    /// части трёх частей. Пока лист не измерен — по мерке окна.
+    private var titleWidth: CGFloat {
+        (sheetWidth > 0 ? sheetWidth : AppWindow.page.width) * folder.tabShare - 22 - 14
     }
 
     /// Контур листа «Дня» (P797): корешок во всю высоту шапки, шире, чем у

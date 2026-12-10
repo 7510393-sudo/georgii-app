@@ -387,6 +387,8 @@ struct TodayPeek: View {
     var lifting = false
     let size: CGSize
     let go: () -> Void
+    /// Сколько под страницей до низа окна — под нижней строкой (P1124).
+    @Environment(\.barBelow) private var below
 
     var body: some View {
         let low = size.height - FollowRibbon.peekBottom
@@ -445,8 +447,12 @@ struct TodayPeek: View {
                 // автор: «нажимаешь на правую часть страницы, которая
                 // торчит, — не реагирует; любое касание за торчащую часть
                 // должно поднимать её»).
+                // И ниже страницы, до низа окна (P1273, автор по 418: «в том
+                // числе правее и левее нижней строки» — на iPad лёжа строка
+                // уже экрана, и по бокам от неё видна та же полоса). Сама
+                // строка лежит поверх и нажимается.
                 TodayGrip(up: true, go: go)
-                    .frame(width: size.width, height: FollowRibbon.peekBottom)
+                    .frame(width: size.width, height: FollowRibbon.peekBottom + below)
                     .offset(y: low)
             } else if (aloneTop && (open || !live)) || (open && sheetHigh) {
                 // Справа вверху — шестерёнка настроек: полоска до неё.
