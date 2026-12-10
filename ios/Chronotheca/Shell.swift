@@ -93,6 +93,16 @@ final class Shell: ObservableObject {
     /// «День», а не прежний экран, на который потом наезжает плашка.
     var instant = false
 
+    /// Маленький «День» трёх частей взяли в руку (P1279, автор: «на
+    /// маленьком экране сегодняшний день — нет возможности листать
+    /// картотеку»): открытым становится «Дневник» — тяга листа и картотека
+    /// проверяют именно его. Большое при этом не меняется: его ставит только
+    /// нижняя строка (P1261).
+    func dayInHand() {
+        guard spread, screen == .map || screen == .calendar else { return }
+        screen = .today
+    }
+
     func startOver(_ store: DayStore) {
         if screen != .today { instant = true }
         overlays.roller = nil

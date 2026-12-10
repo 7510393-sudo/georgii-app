@@ -1695,6 +1695,7 @@ struct RootView: View {
         let ribbon = shell.ribbon
         // Карточка ещё садится — досадить разом (P923).
         ribbon.landing.hurry?()
+        shell.dayInHand()
         guard shell.screen == .search || (shell.screen == .today && !store.isToday),
               !ribbon.busy, todayRise == 0 else { return }
         var quiet = Transaction()

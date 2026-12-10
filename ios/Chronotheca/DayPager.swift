@@ -402,6 +402,7 @@ struct DayPage: View {
                          // записанные дни после него. В сегодня — повторное
                          // касание «Дневника».
                          let ribbon = shell.ribbon
+                         shell.dayInHand()
                          guard shell.screen == .today, shell.overlays.movingTask == nil, shell.deck.isPulled else {
                              if ribbon.inHand {
                                  // Лист несли рукой (P923) — он просто на место.
@@ -466,6 +467,7 @@ struct DayPage: View {
                          }
                      },
                      onPullMove: { [shell, store] amount, dir in
+                         shell.dayInHand()
                          guard shell.screen == .today, shell.overlays.movingTask == nil else { return }
                          let ribbon = shell.ribbon
                          // Не сегодняшний лист несут рукой (P923): он идёт
