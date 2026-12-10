@@ -262,30 +262,51 @@ enum Places {
 
     static func all(in vault: Vault) -> [Place] {
         guard let folder = folder(vault) else { known = []; return [] }
-        let list = read(folder)
+        let list = read(folder).places
         known = list
         return list
     }
 
-    private static func read(_ folder: URL) -> [Place] {
+    /// Места папки и сколько из них ещё в облаке.
+    ///
+    /// Выгруженное место лежит в iCloud невидимой заглушкой «.ИМЯ.md.icloud»
+    /// (P1292, автор: «на планшет не перенеслись геоточки на карту с
+    /// айфона»): прежде такие места молча выпадали, как когда-то дни
+    /// (P182). Теперь заглушка — то же место: чтение просит iCloud его
+    /// скачать, а карта перечитывает папку, пока места не придут.
+    private static func read(_ folder: URL) -> (places: [Place], away: Int) {
         guard let names = try? FileManager.default.contentsOfDirectory(atPath: folder.path)
-        else { return [] }
-        return names.filter { $0.hasSuffix(".md") }.sorted().compactMap { name -> Place? in
+        else { return ([], 0) }
+        var away = 0
+        let files = Set(names.map { name -> String in
+            name.hasPrefix(".") && name.hasSuffix(".md.icloud")
+                ? String(name.dropFirst().dropLast(".icloud".count)) : name
+        })
+        let places = files.filter { $0.hasSuffix(".md") && !$0.hasPrefix(".") }.sorted().compactMap { name -> Place? in
             let reading = Vault.reading(at: folder.appendingPathComponent(name))
+            if reading == .away { away += 1 }
             guard case .text(let text) = reading else { return nil }
             return Place(text: text, file: name)
         }
+        return (places, away)
     }
 
     /// Прочитать места в стороне от экрана (P565) — при запуске и при
-    /// открытии карты (P811); `done` — уже на главном потоке.
-    static func loadSoon(_ vault: Vault, then done: (([Place]) -> Void)? = nil) {
+    /// открытии карты (P811); `done` — уже на главном потоке. Часть мест
+    /// ещё в облаке — папка перечитывается, пока они не скачаются (P1292):
+    /// через 3, 6, 12… секунд, не дольше пары минут.
+    static func loadSoon(_ vault: Vault, wait: Double = 3, then done: (([Place]) -> Void)? = nil) {
         guard let folder = folder(vault) else { return }
         DispatchQueue.global(qos: .userInitiated).async {
-            let list = read(folder)
+            let got = read(folder)
             DispatchQueue.main.async {
-                known = list
-                done?(list)
+                known = got.places
+                done?(got.places)
+                if got.away > 0, wait <= 48 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+                        loadSoon(vault, wait: wait * 2, then: done)
+                    }
+                }
             }
         }
     }
@@ -322,7 +343,10 @@ enum Places {
         if name != place.file {
             var n = 2
             let base = (name as NSString).deletingPathExtension
-            while FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path) {
+            // И не на месте ещё не скачанного из iCloud (P1292): его файла
+            // нет, есть только заглушка «.ИМЯ.icloud».
+            while FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path)
+                    || FileManager.default.fileExists(atPath: folder.appendingPathComponent("." + name + ".icloud").path) {
                 name = "\(base) \(n).md"
                 n += 1
             }
