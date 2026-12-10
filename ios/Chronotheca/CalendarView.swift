@@ -1282,11 +1282,8 @@ struct CalendarDayList: View {
             VStack(alignment: .leading, spacing: compact ? 4 : 8) {
                 if !compact {
                 HStack {
-                    // Как под именем листа (P1053): «23 ноября ’26,
-                    // понедельник»; сначала число, справа день недели (P467).
-                    (Text(Ru.headDate(date) + ", ").foregroundColor(Look.ink)
-                     + Text(Ru.weekday(date)).foregroundColor(Ru.dayColor(date)))
-                        .font(Look.sans(13, weight: .medium))
+                    // Без даты (P1277, автор: «не надо дублировать дату, и так
+                    // понятно»): выбранный день виден в сетке.
                     Spacer()
                     Button(T("Открыть день →", "Open day →")) { open(date) }
                         .font(Look.sans(13))
