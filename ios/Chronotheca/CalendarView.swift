@@ -189,7 +189,9 @@ struct CalendarView: View {
             // Маленькой частью (P1254) — месяц целиком по высоте части.
             let small = mode == .small && kind == .month
             let gridWidth = side ? min(room, widthFitting(height: geo.size.height - 8) * 0.97)
-                : upright ? min(geo.size.width, widthFitting(height: geo.size.height * 0.56))
+                // Стоя — крупнее (P1276, автор по 418: «можно позволить себе
+                // сделать его чуть больше»; прежде 0,56 высоты).
+                : upright ? min(geo.size.width, widthFitting(height: geo.size.height * 0.64))
                 : small ? min(geo.size.width, smallWidth(height: geo.size.height - 4 - Self.smallList))
                 : geo.size.width
             // Маленький — полоса ровно по сетке, под ней дела (P1266).
@@ -737,15 +739,17 @@ struct CalendarView: View {
             // незаметная и теряется в пестроте картинки»): синяя 3 точки, на
             // снимке под ней ещё белая — читается на любом кадре.
             .overlay {
+                // Выразительнее (P1276, автор по 418: «контур просто
+                // теряется»): синяя 4 точки, под ней белая на любой клетке,
+                // и мягкое синее свечение вокруг.
                 if isSelected {
                     ZStack {
                         RoundedRectangle(cornerRadius: 8)
-                            .strokeBorder(Look.accent, lineWidth: 3)
-                        if shot != nil {
-                            RoundedRectangle(cornerRadius: 6)
-                                .inset(by: 3)
-                                .strokeBorder(Color.white.opacity(0.95), lineWidth: 1.5)
-                        }
+                            .strokeBorder(Look.accent, lineWidth: 4)
+                            .shadow(color: Look.accent.opacity(0.6), radius: 4)
+                        RoundedRectangle(cornerRadius: 5)
+                            .inset(by: 4)
+                            .strokeBorder(Color.white.opacity(0.95), lineWidth: 1.5)
                     }
                     .transition(.opacity)
                 }
@@ -1270,7 +1274,11 @@ struct CalendarDayList: View {
     }
 
     var body: some View {
-        if let stamp, let date = Vault.date(from: stamp) {
+        // Прошедший день — без надписей (P1276, автор по 418: «надписи
+        // внизу календаря касаются только будущих дел»).
+        if let stamp, let date = Vault.date(from: stamp), Ru.isPast(date) {
+            Color.clear.frame(height: 1)
+        } else if let stamp, let date = Vault.date(from: stamp) {
             VStack(alignment: .leading, spacing: compact ? 4 : 8) {
                 if !compact {
                 HStack {
