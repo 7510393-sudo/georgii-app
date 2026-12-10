@@ -386,6 +386,8 @@ struct TodayPeek: View {
     /// и полоска — на нём самом, свои здесь не нужны.
     var lifting = false
     let size: CGSize
+    /// Сказать оболочке, торчит ли полоска снизу (P1291).
+    var low: (Bool) -> Void = { _ in }
     let go: () -> Void
     /// Сколько под страницей до низа окна — под нижней строкой (P1124).
     @Environment(\.barBelow) private var below
@@ -404,6 +406,7 @@ struct TodayPeek: View {
         // Лист «Сегодня» уходит вверх: надпись едет на его низу (P893).
         let rising = sheet && ribbon.y < 0
         let sheetHigh = rising && shown <= FollowRibbon.topClamp(size.height) + 0.5
+        let gripLow = (aloneBottom && (open || !live)) || (open && sheetLow)
         let bottomEdge = shown + size.height + DayPage.under
         let topY = aloneTop ? 0 : bottomEdge - FollowRibbon.peekTop
         // Надпись на низу поднимаемого листа — со второй половины пути и
@@ -442,7 +445,7 @@ struct TodayPeek: View {
                 .animation(.easeOut(duration: Motion.big), value: aloneTop)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            if (aloneBottom && (open || !live)) || (open && sheetLow) {
+            if gripLow {
                 // За всю торчащую полосу, а не только за корешок (P1271,
                 // автор: «нажимаешь на правую часть страницы, которая
                 // торчит, — не реагирует; любое касание за торчащую часть
@@ -462,6 +465,7 @@ struct TodayPeek: View {
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .onChange(of: gripLow, initial: true) { _, now in low(now) }
     }
 }
 
@@ -901,6 +905,9 @@ struct TodayRise: View {
 /// За что взяться (P860): касание — в день; тяга от края к середине — тоже.
 struct TodayGrip: View {
     let up: Bool
+    /// Ловить всем прямоугольником, без контура корешка — у нижней строки
+    /// (P1291).
+    var whole = false
     let go: () -> Void
 
     var body: some View {
@@ -909,7 +916,7 @@ struct TodayGrip: View {
         // корешка полоса ниже, и над её плечом — «＋» открытого дня;
         // прямоугольник во всю ширину накрывал его.
         Color.clear
-            .contentShape(up ? AnyShape(DayPage.folder) : AnyShape(Rectangle()))
+            .contentShape(up && !whole ? AnyShape(DayPage.folder) : AnyShape(Rectangle()))
             .onTapGesture { go() }
             .gesture(DragGesture(minimumDistance: 10).onEnded { drag in
                 // Быстрый короткий взмах — тоже (P1105, тестировщик по 371:

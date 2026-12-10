@@ -1183,7 +1183,8 @@ struct RootView: View {
             TodayPeek(ribbon: shell.ribbon, live: shell.deck.isLive,
                       open: shell.screen == .search && shell.deck.isOpen,
                       card: shell.deck.isLanding, todaySheet: store.isToday,
-                      future: store.isFuture, lifting: todayRise != 0, size: size) { riseToday() }
+                      future: store.isFuture, lifting: todayRise != 0, size: size,
+                      low: { now in if shell.todayLow != now { shell.todayLow = now } }) { riseToday() }
                 .modifier(SpineHeld(shell: shell))
         }
         // Клавиатура поиска в картотеке прошлого (P931): страница поднимается
@@ -1341,6 +1342,17 @@ struct RootView: View {
         // В трёх частях (P1254) — посередине большой части, справа; слева
         // под ней колонка карты и календаря идёт до низа окна.
         .frame(width: shell.spread ? AppWindow.bounds.width - Self.trioSide(AppWindow.bounds.width) - Self.gap : nil)
+        // Страница «Сегодня» по бокам от кальки и под ней (P1291, автор по
+        // 422: «нажимаю левее и правее фиксированной строки — никакой
+        // реакции»): полоска ловит касания только над строкой — вид дня
+        // кончается у её верха, ниже касание до полоски не доходит. Ловит
+        // сама строка, под значками и калькой: они нажимаются как прежде.
+        .background {
+            if shell.todayLow && keyboard.height == 0 && (!shell.spread || bigPane == .today) {
+                TodayGrip(up: true, whole: true) { riseToday() }
+                    .ignoresSafeArea(edges: .bottom)
+            }
+        }
         .frame(maxWidth: .infinity, alignment: .trailing)
         // Где верх строки — по нему листок настроек кончается над значками
         // и рамкой открытого раздела (P424).
