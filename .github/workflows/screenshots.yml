@@ -293,7 +293,10 @@ jobs:
               -derivedDataPath build-pad \
               -only-testing:ChronothecaUITests/PadLandscapeShots \
               -only-testing:ChronothecaUITests/PadDragTrace \
-              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|ПЕРЕНОС|Test Case|error|skipped" || true
+              -only-testing:ChronothecaUITests/PadTodayStrip \
+              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|ПЕРЕНОС|СЕГОДНЯ|Test Case|error|skipped" || true
+          # Касание полоски «Сегодня» у нижней строки (P1291).
+          cat ../docs/screens/ipad/след-сегодня.txt 2>/dev/null || true
           # Перенос дела и снимка роботом (P1247): след — в снимках iPad.
           cat ../docs/screens/ipad/след-перенос.txt 2>/dev/null | head -150 || true
           xcrun simctl shutdown "$PAD" || true
