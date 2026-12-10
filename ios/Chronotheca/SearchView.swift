@@ -1822,6 +1822,14 @@ struct SearchBar: View {
     @State private var keyboard: CGFloat = 0
     /// Высота строки поиска с отступами — на столько поднимается страница.
     @State private var fieldHeight: CGFloat = 52
+    /// Лупу коснулись, клавиатура ещё не тронулась (P1284): строка и
+    /// страница ждут её и поднимаются вместе с ней, одним ходом.
+    @State private var rising = false
+
+    /// Ход клавиатуры iPhone — её собственная пружина (P1284, автор по 421:
+    /// «когда нажимаешь на увеличительное стекло, ряд скачков»): строка
+    /// поиска и страница едут с клавиатурой одной кривой, а не своей.
+    static let keysMove = Animation.interpolatingSpring(mass: 3, stiffness: 1000, damping: 500)
 
     var body: some View {
         // Строка поиска — внизу, над нижней строкой, полупрозрачная
@@ -1842,6 +1850,9 @@ struct SearchBar: View {
                     // неё был бы виден поднятый низ листа «Сегодня».
                     .background { if underSpine { Desk() } }
                     .padding(.bottom, fieldLift)
+                    // Пока клавиатура не тронулась — строки не видно: она
+                    // появляется над клавиатурой, а не внизу и прыжком (P1284).
+                    .opacity(rising ? 0 : 1)
             } else {
                 HStack {
                     Spacer(minLength: 0)
@@ -1857,7 +1868,14 @@ struct SearchBar: View {
         .animation(.easeOut(duration: 0.2), value: shell.screen == .search)
         // Тем же ходом, каким поднимается страница (P931).
         .animation(.easeOut(duration: 0.25), value: shown)
+        .animation(.easeOut(duration: 0.15), value: rising)
+        // Строка над клавиатурой — тем же ходом, что и клавиатура (P1284):
+        // прежде вставала на место разом.
+        .animation(Self.keysMove, value: keyboard)
         .keyboardHeight($keyboard)
+        .onChange(of: keyboard > 0) { _, up in
+            if up { rising = false }
+        }
         .onChange(of: typing) { _, now in
             if search.typing != now { search.typing = now }
             if !now && search.query.isEmpty { search.open = false }
@@ -1914,7 +1932,9 @@ struct SearchBar: View {
     /// В картотеке будущего находки у верха экрана — поднимается одна строка
     /// поиска, как прежде.
     private var pageLift: CGFloat {
-        underSpine ? keys + fieldHeight : 0
+        // Клавиатуру ждут — страница стоит (P1284): прежде она сперва
+        // поднималась на высоту строки, потом ещё раз — с клавиатурой.
+        underSpine && !rising ? keys + fieldHeight : 0
     }
 
     /// Насколько поднять строку поиска над нижней строкой разделов (P797).
@@ -1932,8 +1952,12 @@ struct SearchBar: View {
     /// Лупа в стеклянном кружке, размером с «＋» дня (P798).
     private var loupe: some View {
         Button {
+            // Строка и страница ждут клавиатуру (P1284); внешняя клавиатура
+            // iPad экранной не поднимет — тогда ждут недолго.
+            rising = keyboard == 0
             search.open = true
             DispatchQueue.main.async { typing = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { rising = false }
         } label: {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 20, weight: .semibold))
