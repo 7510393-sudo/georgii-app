@@ -262,7 +262,7 @@ struct CalendarView: View {
     private static let pad = UIDevice.current.userInterfaceIdiom == .pad
 
     private func widthFitting(height: CGFloat) -> CGFloat {
-        let words: CGFloat = 70 * max(1, Prefs.textScale)
+        let words: CGFloat = 70 * Look.grow
         return max(280, (height - 10 - words - 6) / 6 * 7 + 12)
     }
 
@@ -280,16 +280,16 @@ struct CalendarView: View {
     /// шесть недель клеток (`monthGrid`: поля по 3 точки, промежуток в точку).
     static func smallStrip(width: CGFloat) -> CGFloat {
         let cell = (width - 6 - 6) / 7
-        return (20 * max(1, Prefs.textScale) + cell * 6 + 6 + 6).rounded(.up)
+        return (20 * Look.grow + cell * 6 + 6 + 6).rounded(.up)
     }
 
     /// Место под дела в маленьком календаре: три строки (P1266).
-    static var smallList: CGFloat { 8 + 3 * 20 * max(1, Prefs.textScale) }
+    static var smallList: CGFloat { 8 + 3 * 20 * Look.grow }
 
     /// Маленький календарь в трёх частях (P1259): строка дней недели без
     /// сводки под сеткой — шесть недель влезают в окно под картой.
     private func smallWidth(height: CGFloat) -> CGFloat {
-        let words: CGFloat = 34 * max(1, Prefs.textScale)
+        let words: CGFloat = 34 * Look.grow
         return max(200, (height - 10 - words - 6) / 6 * 7 + 12)
     }
 
@@ -311,7 +311,7 @@ struct CalendarView: View {
     /// недели и сводка — у всех месяцев одна, лента не дёргается (P792).
     private func monthHeight(width: CGFloat) -> CGFloat {
         let cell = (width - 6 - 6) / 7
-        let words: CGFloat = 70 * max(1, Prefs.textScale)
+        let words: CGFloat = 70 * Look.grow
         return 10 + words + cell * 6 + 6
     }
 
@@ -321,7 +321,7 @@ struct CalendarView: View {
     /// в ней не играл — месяц менялся скачком, снимки клеток слетали.
     private func monthPager(height h: CGFloat) -> some View {
         MonthPager(shown: $shown, ask: turnAsk, height: h,
-                   token: "\(selected ?? "")|\(archive.revision)|\(Vault.stamp(DayStore.today()))|\(Prefs.textScale)|\(UserDefaults.standard.string(forKey: Prefs.calendarTint) ?? "")|\(UserDefaults.standard.bool(forKey: Prefs.plainPast))",
+                   token: "\(selected ?? "")|\(archive.revision)|\(Vault.stamp(DayStore.today()))|\(Look.grow)|\(UserDefaults.standard.string(forKey: Prefs.calendarTint) ?? "")|\(UserDefaults.standard.bool(forKey: Prefs.plainPast))",
                    period: { period($0) }, shift: { shift($0, by: $1) },
                    grid: { AnyView(monthGrid(of: $0)) })
             // Три месяца клеток со снимками — не перерисовывать от каждой

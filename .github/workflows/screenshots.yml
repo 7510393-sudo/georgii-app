@@ -170,6 +170,14 @@ jobs:
           snap 22-тёмная-настройки.png  settings
           xcrun simctl ui "$UDID" appearance light || true
 
+          # Крупный текст (P1290): «Универсальный доступ» → «Крупный текст»,
+          # самый большой из обычных шагов, где записи уже вдвое крупнее.
+          xcrun simctl ui "$UDID" content_size accessibility-extra-large || true
+          snap 25-крупный-план.png      ""
+          snap 26-крупный-дневник.png   diary
+          snap 27-крупный-настройки.png settings
+          xcrun simctl ui "$UDID" content_size large || true
+
           xcrun simctl terminate "$UDID" "$APP_ID" || true
 
           # Отчёты о падении — единственный способ узнать причину пустого кадра.

@@ -18,7 +18,7 @@ struct DiaryView: View {
 
     /// На ступень крупнее прежних 15,5 и растёт с настройкой (P274).
     static var size: CGFloat { 16.5 * Prefs.textScale }
-    static let leading: CGFloat = size * 0.24
+    static var leading: CGFloat { size * 0.24 }
 
     var body: some View {
         page
