@@ -831,6 +831,8 @@ struct RootView: View {
                         .id(Shell.Screen.calendar)
                 }
                 .scrollTargetLayout()
+                // Лента разделов — для поворота без перелёта (P1295).
+                .background { TurnProbe().allowsHitTesting(false) }
                 .modifier(PullShift(pull: mapPull))
                 // Перемычки между частями (P1259) — тёмные, как рамка окна.
                 // Черта между колонкой и большой частью — до низа экрана,
