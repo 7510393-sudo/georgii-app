@@ -805,6 +805,10 @@ struct RollerSheet: View {
     @State private var bell: Bell = .off
     /// Повтор дела (P359): нет, каждый день, неделю, месяц, год.
     @State private var every: Repeat.Every?
+    /// Окно покупки — поверх ролика: из-под листа ролика окно корня не
+    /// откроется (P1308).
+    @State private var buying = false
+    @ObservedObject private var purchase = Purchase.shared
 
     /// Когда напомнить.
     enum Bell {
@@ -836,7 +840,11 @@ struct RollerSheet: View {
                 column(T("Повторять", "Repeat"),
                        [nil, .day, .week, .month, .year] as [Repeat.Every?],
                        chip: { kind in
-                           chip(kind?.title ?? T("нет", "no"), on: every == kind) { every = kind }
+                           chip(kind?.title ?? T("нет", "no"), on: every == kind) {
+                               // Повтор — в полной части (P1308): снять можно всегда.
+                               if kind != nil, !Plus.open { return buying = true }
+                               every = kind
+                           }
                        })
                 // С AM/PM ролику нужно шире — иначе часы 10–12 обрезаны
                 // (снимок CI к P882).
@@ -876,6 +884,7 @@ struct RollerSheet: View {
             }
         }
         .presentationDetents([.height(330)])
+        .sheet(isPresented: $buying) { PurchaseSheet(purchase: purchase) }
     }
 
     /// Какой готовый ответ у записанного напоминания.

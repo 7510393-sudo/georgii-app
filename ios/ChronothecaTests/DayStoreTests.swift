@@ -76,6 +76,11 @@ final class DayStoreTests: XCTestCase {
         }
         XCTAssertFalse(сегодня.canAddTask)
         XCTAssertNil(сегодня.addTask(), "четвёртое — в полной части")
+        // Повтор — в полной части (P1308).
+        if let first = сегодня.tasks.first {
+            XCTAssertEqual(сегодня.startSeries(first.id, every: .day), 0)
+            XCTAssertNil(сегодня.tasks.first?.repeats)
+        }
     }
 
     /// В полной части дел сколько угодно.

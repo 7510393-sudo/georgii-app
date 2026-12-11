@@ -262,8 +262,8 @@ struct PurchaseSheet: View {
                                "We hope they were good ones. Everything you wrote is yours and stays visible, and the diary and three tasks a day keep going. Unlimited tasks and attachments and the rest — one purchase, for good."))
                     } else if purchase.state != .owned {
                         // Что бесплатно и что в полной версии (P1306).
-                        Text(T("Дневник, три дела в день с «Как прошло?», одно вложение в день и точки на карте — бесплатно, всегда. Дела и вложения без счёта, погода, шаги и «Здоровье», навигатор и описание мест, «Сверить» с другим устройством — в полной версии.",
-                               "The diary, three tasks a day with “How did it go?”, one attachment a day and places on the map are free, always. Unlimited tasks and attachments, weather, steps and Health, directions and notes on places, Sync with another device — in the full version."))
+                        Text(T("Дневник, три дела в день с «Как прошло?», одно вложение в день и точки на карте — бесплатно, всегда. Дела и вложения без счёта, повтор дел, погода, шаги и «Здоровье», навигатор и описание мест, «Сверить» с другим устройством — в полной версии.",
+                               "The diary, three tasks a day with “How did it go?”, one attachment a day and places on the map are free, always. Unlimited tasks and attachments, repeating tasks, weather, steps and Health, directions and notes on places, Sync with another device — in the full version."))
                         Text(T("Попробуйте полную версию две недели, без урезаний. Понравится — одна покупка за \(purchase.priceText), навсегда и без подписки.",
                                "Try the full version for two weeks, nothing held back. If you like it — one purchase of \(purchase.priceText), for good, no subscription."))
                         Text(T("Решите не покупать — ничего не потеряете: всё написанное остаётся вашим, в вашей папке, и видно всегда.",

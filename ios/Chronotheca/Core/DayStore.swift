@@ -430,7 +430,9 @@ final class DayStore: ObservableObject {
     /// вперёд. Возвращает, во сколько дней вписано.
     @discardableResult
     func startSeries(_ id: UUID, every: Repeat.Every) -> Int {
-        guard canEditPlan, let was = index(of: id) else { return 0 }
+        // Новый повтор — в полной части (P1308): иначе три дела в день
+        // обходились бы повтором в другие дни.
+        guard canEditPlan, Plus.open, let was = index(of: id) else { return 0 }
         if planRows[was].repeats != nil { stopSeries(id) }
         guard let i = index(of: id) else { return 0 }
         let row = planRows[i]
