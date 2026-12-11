@@ -435,6 +435,13 @@ final class Ribbon: ObservableObject {
     /// Где был палец, когда лента упёрлась в стену.
     private var anchor: CGFloat?
     private var armed = false
+    /// Где лента была в миг, когда палец отпустили за стеной (P1294): до
+    /// решения «в день или к стене» лента держится тут. Прежде прокрутка в
+    /// тот же миг сама сдвигалась, и лента без пальца прыгала к стене —
+    /// лист «Сегодня» на кадр-два падал на место покоя и только потом ехал
+    /// (видео автора 11.12: «периодически при перелистывании „Сегодня“
+    /// дёргается экран»).
+    private var released: CGFloat?
     /// Лента ставится своей рукой — свой сдвиг не разбирать.
     private var fixing = false
     /// Место дня хоть раз измерено. Стена держится и тогда, когда место
@@ -464,6 +471,17 @@ final class Ribbon: ObservableObject {
             }
             anchor = nil
             armed = false
+            follow(scroll.contentOffset.y)
+            return
+        }
+        // Отпустили за стеной — держать, где отпустили, пока не решено,
+        // куда ехать (P1294).
+        if let hold = released, !scroll.isTracking {
+            if abs(scroll.contentOffset.y - hold) > 0.25 {
+                fixing = true
+                scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: hold), animated: false)
+                fixing = false
+            }
             follow(scroll.contentOffset.y)
             return
         }
@@ -526,11 +544,14 @@ final class Ribbon: ObservableObject {
         guard pan.state == .ended || pan.state == .cancelled || pan.state == .failed else { return }
         let go = armed && pan.state == .ended
         Trace.note("лента: отпустили — \(go ? "в день" : "к стене") (состояние \(pan.state.rawValue))")
+        if anchor != nil, let scroll = box.view { released = scroll.contentOffset.y }
         anchor = nil
         armed = false
         // После того как прокрутка сама решит про разгон.
         DispatchQueue.main.async { [weak self] in
-            guard let self, self.walls(), !self.driving else { return }
+            guard let self else { return }
+            self.released = nil
+            guard self.walls(), !self.driving else { return }
             if go {
                 self.felt = true
                 self.wantDay?()
