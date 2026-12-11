@@ -1,0 +1,81 @@
+    952 Thread_69443   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 952 start  (in dyld) + 6992  [0x1011e84e4]
+    +   952 start_sim  (in dyld_sim) + 20  [0x10132b0e4]
+    +     952 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1036919f8]  ChronothecaApp.swift:0
+    +       952 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10369194c]  /<compiler-generated>:0
+    +         952 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           952 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             952 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               952 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 952 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   952 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     952 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       952 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
+    +                         952 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
+    +                           952 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
+    +                             952 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
+    +                               952 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
+    +                                 952 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                                   952 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
+    +                                     952 -[AXBinaryMonitor _handleLoadedImagePath:]  (in AXCoreUtilities) + 356  [0x192abf750]
+    +                                       952 -[AXBinaryMonitor _applyHandlerBlocks:handlerMap:]  (in AXCoreUtilities) + 172  [0x192abf574]
+    +                                         952 __54+[AXMobileQuickLookGlue accessibilityInitializeBundle]_block_invoke_4  (in QuickLook) + 116  [0x1232cd1e4]
+    +                                           952 +[NSBundle bundleWithIdentifier:]  (in Foundation) + 32  [0x18103d4b8]
+    +                                             952 _CFBundleGetBundleWithIdentifier  (in CoreFoundation) + 232  [0x1803af954]
+    +                                               952 _CFBundleEnsureBundlesUpToDateWithHint  (in CoreFoundation) + 40  [0x1803b1924]
+    +                                                 952 _CFBundleEnsureBundlesExistForImagePaths  (in CoreFoundation) + 60  [0x1803b25a4]
+    +                                                   952 _CFBundleEnsureBundleExistsForImagePath  (in CoreFoundation) + 64  [0x1803b1ed0]
+    +                                                     549 _CFBundleCreate  (in CoreFoundation) + 652  [0x1803afe88]
+    +                                                     ! 549 CFBundleGetInfoDictionary  (in CoreFoundation) + 44  [0x180537d8c]
+    +                                                     !   549 _CFBundleRefreshInfoDictionaryAlreadyLocked  (in CoreFoundation) + 148  [0x180537e6c]
+    +                                                     !     549 _CFBundleCopyInfoDictionaryInDirectoryWithVersion  (in CoreFoundation) + 1528  [0x180537220]
+    +                                                     !       549 _CFDataCreateFromURL  (in CoreFoundation) + 80  [0x180491428]
+    +                                                     !         549 _CFReadBytesFromFile  (in CoreFoundation) + 360  [0x1803ddda4]
+    +                                                     !           549 read  (in libsystem_kernel.dylib) + 8  [0x100fdd6cc]
+    +                                                     403 _CFBundleCreate  (in CoreFoundation) + 372  [0x1803afd70]
+    +                                                       403 _CFBundleGetBundleVersionForURL  (in CoreFoundation) + 376  [0x1803b38a0]
+    +                                                         403 _CFIterateDirectory  (in CoreFoundation) + 96  [0x1803def78]
+    +                                                           403 readdir  (in libsystem_c.dylib) + 36  [0x1801303a4]
+    +                                                             403 _readdir_unlocked  (in libsystem_c.dylib) + 220  [0x1801302b0]
+    +                                                               403 __getdirentries64  (in libsystem_kernel.dylib) + 8  [0x100fde670]
+
+Sort by top of stack, same collapsed (when >= 5):
+        __workq_kernreturn  (in libsystem_kernel.dylib)        2856
+        mach_msg2_trap  (in libsystem_kernel.dylib)        952
+        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        952
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        952
+        read  (in libsystem_kernel.dylib)        549
+        __getdirentries64  (in libsystem_kernel.dylib)        403
+        generationCountFromListOfSources  (in CoreFoundation)        88
+        objc_msgSend  (in libobjc.A.dylib)        40
+        pthread_getspecific  (in libsystem_pthread.dylib)        34
+        __CF_IS_OBJC  (in CoreFoundation)        33
+        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        29
+        _CFStringGetCStringPtrInternal  (in CoreFoundation)        25
+        pthread_setspecific  (in libsystem_pthread.dylib)        23
+        os_unfair_lock_lock  (in libsystem_platform.dylib)        21
+        __CFStringHash  (in CoreFoundation)        17
+        os_unfair_lock_unlock  (in libsystem_platform.dylib)        17
+        -[__NSArrayM getObjects:range:]  (in CoreFoundation)        15
+        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        15
+        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        14
+        objc_release  (in libobjc.A.dylib)        14
+        static PageTexture.makeAgedFolder(size:band:seed:tab:share:light:)  (in Chronotheca.debug.dylib)        14
+        Array.subscript.getter  (in libswiftCore.dylib)        13
+        static PageTexture.grey.getter  (in Chronotheca.debug.dylib)        13
+        CFStringHashCString  (in CoreFoundation)        12
+        _CFStringCreateIndirectASCIITaggedPointerString  (in CoreFoundation)        12
+        min<A>(_:_:)  (in libswiftCore.dylib)        12
+        os_unfair_lock_assert_not_owner  (in libsystem_platform.dylib)        12
+        String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)  (in libswiftCore.dylib)        11
+        objc_retainAutoreleasedReturnValue  (in libobjc.A.dylib)        11
+        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        9
+        CFEqual  (in CoreFoundation)        9
+        protocol witness for Collection.formIndex(after:) in conformance <> Range<A>  (in libswiftCore.dylib)        9
+        +[NSUserDefaults(NSUserDefaults) standardUserDefaults]  (in Foundation)        8
+        Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib)        8
+        String._bridgeToObjectiveCImpl()  (in libswiftCore.dylib)        8
+        os_unfair_lock_assert_owner  (in libsystem_platform.dylib)        8
+        static PageTexture.paintAged(_:_:worn:distance:mottle:)  (in Chronotheca.debug.dylib)        8
+        swift_bridgeObjectRelease  (in libswiftCore.dylib)        8
+        -[CFPrefsSearchListSource alreadylocked_getDictionary:]  (in CoreFoundation)        7
