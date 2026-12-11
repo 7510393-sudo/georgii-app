@@ -649,7 +649,11 @@ struct RootView: View {
             // кадра — чем больше дневник, тем дольше открывалось приложение.
             archive.reloadSoon()
             // Свои места — для подписи точек в дневнике (P559), тоже в стороне.
-            Places.loadSoon(vault)
+            // И для маленькой карты на iPad (P1293): раздел «Карта» она не
+            // открывает, места берёт по этому сигналу.
+            Places.loadSoon(vault) { _ in
+                NotificationCenter.default.post(name: Places.changed, object: nil)
+            }
             // Прежний ряд вложений плана — в конец записи дневника, один раз
             // всем архивом, в стороне (P959).
             StripMove.startSoon(vault: vault, openDay: { [store] in store.date }) { [archive] in

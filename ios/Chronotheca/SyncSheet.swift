@@ -60,6 +60,12 @@ struct SyncSheet: View {
         link.start(vault: vault) {
             store.load()
             archive.reload()
+            // Места карты — тоже (P1293, автор: «на планшет не перенеслись
+            // геоточки с айфона»): прежде их перечитывало лишь открытие
+            // раздела «Карта», а на iPad карта уже на экране.
+            Places.loadSoon(vault) { _ in
+                NotificationCenter.default.post(name: Places.changed, object: nil)
+            }
         }
     }
 

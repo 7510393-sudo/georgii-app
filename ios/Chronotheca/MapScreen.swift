@@ -170,6 +170,11 @@ struct MapScreen: View {
                           text: "Coffee with Anna", file: "preview.md"))
         }
         .onChange(of: shell.screen) { _, now in if now == .map { opened() } }
+        // Места пришли «Сверить» (P1293) — карта, открытая или маленькая,
+        // берёт их без нового открытия раздела.
+        .onReceive(NotificationCenter.default.publisher(for: Places.changed)) { _ in
+            places = Places.known
+        }
         // Карта ещё не ушла с экрана, а человек уже коснулся точки в
         // тексте, — плашка открывается и тогда.
         .onChange(of: mapState.focus) { _, point in
