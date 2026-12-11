@@ -10,12 +10,20 @@ import SwiftUI
 /// этой минуты идут две недели. Дата пробы и полная покупка живут у Apple,
 /// привязаны к Apple ID и переживают переустановку и новый телефон.
 ///
-/// Проба кончилась, а покупки нет — бесплатная часть (`Plus`): дневник,
-/// одно вложение в день, точки на карте; **всё написанное видно всегда**.
+/// Проба кончилась, а покупки нет — бесплатная часть (`Plus`, P1306):
+/// дневник, три дела в день с «Как прошло?», одно вложение в день, точки на
+/// карте; **всё написанное видно всегда**.
 /// Импорт бесплатен всегда.
 ///
-/// Никого не запирать по ошибке: если товары у Apple не нашлись (их ещё не
-/// завели, нет сети, тесты), приложение работает целиком.
+/// Никого не запирать по ошибке: если магазин ни разу не ответил (первый
+/// запуск без сети, тесты), приложение работает целиком. Дальше без ответа
+/// магазина — последнее известное состояние: покупка и проба известны
+/// телефону и без сети, а бесплатная часть — по метке `answeredKey` (P1307,
+/// дыра режима полёта: прежде без сети открывалось всё).
+///
+/// Учётная запись App Store из России (P1305): Apple там покупок не отдаёт,
+/// магазин не отвечает — бесплатная часть, как у всех, без особых надписей.
+/// Страна — по самому магазину (`Storefront`), не по местоположению.
 ///
 /// Подарок — код предложения в App Store (`docs/41`): погашенный код
 /// приходит сюда же обычной покупкой.
@@ -36,6 +44,11 @@ final class Purchase: ObservableObject {
     /// Снимок окна покупки для проверки Apple (P1144): в съёмке товаров нет,
     /// окно рисуется как у нового человека, кнопки — не серые.
     static var preview = false
+    /// Магазин хоть раз ответил товарами (P1307): дальше без ответа — не
+    /// «всё открыто», а последнее известное состояние.
+    static let answeredKey = "purchase.answered"
+    /// Страна учётной записи App Store, последняя известная (P1305).
+    static let countryKey = "purchase.country"
 
     @Published private(set) var full: Product?
     @Published private(set) var trial: Product?
@@ -67,8 +80,11 @@ final class Purchase: ObservableObject {
         if !Self.preview, ProcessInfo.processInfo.environment["CHRONOTHECA_APPSTORE"] == "1" { return .owned }
         if Self.preview || (Build.testing && UserDefaults.standard.bool(forKey: Self.pretendFreeKey)) { return .notStarted }
         if owned { return .owned }
-        guard full != nil else { return .unavailable }
+        // Магазин не ответил (P1305, P1307): впервые и не из России — всё
+        // открыто; иначе — как известно телефону (проба или бесплатная часть).
+        guard full != nil || Self.known else { return .unavailable }
         guard let trialStart else {
+            if full == nil { return .notStarted }
             // Пробный месяц у Apple не нашёлся (нет в этой стране, не
             // одобрен, сеть) — начать его нечем: кнопка «Начать бесплатный
             // месяц» серая. Прежде такой человек был заперт насовсем (P1105,
@@ -81,6 +97,13 @@ final class Purchase: ObservableObject {
     }
 
     private init() {}
+
+    /// Состояние известно и без ответа магазина: магазин отвечал прежде или
+    /// учётная запись из России, где покупок нет (P1305, P1307).
+    private static var known: Bool {
+        let d = UserDefaults.standard
+        return d.bool(forKey: answeredKey) || d.string(forKey: countryKey) == "RUS"
+    }
 
     /// При запуске: слушать покупки (и погашенные коды), спросить товары и
     /// то, что уже куплено.
@@ -100,9 +123,15 @@ final class Purchase: ObservableObject {
             let found = try await Product.products(for: [Self.trialID, Self.fullID])
             full = found.first { $0.id == Self.fullID }
             trial = found.first { $0.id == Self.trialID }
+            if full != nil { UserDefaults.standard.set(true, forKey: Self.answeredKey) }
         } catch {
             full = nil
             trial = nil
+        }
+        // Страна учётной записи (P1305): без сети магазин её не скажет —
+        // тогда остаётся последняя известная.
+        if let country = await Storefront.current?.countryCode {
+            UserDefaults.standard.set(country, forKey: Self.countryKey)
         }
         await refresh()
         // Первый запуск — предложить пробу; проба кончилась — сказать. По
@@ -204,8 +233,8 @@ final class Purchase: ObservableObject {
         switch state {
         case .owned: return T("куплено — навсегда", "purchased — for good")
         case .trial(let n): return T("проба: впереди дней — \(n)", "trial: \(n) days ahead")
-        case .notStarted: return T("бесплатная часть: дневник, одно вложение в день, точки на карте",
-                                   "free part: the diary, one attachment a day, places on the map")
+        case .notStarted: return T("бесплатная часть: дневник, три дела в день, одно вложение в день, точки на карте",
+                                   "free part: the diary, three tasks a day, one attachment a day, places on the map")
         case .expired: return T("проба позади — бесплатная часть; всё написанное видно",
                                 "trial over — the free part; everything you wrote stays visible")
         case .unavailable: return T("покупка пока недоступна — всё открыто", "purchase not available yet — everything is open")
@@ -229,12 +258,12 @@ struct PurchaseSheet: View {
                         .foregroundStyle(Look.ink)
                     // Тон — на одной стороне с человеком (P1112, `docs/91`).
                     if purchase.state == .expired {
-                        Text(T("Надеемся, они были хорошими. Всё написанное — ваше и видно как прежде, дневник пишется и дальше. План, вложения без счёта и остальное — одна покупка, навсегда.",
-                               "We hope they were good ones. Everything you wrote is yours and stays visible, and the diary keeps going. The plan, unlimited attachments and the rest — one purchase, for good."))
+                        Text(T("Надеемся, они были хорошими. Всё написанное — ваше и видно как прежде, дневник и три дела в день пишутся и дальше. Дела и вложения без счёта и остальное — одна покупка, навсегда.",
+                               "We hope they were good ones. Everything you wrote is yours and stays visible, and the diary and three tasks a day keep going. Unlimited tasks and attachments and the rest — one purchase, for good."))
                     } else if purchase.state != .owned {
-                        // Что бесплатно и что в полной версии (P1134).
-                        Text(T("Дневник, одно вложение в день и точки на карте — бесплатно, всегда. План с делами и «Как прошло?», вложения без счёта, шаги и «Здоровье», навигатор и описание мест — в полной версии.",
-                               "The diary, one attachment a day and places on the map are free, always. The plan with tasks and “How did it go?”, unlimited attachments, steps and Health, directions and notes on places — in the full version."))
+                        // Что бесплатно и что в полной версии (P1306).
+                        Text(T("Дневник, три дела в день с «Как прошло?», одно вложение в день и точки на карте — бесплатно, всегда. Дела и вложения без счёта, погода, шаги и «Здоровье», навигатор и описание мест, «Сверить» с другим устройством — в полной версии.",
+                               "The diary, three tasks a day with “How did it go?”, one attachment a day and places on the map are free, always. Unlimited tasks and attachments, weather, steps and Health, directions and notes on places, Sync with another device — in the full version."))
                         Text(T("Попробуйте полную версию две недели, без урезаний. Понравится — одна покупка за \(purchase.priceText), навсегда и без подписки.",
                                "Try the full version for two weeks, nothing held back. If you like it — one purchase of \(purchase.priceText), for good, no subscription."))
                         Text(T("Решите не покупать — ничего не потеряете: всё написанное остаётся вашим, в вашей папке, и видно всегда.",

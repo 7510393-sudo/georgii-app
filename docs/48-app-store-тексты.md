@@ -210,9 +210,10 @@ RollingDays is a diary and day planner. No account is needed.
 On first launch a short animation shows the gestures (tap "Close").
 Then choose where entries are kept: "In iCloud" or "On this iPhone".
 Sample days are added so every screen can be seen.
-The diary, one attachment a day and places on the map are free.
-The full version (plan, unlimited attachments, Health, directions,
-notes on places) starts with "Let me try - two weeks free" on the
+The diary, three tasks a day with "How did it go?", one attachment
+a day and places on the map are free. The full version (unlimited
+tasks and attachments, weather, Health, directions, notes on places,
+Sync with another device) starts with "Let me try - two weeks free" on the
 purchase sheet (non-consumable "14-day Trial", free). After 14 days
 a one-time purchase "RollingDays for good" keeps it open; without it
 the app returns to the free part.

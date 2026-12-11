@@ -233,15 +233,11 @@ final class Shell: ObservableObject {
         notices.say(text, for: seconds)
     }
 
-    /// Писать в день нельзя (P1105): своя причина, а не чужая. План в
-    /// бесплатной части (P1132) — окно пробы и покупки; иначе — сказать
-    /// причину (запись едет из iCloud, архив новее приложения, день впереди).
-    func closed(_ reason: String, plan: Bool = false) {
-        if plan && !Plus.open && !Vault.newer {
-            Task { @MainActor in Purchase.shared.open() }
-        } else {
-            say(reason)
-        }
+    /// Писать в день нельзя (P1105): своя причина, а не чужая — запись едет
+    /// из iCloud, архив новее приложения, день впереди. Окна покупки здесь
+    /// больше нет: план правится и в бесплатной части (P1306).
+    func closed(_ reason: String) {
+        say(reason)
     }
 
     /// Открыть экран, названный в переменной окружения, — для снимков.

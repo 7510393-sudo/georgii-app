@@ -59,15 +59,35 @@ final class DayStoreTests: XCTestCase {
         XCTAssertTrue(store(-30).canEditDiary)
     }
 
-    /// P1133: в бесплатной части дневник и вложения пишутся, план — нет.
-    func testБесплатнаяЧастьДневникДаПланНет() {
+    /// P1306: в бесплатной части дневник, вложения и три дела в день;
+    /// четвёртое не добавляется. Пустая плашка дела не считается.
+    func testБесплатнаяЧастьТриДела() {
         UserDefaults.standard.set(true, forKey: Plus.key)
         defer { UserDefaults.standard.removeObject(forKey: Plus.key) }
         let сегодня = store(0)
         XCTAssertTrue(сегодня.canEditDiary)
         XCTAssertTrue(сегодня.canEditStrip)
-        XCTAssertFalse(сегодня.canEditPlan)
-        XCTAssertNil(сегодня.addTask())
+        XCTAssertTrue(сегодня.canEditPlan)
+        for n in 1...3 {
+            guard let id = сегодня.addTask(), let i = сегодня.index(of: id) else {
+                return XCTFail("дело \(n) не добавилось")
+            }
+            сегодня.planRows[i].text = "дело \(n)"
+        }
+        XCTAssertFalse(сегодня.canAddTask)
+        XCTAssertNil(сегодня.addTask(), "четвёртое — в полной части")
+    }
+
+    /// В полной части дел сколько угодно.
+    func testПолнаяЧастьДелБезСчёта() {
+        let сегодня = store(0)
+        for n in 1...5 {
+            guard let id = сегодня.addTask(), let i = сегодня.index(of: id) else {
+                return XCTFail("дело \(n) не добавилось")
+            }
+            сегодня.planRows[i].text = "дело \(n)"
+        }
+        XCTAssertTrue(сегодня.canAddTask)
     }
 
     func testДневникБудущегоДняЗакрыт() {

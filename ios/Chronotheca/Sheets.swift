@@ -185,7 +185,11 @@ struct SettingsSticker: View {
         place
         // Сверить с другим устройством (P1196, P1207): под хранилищем.
         NoteRow(title: T("Сверить с другим устройством", "Sync with another device")) {
-            NoteButton(title: T("Сверить ›", "Sync ›")) { showingSync = true }
+            // В полной части (P1306): записи между устройствами одной
+            // учётной записи идут и через iCloud Drive, копия и PDF — бесплатно.
+            NoteButton(title: T("Сверить ›", "Sync ›")) {
+                if Plus.open { showingSync = true } else { Purchase.shared.open() }
+            }
         }
         // Жмут — и весь архив переезжает, а не только то, что будет
         // написано дальше (P325).
@@ -317,7 +321,9 @@ struct SettingsSticker: View {
                 info: T("Погода в шапке дня берётся из Погоды Apple, градусы — как в настройках \(Device.word). Если погоды нет, причина появится красным под выключателем. Условия Погоды Apple — по кнопке ниже.",
                         "The weather at the top of a day comes from Apple Weather; degrees follow your \(Device.word) settings. If there is no weather, the reason appears in red under the switch. Apple Weather terms are on the button below."),
                 infoLink: (T("Условия", "Terms"), WeatherNote.legal)) {
-            Lever(isOn: Binding(get: { !noWeather }, set: { on in
+            Lever(isOn: Binding(get: { !noWeather && Plus.open }, set: { on in
+                // Погода — в полной части (P1306).
+                guard !on || Plus.open else { return Purchase.shared.open() }
                 noWeather = !on
                 if on { store.fetchWeatherIfNeeded() }
             }))

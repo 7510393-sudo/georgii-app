@@ -374,7 +374,9 @@ struct PlanView: View {
     /// по ней — новое дело и курсор в нём; по времени или колокольчику —
     /// новое дело и сразу ролик.
     private func add(roller: Bool = false) {
-        guard let id = store.addTask() else { return shell.closed(store.closedReason, plan: true) }
+        // Четвёртое дело в бесплатной части — окно пробы и покупки (P1306).
+        guard store.canEditPlan else { return shell.closed(store.closedReason) }
+        guard let id = store.addTask() else { return Purchase.shared.open() }
         if roller { openRoller(id) } else { typingIn = id }
     }
 
@@ -576,7 +578,7 @@ struct PlanView: View {
         let id = row.wrappedValue.id
         switch phase {
         case .began:
-            guard store.canEditPlan else { return shell.closed(store.closedReason, plan: true) }
+            guard store.canEditPlan else { return shell.closed(store.closedReason) }
             if typingIn != nil {
                 hideKeyboard()
                 typingIn = nil
@@ -828,7 +830,7 @@ struct PlanView: View {
     /// Событие сделано или снова не сделано — касанием по номеру, как
     /// дело (P383).
     private func checkEvent(_ e: DayEvents.Shown) {
-        guard store.canEditPlan else { return shell.closed(store.closedReason, plan: true) }
+        guard store.canEditPlan else { return shell.closed(store.closedReason) }
         markEvent(e) { $0.done.toggle() }
         if !e.row.done { Feel.done() } else { Feel.light() }
     }
@@ -841,7 +843,7 @@ struct PlanView: View {
         let item = PlanItem.event(e.key)
         switch phase {
         case .began:
-            guard store.canEditPlan else { return shell.closed(store.closedReason, plan: true) }
+            guard store.canEditPlan else { return shell.closed(store.closedReason) }
             if typingIn != nil {
                 hideKeyboard()
                 typingIn = nil
@@ -919,7 +921,7 @@ struct PlanView: View {
     private func carryPhoto(_ link: String, from row: UUID, _ phase: Lift, at spot: CGPoint) {
         switch phase {
         case .began:
-            guard store.canEditPlan else { return shell.closed(store.closedReason, plan: true) }
+            guard store.canEditPlan else { return shell.closed(store.closedReason) }
             if typingIn != nil {
                 hideKeyboard()
                 typingIn = nil
@@ -1179,7 +1181,7 @@ struct PlanView: View {
     /// «Ввод» в названии: ввод переходит к делу ниже.
 
     private func openRoller(_ id: UUID) {
-        guard store.canEditPlan else { return shell.closed(store.closedReason, plan: true) }
+        guard store.canEditPlan else { return shell.closed(store.closedReason) }
         // Ролик встаёт на место клавиатуры, а не поверх неё: два разных
         // способа ввода разом на экране не помещаются, и человеку пришлось
         // бы сперва убирать клавиатуру самому (решение P176).
@@ -1188,7 +1190,7 @@ struct PlanView: View {
     }
 
     private func toggle(_ row: Binding<PlanRow>) {
-        guard store.canEditPlan else { return shell.closed(store.closedReason, plan: true) }
+        guard store.canEditPlan else { return shell.closed(store.closedReason) }
         row.wrappedValue.done.toggle()
         // Сделано — довольный толчок; снято — лёгкий (P267).
         if row.wrappedValue.done { Feel.done() } else { Feel.light() }

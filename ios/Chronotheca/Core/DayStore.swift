@@ -34,9 +34,20 @@ final class DayStore: ObservableObject {
     /// План правится в любой день — и в прошедший тоже, теми же жестами,
     /// что сегодняшний (P381: «Править этот день» убрано). Нельзя только,
     /// пока файл плана не скачан из iCloud.
-    /// План — только в полной части (P1132): в бесплатной он читается, но
-    /// не пишется.
-    var canEditPlan: Bool { !away.contains(.planner) && Plus.open && !Vault.newer }
+    /// План правится и в бесплатной части (P1306, отменяет «только в полной»
+    /// P1132): предел там — на новые дела, `canAddTask`.
+    var canEditPlan: Bool { !away.contains(.planner) && !Vault.newer }
+
+    /// Своих дел в бесплатной части — три в день (P1306). События Календаря
+    /// iPhone не строки плана и не считаются; дела, пришедшие переносом,
+    /// повтором или из другого места, видны и отмечаются все — закрыто
+    /// только добавление четвёртого здесь.
+    static let freeTasks = 3
+
+    /// Можно завести ещё одно дело.
+    var canAddTask: Bool {
+        canEditPlan && (Plus.open || tasks.filter { !PlanRow.blank($0) }.count < Self.freeTasks)
+    }
 
     /// Дневник живёт назад: вчерашнее дописывают и через неделю (решение P63).
     /// А вот дня, который ещё не наступил, в дневнике не бывает.
@@ -321,7 +332,7 @@ final class DayStore: ObservableObject {
     func index(of id: UUID) -> Int? { planRows.firstIndex { $0.id == id } }
 
     func addTask() -> UUID? {
-        guard canEditPlan else { return nil }
+        guard canAddTask else { return nil }
         let row = PlanRow.task("")
         planRows.append(row)
         return row.id
@@ -1119,7 +1130,8 @@ final class DayStore: ObservableObject {
     /// нужно для погоды: iPhone один раз спросит разрешение; запретили —
     /// погоды нет, и больше не спрашиваем.
     func fetchWeatherIfNeeded() {
-        guard Prefs.weatherOn, isToday, canEditDiary, weather == nil, !weatherAsked else { return }
+        // Погода — в полной части (P1306): записанная раньше видна и так.
+        guard Prefs.weatherOn, Plus.open, isToday, canEditDiary, weather == nil, !weatherAsked else { return }
         let status = CLLocationManager().authorizationStatus
         guard status != .denied, status != .restricted else {
             weatherTrouble = T("Приложению не разрешено знать, где вы, — а погода нужна для "
