@@ -348,6 +348,9 @@ final class Ribbon: ObservableObject {
     /// С какой скоростью лента шла в миг начала хода (точек в секунду, в
     /// мерах прокрутки) — ход подхватывает её (P820).
     private var startSpeed: CGFloat = 0
+    /// Жёсткость пружины хода (P1303): 18 — отклик около 0,35 с, как у
+    /// окон Apple; ход виден ~0,4 с, конец — до 0,6 с.
+    private var omega: CGFloat = 18
     private var done: (() -> Void)?
 
     /// Скорость дня на экране по последним сдвигам — чтобы ход после
@@ -442,6 +445,9 @@ final class Ribbon: ObservableObject {
     /// (видео автора 11.12: «периодически при перелистывании „Сегодня“
     /// дёргается экран»).
     private var released: CGFloat?
+    /// Насколько палец сейчас за стеной (P1303): по нему и скорости решается,
+    /// докинул ли он ленту до дня.
+    private var pullOver: CGFloat = 0
     /// Лента ставится своей рукой — свой сдвиг не разбирать.
     private var fixing = false
     /// Место дня хоть раз измерено. Стена держится и тогда, когда место
@@ -511,6 +517,7 @@ final class Ribbon: ObservableObject {
                 // Ровно ноль — палец только что упёрся: отметку не сбрасывать
                 // (P788; прежде сбрасывалась в тот же миг, и порог никогда не
                 // набирался — видно по следу проверки).
+                pullOver = max(0, over)
                 if over < 0 {
                     anchor = nil
                     armed = false
@@ -542,7 +549,19 @@ final class Ribbon: ObservableObject {
 
     @objc private func panned(_ pan: UIPanGestureRecognizer) {
         guard pan.state == .ended || pan.state == .cancelled || pan.state == .failed else { return }
-        let go = armed && pan.state == .ended
+        // За порогом — в день; не дотянули, но с разгоном долетели бы —
+        // тоже (P1303, как у листа `EdgePull.projected`).
+        var want = armed && pan.state == .ended
+        if !want, pan.state == .ended, anchor != nil, pullOver >= EdgePull.flickReach,
+           let view = box.view {
+            let speed = -pan.velocity(in: view.window ?? view).y * CGFloat(wallSide)
+            if pullOver + EdgePull.projected(speed) >= EdgePull.threshold {
+                Feel.light()
+                want = true
+            }
+        }
+        pullOver = 0
+        let go = want
         Trace.note("лента: отпустили — \(go ? "в день" : "к стене") (состояние \(pan.state.rawValue))")
         if anchor != nil, let scroll = box.view { released = scroll.contentOffset.y }
         anchor = nil
@@ -659,12 +678,8 @@ final class Ribbon: ObservableObject {
         scroll.contentOffset.y = slotTop - amount
     }
 
-    /// Довести место дня до `target` (от верха экрана) мягким ходом.
-    ///
-    /// Ход подхватывает скорость, с которой лента шла под пальцем, и мягко
-    /// встаёт (P820). Прежде ход в 0,3 с с резким началом срывался с места
-    /// во много раз быстрее пальца — после плавной тяги был скачок. Чем
-    /// дальше ехать, тем дольше ход, от 0,3 до 0,55 с.
+    /// Довести место дня до `target` (от верха экрана) мягким ходом —
+    /// пружиной без отскока, со скоростью пальца в начале (P1303).
     func glide(to target: CGFloat, duration: CFTimeInterval? = nil,
                then: (() -> Void)? = nil) {
         guard let scroll = box.view, seen || driving else {
@@ -680,21 +695,20 @@ final class Ribbon: ObservableObject {
         startTime = CACurrentMediaTime()
         glideShown = 0
         glideLast = startTime
-        length = duration ?? min(0.55, max(0.3, 0.22 + Double(abs(shift)) / 1800))
+        // Ход — пружина без отскока (P1303, автор: «динамику к стандартам
+        // Apple»; отменяет кривую Эрмита P820 и наименьшую скорость начала
+        // P1185): трогается со скоростью пальца — стоял палец, лист
+        // разгоняется за два-три кадра, а не срывается с места на полной
+        // скорости (видео автора по 425: 40 точек в первом же кадре).
+        length = duration ?? 0.6
+        omega = duration.map { 10 / CGFloat($0) } ?? 18
         // Скорость в мерах прокрутки: день вниз — прокрутка назад. Только
         // свежая и в ту же сторону, куда ехать; не больше, чем даёт ход без
         // проскока за цель.
         var v = startTime - lastTime < 0.12 ? -speed : 0
         if v * shift <= 0 { v = 0 }
-        let most = 2 * abs(shift) / CGFloat(length)
-        // Ход сразу трогается (P1185, автор по видео 398: «дёргается
-        // страничка „Сегодня“, когда её закрываешь»): отпускают лист почти
-        // стоящим пальцем, и ход с нуля первые кадры шёл на точку-две —
-        // экран будто замирал, потом лист догонял. Не медленнее полутора
-        // средних скоростей хода: дальше только тормозит (1,5p − 0,5p³).
-        let least = 1.5 * abs(shift) / CGFloat(length)
+        let most = omega * abs(shift)
         startSpeed = max(-most, min(most, v))
-        if abs(startSpeed) < least { startSpeed = shift < 0 ? -least : least }
         done = then
         let made = CADisplayLink(target: self, selector: #selector(tick))
         made.add(to: .main, forMode: .common)
@@ -709,13 +723,16 @@ final class Ribbon: ObservableObject {
         let now = CACurrentMediaTime()
         glideShown += min(1.0 / 40, max(0, now - glideLast))
         glideLast = now
-        let p = CGFloat(min(1, glideShown / length))
-        // Начало — со скорости пальца, конец — мягко, без отскока (кривая
-        // Эрмита: начальная скорость задана, конечная ноль).
-        let carry = (p * p * p - 2 * p * p + p) * startSpeed * CGFloat(length)
-        let reach = (3 * p * p - 2 * p * p * p) * shift
-        scroll.contentOffset.y = startOffset + carry + reach
-        if p >= 1 { finish() }
+        // Пружина без отскока: x(τ) = s − (s + (ωs − v₀)τ)·e^(−ωτ) —
+        // в начале скорость пальца, в конце мягкая остановка.
+        let tau = CGFloat(glideShown)
+        let x = shift - (shift + (omega * shift - startSpeed) * tau) * exp(-omega * tau)
+        if glideShown >= length || (tau > 0.1 && abs(shift - x) < 0.5) {
+            scroll.contentOffset.y = startOffset + shift
+            finish()
+            return
+        }
+        scroll.contentOffset.y = startOffset + x
     }
 
     /// Поставить место дня на `target` без хода.

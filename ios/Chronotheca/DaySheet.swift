@@ -476,19 +476,29 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
     /// Туже прежних 90 (P797: «слишком легко преодолевается»).
     static let threshold: CGFloat = 150
 
-    /// До порога лист идёт за пальцем вдвое медленнее, после порога — вровень
-    /// (P779; P1074, автор: «как принято в таких приложениях» — у Apple лист
-    /// идёт за пальцем почти вровень, прежде было впятеро медленнее, и лист
-    /// будто «смещался на 2 см» и стоял). На пороге — толчок в руку.
+    /// Лист идёт за пальцем с лёгким сопротивлением, без излома (P1303,
+    /// автор по 425: «напряжение… дискретность»; вместо «вдвое медленнее до
+    /// порога, вровень после» P779, P1074 — в миг порога лист разом
+    /// ускорялся вдвое). Доля хода растёт плавно от 0,7 у края до 1 на
+    /// пороге и дальше остаётся 1: скорость листа нигде не скачет. На
+    /// пороге — толчок в руку.
     static func resisted(_ over: CGFloat) -> CGFloat {
-        over < threshold ? over * 0.5 : threshold * 0.5 + (over - threshold)
+        guard over > 0 else { return 0 }
+        guard over < threshold else { return threshold * 0.85 + (over - threshold) }
+        let u = over / threshold
+        return 0.7 * over + 0.3 * threshold * (u * u * u - u * u * u * u / 2)
     }
 
-    /// Короткое быстрое смахивание тоже закрывает (P1074), как в окнах и
-    /// «Фото» у Apple: протянули хотя бы на столько и отпустили с такой
-    /// скоростью (точек в секунду) — порог не нужен.
-    static let flickReach: CGFloat = 40
-    static let flickSpeed: CGFloat = 800
+    /// Куда палец «докинул» бы лист по инерции (P1303): как у Apple —
+    /// скорость × 0,099 (`UIScrollView.DecelerationRate.fast`).
+    static func projected(_ speed: CGFloat) -> CGFloat {
+        max(0, speed) / 1000 * 0.99 / (1 - 0.99)
+    }
+
+    /// Короткое быстрое смахивание тоже закрывает (P1074): решает не
+    /// скорость сама по себе, а куда лист долетел бы (P1303) — протянули
+    /// хотя бы на столько, и с инерцией выходит за порог.
+    static let flickReach: CGFloat = 24
 
     /// 1 — тянут вниз за верх, -1 — вверх за низ, 0 — не тянут.
     private var dir = 0
@@ -613,7 +623,7 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
             if go == 0, let start = anchor, dir != 0 {
                 let reach = (t.y - start) * CGFloat(dir)
                 let speed = pan.velocity(in: view.window ?? view).y * CGFloat(dir)
-                if reach >= Self.flickReach, speed >= Self.flickSpeed {
+                if reach >= Self.flickReach, reach + Self.projected(speed) >= Self.threshold {
                     Feel.light()
                     go = dir
                 }
