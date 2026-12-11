@@ -1082,6 +1082,17 @@ struct RootView: View {
         min(340, width * 0.4).rounded()
     }
 
+    /// Ширина нижней строки на iPad (P1296): 0,8 прежней строки лёжа
+    /// (половина длинной стороны экрана, P1222) — стоя та же; не шире окна.
+    /// На телефоне — во всю ширину, как была.
+    static var barWidth: CGFloat? {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return nil }
+        let screen = UIScreen.main.bounds.size
+        let long = max(screen.width, screen.height)
+        let wide = (long - 2 * Vellum.side) / 2 + 2 * Vellum.side
+        return min(AppWindow.bounds.width, (wide * 0.8).rounded())
+    }
+
     /// Ширина перемычки между частями (P1259).
     static let gap: CGFloat = 6
 
@@ -1341,13 +1352,15 @@ struct RootView: View {
             BarCover()
                 .ignoresSafeArea(edges: .bottom)
         }
-        // iPad лёжа (P1222, автор: «в два раза короче — она занимает
-        // большую площадь и закрывает экран»): калька вдвое уже, посередине;
-        // по бокам видна страница.
-        .frame(width: shell.spread ? (AppWindow.bounds.width - 2 * Vellum.side) / 2 + 2 * Vellum.side : nil)
+        // iPad (P1296, автор по 423: «лёжа поуже на 20%, и такого же размера
+        // стоя»; уточняет P1222 — вдвое уже окна лёжа): одна ширина в обоих
+        // положениях, посередине; по бокам видна страница.
+        .frame(width: Self.barWidth)
         // В трёх частях (P1254) — посередине большой части, справа; слева
-        // под ней колонка карты и календаря идёт до низа окна.
-        .frame(width: shell.spread ? AppWindow.bounds.width - Self.trioSide(AppWindow.bounds.width) - Self.gap : nil)
+        // под ней колонка карты и календаря идёт до низа окна. Стоя —
+        // посередине окна.
+        .frame(width: shell.spread ? AppWindow.bounds.width - Self.trioSide(AppWindow.bounds.width) - Self.gap
+                                   : Self.barWidth == nil ? nil : AppWindow.bounds.width)
         // Страница «Сегодня» по бокам от кальки и под ней (P1291, автор по
         // 422: «нажимаю левее и правее фиксированной строки — никакой
         // реакции»): полоска ловит касания только над строкой — вид дня

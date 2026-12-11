@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Поиск по архиву.
 ///
@@ -1176,7 +1177,7 @@ struct SearchCard<Content: View>: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .padding(.horizontal, 7)
-                    .frame(width: tab.size.width * Search.tabShare, height: tab.size.height,
+                    .frame(width: FolderShape.tabWidth(tab.size.width, share: Search.tabShare), height: tab.size.height,
                            alignment: .leading)
             }
             .frame(height: Search.tabHeight)
@@ -1481,9 +1482,21 @@ struct FolderShape: Shape {
     /// плечо плавной волной, без дуги и прямого уступа.
     var soft = false
 
+    /// Ширина корешка (P1296, автор по 423: «корешки были третью листа,
+    /// сейчас больше половины — остаётся лишнее место»): доля ширины, на
+    /// iPad — не шире корешка iPhone, на нём как раз помещаются имя дня и
+    /// дата. На телефоне — как было.
+    static func tabWidth(_ width: CGFloat, share: CGFloat) -> CGFloat {
+        let w = width * share
+        return pad ? min(w, padMost) : w
+    }
+    private static let pad = UIDevice.current.userInterfaceIdiom == .pad
+    /// Корешок листа iPhone 16 Pro Max — 440 × 0,56.
+    static let padMost: CGFloat = 250
+
     func path(in r: CGRect) -> Path {
         if soft { return softPath(in: r) }
-        let tabWidth = r.width * tabShare
+        let tabWidth = Self.tabWidth(r.width, share: tabShare)
         let tabR: CGFloat = 10, bodyR: CGFloat = 12
         // Вырез у корешка — по большему радиусу (P830; прежде 6 — «очень
         // условно»): насколько позволяет высота корешка.
@@ -1531,7 +1544,7 @@ struct FolderShape: Shape {
     }
 
     private func softPath(in r: CGRect) -> Path {
-        let tabWidth = r.width * tabShare
+        let tabWidth = Self.tabWidth(r.width, share: tabShare)
         let radii = Self.softRadii(tabHeight: tabHeight)
         let tabR = radii.left, bodyR = radii.body
         let corner = radii.corner
@@ -1612,7 +1625,7 @@ struct MorphFolder: Shape {
         let bodyR = mix(card.body * g, sheet.body)
         let minY = r.minY + at + mix(0, top)
         let maxY = r.minY + at + height
-        let edge = r.minX + r.width * share
+        let edge = r.minX + FolderShape.tabWidth(r.width, share: share)
         let shoulder = minY + tabH
         var p = Path()
         p.move(to: CGPoint(x: r.minX, y: maxY))
@@ -1635,7 +1648,7 @@ struct MorphFolder: Shape {
             // Корешок следующей: левая треть, скруглённый верх, вогнутый
             // переход в плечо — весь внутри контура, низом по низу полосы.
             let top = maxY - nh
-            let tabEdge = r.minX + r.width * Search.tabShare
+            let tabEdge = r.minX + FolderShape.tabWidth(r.width, share: Search.tabShare)
             let soft = FolderShape.softRadii(tabHeight: Search.tabHeight)
             let left = min(soft.left * g, nh / 2)
             let rr = min(soft.corner * g, nh / 2)

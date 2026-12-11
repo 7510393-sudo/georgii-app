@@ -195,7 +195,7 @@ struct PageSides: View {
         if let foot = PageTexture.footEdge {
             let folder = DayPage.folder
             GeometryReader { geo in
-                let tab: CGFloat = geo.size.width * folder.tabShare
+                let tab: CGFloat = FolderShape.tabWidth(geo.size.width, share: folder.tabShare)
                 // Плечо начинается за внутренним скруглением выреза.
                 let shoulder = tab + FolderShape.softRadii(tabHeight: folder.tabHeight).corner * 2
                 ZStack(alignment: .topLeading) {

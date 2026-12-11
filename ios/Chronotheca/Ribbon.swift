@@ -1323,7 +1323,10 @@ struct FollowRibbon: ViewModifier {
     static let corner: CGFloat = 16
 
     /// Сколько листа видно внизу: корешок с именем дня и датой (P860).
-    static var peekBottom: CGFloat { DayPage.folder.tabHeight + 4 }
+    /// Край листа справа от корешка — вровень с верхом нижней строки
+    /// (P1296, автор по 423: «лист возвышается ступенькой над строкой —
+    /// меньше шума»): прежде над строкой стояла полоса листа в 9 точек.
+    static var peekBottom: CGFloat { DayPage.folder.tabHeight - 5 }
     /// Сколько низа листа видно вверху (P896; крупнее прежних 44 точек P860):
     /// помещаются «Сегодня», дата и день недели.
     static let peekTop: CGFloat = 56
