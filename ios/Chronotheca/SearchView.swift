@@ -16,6 +16,9 @@ struct SearchView: View {
     /// Слово, где и что искать (P964).
     @EnvironmentObject private var search: SearchState
     @EnvironmentObject private var vault: Vault
+    /// Сколько лист дня заходит под нижнюю строку (P1124): у закрываемого
+    /// листа это тоже его низ (P1304).
+    @Environment(\.barBelow) private var barBelow
 
     /// Строка поиска лежит в оболочке: её очищает и меню поиска.
     private var query: String { search.query }
@@ -461,7 +464,11 @@ struct SearchView: View {
         withTransaction(quiet) {
             fold.under = under
             fold.at = lead
-            fold.visible = height - under
+            // Весь лист, с низом под нижней строкой (P1304, видео автора по
+            // 427: «одновременно со щелчком резко укорачивается низ
+            // страницы»): прежде край вставал по верх строки, и низ листа
+            // пропадал разом.
+            fold.visible = height - under + barBelow
         }
         var target = CGRect.zero
         // Замер замирания в миг закрытия (P929): когда показан первый кадр
@@ -638,7 +645,12 @@ struct SearchView: View {
             // — от низа полоски «Сегодня» (P1018).
             let shown = side < 0 ? max(under, FollowRibbon.peekTop) : under
             let top = max(lead, 0) + shown
-            let band = max(Search.tabHeight + 40, height - top)
+            // Низ — где кончается сам лист, не ниже верха нижней строки
+            // (P1304): у листа, утянутого вверх, под ним уже картотека и
+            // корешок «Сегодня», и снимок прихватывал их — они летели
+            // вместе с листом и сплющивались.
+            let bottom = min(height, lead + height + barBelow)
+            let band = max(Search.tabHeight + 40, bottom - top)
             let rect = CGRect(x: 0, y: top, width: width, height: band)
             let area = ribbon.unfold.area
             let shot = FoldUp.picture(rect.offsetBy(dx: area.minX, dy: area.minY))
