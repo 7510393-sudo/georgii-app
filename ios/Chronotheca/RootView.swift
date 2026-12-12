@@ -68,6 +68,9 @@ struct RootView: View {
     /// Встаёт в маленькое окно — проступает (P893), а не появляется разом.
     @State private var arriveScreen: Shell.Screen?
     @State private var arriveT: Double = 1
+    /// Маленькие части и перемычки при повороте в три части (P1309): пока
+    /// идёт поворот, на их месте стол; проступают, когда он кончился.
+    @State private var sideShown: Double = 1
     /// Номер обмена: поздний конец прежнего хода не трогает новый.
     @State private var swapID = 0
     /// Пишут в маленьком «Дне» внизу колонки трёх частей (P1263): черта
@@ -238,11 +241,23 @@ struct RootView: View {
             }
         }
         .modifier(WideWatch(size: $windowSize))
-        .onChange(of: Spread.wide(windowSize), initial: true) { _, wide in
+        .onChange(of: Spread.wide(windowSize), initial: true) { was, wide in
             // При повороте — без хода частей (P1278).
             var quiet = Transaction()
             quiet.disablesAnimations = true
-            withTransaction(quiet) { shell.spread = wide }
+            // Одно движение за раз (P1280, P1309; автор по 428: «очень резко
+            // появляются перемычки и экраны, когда поворачиваешь из
+            // вертикального в горизонтальный»): поворачивается один «День»
+            // на столе, маленькие части и перемычки проступают после.
+            let veil = wide && !was
+            withTransaction(quiet) {
+                shell.spread = wide
+                if veil { sideShown = 0 }
+            }
+            guard veil else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.turnTime) {
+                withAnimation(.easeOut(duration: Motion.big)) { sideShown = 1 }
+            }
         }
         // Колонка трёх частей — для «＋» над клавиатурой (P1275).
         .onChange(of: Spread.wide(windowSize) ? Self.trioSide(windowSize.width) : 0, initial: true) { _, side in
@@ -792,9 +807,19 @@ struct RootView: View {
                     // собирался весь экран, с картой, — разом. Теперь заново
                     // только страницы, что меряют окно, и новая проступает
                     // поверх прежней (P893).
-                    dayPage(slots.day.size)
-                        .id(windowStamp)
-                        .transition(.opacity)
+                    // Новая проступает поверх прежней, а прежняя до конца
+                    // хода целая (P1309): прежде таяли обе разом, и на
+                    // середине «День» на кадр бледнел — мелькание в конце
+                    // поворота на видео автора. Обе — в своей стопке: лента
+                    // частей расставляет их по счёту, и вторая страница на
+                    // время хода сдвигала бы календарь.
+                    ZStack {
+                        dayPage(slots.day.size)
+                            .id(windowStamp)
+                            .zIndex(Double(windowStamp))
+                            .transition(.asymmetric(insertion: .opacity,
+                                                    removal: .modifier(active: Keep(), identity: Keep())))
+                    }
                         .frame(width: slots.day.width, height: slots.day.height)
                         .environment(\.barBelow, trio && !big(.today) ? 0 : barBelowHere)
                         // Черта между разделами (P818): на ходу видно, где
@@ -841,9 +866,17 @@ struct RootView: View {
                 .background(alignment: .topLeading) {
                     if trio {
                         ZStack(alignment: .topLeading) {
-                            Self.gutter.frame(width: geo.size.width, height: geo.size.height)
-                            Self.gutter.frame(width: Self.gap, height: geo.size.height + barBelowHere)
-                                .offset(x: Self.trioSide(geo.size.width))
+                            // Под перемычками — стол: на нём проступают части
+                            // после поворота (P1309).
+                            if sideShown < 1 {
+                                Desk().frame(width: geo.size.width, height: geo.size.height + barBelowHere)
+                            }
+                            ZStack(alignment: .topLeading) {
+                                Self.gutter.frame(width: geo.size.width, height: geo.size.height)
+                                Self.gutter.frame(width: Self.gap, height: geo.size.height + barBelowHere)
+                                    .offset(x: Self.trioSide(geo.size.width))
+                            }
+                            .opacity(sideShown)
                             if let waiting {
                                 Desk().frame(width: waiting.width, height: waiting.height)
                                     .offset(x: waiting.minX, y: waiting.minY)
@@ -1036,8 +1069,13 @@ struct RootView: View {
 
     /// Проступает ли часть в своём маленьком окне (P1266).
     private func arriving(_ screen: Shell.Screen) -> Double {
-        arriveScreen == screen ? arriveT : 1
+        let side = shell.spread && screen != shownMain ? sideShown : 1
+        return (arriveScreen == screen ? arriveT : 1) * side
     }
+
+    /// Сколько идёт поворот iPad — после него проступают маленькие части
+    /// (P1309).
+    static let turnTime: Double = 0.45
 
 
     /// Цвет перемычек между частями (P1259).
@@ -2008,4 +2046,10 @@ struct SpineHeld: ViewModifier {
             $0.offset(y: shell.screen == .search && shell.deck.isFile ? shell.searchSpine : 0)
         }
     }
+}
+
+/// Ничего не меняет: уходящая страница остаётся целой, пока поверх неё
+/// проступает новая (P1309).
+private struct Keep: ViewModifier {
+    func body(content: Content) -> some View { content }
 }
