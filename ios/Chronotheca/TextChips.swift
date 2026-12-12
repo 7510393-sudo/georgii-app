@@ -324,31 +324,3 @@ final class PhotoAttachment: NSTextAttachment {
     }
 }
 
-extension DiaryEditor {
-    /// Вложение, которое сейчас несут: в показе «куда ляжет» его место —
-    /// пунктирная рамка (P593). Пусто — ничего не несут.
-    static var awaiting: String?
-}
-
-/// Пунктирная рамка размером со снимок — сюда ляжет несомое (P593).
-final class AwaitingSlot: NSTextAttachment {
-    override init(data contentData: Data?, ofType uti: String?) {
-        super.init(data: contentData, ofType: uti)
-        let size = DiaryEditor.photoSize
-        image = UIGraphicsImageRenderer(size: size).image { _ in
-            let box = CGRect(origin: .zero, size: size).insetBy(dx: 1.5, dy: 1.5)
-            let shape = UIBezierPath(roundedRect: box, cornerRadius: 6)
-            UIColor(Look.glow).withAlphaComponent(0.08).setFill()
-            shape.fill()
-            shape.lineWidth = 2
-            shape.setLineDash([7, 5], count: 2, phase: 0)
-            UIColor(Look.glow).withAlphaComponent(0.85).setStroke()
-            shape.stroke()
-        }
-        bounds = CGRect(origin: CGPoint(x: 0, y: -4), size: size)
-    }
-
-    convenience init() { self.init(data: nil, ofType: nil) }
-
-    required init?(coder: NSCoder) { nil }
-}

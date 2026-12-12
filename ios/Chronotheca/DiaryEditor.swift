@@ -168,15 +168,6 @@ struct DiaryEditor: UIViewRepresentable {
     /// Поле записи открытого дня — в него несут из полоски (P380).
     static weak var active: Coordinator?
 
-    /// Куда метит несомое (P598): картинку несут выше пальца (P593), и дело
-    /// плана и ответ «Как прошло?» ищутся под ней, а не под пальцем — так
-    /// же, как место в тексте. Прежде под делом подсвечивалось то, что под
-    /// пальцем, на ладонь ниже картинки, а у последнего дела палец был уже
-    /// над дневником — и вложение под дело не вставало.
-    static func aim(_ finger: CGPoint) -> CGPoint {
-        finger == .zero ? .zero : CGPoint(x: finger.x, y: finger.y - Coordinator.lift)
-    }
-
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
         if editable && grows { DiaryEditor.active = context.coordinator }
@@ -525,11 +516,7 @@ struct DiaryEditor: UIViewRepresentable {
         for (range, link, point, own) in found.sorted(by: { $0.0.location < $1.0.location }).reversed() {
             let attachment: NSTextAttachment
             let file = point == nil && Diary.picture(in: link).map { Diary.kind(of: $0) != .photo } == true
-            // Место, куда ляжет несомое, — пунктирной рамкой, а не вторым
-            // таким же снимком (P593): два одинаковых снимка путали.
-            if let awaiting = DiaryEditor.awaiting, link == awaiting || Diary.picture(in: link) == awaiting {
-                attachment = AwaitingSlot()
-            } else if let point, own {
+            if let point, own {
                 attachment = PointChip(tile: point, glowing: glowing)
             } else if let point {
                 // Все точки — квадратом, одинаково (P637): «кнопочки» с булавкой
@@ -1086,13 +1073,13 @@ struct DiaryEditor: UIViewRepresentable {
         private func planTask(_ g: UIGestureRecognizer) -> UUID? {
             guard let piece = takenPiece, !Diary.objects(in: piece).isEmpty
             else { return nil }
-            return parent.planTarget?(DiaryEditor.aim(g.location(in: g.view?.window)))
+            return parent.planTarget?(g.location(in: g.view?.window))
         }
 
         /// Событие Календаря под пальцем — то же для вложения (стадия 3).
         private func planEvent(_ g: UIGestureRecognizer) -> DayEvents.Mark? {
             guard let piece = takenPiece, !Diary.objects(in: piece).isEmpty else { return nil }
-            return parent.planEventTarget?(DiaryEditor.aim(g.location(in: g.view?.window)))
+            return parent.planEventTarget?(g.location(in: g.view?.window))
         }
 
         static func isPhotoLine(_ piece: String) -> Bool {
@@ -1101,25 +1088,10 @@ struct DiaryEditor: UIViewRepresentable {
         /// Картинка взятого, которая идёт за пальцем.
         private var ghost: UIView?
 
-        /// Взлёт несомого (P1009, автор по видео 21.11: «тянешь — ничего,
-        /// потом резкий прыжок»): прежде оно в первый же миг оказывалось на
-        /// 70 точек выше пальца, оторвавшись от своего места. Теперь
-        /// начинает ровно там, где стояло, и за 0,22 с плавно поднимается
-        /// над пальцем. `liftFrom` — где был его центр от пальца в миг
-        /// взлёта.
-        private var liftFrom = CGPoint(x: 0, y: -70)
-        private var liftBegan: CFTimeInterval = 0
-        private static let liftTime: CFTimeInterval = Motion.change
-
-        /// Где центр несомого от пальца сейчас: от места, где оно стояло, к
-        /// месту над пальцем.
-        private func carryOffset() -> CGPoint {
-            let t = min(1, max(0, (CACurrentMediaTime() - liftBegan) / Self.liftTime))
-            let e = 1 - pow(1 - t, 3)
-            return CGPoint(x: liftFrom.x * (1 - e), y: liftFrom.y * (1 - e) - Self.lift * e)
-        }
-
-        private var lifting: Bool { CACurrentMediaTime() - liftBegan < Self.liftTime + 0.05 }
+        /// Где центр несомого от пальца (P1314, как принято у Apple: вещь
+        /// остаётся под пальцем в той же точке, за какую её взяли; отменяет
+        /// подъём над пальцем P349, P593, P1009). Не меняется весь перенос.
+        private var grab = CGPoint.zero
 
         /// Снимок или точка под пальцем — их место в тексте поля.
         private func attachment(at at: CGPoint, in view: UITextView) -> Int? {
@@ -1140,16 +1112,14 @@ struct DiaryEditor: UIViewRepresentable {
             return nil
         }
 
-        /// Взятое идёт над пальцем, а не под ним: иначе палец закрывает его
-        /// целиком и тащить приходится вслепую (P349). Ложится оно тоже туда,
-        /// где видно, — над пальцем.
-        /// Насколько несомое выше пальца (P593: было 48 — палец закрывал
-        /// низ картинки). То же у несомого из ленты.
-        static let lift: CGFloat = 70
-
-        /// Тонкая синяя черта там, куда ляжет взятое (P358): палец и
-        /// поднятая над ним картинка не дают увидеть место точно.
+        /// Синяя черта там, куда ляжет взятое (P1314, вместо пунктирной
+        /// рамки P593 и расступания текста на ходу P374, P1014): текст под
+        /// пальцем стоит на месте, место показывает черта — между абзацами
+        /// лёжа, в ряду вложений стоя. Лежит в самом поле и едет с ним.
         private var mark: UIView?
+        /// Дымка над взятым на его прежнем месте (P1314): видно, откуда
+        /// взяли, и не кажется, что вложений два.
+        private var veil: UIView?
 
         /// Взята точка, а не снимок.
         private func takenIsPoint(_ view: UITextView) -> Bool {
@@ -1271,8 +1241,7 @@ struct DiaryEditor: UIViewRepresentable {
             guard takenIsPoint(view), let window = view.window,
                   !DiaryEditor.titleZone.isNull else { return false }
             let spot = g.location(in: window)
-            let lifted = CGPoint(x: spot.x, y: spot.y - Self.lift)
-            return DiaryEditor.titleZone.insetBy(dx: -8, dy: -10).contains(lifted)
+            return DiaryEditor.titleZone.insetBy(dx: -8, dy: -10).contains(spot)
         }
 
         /// Палец со взятым снимком ниже страницы — над полоской превью:
@@ -1329,7 +1298,9 @@ struct DiaryEditor: UIViewRepresentable {
         /// раздвинутому показом: высокий снимок раздвигал строки, под
         /// пальцем оказывалась другая строка, место прыгало — и снимок
         /// вставал не туда, выдавливая текст и точки.
-        private var paraTops: [(start: Int, top: CGFloat, cells: [(index: Int, midX: CGFloat)])] = []
+        private var paraTops: [Para] = []
+        /// Абзац поля до переноса: начало, верх и низ, места вложений ряда.
+        private typealias Para = (start: Int, top: CGFloat, bottom: CGFloat, cells: [(index: Int, rect: CGRect)])
         /// Что несут из полоски — строка вложения (P584).
         private var carriedPiece: String?
 
@@ -1342,22 +1313,23 @@ struct DiaryEditor: UIViewRepresentable {
                       let range = view.textRange(from: s, to: e) else { return nil }
                 return view.firstRect(for: range)
             }
-            var out: [(start: Int, top: CGFloat, cells: [(index: Int, midX: CGFloat)])] = []
+            var out: [Para] = []
             var k = 0
             while k < ns.length {
                 let para = ns.paragraphRange(for: NSRange(location: k, length: 0))
                 var end = NSMaxRange(para)
                 if end > para.location, ns.character(at: end - 1) == 10 { end -= 1 }
                 // Ряд вложений — где стоит каждое: встать можно между ними.
-                var cells: [(index: Int, midX: CGFloat)] = []
+                var cells: [(index: Int, rect: CGRect)] = []
                 let row = NSRange(location: para.location, length: end - para.location)
                 if Self.photoRow(row, in: storage) {
                     for c in row.location..<NSMaxRange(row) where ns.character(at: c) == 0xFFFC {
-                        if let r = rect(c, 1) { cells.append((c, r.midX)) }
+                        if let r = rect(c, 1) { cells.append((c, r)) }
                     }
                 }
                 if let r = rect(para.location, min(1, para.length)) {
-                    out.append((para.location, r.minY, cells))
+                    let low = end > para.location ? rect(end - 1, 1).map(\.maxY) ?? r.maxY : r.maxY
+                    out.append((para.location, r.minY, max(r.maxY, low), cells))
                 }
                 k = max(NSMaxRange(para), k + 1)
             }
@@ -1369,7 +1341,7 @@ struct DiaryEditor: UIViewRepresentable {
         private func paragraph(at point: CGPoint) -> Int {
             guard let para = paraTops.last(where: { $0.top <= point.y }) ?? paraTops.first else { return 0 }
             guard let last = para.cells.last else { return para.start }
-            return para.cells.first(where: { $0.midX > point.x })?.index ?? last.index + 1
+            return para.cells.first(where: { $0.rect.midX > point.x })?.index ?? last.index + 1
         }
 
         @objc func carried(_ g: UILongPressGestureRecognizer) {
@@ -1398,8 +1370,7 @@ struct DiaryEditor: UIViewRepresentable {
                 maybeTaken = nil
             }
             guard let view, let i = taken else { return }
-            let touch = g.location(in: view)
-            let at = CGPoint(x: touch.x, y: touch.y - Self.lift)
+            let at = g.location(in: view)
             quietUntil = Date().addingTimeInterval(1.5)
             switch g.state {
             case .began:
@@ -1436,13 +1407,12 @@ struct DiaryEditor: UIViewRepresentable {
                     lift(i, g, in: view)
                 }
                 let local = g.location(in: ghost?.superview ?? view)
-                let off = carryOffset()
-                ghost?.center = CGPoint(x: local.x + off.x, y: local.y + off.y)
+                ghost?.center = CGPoint(x: local.x + grab.x, y: local.y + grab.y)
                 // След для робота на iPad (P1247): палец и копия — в окне.
                 if let ghost, let host = ghost.superview {
                     let c = host.convert(ghost.center, to: nil)
                     Trace.note(String(format: "вложение: палец %.0f,%.0f копия %.0f,%.0f сдвиг %.0f,%.0f",
-                                      spot.x, spot.y, c.x, c.y, off.x, off.y))
+                                      spot.x, spot.y, c.x, c.y, grab.x, grab.y))
                 }
                 // Над полоской снимок бледнеет — видно, что отпустить здесь
                 // значит вернуть его вниз; над заголовком — то же для точки.
@@ -1468,10 +1438,8 @@ struct DiaryEditor: UIViewRepresentable {
                 let back = toPlan == nil && overStrip(g, in: view)
                 let up = toPlan == nil && overTitle(g, in: view)
                 let moved = ghost != nil
-                ghost?.removeFromSuperview()
+                let flying = ghost
                 ghost = nil
-                mark?.removeFromSuperview()
-                mark = nil
                 // Подержали и отпустили, не сдвинув: точка так и стоит
                 // крупнее, с крестиком; снимок — на месте.
                 guard moved else {
@@ -1480,12 +1448,18 @@ struct DiaryEditor: UIViewRepresentable {
                     rowSlots = nil
                     return
                 }
-                // Отпустили — ложится ровно под пальцем, даже если наплыв
-                // ещё не успел показать это место (P406).
+                // Отпустили — ложится ровно под пальцем, даже если черта
+                // ещё не успела показать это место (P406).
                 if !back, !up, toPlan == nil, toEvent == nil { preview(at, in: view) }
                 let done = result
                 let piece = takenPiece
+                let aimed = mark?.frame
                 restore(view)
+                // Копия тает там, где её отпустили, — кроме переноса в
+                // тексте: там она садится на своё место (ниже).
+                if back || up || toPlan != nil || toEvent != nil { Self.fade(flying) }
+                Self.fade(veil)
+                veil = nil
                 taken = nil
                 takenPiece = nil
                 rowSlots = nil
@@ -1527,13 +1501,17 @@ struct DiaryEditor: UIViewRepresentable {
                     giveBack(link)
                     return
                 }
-                // Встаёт туда, где его только что показывали.
-                if let done {
+                // Встаёт туда, где показывала черта: текст расходится одним
+                // ходом, копия садится на место (P1314).
+                if let done, let piece {
                     Feel.light()
-                    show(done, in: view)
+                    settle(done, in: view)
+                    land(flying, piece: piece, near: aimed, in: view)
                     let pushedText = done
                     pushed = pushedText
                     parent.text = pushedText
+                } else {
+                    Self.fade(flying)
                 }
             default:
                 stopPump()
@@ -1541,17 +1519,17 @@ struct DiaryEditor: UIViewRepresentable {
                 _ = parent.planEventTarget?(.zero)
                 takenPiece = nil
                 heldEnded = Date()
-                ghost?.removeFromSuperview()
+                Self.fade(ghost)
                 ghost = nil
-                mark?.removeFromSuperview()
-                mark = nil
+                Self.fade(veil)
+                veil = nil
                 restore(view)
                 taken = nil
                 rowSlots = nil
             }
         }
 
-        /// Поднять взятое над пальцем — с синей кромкой (P374).
+        /// Поднять взятое под пальцем — с синей кромкой (P374) и тенью.
         private func lift(_ i: Int, _ g: UIGestureRecognizer, in view: UITextView) {
             let picture = (view.textStorage.attribute(.attachment, at: i, effectiveRange: nil)
                            as? NSTextAttachment)?.image
@@ -1571,21 +1549,34 @@ struct DiaryEditor: UIViewRepresentable {
             // полоски внизу, за край страницы (P272).
             let host: UIView = view.window ?? view
             let spot = g.location(in: host)
-            // Взлёт с места (P1009): несомое начинает там, где стояло, и
-            // плавно поднимается над пальцем, вырастая.
-            liftFrom = CGPoint(x: 0, y: -Self.lift)
+            // Взяли — остаётся под пальцем той же точкой, где взяли (P1314).
+            grab = .zero
             if let start = view.position(from: view.beginningOfDocument, offset: i),
                let end = view.position(from: start, offset: 1),
                let range = view.textRange(from: start, to: end) {
-                let rect = view.convert(view.firstRect(for: range), to: host)
+                let own = view.firstRect(for: range)
+                let rect = view.convert(own, to: host)
                 if !rect.isNull, !rect.isInfinite, rect.width > 0 {
-                    liftFrom = CGPoint(x: rect.midX - spot.x, y: rect.midY - spot.y)
+                    let size = picture?.size ?? own.size
+                    let cover = UIView(frame: CGRect(x: own.midX - size.width / 2, y: own.midY - size.height / 2,
+                                                     width: size.width, height: size.height).insetBy(dx: -1, dy: -1))
+                    cover.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.6)
+                    cover.layer.cornerRadius = 7
+                    cover.isUserInteractionEnabled = false
+                    cover.alpha = 0
+                    view.addSubview(cover)
+                    UIView.animate(withDuration: Motion.tap) { cover.alpha = 1 }
+                    Self.fade(veil)
+                    veil = cover
+                    // Палец ушёл на 10 точек, пока жест решался, — копия
+                    // начинает со своего места и дальше идёт за ним вплотную.
+                    let press = view.window.map { host.convert(takenAt, from: $0) } ?? spot
+                    grab = CGPoint(x: rect.midX - press.x, y: rect.midY - press.y)
                 }
             }
-            liftBegan = CACurrentMediaTime()
-            shadow.center = CGPoint(x: spot.x + liftFrom.x, y: spot.y + liftFrom.y)
+            shadow.center = CGPoint(x: spot.x + grab.x, y: spot.y + grab.y)
             host.addSubview(shadow)
-            UIView.animate(withDuration: Self.liftTime, delay: 0,
+            UIView.animate(withDuration: Motion.tap, delay: 0,
                            options: [.curveEaseOut, .allowUserInteraction]) {
                 shadow.transform = grown
             }
@@ -1634,44 +1625,25 @@ struct DiaryEditor: UIViewRepresentable {
             return (band, cells, original)
         }
 
-        /// Показать в поле, как ляжет взятое, если отпустить палец здесь:
-        /// текст раздвигается, строки расходятся (P374).
+        /// Показать, куда ляжет взятое, если отпустить палец здесь (P1314):
+        /// текст стоит, `result` — запись после переноса, черта — место.
         private func preview(_ at: CGPoint, in view: UITextView) {
-            // Внутри своего ряда — по местам снимков до переноса (P418).
-            // Ряд узнаётся и по самому пальцу (P1223, автор: «нажимаешь
-            // долгим нажатием на одну фотографию, и соседняя превращается в
-            // эту», и на iPhone, и на iPad): точка показа — выше пальца на
-            // подъём снимка, и над рядом она уходила выше его полосы — снимок
-            // считался унесённым в начало своего абзаца, то есть ряда, и
-            // вставал перед соседом, хотя палец стоял на месте.
-            let under = CGPoint(x: at.x, y: at.y + Self.lift)
-            if let row = rowSlots, let i = taken, row.band.contains(at) || row.band.contains(under) {
+            let was = result
+            defer { if result != was, result != nil { Feel.tick() } }
+            // Внутри своего ряда — по местам вложений до переноса (P418).
+            if let row = rowSlots, let i = taken, row.band.contains(at) {
                 let others = row.cells.filter { $0.index != i }
                 let k = others.filter { $0.rect.midX < at.x }.count
                 let drop = k < others.count ? others[k].index : (others.last?.index ?? i) + 1
-                if let next = placed(from: i, to: drop, in: row.original) {
-                    guard next.0 != result else { return }
-                    result = next.0
-                    show(next.0, in: view)
-                } else if result != nil {
-                    // Над своим же местом — ряд как был.
-                    result = nil
-                    view.attributedText = row.original
-                    view.typingAttributes = DiaryEditor.body(parent.size, serif: parent.serif)
-                    loadPhotos()
-                }
+                result = placed(from: i, to: drop, in: row.original)?.0
+                placeMark(result == nil ? nil
+                          : Self.bar(between: k > 0 ? others[k - 1].rect : nil,
+                                     and: k < others.count ? others[k].rect : nil),
+                          in: view)
                 return
             }
-            // Всё считается по полю до переноса, одним шагом (P584): прежде —
-            // от последнего показа к следующему, и ошибка копилась.
+            // Всё считается по полю до переноса (P584): оно и не меняется.
             guard let original = before else { return }
-            // Что несут — его будущее место рисуется рамкой (P593).
-            if let piece = carriedPiece {
-                DiaryEditor.awaiting = Diary.picture(in: piece) ?? piece.trimmingCharacters(in: .whitespaces)
-            } else if let i = taken, i < original.length {
-                let piece = DiaryEditor.plain(original.attributedSubstring(from: NSRange(location: i, length: 1)))
-                DiaryEditor.awaiting = Diary.picture(in: piece) ?? piece.trimmingCharacters(in: .whitespaces)
-            }
             let drop = paragraph(at: at)
             let next: (String, Int)?
             if let piece = carriedPiece {
@@ -1683,34 +1655,150 @@ struct DiaryEditor: UIViewRepresentable {
             } else {
                 return
             }
-            guard let next else {
-                // Над своим же местом — поле как было.
-                if result != nil {
-                    result = nil
-                    view.attributedText = original
-                    view.typingAttributes = DiaryEditor.body(parent.size, serif: parent.serif)
-                    loadPhotos()
+            result = next?.0
+            placeMark(result == nil ? nil : markRect(at: at, drop: drop, in: view), in: view)
+        }
+
+        /// Черта стоя между двумя вложениями ряда (или у края ряда).
+        private static func bar(between left: CGRect?, and right: CGRect?) -> CGRect? {
+            guard let side = left ?? right else { return nil }
+            let x: CGFloat
+            if let left, let right { x = (left.maxX + right.minX) / 2 } else if let left { x = left.maxX + 4 } else { x = side.minX - 4 }
+            return CGRect(x: x - 1.5, y: side.minY, width: 3, height: side.height)
+        }
+
+        /// Где черта: в ряду вложений — стоя, там, куда встанет вложение;
+        /// иначе — лёжа под абзацем, за которым оно встанет своей строкой.
+        private func markRect(at point: CGPoint, drop: Int, in view: UITextView) -> CGRect? {
+            guard let n = paraTops.lastIndex(where: { $0.top <= point.y }) ?? (paraTops.isEmpty ? nil : 0)
+            else { return nil }
+            let para = paraTops[n]
+            // Между этим абзацем и следующим — посередине промежутка.
+            let gap = n + 1 < paraTops.count ? max(para.bottom, paraTops[n + 1].top) : para.bottom + 4
+            let storage = view.textStorage
+            var object = false
+            if let piece = carriedPiece {
+                object = !Diary.objects(in: piece).isEmpty
+            } else if let i = taken, i < storage.length {
+                object = storage.attribute(DiaryEditor.photoKey, at: i, effectiveRange: nil) != nil
+                    || storage.attribute(DiaryEditor.lineKey, at: i, effectiveRange: nil) != nil
+            }
+            let cells = para.cells.filter { $0.index != taken }
+            if object, let last = cells.last {
+                // Из полоски — в конец ряда (`putting`); из текста — между.
+                guard carriedPiece == nil, let k = cells.firstIndex(where: { $0.index >= drop }) else {
+                    return Self.bar(between: last.rect, and: nil)
                 }
+                return Self.bar(between: k > 0 ? cells[k - 1].rect : nil, and: cells[k].rect)
+            }
+            let left = view.textContainerInset.left + view.textContainer.lineFragmentPadding
+            let right = view.bounds.width - view.textContainerInset.right - view.textContainer.lineFragmentPadding
+            return CGRect(x: left, y: (para.bottom + gap) / 2 - 1.5, width: max(0, right - left), height: 3)
+        }
+
+        /// Черта — на новое место ходом, появляется и уходит проступанием
+        /// (P893: ничто не появляется разом).
+        private func placeMark(_ rect: CGRect?, in view: UITextView) {
+            guard let rect else {
+                if let mark { Self.fade(mark) }
+                mark = nil
                 return
             }
-            guard next.0 != result else { return }
-            result = next.0
-            show(next.0, in: view)
+            if let mark, mark.superview === view {
+                // Лёжа ↔ стоя — не тянуть одну в другую: старая тает, новая проступает.
+                if (mark.frame.width > mark.frame.height) == (rect.width > rect.height) {
+                    UIView.animate(withDuration: Motion.tap, delay: 0,
+                                   options: [.curveEaseOut, .beginFromCurrentState, .allowUserInteraction]) {
+                        mark.frame = rect
+                    }
+                    return
+                }
+                Self.fade(mark)
+            }
+            let line = UIView(frame: rect)
+            line.backgroundColor = UIColor(Look.glow)
+            line.layer.cornerRadius = 1.5
+            line.isUserInteractionEnabled = false
+            line.alpha = 0
+            view.addSubview(line)
+            UIView.animate(withDuration: Motion.tap, delay: 0, options: [.allowUserInteraction]) {
+                line.alpha = 1
+            }
+            mark = line
+        }
+
+        /// Убрать вид проступанием, а не разом.
+        private static func fade(_ v: UIView?) {
+            guard let v else { return }
+            UIView.animate(withDuration: Motion.tap, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                v.alpha = 0
+            } completion: { _ in v.removeFromSuperview() }
+        }
+
+        /// Новая запись встаёт одним ходом (P1314): прежнее поле поверх
+        /// нового тает, строки не перескакивают разом.
+        private func settle(_ text: String, in view: UITextView) {
+            // Только видимая часть поля: запись бывает длиннее экрана.
+            let seen = page(over: view).map { view.convert($0.bounds, from: $0).intersection(view.bounds) }
+                ?? view.bounds
+            if !seen.isEmpty, let host = view.superview,
+               let shot = view.resizableSnapshotView(from: seen, afterScreenUpdates: false, withCapInsets: .zero) {
+                shot.frame = view.convert(seen, to: host)
+                shot.isUserInteractionEnabled = false
+                host.addSubview(shot)
+                show(text, in: view)
+                UIView.animate(withDuration: Motion.change, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+                    shot.alpha = 0
+                } completion: { _ in shot.removeFromSuperview() }
+            } else {
+                show(text, in: view)
+            }
+        }
+
+        /// Где в поле стоит вложение `piece` — ближнее к месту черты.
+        private func placeOf(_ piece: String, near aimed: CGRect?, in view: UITextView) -> CGRect? {
+            let storage = view.textStorage
+            let want = piece.trimmingCharacters(in: .whitespacesAndNewlines)
+            var best: CGRect?
+            storage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+                guard value != nil,
+                      DiaryEditor.plain(storage.attributedSubstring(from: range))
+                        .trimmingCharacters(in: .whitespacesAndNewlines) == want,
+                      let s = view.position(from: view.beginningOfDocument, offset: range.location),
+                      let e = view.position(from: s, offset: 1),
+                      let r = view.textRange(from: s, to: e) else { return }
+                let rect = view.firstRect(for: r)
+                guard !rect.isNull, !rect.isInfinite else { return }
+                guard let aimed, let was = best else { best = rect; return }
+                if hypot(rect.midX - aimed.midX, rect.midY - aimed.midY)
+                    < hypot(was.midX - aimed.midX, was.midY - aimed.midY) { best = rect }
+            }
+            return best
+        }
+
+        /// Отпущенная копия садится на место вложения и тает (P1314).
+        private func land(_ flying: UIView?, piece: String, near aimed: CGRect?, in view: UITextView) {
+            guard let flying, let host = flying.superview,
+                  let rect = placeOf(piece, near: aimed, in: view) else { return Self.fade(flying) }
+            let to = view.convert(CGPoint(x: rect.midX, y: rect.midY), to: host)
+            UIView.animate(withDuration: Motion.change, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+                flying.center = to
+                flying.transform = .identity
+            } completion: { _ in Self.fade(flying) }
         }
 
         // MARK: - Из полоски в текст (P380)
 
-        /// Снимок, голос или файл из полоски несут над полем: текст
-        /// расступается там, куда он ляжет. `false` — палец не над полем.
+        /// Снимок, голос или файл из полоски несут над полем: черта
+        /// показывает, куда он ляжет. `false` — палец не над полем.
         @discardableResult
         func carryIn(_ piece: String, at global: CGPoint) -> Bool {
             guard let view, let window = view.window else { return false }
-            let local = view.convert(global, from: window)
-            guard view.bounds.insetBy(dx: -10, dy: -30).contains(local) else {
+            let at = view.convert(global, from: window)
+            guard view.bounds.insetBy(dx: -10, dy: -30).contains(at) else {
                 carryOut()
                 return false
             }
-            let at = CGPoint(x: local.x, y: local.y - Self.lift)
             quietUntil = Date().addingTimeInterval(1.5)
             if !previewing {
                 before = view.attributedText.copy() as? NSAttributedString
@@ -1722,41 +1810,38 @@ struct DiaryEditor: UIViewRepresentable {
             return true
         }
 
-        /// Палец ушёл с поля — текст, каким был.
+        /// Палец ушёл с поля — черты нет.
         func carryOut() {
             guard let view, previewing, taken == nil else { return }
             restore(view)
         }
 
-        /// Отпустили над полем — вложение встаёт туда, где его показывали.
+        /// Отпустили над полем — вложение встаёт туда, где была черта;
+        /// `landing` узнаёт, где оно стоит теперь (в окне), — туда садится копия.
         @discardableResult
-        func carryEnd() -> Bool {
-            guard let view, previewing, taken == nil, let done = result else {
+        func carryEnd(landing: (CGRect) -> Void = { _ in }) -> Bool {
+            guard let view, previewing, taken == nil, let done = result, let piece = carriedPiece else {
                 carryOut()
                 return false
             }
+            let aimed = mark?.frame
             restore(view)
-            show(done, in: view)
+            settle(done, in: view)
+            if let rect = placeOf(piece, near: aimed, in: view) { landing(view.convert(rect, to: nil)) }
             let pushedText = done
             pushed = pushedText
             parent.text = pushedText
             return true
         }
 
-        /// Вернуть поле, каким оно было до переноса.
+        /// Перенос кончился: черты нет, поле как есть.
         private func restore(_ view: UITextView) {
-            endSlide(view)
-            if let before, result != nil {
-                view.attributedText = before
-                view.typingAttributes = DiaryEditor.body(parent.size, serif: parent.serif)
-                loadPhotos()
-            }
+            placeMark(nil, in: view)
             before = nil
             result = nil
             previewing = false
             shownSpot = nil
             carriedPiece = nil
-            DiaryEditor.awaiting = nil
             paraTops = []
         }
 
@@ -1771,18 +1856,14 @@ struct DiaryEditor: UIViewRepresentable {
 
         /// Где палец — в окне.
         private var finger: CGPoint = .zero
-        /// Когда поле в последний раз показало, как ляжет взятое.
-        private var shownAt = Date.distantPast
-        /// Где палец был тогда — в поле.
+        /// Где палец был, когда черта в последний раз встала, — в поле.
         private var shownSpot: CGPoint?
         private var pump: CADisplayLink?
 
         /// Пока несут — каждый кадр: у краёв страница сама едет к пальцу,
-        /// а поле показывает, как ляжет взятое, не чаще раза в шестую
-        /// долю секунды и мягким наплывом, а не рывком на каждый сдвиг.
+        /// черта показывает, куда ляжет взятое.
         private func startPump() {
             stopPump()
-            shownAt = .distantPast
             shownSpot = nil
             let link = CADisplayLink(target: self, selector: #selector(tick))
             link.add(to: .main, forMode: .common)
@@ -1831,8 +1912,7 @@ struct DiaryEditor: UIViewRepresentable {
                 return
             }
             guard ghost != nil, taken != nil else { return }
-            // Пока взлетает — каждый кадр, даже если палец стоит (P1009).
-            if scrollTowardFinger(view) || lifting { ghostFollows() }
+            if scrollTowardFinger(view) { ghostFollows() }
             previewSoon(view)
         }
 
@@ -1899,171 +1979,23 @@ struct DiaryEditor: UIViewRepresentable {
         private func ghostFollows() {
             guard let ghost, let host = ghost.superview else { return }
             let local = host.convert(finger, from: nil)
-            let off = carryOffset()
-            ghost.center = CGPoint(x: local.x + off.x, y: local.y + off.y)
+            ghost.center = CGPoint(x: local.x + grab.x, y: local.y + grab.y)
             let c = host.convert(ghost.center, to: nil)
             Trace.note(String(format: "вложение: страница едет, палец %.0f,%.0f копия %.0f,%.0f",
                               finger.x, finger.y, c.x, c.y))
         }
 
-        /// Показать, как ляжет взятое, — но не чаще раза в 0,16 секунды и
-        /// только если палец сдвинулся заметно. Пустое место переехало на
-        /// другую строку — строки между старым и новым местом плавно
-        /// съезжают, а пустая рамка едет видимым ходом (P1014, вместо
-        /// наплыва всего поля разом); прочие смены (ряд снимков) — наплывом.
+        /// Показать, куда ляжет взятое, — когда палец сдвинулся хоть на
+        /// несколько точек. Текст не меняется, черта лёгкая: каждый кадр
+        /// можно (P1314, вместо раза в 0,16 с и наплыва P406, P1231).
         private func previewSoon(_ view: UITextView) {
             guard previewing || ghost != nil else { return }
-            let local = view.convert(finger, from: nil)
-            let at = CGPoint(x: local.x, y: local.y - Self.lift)
-            // Место меняется, когда палец ушёл заметно: на iPad снимки
-            // крупные, и 8 точек хватало, чтобы место прыгало туда-сюда на
-            // границе двух снимков (P1231, автор: «невозможно предугадать,
-            // куда покажет место, движение скачками»).
-            let still: CGFloat = UIDevice.current.userInterfaceIdiom == .pad
-                ? max(8, DiaryEditor.photoSize.width * 0.2) : 8
-            if let was = shownSpot, hypot(was.x - at.x, was.y - at.y) < still { return }
-            guard Date().timeIntervalSince(shownAt) > 0.16 else { return }
-            // Прежний ход строк ещё идёт — дать ему доехать (P1231): новое
-            // место обрывало его на полпути, поле вставало на место рывком
-            // (ход 0,22 с, а новое место — каждые 0,16 с).
-            guard slideShots.isEmpty else { return }
-            shownAt = Date()
+            let at = view.convert(finger, from: nil)
+            if let was = shownSpot, hypot(was.x - at.x, was.y - at.y) < 3 { return }
             shownSpot = at
-            endSlide(view)
-            let seen = visiblePart(of: view)
-            let oldGap = gapBand(view)
-            // Две картинки поля, как оно есть, — до смены: строки и рамка.
-            let shots = [0, 1].compactMap { _ in
-                seen.isEmpty ? nil : view.resizableSnapshotView(from: seen, afterScreenUpdates: false,
-                                                                 withCapInsets: .zero)
-            }
-            let was = result
             preview(at, in: view)
-            guard result != was, shots.count == 2, let host = view.superview else { return }
-            if let old = oldGap, let new = gapBand(view), abs(new.top - old.top) > 2, old.height > 10 {
-                slide(from: old, to: new.top, shots: shots, seen: seen, in: view, host: host)
-            } else {
-                // Наплыв: прежнее поле поверх нового тает.
-                let shot = shots[0]
-                shot.frame = view.convert(seen, to: host)
-                host.addSubview(shot)
-                slideShots = [shot]
-                let mark = slideMark
-                UIView.animate(withDuration: Motion.tap, delay: 0, options: [.allowUserInteraction]) {
-                    shot.alpha = 0
-                } completion: { [weak self, weak view] _ in
-                    guard let self, let view, mark == self.slideMark else { return }
-                    self.endSlide(view)
-                }
-            }
         }
 
-        // MARK: - Строки съезжают (P1014)
-
-        /// Картинки прежнего поля, что сейчас едут, и счёт ходов: конец
-        /// прежнего хода не трогает новый.
-        private var slideShots: [UIView] = []
-        private var slideMark = 0
-
-        /// Ход кончился или прерван: картинок нет, поле видно целиком.
-        private func endSlide(_ view: UITextView) {
-            slideMark += 1
-            slideShots.forEach { $0.removeFromSuperview() }
-            slideShots = []
-            view.layer.mask = nil
-        }
-
-        /// Видимая часть поля — в его же координатах.
-        private func visiblePart(of view: UITextView) -> CGRect {
-            guard let page = page(over: view) else { return view.bounds }
-            return view.convert(page.bounds, from: page).intersection(view.bounds)
-        }
-
-        /// Где пустое место (рамка будущего места или само взятое на своём
-        /// месте): верх его строки и сколько она занимает вместе с отступом
-        /// до следующей. Только вложение своей строкой — в ряду или посреди
-        /// текста строки не съезжают, там наплыв.
-        private func gapBand(_ view: UITextView) -> (top: CGFloat, height: CGFloat)? {
-            let storage = view.textStorage
-            var found: Int?
-            storage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
-                if value is AwaitingSlot {
-                    found = range.location
-                    stop.pointee = true
-                }
-            }
-            if found == nil, let i = taken, i < storage.length,
-               storage.attribute(.attachment, at: i, effectiveRange: nil) != nil {
-                found = i
-            }
-            guard let k = found else { return nil }
-            let ns = storage.string as NSString
-            let para = ns.paragraphRange(for: NSRange(location: k, length: 0))
-            var end = NSMaxRange(para)
-            if end > para.location, ns.character(at: end - 1) == 10 { end -= 1 }
-            guard end - para.location == 1 else { return nil }
-            func top(_ at: Int) -> CGRect? {
-                guard let s = view.position(from: view.beginningOfDocument, offset: at),
-                      let e = view.position(from: s, offset: 1),
-                      let range = view.textRange(from: s, to: e) else { return nil }
-                let r = view.firstRect(for: range)
-                return r.isNull || r.isInfinite ? nil : r
-            }
-            guard let own = top(k) else { return nil }
-            let next = NSMaxRange(para) < ns.length ? top(NSMaxRange(para))?.minY : nil
-            return (own.minY, max(own.height, (next ?? own.maxY + 8) - own.minY))
-        }
-
-        /// Строки между прежним и новым пустым местом едут на высоту рамки,
-        /// рамка — с прежнего места на новое. Само поле уже новое, но эта
-        /// полоса в нём скрыта, пока едут картинки прежнего.
-        private func slide(from old: (top: CGFloat, height: CGFloat), to newTop: CGFloat,
-                           shots: [UIView], seen: CGRect, in view: UITextView, host: UIView) {
-            let d = old.height
-            let down = newTop > old.top
-            // Что едет: строки — и куда; рамка — с прежнего места на новое.
-            let lines = down
-                ? CGRect(x: view.bounds.minX, y: old.top + d, width: view.bounds.width, height: newTop - old.top)
-                : CGRect(x: view.bounds.minX, y: newTop, width: view.bounds.width, height: old.top - newTop)
-            let linesTo = down ? old.top : newTop + d
-            let slot = CGRect(x: view.bounds.minX, y: old.top, width: view.bounds.width, height: d)
-            let band = down
-                ? CGRect(x: view.bounds.minX, y: old.top, width: view.bounds.width, height: newTop + d - old.top)
-                : CGRect(x: view.bounds.minX, y: newTop, width: view.bounds.width, height: old.top + d - newTop)
-            func piece(_ shot: UIView, _ rect: CGRect) -> UIView {
-                let clip = UIView(frame: view.convert(rect, to: host))
-                clip.clipsToBounds = true
-                clip.isUserInteractionEnabled = false
-                shot.frame = CGRect(x: seen.minX - rect.minX, y: seen.minY - rect.minY,
-                                    width: seen.width, height: seen.height)
-                clip.addSubview(shot)
-                host.addSubview(clip)
-                return clip
-            }
-            let movingLines = piece(shots[0], lines)
-            let movingSlot = piece(shots[1], slot)
-            slideShots = [movingLines, movingSlot]
-            // Новое поле в этой полосе скрыто, пока едет прежнее.
-            let mask = CAShapeLayer()
-            mask.frame = view.bounds
-            let path = UIBezierPath(rect: CGRect(x: view.bounds.minX - 50, y: view.bounds.minY - 2000,
-                                                 width: view.bounds.width + 100,
-                                                 height: view.bounds.height + 4000))
-            path.append(UIBezierPath(rect: band.offsetBy(dx: -view.bounds.minX, dy: -view.bounds.minY)))
-            mask.path = path.cgPath
-            mask.fillRule = .evenOdd
-            view.layer.mask = mask
-            let mark = slideMark
-            let linesShift = linesTo - lines.minY
-            let slotShift = newTop - old.top
-            UIView.animate(withDuration: Motion.change, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
-                movingLines.frame.origin.y += linesShift
-                movingSlot.frame.origin.y += slotShift
-            } completion: { [weak self, weak view] _ in
-                guard let self, let view, mark == self.slideMark else { return }
-                self.endSlide(view)
-            }
-        }
 
         /// Убрать точку из текста — вместе с пробелом рядом, а если она
         /// стояла своей строкой — с этой строкой (P358).

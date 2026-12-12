@@ -148,9 +148,9 @@ extension DiaryView {
         // голос, файл (P647). Событие — первым: дела и события стоят
         // вперемешку, и ближнее дело выше пальца перехватывало перенос.
         let overEvent = overStrip || !store.canEditPlan
-            ? nil : PlanZones.event(at: DiaryEditor.aim(spot), tasks: store.tasks)
+            ? nil : PlanZones.event(at: spot, tasks: store.tasks)
         let overTask = overStrip || overEvent != nil || !store.canEditPlan
-            ? nil : PlanZones.task(at: DiaryEditor.aim(spot), tasks: store.tasks)
+            ? nil : PlanZones.task(at: spot, tasks: store.tasks)
         // У краёв страница едет к пальцу (P409) — но только когда палец
         // ушёл с полоски (P531): полоска сама лежит у нижнего края, и на
         // длинной записи страница уезжала от одного долгого нажатия,
@@ -174,7 +174,10 @@ extension DiaryView {
             if stripCarry == nil {
                 Feel.lift()
                 stripCarry = i
-                StripGhost.shared.show(store.photos[i], at: spot)
+                // Под пальцем той же точкой, где взяли (P1314).
+                let cell = StripZones.cells[i]
+                let grab = cell.map { CGSize(width: $0.midX - stripSpot.x, height: $0.midY - stripSpot.y) } ?? .zero
+                StripGhost.shared.show(store.photos[i], at: spot, grab: grab)
             }
             stripSpot = spot
             StripGhost.shared.spot = spot
@@ -211,12 +214,12 @@ extension DiaryView {
                     store.movePhoto(from: i, to: to)
                     Feel.light()
                 }
-            } else if intoText, DiaryEditor.active?.carryEnd() == true {
+            } else if intoText, DiaryEditor.active?.carryEnd(landing: { StripGhost.shared.land(on: $0) }) == true {
                 Feel.thud()
             }
             stripCarry = nil
             stripSpot = .zero
-            StripGhost.shared.link = nil
+            StripGhost.shared.drop()
         case .cancelled:
             DiaryEditor.active?.holdPage(false)
             DiaryEditor.active?.stopFollowingStrip()
@@ -225,7 +228,7 @@ extension DiaryView {
             DiaryEditor.active?.carryOut()
             stripCarry = nil
             stripSpot = .zero
-            StripGhost.shared.link = nil
+            StripGhost.shared.drop()
         }
     }
 
@@ -792,10 +795,34 @@ final class StripGhost: ObservableObject {
     static let shared = StripGhost()
     @Published var link: String?
     @Published var spot: CGPoint = .zero
+    /// Где центр копии от пальца (P1314): там, где за превью взялись.
+    @Published var grab: CGSize = .zero
+    /// Копия садится на место в тексте — палец больше не ведёт.
+    private var landing = false
 
-    func show(_ link: String, at spot: CGPoint) {
+    func show(_ link: String, at spot: CGPoint, grab: CGSize) {
+        landing = false
+        self.grab = grab
         self.spot = spot
         self.link = link
+    }
+
+    /// Отпустили над текстом: копия летит туда, где вложение встало.
+    func land(on rect: CGRect) {
+        landing = true
+        withAnimation(.easeOut(duration: Motion.change)) {
+            spot = CGPoint(x: rect.midX - grab.width, y: rect.midY - grab.height)
+        }
+    }
+
+    /// Копии нет — тает, а не пропадает разом (P893); севшая — после посадки.
+    func drop() {
+        let shown = link
+        DispatchQueue.main.asyncAfter(deadline: .now() + (landing ? Motion.change : 0)) { [self] in
+            guard link == shown else { return }
+            withAnimation(.easeOut(duration: Motion.tap)) { link = nil }
+            landing = false
+        }
     }
 }
 
@@ -814,8 +841,9 @@ struct StripGhostLayer: View {
                     .id(link)
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Look.glow, lineWidth: 2.6))
                     .shadow(color: .black.opacity(0.25), radius: 8, x: 4, y: 4)
-                    // Выше пальца, чтобы он не закрывал картинку (P593).
-                    .position(x: ghost.spot.x - o.x, y: ghost.spot.y - o.y - DiaryEditor.Coordinator.lift)
+                    // Под пальцем, где взяли (P1314; прежде выше пальца, P593).
+                    .position(x: ghost.spot.x - o.x + ghost.grab.width, y: ghost.spot.y - o.y + ghost.grab.height)
+                    .transition(.opacity)
             }
         }
         .allowsHitTesting(false)
