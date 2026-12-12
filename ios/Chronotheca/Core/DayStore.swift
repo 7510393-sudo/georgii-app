@@ -488,6 +488,13 @@ final class DayStore: ObservableObject {
               let seen = seriesSeen[id] else { return }
         let now = planRows[i]
         guard now.text != seen.text || now.time != seen.time || now.bell != seen.bell else { return }
+        // Повтор поставили делу без названия, а назвали потом (P1315):
+        // название сразу во все дни серии, без вопроса — «только этот
+        // день» оставлял на будущих днях пустые дела.
+        if Repeats.blank(seen.text), !Repeats.blank(now.text) {
+            answerSeries(SeriesAsk(row: id, delete: false), all: true)
+            return
+        }
         seriesAsk = SeriesAsk(row: id, delete: false)
     }
 

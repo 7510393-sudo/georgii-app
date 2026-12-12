@@ -121,6 +121,11 @@ enum Repeats {
         return Vault.write(data: data, to: url) == nil
     }
 
+    /// Название пустое — дело «без названия».
+    static func blank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     static func newID() -> String {
         let letters = Array("abcdefghijkmnopqrstuvwxyz23456789")
         return String((0..<6).map { _ in letters[Int.random(in: 0..<letters.count)] })
@@ -236,12 +241,41 @@ enum Repeats {
         guard !list.isEmpty else { return }
         let today = Calendar.current.startOfDay(for: Date())
         let before = list
+        for k in list.indices where blank(list[k].text) {
+            name(&list[k], vault: vault, open: open)
+        }
         for k in list.indices {
             let horizonDay = Calendar.current.date(byAdding: .day, value: horizon(for: list[k].kind),
                                                    to: today) ?? Date()
             extend(&list[k], through: horizonDay, vault: vault, open: open)
         }
         if list != before { save(list, vault) }
+    }
+
+    /// Серия без названия, а в её первом дне дело уже названо (P1315):
+    /// повтор ставили пустому делу, а назвали его потом «только в этот
+    /// день» — на будущих днях стояли пустые дела. Название первого дня
+    /// вписывается в будущие дни, где дело серии пустое. Не вышло хоть
+    /// где-то (файл в iCloud, день открыт на экране) — серия остаётся
+    /// без названия и пробуется при следующем возвращении.
+    static func name(_ s: inout Series, vault: Vault, open: Date?) {
+        guard let anchor = Vault.date(from: s.anchor),
+              let url = vault.file(.planner, for: anchor),
+              case .text(let text) = Vault.reading(at: url),
+              let row = Plan.rows(from: DayFile(text: text).body)
+                  .first(where: { $0.repeats?.series == s.id }),
+              !blank(row.text) else { return }
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        var done = true
+        for day in written(s, after: today) {
+            if let open, cal.isDate(open, inSameDayAs: day) { done = false; continue }
+            let ok = edit(s.id, on: day, vault: vault) { rows, j in
+                if blank(rows[j].text) { rows[j].text = row.text }
+            }
+            if !ok { done = false }
+        }
+        if done { s.text = row.text }
     }
 
     /// Дни серии после `date`, уже вписанные в файлы.

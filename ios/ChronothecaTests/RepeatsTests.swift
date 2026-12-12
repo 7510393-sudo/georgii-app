@@ -84,4 +84,33 @@ final class RepeatsTests: XCTestCase {
         XCTAssertFalse(после.contains("#abc123"))
         XCTAssertTrue(после.contains("- [ ] Своё дело"))
     }
+
+    /// Повтор поставили пустому делу, назвали его потом только в первом
+    /// дне — будущие дни были без названия (P1315). При возвращении в
+    /// приложение название первого дня вписывается в пустые повторы,
+    /// а своё название в другом дне не трогается.
+    func testПустойПовторПолучаетНазваниеПервогоДня() {
+        let сегодня = DayStore.today()
+        let завтра = cal.date(byAdding: .day, value: 1, to: сегодня)!
+        let послезавтра = cal.date(byAdding: .day, value: 2, to: сегодня)!
+        var s = Series(id: "pst234", every: "day", anchor: Vault.stamp(сегодня),
+                       until: Vault.stamp(сегодня), time: "07:30", bell: nil,
+                       text: "", missed: nil)
+        Repeats.extend(&s, through: cal.date(byAdding: .day, value: 5, to: сегодня)!,
+                       vault: vault, open: nil)
+        XCTAssertTrue(Repeats.save([s], vault))
+        vault.write("- [ ] 07:30 Антибиотики (every day #pst234)", to: .planner, for: сегодня)
+        XCTAssertTrue(Repeats.edit("pst234", on: послезавтра, vault: vault) { rows, k in
+            rows[k].text = "Своё"
+        })
+
+        Repeats.extendAll(vault: vault, open: nil)
+
+        XCTAssertTrue(vault.read(.planner, for: завтра).contains("07:30 Антибиотики"))
+        XCTAssertTrue(vault.read(.planner, for: послезавтра).contains("07:30 Своё"),
+                      "названное в другом дне остаётся")
+        XCTAssertEqual(Repeats.load(vault).first?.text, "Антибиотики")
+        XCTAssertTrue(Repeats.blank("  "))
+        XCTAssertFalse(Repeats.blank("Антибиотики"))
+    }
 }
