@@ -466,6 +466,13 @@ struct TodayPeek: View {
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .onChange(of: gripLow, initial: true) { _, now in onLow(now) }
+        // Где «Сегодня» — для робота (P1312, корешок прыгал вверх-вниз).
+        .onChange(of: "\(alone) \(above) \(sheet) \(sheetLow) \(rising) \(card) \(todaySheet) \(future) \(live) \(open) \(lifting) \(Int(size.height))", initial: true) { _, _ in
+            Trace.note("корешок: " + (aloneBottom ? "снизу сам" : aloneTop ? "сверху сам" : sheet ? (rising ? "на листе вверху" : "на листе внизу") : "нет")
+                       + " · лист \(todaySheet ? "сегодня" : future ? "будущий" : "прошлый")\(card ? ", садится" : "")"
+                       + " · картотека \(live ? "да" : "нет")\(open ? ", открыта" : "")"
+                       + " · y \(Int(ribbon.y)) · высота \(Int(size.height))")
+        }
     }
 }
 

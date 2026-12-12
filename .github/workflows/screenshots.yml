@@ -294,7 +294,10 @@ jobs:
               -only-testing:ChronothecaUITests/PadLandscapeShots \
               -only-testing:ChronothecaUITests/PadDragTrace \
               -only-testing:ChronothecaUITests/PadTodayStrip \
-              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|ПЕРЕНОС|СЕГОДНЯ|Test Case|error|skipped" || true
+              -only-testing:ChronothecaUITests/PadSpineTrace \
+              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|ПЕРЕНОС|СЕГОДНЯ|КОРЕШОК|Test Case|error|skipped" || true
+          # Корешок «Сегодня» у картотеки (P1312).
+          cat ../docs/screens/ipad/след-корешок.txt 2>/dev/null | head -150 || true
           # Касание полоски «Сегодня» у нижней строки (P1291).
           cat ../docs/screens/ipad/след-сегодня.txt 2>/dev/null || true
           # Перенос дела и снимка роботом (P1247): след — в снимках iPad.
