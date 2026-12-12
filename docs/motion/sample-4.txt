@@ -1,41 +1,59 @@
+    282 Thread_60516   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 282 start  (in dyld) + 6992  [0x1026984e4]
+    +   282 start_sim  (in dyld_sim) + 20  [0x1027db0e4]
+    +     282 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104b859f8]  ChronothecaApp.swift:0
+    +       282 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104b8594c]  /<compiler-generated>:0
+    +         282 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           282 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             282 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               282 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 282 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   282 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     282 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       282 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                         282 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                           282 mach_msg  (in libsystem_kernel.dylib) + 20  [0x1024c0ef0]
+    +                             282 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1024c8c44]
+    +                               282 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1024d1e84]
+    +                                 282 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1024c0b70]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        594
-        mach_msg2_trap  (in libsystem_kernel.dylib)        313
-        writev  (in libsystem_kernel.dylib)        99
-        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        82
-        __CF_IS_OBJC  (in CoreFoundation)        12
-        generationCountFromListOfSources  (in CoreFoundation)        12
-        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        10
-        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        10
-        pthread_getspecific  (in libsystem_pthread.dylib)        9
-        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        6
-        _platform_memmove  (in libsystem_platform.dylib)        6
-        __CFStringHash  (in CoreFoundation)        5
-        _xzm_free  (in libsystem_malloc.dylib)        5
-        pthread_setspecific  (in libsystem_pthread.dylib)        5
+        __workq_kernreturn  (in libsystem_kernel.dylib)        1974
+        mach_msg2_trap  (in libsystem_kernel.dylib)        590
+        __semwait_signal  (in libsystem_kernel.dylib)        281
+        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        246
+        generationCountFromListOfSources  (in CoreFoundation)        21
+        objc_msgSend  (in libobjc.A.dylib)        15
+        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        14
+        __CF_IS_OBJC  (in CoreFoundation)        10
+        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib)        10
+        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        9
+        pthread_setspecific  (in libsystem_pthread.dylib)        9
+        _CFStringGetCStringPtrInternal  (in CoreFoundation)        8
+        pthread_getspecific  (in libsystem_pthread.dylib)        7
+        CFStringHashCString  (in CoreFoundation)        5
+        __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation)        5
+        getSuperclassForMaybeIncompleteMetadata(swift::TargetMetadata<swift::InProcess> const*, std::optional<swift::MetadataState>, bool)  (in libswiftCore.dylib)        5
+        objc_release  (in libobjc.A.dylib)        5
+        objc_retainAutoreleasedReturnValue  (in libobjc.A.dylib)        5
+        os_unfair_lock_lock  (in libsystem_platform.dylib)        5
 
 Binary Images:
-       0x104810000 -        0x104813507 +com.kobiashvili.diary (2 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Bundle/Application/B654245C-E1F5-4B23-8AF4-E410E92C3C6E/Chronotheca.app/Chronotheca
-       0x104824000 -        0x10485eee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x1048a4000 -        0x1048ac3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x104964000 -        0x1049b2e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x104a20000 -        0x104a2c10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x104afc000 -        0x104baf523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x104c54000 -        0x104c9765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x104da8000 -        0x104e412af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x1054ec000 -        0x1054eedff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x105508000 -        0x10551003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x10561c000 -        0x10561cb99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x10562c000 -        0x10563739f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x105650000 -        0x105653e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x105670000 -        0x10567949f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x105694000 -        0x10569ab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x1056e0000 -        0x1056e46ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x1058f8000 -        0x1058ff2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x105918000 -        0x10591b1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x105b84000 -        0x105b9d27f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x105bd4000 -        0x105bd9407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x105cc8000 -        0x105f23bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x106544000 -        0x106566cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x1065dc000 -        0x106602f5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x1024ac000 -        0x1024af507 +com.kobiashvili.diary (2 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/9788772C-1126-4045-BEC5-778831094F4D/Chronotheca.app/Chronotheca
+       0x1024c0000 -        0x1024faee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x102540000 -        0x1025483d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x1025e8000 -        0x1025f410b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x102678000 -        0x10272b523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x1027d0000 -        0x10281ee9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x10288c000 -        0x1028cf65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x1029e0000 -        0x102a792af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x103188000 -        0x103188b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x1031a0000 -        0x1031a803f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x1032b4000 -        0x1032bf39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x1032d8000 -        0x1032dadff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x1032f8000 -        0x10330149f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x10331c000 -        0x103322b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x10333c000 -        0x1033432df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x103368000 -        0x10336be5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x1036a0000 -        0x1036a31ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x1037d0000 -        0x1037e927f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
