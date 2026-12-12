@@ -274,7 +274,11 @@ final class Ribbon: ObservableObject {
 
     func slotMoves(to side: Int) {
         movingSide = side
-        if let scroll = box.view { follow(scroll.contentOffset.y) }
+        // Прямо, а не через `follow`: лента ещё считает лист в руке
+        // (посадка), и `follow` молчал — по второму следу робота лист
+        // всё равно кадр стоял у верха.
+        let far = CGFloat(side) * (2 * height + 1)
+        if abs(far - y) > 0.25 { y = far }
         // Замер не пришёл (место не сдвинулось) — верить прежнему.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, self.movingSide == side else { return }
