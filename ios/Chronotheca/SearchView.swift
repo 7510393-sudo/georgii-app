@@ -1800,7 +1800,7 @@ enum Afar {
         // корешка внизу или низ его полоски вверху. Прежде опорой был край
         // экрана, и завтрашняя карточка уезжала корешком с датой под
         // полоску «Сегодня» (снимок автора к 286).
-        let near: CGFloat = side > 0 ? h - FollowRibbon.peekBottom : FollowRibbon.peekTop
+        let near: CGFloat = side > 0 ? h - FollowRibbon.peekBottom : FollowRibbon.futureTop
         let d = side > 0 ? near - top : top - near
         let loss = 1 - tightest
         let shown: CGFloat
