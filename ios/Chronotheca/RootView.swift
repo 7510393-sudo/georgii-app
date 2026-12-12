@@ -426,11 +426,17 @@ struct RootView: View {
             // цвета, что лист: шапка — продолжение страницы (P434).
             // Над календарём и поиском — их стол (P755).
             .background {
-                Group {
-                    if shell.screen == .today { Ru.tint(store.date) }
-                    else if shell.screen == .calendar || shell.screen == .search { Desk() }
-                    else { Look.chrome }
+                // Цвета перетекают, а не сменяются разом (P1310, автор по
+                // 429: «зачем-то меняет прыжком свой цвет самые верхние части
+                // экрана»): все три лежат стопкой, верхние проступают и тают
+                // за время хода картотеки.
+                ZStack {
+                    Look.chrome
+                    Desk().opacity(shell.screen == .calendar || shell.screen == .search ? 1 : 0)
+                    Ru.tint(store.date).opacity(shell.screen == .today ? 1 : 0)
                 }
+                .animation(.easeInOut(duration: Motion.big), value: shell.screen)
+                .animation(.easeInOut(duration: Motion.big), value: store.date)
                 // «Сегодня» у верха — полоса часов его цвета (P1172).
                 .overlay {
                     if shell.screen == .search || (shell.screen == .today && !store.isToday) {
