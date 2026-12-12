@@ -136,7 +136,7 @@ final class Ribbon: ObservableObject {
     /// полоской вверху).
     func nest(for id: String, side: Int) -> (top: CGFloat, inPlace: Bool) {
         let full = frames[id]?.height ?? Ribbon.cardHeight
-        let low: CGFloat = side < 0 ? FollowRibbon.futureTop : 8
+        let low: CGFloat = side < 0 ? FollowRibbon.peekTop : 8
         let high = max(low, height - FollowRibbon.peekBottom - (full - Search.overlap))
         // На виду хоть частью — стоит, где стояла (P926): карточку, открытую
         // из-под полоски «Сегодня», лента подтягивала на 36 точек, и
@@ -377,7 +377,7 @@ final class Ribbon: ObservableObject {
         // дальние уходят под него.
         guard stick ?? self.stick else { return dir > 0 ? height : -height }
         return dir > 0 ? height - FollowRibbon.peekBottom + Search.overlap
-            : FollowRibbon.futureTop - height
+            : FollowRibbon.peekTop - height
     }
 
     /// Ленту сейчас ведёт программа.
@@ -1350,11 +1350,8 @@ struct FollowRibbon: ViewModifier {
     /// Где начинается лист будущего дня: встык к низу полоски «Сегодня»
     /// (P1107, автор: «карточка будущего на полмиллиметра-миллиметр заходит
     /// под „Сегодня“ — будет мешать нажимать на три точки»; прежде заходила
-    /// под неё на 8 точек, P896). Ниже на 10 точек (P1311, автор по 430:
-    /// «первая карточка будущего слишком сильно заходит под верхнюю часть
-    /// сегодняшнего дня, частично закрывается дата»): тень и край полоски
-    /// ложились на дату корешка.
-    static let futureTop: CGFloat = peekTop + 10
+    /// под неё на 8 точек, P896).
+    static let futureTop: CGFloat = peekTop
 
     /// Верх листа «Сегодня», когда он стоит у верха экрана: видна полоска
     /// его низа (P860, P896).
