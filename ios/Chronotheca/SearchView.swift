@@ -523,6 +523,8 @@ struct SearchView: View {
             ribbon.stick = true
             let settled: Bool
             if case .landing(_, _, .settling) = shell.deck { settled = !cut } else { settled = false }
+            // Место дня ещё не перемерено — «Сегодня» сразу у своего края (P1313).
+            ribbon.slotMoves(to: shell.deck.folding == .future ? -1 : 1)
             withTransaction(quiet) {
                 fold.clear()
                 store.go(to: DayStore.today())

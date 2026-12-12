@@ -264,6 +264,25 @@ final class Ribbon: ObservableObject {
     /// картотеки прошлого и «прилипал» (автор по 279).
     private var farSide = 0
 
+    /// Место дня переезжает к «Сегодня» (P1313, автор по видео 428 на iPad:
+    /// «корешок сегодняшнего дня перескакивает то вниз, то вверх»): карточка
+    /// села, на листе снова «Сегодня», но замер места ещё прежний — где
+    /// отпустили закрытый день. По следу робота лист «Сегодня» стоял на
+    /// кадр-два там (у верха, y 128) и прыгал вниз (909). До нового замера
+    /// лист — у своего края: 1 — внизу (прошлое), −1 — вверху (будущее).
+    private var movingSide = 0
+
+    func slotMoves(to side: Int) {
+        movingSide = side
+        if let scroll = box.view { follow(scroll.contentOffset.y) }
+        // Замер не пришёл (место не сдвинулось) — верить прежнему.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self, self.movingSide == side else { return }
+            self.movingSide = 0
+            if let scroll = self.box.view { self.follow(scroll.contentOffset.y) }
+        }
+    }
+
     // MARK: - Не сегодняшний лист несут рукой (P923)
 
     /// Тягу не сегодняшнего листа начали: лист идёт прямо за пальцем, а
@@ -402,6 +421,7 @@ final class Ribbon: ObservableObject {
         known = true
         slotFresh = true
         farSide = 0
+        movingSide = 0
         // Замер пришёл — значит, место собрано (P894): отметку «собрано»
         // иногда снимал уход прежнего места при пересборке ленты уже после
         // появления нового, и тяга листа отказывала (автор по 278: «после
@@ -586,7 +606,8 @@ final class Ribbon: ObservableObject {
         guard !inHand else { return }
         // Место дня не замерено после пересборки — лист у своего края
         // (P899), а не по старому замеру.
-        let now = (!known || !seen) && farSide != 0 ? CGFloat(farSide) * (2 * height + 1) : slotTop - offset
+        let far = movingSide != 0 ? movingSide : (!known || !seen) ? farSide : 0
+        let now = far != 0 ? CGFloat(far) * (2 * height + 1) : slotTop - offset
         let t = CACurrentMediaTime()
         let dt = t - lastTime
         if dt > 0.12 {
