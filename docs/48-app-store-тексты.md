@@ -394,3 +394,33 @@ submitted with this version.
 
 Best regards
 ```
+
+## 13. Отправка версии 2 (сборка 434) — 12.12, P1316
+
+Бесплатная часть меняется для всех (P1306–P1308, P1316).
+
+1. **Distribution** → «＋» рядом с «iOS App» → версия **2**.
+2. **Build** → «＋» → **434**.
+3. Снимки и ролики iPhone и iPad — перешли из 1.1; проверить, что на месте.
+4. **What's New** — текст ниже.
+5. **In-App Purchases and Subscriptions** — обе покупки на месте.
+6. **Notes** для проверяющих — прежние.
+7. **Add for Review** → **Submit for Review**.
+
+**What's New (2):**
+
+```
+Repeating tasks keep their name on every day, even if you name them after setting the repeat.
+Moving photos and places within your diary now feels like the rest of iPhone: the item stays under your finger and a line shows where it goes.
+Smoother page turns and closing of days, better rotation on iPad, and many small fixes.
+The free version now includes three tasks a day and one attachment; repeating tasks, weather and Compare are part of the full version.
+```
+
+**What to Test (TestFlight, 434):**
+
+```
+New in this build:
+• Repeating tasks: if you set "every day" first and type the name later, the name now goes to all following days. Tasks that were left "Untitled" are fixed automatically when you open the app.
+• Moving a photo or a place in the diary text now works like in Apple apps: it stays under your finger, a blue line shows where it will land.
+Anything odd, slow or unclear: take a screenshot in the app and tap "Share Beta Feedback". A few words are plenty.
+```
