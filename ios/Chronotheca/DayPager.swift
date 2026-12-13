@@ -1028,7 +1028,14 @@ struct DayTabHead<Dots: View>: View {
     let title: String
     let date: Date
     let width: CGFloat
-    @ViewBuilder let dots: () -> Dots
+    let dots: Dots
+
+    init(title: String, date: Date, width: CGFloat, @ViewBuilder dots: () -> Dots) {
+        self.title = title
+        self.date = date
+        self.width = width
+        self.dots = dots()
+    }
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
@@ -1053,7 +1060,7 @@ struct DayTabHead<Dots: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutPriority(1)
-            dots()
+            dots
         }
         // «⋯» — всегда у правого края корешка (P1114, автор по 373: «в
         // сегодняшнем дне всё в порядке, в прошлом и будущем не на том
