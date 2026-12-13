@@ -968,7 +968,7 @@ struct TodayTab: View {
                 // Имя, дата и бледная «⋯» — тем же кодом, что корешок самого
                 // листа (`DayTabHead`, P1318, P1319).
                 DayTabHead(title: DayPage.title(for: today), date: today,
-                           width: DayTabHead.width(sheet: width)) {
+                           width: DayPage.headWidth(sheet: width)) {
                     DayDots(ribbon: ribbon, live: false)
                 }
                 .padding(.leading, 14)

@@ -301,13 +301,20 @@ struct DayPage: View {
     /// окна (`AppWindow.page`) после поворота могла остаться от маленькой
     /// части трёх частей. Пока лист не измерен — по мерке окна.
     private var titleWidth: CGFloat {
-        DayTabHead.width(sheet: sheetWidth > 0 ? sheetWidth : AppWindow.page.width)
+        DayPage.headWidth(sheet: sheetWidth > 0 ? sheetWidth : AppWindow.page.width)
     }
 
     /// Контур листа «Дня» (P797): корешок во всю высоту шапки, шире, чем у
     /// карточек, — в нём имя дня и дата.
     // Плечо справа от корешка — на 8 точек выше (P853: щель была широка).
     static let folder = FolderShape(tabHeight: headLine + 6, tabShare: 0.56, roundBottom: true, soft: true)
+
+    /// Ширина имени дня с «⋯» (`DayTabHead`): корешок листа
+    /// (`folder.tabShare` ширины) без отступа слева (8 + 14) и зазора до
+    /// его скругления справа.
+    static func headWidth(sheet: CGFloat) -> CGFloat {
+        FolderShape.tabWidth(sheet, share: folder.tabShare) - 22 - 14
+    }
     /// Насколько лист продолжается ниже страницы — под нижнюю строку (P850).
     /// Ещё на высоту полоски «Сегодня» (P907): когда лист уходит вверх,
     /// надпись «Сегодня» с датой едет на этом чистом поле под шагами и «＋»,
@@ -1068,9 +1075,4 @@ struct DayTabHead<Dots: View>: View {
         .frame(width: width, alignment: .leading)
     }
 
-    /// Ширина имени дня с «⋯»: корешок листа (`folder.tabShare` ширины) без
-    /// отступа слева (8 + 14) и зазора до его скругления справа.
-    static func width(sheet: CGFloat) -> CGFloat {
-        FolderShape.tabWidth(sheet, share: DayPage.folder.tabShare) - 22 - 14
-    }
 }
