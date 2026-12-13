@@ -399,8 +399,7 @@ final class Ribbon: ObservableObject {
         // (P896, вместо кольца P876): завтрашняя карточка — сразу под ним,
         // дальние уходят под него.
         guard stick ?? self.stick else { return dir > 0 ? height : -height }
-        return dir > 0 ? height - FollowRibbon.peekBottom + Search.overlap
-            : FollowRibbon.peekTop - height
+        return TodaySpot.slotRest(dir, height: height)
     }
 
     /// Ленту сейчас ведёт программа.
@@ -1384,12 +1383,6 @@ struct FollowRibbon: ViewModifier {
     /// первая попытка P1311).
     static let futureGap: CGFloat = 8
 
-    /// Верх листа «Сегодня», когда он стоит у верха экрана: видна полоска
-    /// его низа (P860, P896).
-    static func topClamp(_ height: CGFloat) -> CGFloat {
-        peekTop - height - DayPage.under
-    }
-
     /// Где лист «Дня», когда его место в ленте на `y`. Вниз (прошлое) —
     /// вместе с местом, пока над нижним краем не останется один корешок
     /// (P860). Вверх (будущее): лист чуть обгоняет место — завтрашняя
@@ -1398,7 +1391,7 @@ struct FollowRibbon: ViewModifier {
     /// Не сегодняшний лист (`stick` — нет) у края не останавливается (P863).
     static func shown(_ y: CGFloat, height: CGFloat, stick: Bool = true) -> CGFloat {
         guard height > 0 else { return y }
-        if y >= 0 { return stick ? min(y, height - peekBottom) : y }
+        if y >= 0 { return stick ? min(y, TodaySpot.sheetLow(height)) : y }
         let swap = -0.75 * height
         let ahead = y >= swap ? y - Search.overlap * (y / swap) : y - Search.overlap
         guard stick else { return ahead }
@@ -1413,7 +1406,7 @@ struct FollowRibbon: ViewModifier {
         // закрывал дату завтрашней карточки.
         let rest = peekTop - height
         let extra = (DayPage.under - Search.overlap) * min(1, max(0, y / rest))
-        return max(ahead - extra, topClamp(height))
+        return max(ahead - extra, TodaySpot.sheetHigh(height))
     }
 }
 

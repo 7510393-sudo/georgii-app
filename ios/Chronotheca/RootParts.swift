@@ -393,7 +393,7 @@ struct TodayPeek: View {
     @Environment(\.barBelow) private var below
 
     var body: some View {
-        let low = size.height - FollowRibbon.peekBottom
+        let low = TodaySpot.sheetLow(size.height)
         // «Сегодня» сам по себе — когда на листе не сегодня или листа нет.
         let alone = card || !todaySheet
         // С какой стороны: будущее — сверху, прошлое — снизу.
@@ -405,14 +405,14 @@ struct TodayPeek: View {
         let sheetLow = sheet && ribbon.y > 0 && shown >= low - 0.5
         // Лист «Сегодня» уходит вверх: надпись едет на его низу (P893).
         let rising = sheet && ribbon.y < 0
-        let sheetHigh = rising && shown <= FollowRibbon.topClamp(size.height) + 0.5
+        let sheetHigh = rising && shown <= TodaySpot.sheetHigh(size.height) + 0.5
         let gripLow = (aloneBottom && (open || !live)) || (open && sheetLow)
-        let bottomEdge = shown + size.height + DayPage.under
-        let topY = aloneTop ? 0 : bottomEdge - FollowRibbon.peekTop
+        let topY = aloneTop ? TodaySpot.stripAlone
+            : TodaySpot.strip(onSheetAt: shown, height: size.height)
         // Надпись на низу поднимаемого листа — со второй половины пути и
         // плавно (P1237, автор по 408: «не должна появляться в самом
         // начале, внизу»; прежде — за первые 80 точек хода).
-        let way = rising ? min(1, max(0, shown / min(-1, FollowRibbon.topClamp(size.height)))) : 0
+        let way = rising ? min(1, max(0, shown / min(-1, TodaySpot.sheetHigh(size.height)))) : 0
         let late = min(1, max(0, (way - 0.5) / 0.35))
         let topShown: Double = aloneTop ? (lifting ? 0 : 1) : rising ? Double(late * late * (3 - 2 * late)) : 0
         // Низ поднимаемого листа — полоска со своей бумагой и затёртым
@@ -421,8 +421,8 @@ struct TodayPeek: View {
         // P1187): срез листа сразу под ней, другого низа у листа нет.
         let foot: Double = rising ? 1 : 0
         ZStack(alignment: .topLeading) {
-            TodayTop(paperOnly: true,
-                     sheet: (at: size.height + DayPage.under - FollowRibbon.peekTop, page: size.height))
+            TodayTop(part: .paper,
+                     sheet: (at: TodaySpot.strip(onSheetAt: 0, height: size.height), page: size.height))
                 .frame(width: size.width, height: FollowRibbon.peekTop)
                 .offset(y: topY)
                 // Сама по себе полоска — та же подложка, что низ поднятого
@@ -441,7 +441,7 @@ struct TodayPeek: View {
             // На листе, который уходит вверх, — только надпись на его чистом
             // нижнем поле, без своей бумаги и черты (P907); сама по себе —
             // полоской низа листа.
-            TodayTop(bare: true)
+            TodayTop(part: .label)
                 .frame(width: size.width, height: FollowRibbon.peekTop)
                 .offset(y: topY)
                 .opacity(topShown)
@@ -483,17 +483,19 @@ struct TodayPeek: View {
 /// P860/P865): тот же цвет и обвод, скруглённый низ; «Сегодня» крупно, под
 /// ним дата и день недели — как в шапке листа.
 struct TodayTop: View {
-    /// Только надпись — бумага и край под ней свои, у листа.
-    var bare = false
-    /// Только бумага и край, без надписи (P1131): подложка под надписью у
-    /// поднятого листа.
-    var paperOnly = false
-    /// Полоска — низ поднятого листа (P1190, автор по 400: «нижняя кромка
-    /// выглядит заплаткой: и фактура страницы другая, и кромка словно
-    /// случайно подобранная»): `at` — где её верх на листе, `page` — высота
-    /// страницы листа. Фактура, затёртые бока и следы рук — с того же
-    /// места, что у листа, и полоска продолжает его без шва.
-    var sheet: (at: CGFloat, page: CGFloat)?
+    /// Что рисовать (P1319): бумагу с краем — низ листа «Сегодня» (P1131),
+    /// или надпись над ней. Прежде была и третья полоска — бумага с надписью
+    /// сама по себе, нарисованная иначе, чем низ листа; сменяя его, она
+    /// давала скачок и другую кромку (P1318) — убрана.
+    enum Part { case paper, label }
+    let part: Part
+    /// Полоска — низ листа (P1190, автор по 400: «нижняя кромка выглядит
+    /// заплаткой: и фактура страницы другая, и кромка словно случайно
+    /// подобранная»): `at` — где её верх на листе, `page` — высота страницы
+    /// листа. Фактура, затёртые бока и следы рук — с того же места, что у
+    /// листа, и полоска продолжает его без шва.
+    var sheet: (at: CGFloat, page: CGFloat) = (0, 0)
+    private var bare: Bool { part == .label }
     @Environment(\.colorScheme) private var scheme
     @AppStorage(Prefs.plainPast) private var plainPast = false
     // periphery:ignore - не читается, но перерисовывает кромку, когда заготовки краёв готовы
@@ -507,11 +509,11 @@ struct TodayTop: View {
             // кромка не похожа на бока качеством края и отсутствием фактуры
             // бумаги»): цвет дня и волокно дневника, а не ровная заливка.
             if bare { Color.clear } else {
-                Ru.tint(today).overlay(PageTexture(tab: .diary, shift: sheet?.at ?? 0, aged: Ru.aged(today)))
+                Ru.tint(today).overlay(PageTexture(tab: .diary, shift: sheet.at, aged: Ru.aged(today)))
             }
             // Затёртая кромка — под надписью, а не поверх (P1186).
             if !bare && worn(today) { wear(shape, seed: PageTexture.seed(today)) }
-            if !paperOnly {
+            if part == .label {
             VStack(alignment: .leading, spacing: 0) {
                 Text(DayPage.title(for: today))
                     .font(.system(size: 19, weight: .semibold))
@@ -577,10 +579,6 @@ struct TodayTop: View {
                         .scaleEffect(x: -1)
                 }
             }
-            // Сама по себе полоска у верха экрана — бока к верху сходят на
-            // нет; у листа — продолжают его бока.
-            .mask(LinearGradient(colors: [sheet == nil ? Color.clear : Color.black, Color.black], startPoint: .top,
-                                 endPoint: UnitPoint(x: 0.5, y: 0.6)))
             if let foot = PageTexture.footEdge {
                 let length = foot.size.width
                 let shift = CGFloat(abs(seed &* 263) % max(1, Int(length)))
@@ -601,12 +599,10 @@ struct TodayTop: View {
             GeometryReader { geo in
                 // Следы рук листа (`PageSides`) — там же, где у листа: их
                 // низ на полоске, и без них на ней обрывались.
-                if let sheet {
-                    PageTexture.thumbSmudge(radius: 95, opacity: 0.20)
-                        .position(x: geo.size.width, y: sheet.page - sheet.at)
-                    PageTexture.thumbSmudge(radius: 70, opacity: 0.11)
-                        .position(x: 0, y: sheet.page - sheet.at - 6)
-                }
+                PageTexture.thumbSmudge(radius: 95, opacity: 0.20)
+                    .position(x: geo.size.width, y: sheet.page - sheet.at)
+                PageTexture.thumbSmudge(radius: 70, opacity: 0.11)
+                    .position(x: 0, y: sheet.page - sheet.at - 6)
                 PageTexture.thumbSmudge(radius: 40, opacity: 0.14)
                     .position(x: geo.size.width, y: geo.size.height)
                 PageTexture.thumbSmudge(radius: 32, opacity: 0.09)
@@ -615,8 +611,8 @@ struct TodayTop: View {
             // У низа листа износ — только у низа и нижних углов (P1190): по
             // верху полоски он просвечивал тёмной полосой поперёк листа.
             EdgeWear(shape: shape, depth: 12)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: sheet == nil ? 0 : 0.45),
-                                             .init(color: .black, location: sheet == nil ? 0.7 : 0.85)],
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0.45),
+                                             .init(color: .black, location: 0.85)],
                                      startPoint: .top, endPoint: .bottom))
         }
         .clipShape(shape)
@@ -634,9 +630,8 @@ struct TodayTop: View {
         let start = CGFloat(abs(from) % max(1, Int(length)))
         // Тот же кусок края, что у листа на этой высоте (`PageSides.strip`):
         // у листа кусок едет с прокруткой страницы.
-        let scroll = sheet == nil ? 0 : PageScroll.todayY
-        let dy = (scroll - start).truncatingRemainder(dividingBy: length)
-        var lift = (dy - length - (sheet?.at ?? 0)).truncatingRemainder(dividingBy: length)
+        let dy = (PageScroll.todayY - start).truncatingRemainder(dividingBy: length)
+        var lift = (dy - length - sheet.at).truncatingRemainder(dividingBy: length)
         if lift > 0 { lift -= length }
         return VStack(spacing: 0) {
             ForEach(0..<2, id: \.self) { _ in
@@ -890,8 +885,8 @@ struct TodayRise: View {
     @ObservedObject var move: RiseMove
 
     var body: some View {
-        let start: CGFloat = from > 0 ? size.height - FollowRibbon.peekBottom
-            : FollowRibbon.topClamp(size.height)
+        let start: CGFloat = from > 0 ? TodaySpot.sheetLow(size.height)
+            : TodaySpot.sheetHigh(size.height)
         let left: CGFloat = 1 - move.p
         DayPage(date: DayStore.today(), live: false)
             .frame(width: size.width, height: size.height)
@@ -899,9 +894,9 @@ struct TodayRise: View {
             // полоске, — она уезжает вместе с ним и тает.
             .overlay(alignment: .topLeading) {
                 if from < 0 {
-                    TodayTop(bare: true)
+                    TodayTop(part: .label)
                         .frame(width: size.width, height: FollowRibbon.peekTop)
-                        .offset(y: size.height + DayPage.under - FollowRibbon.peekTop)
+                        .offset(y: TodaySpot.strip(onSheetAt: 0, height: size.height))
                         .opacity(Double(left))
                 }
             }
@@ -966,33 +961,12 @@ struct TodayTab: View {
             // их износом — там, их не видно.
             PageSides(aged: Ru.aged(today), seed: PageTexture.seed(today), scroll: scroll)
             HStack(spacing: 0) {
-                // Имя, дата и бледная «⋯» — как в корешке самого листа
-                // (`DayPage.titleBlock`, P1318, видео автора по 434: корешок
-                // внизу, сменяя лист, терял «⋯», и дата раскладывалась
-                // по-другому — корешок «дёргался и менял вид»).
-                HStack(alignment: .center, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(DayPage.title(for: today))
-                            .font(.system(size: 21, weight: .semibold))
-                            .tracking(-0.2)
-                            .foregroundStyle(Look.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        (Text(Ru.headDate(today))
-                            .foregroundColor(Look.inkSoft)
-                         + Text(",  " + Ru.weekday(today))
-                            .foregroundColor(Ru.dayColor(today))
-                            .tracking(0.4))
-                            .font(Look.sans(12.5))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .layoutPriority(1)
+                // Имя, дата и бледная «⋯» — тем же кодом, что корешок самого
+                // листа (`DayTabHead`, P1318, P1319).
+                DayTabHead(title: DayPage.title(for: today), date: today,
+                           width: DayTabHead.width(sheet: width)) {
                     DayDots(ribbon: ribbon, live: false)
                 }
-                .frame(width: FolderShape.tabWidth(width, share: DayPage.folder.tabShare) - 22 - 14,
-                       alignment: .leading)
                 .padding(.leading, 14)
                 .padding(.top, 4)
                 .frame(height: DayPage.headLine + 8)

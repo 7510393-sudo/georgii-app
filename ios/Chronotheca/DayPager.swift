@@ -280,28 +280,10 @@ struct DayPage: View {
     /// вместо едва заметной «▾» за датой). Меню — по касанию и на имя, и на
     /// «⋯». На соседних страницах «⋯» тоже есть — одним кодом (P114).
     private var titleBlock: some View {
-        HStack(alignment: .center, spacing: 8) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(live ? store.title : DayPage.title(for: date))
-                        .font(.system(size: 21, weight: .semibold))
-                        .tracking(-0.2)
-                        .foregroundStyle(Look.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    // День недели — только у дней с именем («вчера»,
-                    // «завтра»…): у дальних он и так написан крупно (P425).
-                    // Сначала число, справа день недели (P467).
-                    (Text(Ru.headDate(date))
-                        .foregroundColor(Look.inkSoft)
-                     + Text(DayPage.named(date) ? ",  " + Ru.weekday(date) : "")
-                        .foregroundColor(Ru.dayColor(date))
-                        .tracking(0.4))
-                        .font(Look.sans(12.5))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .layoutPriority(1)
+        // Имя и дата — тем же кодом, что корешок «Сегодня» сам по себе
+        // (`DayTabHead`, P1319).
+        DayTabHead(title: live ? store.title : DayPage.title(for: date), date: date,
+                   width: titleWidth) {
             if live {
                 Menu { dayActions } label: { DayDots(ribbon: shell.ribbon, live: live) }
                     .buttonStyle(.plain)
@@ -310,11 +292,6 @@ struct DayPage: View {
                 DayDots(ribbon: shell.ribbon, live: live)
             }
         }
-        // «⋯» — всегда у правого края корешка (P1114, автор по 373: «в
-        // сегодняшнем дне всё в порядке, в прошлом и будущем не на том
-        // месте»): прежде она шла сразу за текстом — у короткой даты
-        // посреди корешка, у длинной — за его краем, на плече листа.
-        .frame(width: titleWidth, alignment: .leading)
     }
 
     /// Ширина имени дня с «⋯»: корешок листа (`folder.tabShare` ширины) без
@@ -324,7 +301,7 @@ struct DayPage: View {
     /// окна (`AppWindow.page`) после поворота могла остаться от маленькой
     /// части трёх частей. Пока лист не измерен — по мерке окна.
     private var titleWidth: CGFloat {
-        FolderShape.tabWidth(sheetWidth > 0 ? sheetWidth : AppWindow.page.width, share: Self.folder.tabShare) - 22 - 14
+        DayTabHead.width(sheet: sheetWidth > 0 ? sheetWidth : AppWindow.page.width)
     }
 
     /// Контур листа «Дня» (P797): корешок во всю высоту шапки, шире, чем у
@@ -1041,5 +1018,52 @@ struct DayDots: View {
             .opacity(active ? 1 : 0.3)
             .animation(.easeOut(duration: Motion.change), value: active)
             .accessibilityHidden(true)
+    }
+}
+
+/// Имя дня, дата и «⋯» в корешке листа (P1106, P1114) — одним кодом для
+/// листа «Дня» и корешка «Сегодня» внизу (`TodayTab`, P1319): прежде у
+/// корешка была своя копия без «⋯», и, сменяя лист, он «менял вид» (P1318).
+struct DayTabHead<Dots: View>: View {
+    let title: String
+    let date: Date
+    let width: CGFloat
+    @ViewBuilder let dots: () -> Dots
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.system(size: 21, weight: .semibold))
+                    .tracking(-0.2)
+                    .foregroundStyle(Look.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                // День недели — только у дней с именем («вчера»,
+                // «завтра»…): у дальних он и так написан крупно (P425).
+                // Сначала число, справа день недели (P467).
+                (Text(Ru.headDate(date))
+                    .foregroundColor(Look.inkSoft)
+                 + Text(DayPage.named(date) ? ",  " + Ru.weekday(date) : "")
+                    .foregroundColor(Ru.dayColor(date))
+                    .tracking(0.4))
+                    .font(Look.sans(12.5))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .layoutPriority(1)
+            dots()
+        }
+        // «⋯» — всегда у правого края корешка (P1114, автор по 373: «в
+        // сегодняшнем дне всё в порядке, в прошлом и будущем не на том
+        // месте»).
+        .frame(width: width, alignment: .leading)
+    }
+
+    /// Ширина имени дня с «⋯»: корешок листа (`folder.tabShare` ширины) без
+    /// отступа слева (8 + 14) и зазора до его скругления справа.
+    static func width(sheet: CGFloat) -> CGFloat {
+        FolderShape.tabWidth(sheet, share: DayPage.folder.tabShare) - 22 - 14
     }
 }
