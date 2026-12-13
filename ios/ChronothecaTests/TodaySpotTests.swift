@@ -62,4 +62,13 @@ final class TodaySpotTests: XCTestCase {
             }
         }
     }
+
+    /// Встающий сверху лист (`TodayRise`) срезан там же, где поднятый лист
+    /// (`FollowRibbon.paper`), — низ у «Сегодня» один (P1319).
+    func testВстающийЛистСрезанКакПоднятый() {
+        for h in heights {
+            let rise = TodaySpot.strip(onSheetAt: 0, height: h) + FollowRibbon.peekTop
+            XCTAssertEqual(rise, FollowRibbon.paper(-1, height: h), accuracy: 0.01, "высота \(h)")
+        }
+    }
 }

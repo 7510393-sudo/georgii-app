@@ -431,7 +431,7 @@ struct TodayPeek: View {
                 .opacity(aloneTop ? (lifting ? 0 : 1) : foot)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            TodayTab(ribbon: ribbon, width: size.width)
+            TodayTab(ribbon: ribbon, width: size.width, shown: (aloneBottom || sheetLow) && !lifting)
                 .frame(width: size.width)
                 .offset(y: low)
                 // И поверх самого листа, пока он стоит корешком внизу (P1319):
@@ -892,15 +892,30 @@ struct TodayRise: View {
         let start: CGFloat = from > 0 ? TodaySpot.sheetLow(size.height)
             : TodaySpot.sheetHigh(size.height)
         let left: CGFloat = 1 - move.p
+        let strip = TodaySpot.strip(onSheetAt: 0, height: size.height)
         DayPage(date: DayStore.today(), live: false)
             .frame(width: size.width, height: size.height)
-            // Сверху лист выходит низом: на нём та же надпись, что была на
-            // полоске, — она уезжает вместе с ним и тает.
+            // Сверху лист выходит тем же низом, что у поднятого листа и у
+            // полоски самой по себе (P1319): срез на скругление выше низа
+            // бумаги, под ним — полоска с затёртым краем (`FollowRibbon`,
+            // P1184, P1238). Прежде у встающего листа был свой низ — запас
+            // бумаги на 90 точек ниже полоски: в первый кадр «Сегодня»
+            // вырастало вниз, поверх завтрашней карточки.
+            .mask(alignment: .top) {
+                Rectangle().frame(width: 10_000,
+                                  height: from < 0 ? max(0, strip + FollowRibbon.peekTop - FollowRibbon.corner)
+                                                   : 100_000)
+            }
             .overlay(alignment: .topLeading) {
                 if from < 0 {
+                    TodayTop(part: .paper, sheet: (at: strip, page: size.height))
+                        .frame(width: size.width, height: FollowRibbon.peekTop)
+                        .offset(y: strip)
+                    // На нём та же надпись, что была на полоске, — она
+                    // уезжает вместе с ним и тает.
                     TodayTop(part: .label)
                         .frame(width: size.width, height: FollowRibbon.peekTop)
-                        .offset(y: TodaySpot.strip(onSheetAt: 0, height: size.height))
+                        .offset(y: strip)
                         .opacity(Double(left))
                 }
             }
@@ -948,6 +963,10 @@ struct TodayTab: View {
     let ribbon: Ribbon
     /// Ширина листа — по ней корешок и место «⋯», как у листа.
     let width: CGFloat
+    /// Корешок виден — бока берут сдвиг листа «Сегодня» заново (P1319):
+    /// корешок всегда на месте, только скрыт, и сдвиг, взятый при первом
+    /// появлении, устаревал.
+    var shown = true
     /// Бока листа стоят: корешок сам по себе не прокручивается. Встаёт там
     /// же, где стоял лист «Сегодня» (P1318): иначе бока менялись рисунком,
     /// когда корешок сменял лист.
@@ -986,6 +1005,7 @@ struct TodayTab: View {
         // Край — чёткой линией, как у самого листа (P802).
         .overlay { DayPage.folder.stroke(DayPage.edge, lineWidth: 1) }
         .onAppear { scroll.y = PageScroll.todayY }
+        .onChange(of: shown) { _, now in if now { scroll.y = PageScroll.todayY } }
     }
 
     /// Сколько листа под корешком, за низом экрана: износ низа и бока,
