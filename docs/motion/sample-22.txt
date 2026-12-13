@@ -1,92 +1,41 @@
-    1080 Thread_134084   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 1080 start  (in dyld) + 6992  [0x10289c4e4]
-    +   1080 start_sim  (in dyld_sim) + 20  [0x1025ff0e4]
-    +     1080 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104b7d9f8]  ChronothecaApp.swift:0
-    +       1080 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104b7d94c]  /<compiler-generated>:0
-    +         1080 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
-    +           1080 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x104b7d9e4]  /<compiler-generated>:0
-    +             1080 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x104b797dc]  ChronothecaApp.swift:33
-    +               1080 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x1052e494c]  Vault.swift:0
-    +                 1080 Vault.init()  (in Chronotheca.debug.dylib) + 1688  [0x1052e4ff0]  Vault.swift:219
-    +                   1080 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x1052e592c]  Vault.swift:258
-    +                     642 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1284  [0x1052e8374]  Vault.swift:282
-    +                     ! 642 static Vault.stamp(_:)  (in Chronotheca.debug.dylib) + 76  [0x1052eaa74]  Vault.swift:1448
-    +                     !   642 -[NSDateFormatter stringForObjectValue:]  (in Foundation) + 100  [0x181061ddc]
-    +                     !     640 -[NSDateFormatter _regenerateFormatter]  (in Foundation) + 200  [0x1810612a4]
-    +                     !     : 640 __CreateCFDateFormatter  (in CoreFoundation) + 320  [0x1803d1780]
-    +                     !     :   640 __ResetUDateFormat  (in CoreFoundation) + 484  [0x1803d1e64]
-    +                     !     :     640 udat_open  (in libicucore.A.dylib) + 404  [0x1825caf04]
-    +                     !     :       640 icu::DateFormat::create(icu::DateFormat::EStyle, icu::DateFormat::EStyle, icu::Locale const&)  (in libicucore.A.dylib) + 224  [0x1824c85f4]
-    +                     !     :         640 icu::SimpleDateFormat::SimpleDateFormat(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 320  [0x18259a044]
-    +                     !     :           640 icu::SimpleDateFormat::initialize(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 540  [0x1825992bc]
-    +                     !     :             640 icu::NumberFormat::createInstance(icu::Locale const&, UNumberFormatStyle, UErrorCode&)  (in libicucore.A.dylib) + 60  [0x182551cec]
-    +                     !     :               640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x199330  [0x182552330]
-    +                     !     :                 640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xea1ec  [0x1824a31ec]
-    +                     !     :                   640 icu::UnifiedCache::_get(icu::CacheKeyBase const&, icu::SharedObject const*&, void const*, UErrorCode&) const  (in libicucore.A.dylib) + 140  [0x18245dd9c]
-    +                     !     :                     640 icu::LocaleCacheKey<icu::SharedNumberFormat>::createObject(void const*, UErrorCode&) const  (in libicucore.A.dylib) + 92  [0x182552228]
-    +                     !     :                       640 icu::NumberFormat::makeInstance(icu::Locale const&, UNumberFormatStyle, signed char, UErrorCode&)  (in libicucore.A.dylib) + 728  [0x182552664]
-    +                     !     :                         640 icu::DecimalFormatSymbols::DecimalFormatSymbols(icu::Locale const&, icu::NumberingSystem const&, UErrorCode&)  (in libicucore.A.dylib) + 324  [0x1824caef4]
-    +                     !     :                           640 icu::DecimalFormatSymbols::initialize(icu::Locale const&, UErrorCode&, signed char, icu::NumberingSystem const*, bool)  (in libicucore.A.dylib) + 1240  [0x1824caa3c]
-    +                     !     :                             640 icu::DecimalFormatSymbols::setCurrency(char16_t const*, UErrorCode&)  (in libicucore.A.dylib) + 136  [0x1824cbd70]
-    +                     !     :                               640 uprv_getStaticCurrencyName  (in libicucore.A.dylib) + 52  [0x182443510]
-    +                     !     :                                 640 ucurr_getName  (in libicucore.A.dylib) + 272  [0x182441ea0]
-    +                     !     :                                   640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xb93ec  [0x1824723ec]
-    +                     !     :                                     640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbbf30  [0x182474f30]
-    +                     !     :                                       640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbc70c  [0x18247570c]
-    +                     !     :                                         640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbd248  [0x182476248]
-    +                     !     :                                           640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8cf98  [0x182445f98]
-    +                     !     :                                             640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8d624  [0x182446624]
-    +                     !     :                                               640 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8dbc0  [0x182446bc0]
-    +                     !     1 -[NSDateFormatter _regenerateFormatter]  (in Foundation) + 248  [0x1810612d4]
-    +                     !     : 1 CFDateFormatterSetFormat  (in CoreFoundation) + 252  [0x1803d18a8]
-    +                     !     :   1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                     !     :     1 lookUpImpOrForward  (in libobjc.A.dylib) + 312  [0x18005340c]
-    +                     !     :       1 getMethodNoSuper_nolock(objc_class*, objc_selector*)  (in libobjc.A.dylib) + 204  [0x18004595c]
-    +                     !     1 -[NSDateFormatter _regenerateFormatter]  (in Foundation) + 336  [0x18106132c]
-    +                     !       1 __CFDateFormatterSetProperty  (in CoreFoundation) + 940  [0x1803d45e8]
-    +                     !         1 CFDateFormatterCopyProperty  (in CoreFoundation) + 924  [0x1803d3cf4]
-    +                     !           1 @objc _NSSwiftLocale.object(forKey:)  (in Foundation) + 148  [0x180d7b2e8]
-    +                     !             1 _bridgeAnythingToObjectiveC<A>(_:)  (in libswiftCore.dylib) + 140  [0x198278fdc]
-    +                     !               1 bridgeAnythingNonVerbatimToObjectiveC(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 300  [0x19817f5e8]
-    +                     !                 1 findBridgeWitness(swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib) + 88  [0x19817f808]
-    +                     !                   1 swift_conformsToProtocolCommon  (in libswiftCore.dylib) + 60  [0x1981d1978]
-    +                     !                     1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 1728  [0x1981d36a0]
-    +                     438 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1432  [0x1052e8408]  Vault.swift:283
-    +                       437 Vault.write(_:to:for:)  (in Chronotheca.debug.dylib) + 316  [0x1052eac1c]  Vault.swift:1296
-    +                       : 437 static Vault.write(_:to:)  (in Chronotheca.debug.dylib) + 116  [0x1052ef82c]  Vault.swift:1304
-    +                       :   436 static Vault.write(data:to:)  (in Chronotheca.debug.dylib) + 1068  [0x1052ef42c]  Vault.swift:1327
-    +                       :   | 436 -[NSFileCoordinator coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 84  [0x1811c78b4]
-    +                       :   |   434 -[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 540  [0x1811c9c3c]
-    +                       :   |   + 434 -[NSFileCoordinator(NSPrivate) _blockOnAccessClaim:withAccessArbiter:]  (in Foundation) + 320  [0x1811c8c0c]
-    +                       :   |   +   434 interposed_dispatch_semaphore_wait  (in libRPAC.dylib) + 124  [0x102a5c458]
-    +                       :   |   +     434 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) + 128  [0x1801883c0]
-    +                       :   |   +       434 _dispatch_sema4_wait  (in libdispatch.dylib) + 24  [0x180187d60]
-    +                       :   |   +         434 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x1024b4aec]
-    +                       :   |   2 -[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 356  [0x1811c9b84]
-    +                       :   |     1 -[NSFileWritingClaim initWithPurposeID:url:options:claimer:]  (in Foundation) + 44  [0x1811dcc7c]
-    +                       :   |     ! 1 -[NSFileAccessClaim initWithClient:claimID:purposeID:]  (in Foundation) + 0  [0x1811d56c8]
-    +                       :   |     1 -[NSFileWritingClaim initWithPurposeID:url:options:claimer:]  (in Foundation) + 0  [0x1811dcc50]
-    +                       :   1 static Vault.write(data:to:)  (in Chronotheca.debug.dylib) + 752  [0x1052ef2f0]  Vault.swift:1326
-    +                       :     1 NSFileCoordinator.__allocating_init(filePresenter:)  (in Chronotheca.debug.dylib) + 44  [0x104a919e4]  NSFileCoordinator.h:0
-    +                       :       1 @nonobjc NSFileCoordinator.init(filePresenter:)  (in Chronotheca.debug.dylib) + 28  [0x104a94bf0]  /<compiler-generated>:0
-    +                       :         1 -[NSFileCoordinator initWithFilePresenter:]  (in Foundation) + 80  [0x1811c71a8]
-    +                       :           1 NSFileCoordinatorSharedAccessArbiter  (in Foundation) + 204  [0x1811c7110]
-    +                       :             1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                       :               1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                       :                 1 __NSFileCoordinatorSharedAccessArbiter_block_invoke_2  (in Foundation) + 20  [0x1811d103c]
-    +                       :                   1 __NSFileCoordinatorSharedAccessArbiter_block_invoke  (in Foundation) + 80  [0x1811d0fc0]
-    +                       :                     1 +[NSFileCoordinator(NSInternal) _createConnectionToFileAccessArbiterForQueue:]  (in Foundation) + 0  [0x1811ce124]
-    +                       1 Vault.write(_:to:for:)  (in Chronotheca.debug.dylib) + 236  [0x1052eabcc]  Vault.swift:1295
-    +                         1 Vault.file(_:for:)  (in Chronotheca.debug.dylib) + 380  [0x1052eb02c]  Vault.swift:1126
-    +                           1 static Vault.folder(_:in:)  (in Chronotheca.debug.dylib) + 76  [0x1052ddbd4]  Vault.swift:39
-    +                             1 URL.appendingPathComponent(_:)  (in Foundation) + 80  [0x180e74834]
-    +                               1 specialized _SwiftURL.appending<A>(path:directoryHint:encodingSlashes:compatibility:)  (in Foundation) + 3040  [0x180ea9b18]
-    +                                 1 lstat  (in libsystem_kernel.dylib) + 8  [0x1024bf900]
 
 Sort by top of stack, same collapsed (when >= 5):
-        ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8dbc0  [0x182446bc0]        640
-        semaphore_wait_trap  (in libsystem_kernel.dylib)        434
-        __workq_kernreturn  (in libsystem_kernel.dylib)        433
+        __workq_kernreturn  (in libsystem_kernel.dylib)        2655
+        mach_msg2_trap  (in libsystem_kernel.dylib)        889
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        492
+        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        108
+        writev  (in libsystem_kernel.dylib)        51
+        objc_msgSend  (in libobjc.A.dylib)        5
 
-Binary images description not available
-
+Binary Images:
+       0x102e68000 -        0x102e6b507 +com.kobiashvili.diary (2 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/F0BF66FE-4454-4715-9829-8025811682BD/Chronotheca.app/Chronotheca
+       0x102e7c000 -        0x102eb6ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x102efc000 -        0x102f043d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x102fbc000 -        0x10300ae9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x103078000 -        0x10308410b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x10314c000 -        0x10315403f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x103168000 -        0x10321b523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x1032c0000 -        0x10330365f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x103414000 -        0x1034ad2af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x103c58000 -        0x103c5adff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x103c74000 -        0x103c74b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x103c84000 -        0x103c8f39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x103ca8000 -        0x103cabe5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x103cc8000 -        0x103cd149f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x103cf0000 -        0x103d0927f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x103f50000 -        0x103f56b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x103f70000 -        0x103f75407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x104264000 -        0x1042671ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x10427c000 -        0x1042832df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x10429c000 -        0x1042a06ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x104334000 -        0x10458fbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x105438000 -        0x10545ef5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x1054bc000 -        0x105e8cd1b +Chronotheca.debug.dylib (0) <D51324C4-5177-3A54-A57C-34D88AAED4FB> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/F0BF66FE-4454-4715-9829-8025811682BD/Chronotheca.app/Chronotheca.debug.dylib
+       0x106ec4000 -        0x106f177bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x106f78000 -        0x106f9acff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x1096d0000 -        0x10973fcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x10a000000 -        0x10a001a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
+       0x10b8e0000 -        0x10b91a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x112620000 -        0x112813d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x113b98000 -        0x113baeb3f  com.apple.ContactsUI.axbundle (1.0 - 1) <FF9385C2-6D6F-3ECD-BFB3-D7270241CA3C> /Volumes/*/ContactsUI
+       0x121800000 -        0x1218057df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
