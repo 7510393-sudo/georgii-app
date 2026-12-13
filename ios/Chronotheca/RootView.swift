@@ -1220,11 +1220,6 @@ struct RootView: View {
                 .allowsHitTesting(shell.screen == .today || (shell.spread && shell.screen != .search))
                 .modifier(UnfoldVeil(unfold: shell.ribbon.unfold, flight: shell.ribbon.unfold.flight))
                 .modifier(FoldVeil(fold: shell.ribbon.fold, landing: shell.deck.isLanding))
-            // «Сегодня» с открытого дня — сразу, поверх него (P924).
-            if todayRise != 0 {
-                TodayRise(from: todayRise, size: size, move: shell.ribbon.rise)
-                    .zIndex(2)
-            }
         }
         // Лист «Сегодня» с экрана не уходит (P860): касание по корешку внизу
         // или по полоске низа листа вверху — назад в день. Прошедший день
@@ -1235,7 +1230,7 @@ struct RootView: View {
             TodayPeek(ribbon: shell.ribbon, live: shell.deck.isLive,
                       open: shell.screen == .search && shell.deck.isOpen,
                       card: shell.deck.isLanding, todaySheet: store.isToday,
-                      future: store.isFuture, lifting: todayRise != 0, size: size,
+                      future: store.isFuture, rise: todayRise, move: shell.ribbon.rise, size: size,
                       onLow: { now in if shell.todayLow != now { shell.todayLow = now } }) { riseToday() }
                 .modifier(SpineHeld(shell: shell))
         }

@@ -29,7 +29,7 @@ final class TodaySpotTests: XCTestCase {
         }
     }
 
-    /// Лист, что встаёт в день (`TodayRise`), начинает ровно с полоски.
+    /// Лист, что встаёт в день (`TodayStand`), начинает ровно с полоски.
     func testЛистВстаётСТогоЖеМеста() {
         for h in heights {
             XCTAssertEqual(TodaySpot.strip(onSheetAt: TodaySpot.sheetHigh(h), height: h),
@@ -63,7 +63,7 @@ final class TodaySpotTests: XCTestCase {
         }
     }
 
-    /// Встающий сверху лист (`TodayRise`) срезан там же, где поднятый лист
+    /// Встающий сверху лист (`TodayStand`) срезан там же, где поднятый лист
     /// (`FollowRibbon.paper`), — низ у «Сегодня» один (P1319).
     func testВстающийЛистСрезанКакПоднятый() {
         for h in heights {
