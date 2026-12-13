@@ -136,7 +136,7 @@ final class Ribbon: ObservableObject {
     /// полоской вверху).
     func nest(for id: String, side: Int) -> (top: CGFloat, inPlace: Bool) {
         let full = frames[id]?.height ?? Ribbon.cardHeight
-        let low: CGFloat = side < 0 ? FollowRibbon.peekTop : 8
+        let low: CGFloat = side < 0 ? FollowRibbon.peekTop + FollowRibbon.futureGap : 8
         let high = max(low, height - FollowRibbon.peekBottom - (full - Search.overlap))
         // На виду хоть частью — стоит, где стояла (P926): карточку, открытую
         // из-под полоски «Сегодня», лента подтягивала на 36 точек, и
@@ -1377,6 +1377,12 @@ struct FollowRibbon: ViewModifier {
     /// под „Сегодня“ — будет мешать нажимать на три точки»; прежде заходила
     /// под неё на 8 точек, P896).
     static let futureTop: CGFloat = peekTop
+    /// Зазор между полоской «Сегодня» и первой карточкой будущего в
+    /// картотеке (P1317, снимок автора по 434: дата завтрашней карточки
+    /// наполовину под полоской). Только в ленте: место дня, покой листа и
+    /// закрытие будущего дня считаются, как прежде (через них сломалась
+    /// первая попытка P1311).
+    static let futureGap: CGFloat = 14
 
     /// Верх листа «Сегодня», когда он стоит у верха экрана: видна полоска
     /// его низа (P860, P896).

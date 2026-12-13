@@ -183,6 +183,9 @@ struct SearchView: View {
         // Место дня заходит на нижний край вчерашней карточки, как
         // следующая карточка; завтрашняя лежит под днём своим корешком.
         out.append(Entry(id: Ribbon.slotID, kind: .slot, over: !past.isEmpty))
+        // Стол между полоской «Сегодня» и завтрашней карточкой (P1317):
+        // край полоски с тенью ложился на дату корешка.
+        out.append(Entry(id: "gap", kind: .pad(FollowRibbon.futureGap)))
         if asked && future.isEmpty && !past.isEmpty {
             out.append(Entry(id: "hint-future", kind: .hint(.future)))
         }
@@ -1804,7 +1807,10 @@ enum Afar {
         // корешка внизу или низ его полоски вверху. Прежде опорой был край
         // экрана, и завтрашняя карточка уезжала корешком с датой под
         // полоску «Сегодня» (снимок автора к 286).
-        let near: CGFloat = side > 0 ? h - FollowRibbon.peekBottom : FollowRibbon.peekTop
+        // У будущего — ниже полоски на зазор (P1317): иначе наползание
+        // подтягивало завтрашнюю карточку обратно под полоску.
+        let near: CGFloat = side > 0 ? h - FollowRibbon.peekBottom
+            : FollowRibbon.peekTop + FollowRibbon.futureGap
         let d = side > 0 ? near - top : top - near
         let loss = 1 - tightest
         let shown: CGFloat
