@@ -1027,7 +1027,7 @@ struct DayCloud: View {
 /// автор: «когда снизу торчит карточка, три точки на ней должны быть
 /// деактивированы — человек боится нажать»). Своим видом: следит за лентой
 /// только он, а не вся страница.
-private struct DayDots: View {
+struct DayDots: View {
     @ObservedObject var ribbon: Ribbon
     let live: Bool
 

@@ -425,10 +425,13 @@ struct TodayPeek: View {
                      sheet: (at: size.height + DayPage.under - FollowRibbon.peekTop, page: size.height))
                 .frame(width: size.width, height: FollowRibbon.peekTop)
                 .offset(y: topY)
-                .opacity(aloneTop ? 0 : foot)
+                // Сама по себе полоска — та же подложка, что низ поднятого
+                // листа (P1318, видео автора по 434: открыли завтрашнюю
+                // карточку — полоска сменилась своей, с другой кромкой).
+                .opacity(aloneTop ? (lifting ? 0 : 1) : foot)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            TodayTab()
+            TodayTab(ribbon: ribbon, width: size.width)
                 .frame(width: size.width)
                 .offset(y: low)
                 .opacity(aloneBottom && !lifting ? 1 : 0)
@@ -438,7 +441,7 @@ struct TodayPeek: View {
             // На листе, который уходит вверх, — только надпись на его чистом
             // нижнем поле, без своей бумаги и черты (P907); сама по себе —
             // полоской низа листа.
-            TodayTop(bare: !aloneTop)
+            TodayTop(bare: true)
                 .frame(width: size.width, height: FollowRibbon.peekTop)
                 .offset(y: topY)
                 .opacity(topShown)
@@ -943,7 +946,12 @@ struct TodayGrip: View {
 /// Корешок «Сегодня» сам по себе (P860) — когда листа нет: прошедший день
 /// закрыт в карточку. Тот же контур, цвет, имя и дата, что у шапки листа.
 struct TodayTab: View {
-    /// Бока листа стоят: корешок сам по себе не прокручивается.
+    let ribbon: Ribbon
+    /// Ширина листа — по ней корешок и место «⋯», как у листа.
+    let width: CGFloat
+    /// Бока листа стоят: корешок сам по себе не прокручивается. Встаёт там
+    /// же, где стоял лист «Сегодня» (P1318): иначе бока менялись рисунком,
+    /// когда корешок сменял лист.
     @StateObject private var scroll = PageScroll()
 
     var body: some View {
@@ -958,22 +966,33 @@ struct TodayTab: View {
             // их износом — там, их не видно.
             PageSides(aged: Ru.aged(today), seed: PageTexture.seed(today), scroll: scroll)
             HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(DayPage.title(for: today))
-                        .font(.system(size: 21, weight: .semibold))
-                        .tracking(-0.2)
-                        .foregroundStyle(Look.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    (Text(Ru.headDate(today))
-                        .foregroundColor(Look.inkSoft)
-                     + Text(",  " + Ru.weekday(today))
-                        .foregroundColor(Ru.dayColor(today))
-                        .tracking(0.4))
-                        .font(Look.sans(12.5))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                // Имя, дата и бледная «⋯» — как в корешке самого листа
+                // (`DayPage.titleBlock`, P1318, видео автора по 434: корешок
+                // внизу, сменяя лист, терял «⋯», и дата раскладывалась
+                // по-другому — корешок «дёргался и менял вид»).
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(DayPage.title(for: today))
+                            .font(.system(size: 21, weight: .semibold))
+                            .tracking(-0.2)
+                            .foregroundStyle(Look.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        (Text(Ru.headDate(today))
+                            .foregroundColor(Look.inkSoft)
+                         + Text(",  " + Ru.weekday(today))
+                            .foregroundColor(Ru.dayColor(today))
+                            .tracking(0.4))
+                            .font(Look.sans(12.5))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .layoutPriority(1)
+                    DayDots(ribbon: ribbon, live: false)
                 }
+                .frame(width: FolderShape.tabWidth(width, share: DayPage.folder.tabShare) - 22 - 14,
+                       alignment: .leading)
                 .padding(.leading, 14)
                 .padding(.top, 4)
                 .frame(height: DayPage.headLine + 8)
@@ -988,6 +1007,7 @@ struct TodayTab: View {
         .clipShape(DayPage.folder)
         // Край — чёткой линией, как у самого листа (P802).
         .overlay { DayPage.folder.stroke(DayPage.edge, lineWidth: 1) }
+        .onAppear { scroll.y = PageScroll.todayY }
     }
 
     /// Сколько листа под корешком, за низом экрана: износ низа и бока,
