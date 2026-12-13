@@ -143,7 +143,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                             // Где верх листа — бокам страницы (P737): они
                             // едут вместе с листом.
                             .onChange(of: g.frame(in: .named(Self.window)).minY, initial: true) { _, y in
-                                pageScroll?.y = y
+                                pageScroll?.scrolled(to: y)
                             }
                     })
                     // Место под клавиатуру: без него строку, в которой пишут,

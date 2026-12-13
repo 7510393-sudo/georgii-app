@@ -71,4 +71,38 @@ final class TodaySpotTests: XCTestCase {
             XCTAssertEqual(rise, FollowRibbon.paper(-1, height: h), accuracy: 0.01, "высота \(h)")
         }
     }
+
+    /// Новый лист «Сегодня» продолжает бока с того места, где они были у
+    /// прежнего (P1321), и дальше они едут с прокруткой.
+    func testНовыйЛистСегодняПродолжаетБока() {
+        let old = PageScroll()
+        old.today = true
+        old.scrolled(to: 0)
+        old.scrolled(to: -300)
+        let seen = PageScroll.todayY
+
+        // Новый лист: сперва прокрутка, потом «сегодня».
+        let first = PageScroll()
+        first.scrolled(to: 0)
+        first.today = true
+        XCTAssertEqual(first.y, seen, accuracy: 0.01)
+        first.scrolled(to: -40)
+        XCTAssertEqual(first.y, seen - 40, accuracy: 0.01)
+        XCTAssertEqual(PageScroll.todayY, seen - 40, accuracy: 0.01)
+
+        // Новый лист: сперва «сегодня», прокрутки ещё нет.
+        let next = PageScroll()
+        next.today = true
+        XCTAssertEqual(next.y, seen - 40, accuracy: 0.01)
+        next.scrolled(to: 12)
+        XCTAssertEqual(next.y, seen - 40, accuracy: 0.01)
+        next.scrolled(to: 2)
+        XCTAssertEqual(next.y, seen - 50, accuracy: 0.01)
+
+        // Не сегодняшний лист — просто прокрутка, общий сдвиг не трогает.
+        let other = PageScroll()
+        other.scrolled(to: -500)
+        XCTAssertEqual(other.y, -500, accuracy: 0.01)
+        XCTAssertEqual(PageScroll.todayY, seen - 50, accuracy: 0.01)
+    }
 }

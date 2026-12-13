@@ -526,10 +526,35 @@ final class PageScroll: ObservableObject {
     }
     /// Лист сегодняшнего дня (P1190): по его сдвигу полоска «Сегодня» под
     /// поднятым листом берёт тот же кусок затёртых боков, что у листа.
+    /// Новый лист «Сегодня» — встающий снизу или сверху, соседний при
+    /// листании, открытый заново — продолжает бока с того места, где они
+    /// были у прежнего (P1321): прежде он начинал с нуля и сбивал общий
+    /// сдвиг, и корешок, полоска и лист менялись рисунком боков.
     var today = false {
-        didSet { if today { Self.todayY = y } }
+        didSet {
+            guard today, !oldValue else { return }
+            joined = false
+            if let raw { join(raw) } else { y = Self.todayY }
+        }
     }
     static var todayY: CGFloat = 0
+    /// Последняя прокрутка листа, как её мерит `DaySheet`.
+    private var raw: CGFloat?
+    /// Добавка к прокрутке у листа «Сегодня» (P1321).
+    private var base: CGFloat = 0
+    private var joined = true
+
+    /// Лист прокрутили — бока едут вместе с ним.
+    func scrolled(to now: CGFloat) {
+        raw = now
+        if today && !joined { join(now) } else { y = now + base }
+    }
+
+    private func join(_ now: CGFloat) {
+        base = Self.todayY - now
+        joined = true
+        y = Self.todayY
+    }
 }
 
 private struct PageScrollKey: EnvironmentKey {
