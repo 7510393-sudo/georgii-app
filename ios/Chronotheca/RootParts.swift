@@ -434,7 +434,11 @@ struct TodayPeek: View {
             TodayTab(ribbon: ribbon, width: size.width)
                 .frame(width: size.width)
                 .offset(y: low)
-                .opacity(aloneBottom && !lifting ? 1 : 0)
+                // И поверх самого листа, пока он стоит корешком внизу (P1319):
+                // открыли карточку прошлого — лист ушёл, а корешок тот же,
+                // подмены нет. Тронули лист — корешок уходит без хода: под
+                // ним тот же корешок листа на том же месте.
+                .opacity((aloneBottom || sheetLow) && !lifting ? 1 : 0)
                 .animation(.easeOut(duration: Motion.big), value: aloneBottom)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
