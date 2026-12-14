@@ -17,7 +17,7 @@ enum Sync {
 
     /// Папки, которые сверяются. Корзина и служебная папка — нет: у каждого
     /// устройства своя.
-    static let folders: [Vault.Folder] = [.diary, .planner, .photos, .videos, .audio, .documents, .places]
+    static let folders: [Vault.Folder] = [.diary, .planner, .photos, .videos, .audio, .documents, .places, .handwriting]
 
     /// Файл в описи.
     struct Entry: Codable, Equatable {

@@ -25,6 +25,9 @@ final class Vault: ObservableObject {
         case service   = "System"
         /// Места своей карты — по файлу на место (P207).
         case places    = "Places"
+        /// Рукописи пером с iPad (P1193, P1328): картинка страницы и её
+        /// штрихи. Заводится с первой рукописью, не заранее.
+        case handwriting = "Handwriting"
 
         /// Папка по имени.
         static func named(_ name: String) -> Folder? { Folder(rawValue: name) }
@@ -900,8 +903,9 @@ final class Vault: ObservableObject {
                 atPath: Vault.folder(folder, in: url).path)) ?? []
             if years.contains(where: { $0.count == 4 && Int($0) != nil }) { return true }
         }
-        // «Места» появились позже прочих: старые архивы без них — тоже наши.
-        return Folder.allCases.filter { $0 != .places }.allSatisfy {
+        // «Места» и «Рукописи» появились позже прочих: старые архивы без
+        // них — тоже наши.
+        return Folder.allCases.filter { $0 != .places && $0 != .handwriting }.allSatisfy {
             fm.fileExists(atPath: Vault.folder($0, in: url).path)
         }
     }
@@ -910,7 +914,9 @@ final class Vault: ObservableObject {
         let fm = FileManager.default
         // Папка под русским именем уже есть — вторая, английская, рядом с
         // ней не заводится (P353).
-        for folder in Folder.allCases {
+        // Рукописи — только с первой рукописью (P1328): на iPhone пустая
+        // папка была бы лишней.
+        for folder in Folder.allCases where folder != .handwriting {
             try fm.createDirectory(at: Vault.folder(folder, in: url),
                                    withIntermediateDirectories: true)
         }
