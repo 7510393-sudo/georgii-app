@@ -873,8 +873,8 @@ struct SideDay: View {
                  // Полоска вложений — конец страницы и у соседней (P502, P114).
                  strip: AnyView(AttachBar(live: false)),
                  // Кнопки пера — те же, без действия (P1330, P114).
-                 penLeft: Pen.here ? AnyView(PenButton(open: handOpen)) : nil,
-                 penRight: Pen.here ? AnyView(ReadButton().opacity(handOpen ? 1 : 0)) : nil) {
+                 penLeft: Pen.here ? AnyView(PenButton()) : nil,
+                 penRight: Pen.here ? AnyView(ReadButton().opacity(0)) : nil) {
             plan
         } diary: {
             diary
@@ -893,7 +893,6 @@ struct SideDay: View {
     }
 
     private var handLink: String? { Handwriting.link(in: photos) }
-    private var handOpen: Bool { Pen.isOpen(date, hasHand: handLink != nil) }
 
     private var tasks: [PlanRow] { rows.filter { $0.isTask } }
 

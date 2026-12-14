@@ -23,14 +23,6 @@ enum Pen {
         return max(3, (used / line).rounded(.up) + 2) * line
     }
 
-    /// Открыта ли полоса пера у дня: так решил человек кнопкой, а пока не
-    /// решал — открыта, если в дне уже есть рукопись. Одно на открытый лист
-    /// и соседние (P114): иначе при перелистывании лист менял бы высоту.
-    static var chosen: [String: Bool] = [:]
-    static func isOpen(_ date: Date, hasHand: Bool) -> Bool {
-        chosen[Vault.stamp(date)] ?? hasHand
-    }
-
     /// Подсказки режима письма (P1334): коснулись спящего — кнопка пера
     /// вспыхивает; повели одним пальцем — ещё и строка «двумя пальцами».
     enum Nudge { case tap, drag }
@@ -104,13 +96,13 @@ final class HandDesk: ObservableObject {
             drawing = strokes
             read = found.read
         }
-        open = Pen.isOpen(store.date, hasHand: read != nil)
+        // Новый день — пером не пишут, пока не включат (P1337).
+        open = false
     }
 
     func toggle() {
-        guard let day else { return }
+        guard day != nil else { return }
         open.toggle()
-        Pen.chosen[Vault.stamp(day)] = open
         if open {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         } else { flush() }
@@ -468,7 +460,9 @@ struct HandPart: View {
 
     var body: some View {
         Group {
-            if desk.open {
+            // Рукопись видна всегда, когда она есть (P1337); перо только
+            // включает письмо. Пустая полоса — только пока пишут.
+            if desk.open || !desk.drawing.strokes.isEmpty {
                 ZStack(alignment: .topLeading) {
                     HandLines()
                     HandCanvas(desk: desk)
@@ -545,7 +539,7 @@ struct HandPicture: View {
 
     var body: some View {
         Group {
-            if Pen.isOpen(date, hasHand: link != nil) {
+            if !drawing.strokes.isEmpty {
                 ZStack(alignment: .topLeading) {
                     HandLines()
                     GeometryReader { g in
@@ -591,6 +585,8 @@ private struct HandCanvas: UIViewRepresentable {
 
     func updateUIView(_ view: PKCanvasView, context: Context) {
         context.coordinator.desk = desk
+        // Перо выключено — рукопись только видна (P1337).
+        view.isUserInteractionEnabled = desk.open
         if view.drawing != desk.drawing {
             context.coordinator.quiet = true
             view.drawing = desk.drawing
