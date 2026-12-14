@@ -29,6 +29,32 @@ enum Pen {
     static func isOpen(_ date: Date, hasHand: Bool) -> Bool {
         chosen[Vault.stamp(date)] ?? hasHand
     }
+
+    /// Подсказки режима письма (P1334): коснулись спящего — кнопка пера
+    /// вспыхивает; повели одним пальцем — ещё и строка «двумя пальцами».
+    enum Nudge { case tap, drag }
+    static let nudged = Notification.Name("pen.nudged")
+    private static var lastNudge = Date.distantPast
+    static func nudge(_ kind: Nudge) {
+        // Не чаще раза в две секунды: ладонь касается много раз подряд.
+        guard Date().timeIntervalSince(lastNudge) > 2 else { return }
+        lastNudge = Date()
+        NotificationCenter.default.post(name: nudged, object: kind)
+    }
+
+    /// Сколько раз режим письма показал подсказку при включении — первые
+    /// три раза (P1334).
+    static var introShown: Int {
+        get { UserDefaults.standard.integer(forKey: "pen.intro") }
+        set { UserDefaults.standard.set(newValue, forKey: "pen.intro") }
+    }
+
+    static var twoFingers: String {
+        T("Пишет карандаш. Лист двигают двумя пальцами.", "The pencil writes. Move the page with two fingers.")
+    }
+    static var wakeHint: String {
+        T("Сейчас пишет перо. Коснитесь пера — оживёт остальное.", "The pen is on. Tap the pen to wake the rest.")
+    }
 }
 
 /// Рукопись открытого дня: штрихи, их сохранение и расшифровка.
@@ -257,19 +283,72 @@ struct LivePenButtons: View {
                 .opacity(desk.open ? 1 : 0)
         } else {
             PenButton(desk: desk, open: desk.open)
+                // Вспышка (P1334): коснулись спящего — кнопка пера
+                // мягко загорается три раза.
+                .background(Circle().fill(Look.accent.opacity(flash ? 0.28 : 0)).frame(width: 40, height: 40))
+                .onReceive(NotificationCenter.default.publisher(for: Pen.nudged)) { _ in blink() }
+        }
+    }
+
+    @State private var flash = false
+
+    private func blink() {
+        Task { @MainActor in
+            for _ in 0..<3 {
+                withAnimation(.easeOut(duration: 0.16)) { flash = true }
+                try? await Task.sleep(nanoseconds: 220_000_000)
+                withAnimation(.easeIn(duration: 0.2)) { flash = false }
+                try? await Task.sleep(nanoseconds: 240_000_000)
+            }
         }
     }
 }
 
 /// Спящая часть страницы в режиме письма (P1333): бледнее и не отвечает.
+/// Касание по спящему ничего не делает, только зовёт подсказку (P1334).
 struct PenAsleep: ViewModifier {
     let on: Bool
+    var dim = true
     func body(content: Content) -> some View {
         content
             .allowsHitTesting(!on)
-            .opacity(on ? 0.45 : 1)
+            .opacity(on && dim ? 0.45 : 1)
+            .overlay {
+                if on {
+                    Color.white.opacity(0.001)
+                        .onTapGesture { Pen.nudge(.tap) }
+                }
+            }
             .animation(.easeOut(duration: 0.2), value: on)
     }
+}
+
+/// Ведут лист одним пальцем в режиме письма (P1334) — он стоит, а
+/// подсказка говорит, что двумя. Карандаш сюда не идёт: им пишут.
+final class OneFingerNudge: NSObject, UIGestureRecognizerDelegate {
+    private lazy var pan: UIPanGestureRecognizer = {
+        let g = UIPanGestureRecognizer(target: self, action: #selector(moved(_:)))
+        g.maximumNumberOfTouches = 1
+        g.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+        g.cancelsTouchesInView = false
+        g.delegate = self
+        return g
+    }()
+
+    func set(_ on: Bool, on view: UIView?) {
+        if on, let view {
+            if pan.view !== view { pan.view?.removeGestureRecognizer(pan); view.addGestureRecognizer(pan) }
+        } else {
+            pan.view?.removeGestureRecognizer(pan)
+        }
+    }
+
+    @objc private func moved(_ g: UIPanGestureRecognizer) {
+        if g.state == .changed, abs(g.translation(in: g.view).y) > 24 { Pen.nudge(.drag) }
+    }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 }
 
 /// Строки полосы — тонкие линии, чтобы писать ровно.
@@ -302,6 +381,23 @@ struct HandPart: View {
                     HandCanvas(desk: desk)
                 }
                 .frame(height: Pen.height(desk.drawing))
+                // Подсказка режима письма (P1334) — строкой над полосой,
+                // проступает и тает; писать не мешает.
+                .overlay(alignment: .top) {
+                    if let hint {
+                        Text(hint)
+                            .font(Look.sans(13))
+                            .foregroundStyle(Look.inkSoft)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(.regularMaterial, in: Capsule())
+                            .overlay(Capsule().stroke(Look.inkFaint.opacity(0.4), lineWidth: 0.5))
+                            .padding(.top, 4)
+                            .allowsHitTesting(false)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.easeInOut(duration: 0.3), value: hint)
                 .background(GeometryReader { g in
                     Color.clear.onAppear { desk.width = g.size.width }
                         .onChange(of: g.size.width) { _, w in desk.width = w }
@@ -314,6 +410,30 @@ struct HandPart: View {
         .onAppear { desk.load(store) }
         .onChange(of: store.date) { _, _ in desk.load(store) }
         .onDisappear { desk.flush() }
+        // Первые три включения — подсказка сама; дальше — когда ведут
+        // лист одним пальцем или касаются спящего (P1334).
+        .onChange(of: desk.open) { _, open in
+            guard open, Pen.introShown < 3 else { return }
+            Pen.introShown += 1
+            show(Pen.twoFingers)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Pen.nudged)) { note in
+            guard desk.open else { return }
+            show((note.object as? Pen.Nudge) == .drag ? Pen.twoFingers : Pen.wakeHint)
+        }
+    }
+
+    @State private var hint: String?
+    @State private var hiding: Task<Void, Never>?
+
+    private func show(_ text: String) {
+        hint = text
+        hiding?.cancel()
+        hiding = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled else { return }
+            hint = nil
+        }
     }
 }
 

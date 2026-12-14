@@ -17,6 +17,8 @@ struct DaySheet<Plan: View, Diary: View>: View {
     /// Куда сдвинут лист — бокам страницы (P737).
     @Environment(\.pageScroll) private var pageScroll
     @Environment(\.penAsleep) private var asleep
+    /// Ведут лист одним пальцем в режиме письма — подсказка (P1334).
+    @State private var nudger = OneFingerNudge()
     /// Высота нижней строки под страницей (P1124): лист уходит под кальку.
     @Environment(\.barBelow) private var below
 
@@ -146,6 +148,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     // двигает — лист листают двумя пальцами.
                     .onChange(of: asleep, initial: true) { _, now in
                         scroller.view?.panGestureRecognizer.minimumNumberOfTouches = now ? 2 : 1
+                        nudger.set(now, on: scroller.view)
                     }
                     // Где лист и какой он высоты без места под клавиатуру —
                     // по ним место отпускается, когда клавиатура ушла (P446).
