@@ -634,11 +634,18 @@ struct DiaryPage: View {
         let ns = title as NSString
         return VStack(spacing: 0) {
           HStack(spacing: 6) {
-            ZStack(alignment: .leading) {
+            ZStack(alignment: .topLeading) {
                 if title.isEmpty {
-                    Text(T("Заголовок дня", "Title of the day"))
+                    // Пока заголовок пуст и в нём курсор — подсказка, куда
+                    // ведёт «Ввод» (P1342, отзыв тестировщика: всю запись
+                    // написали в заголовок).
+                    Text(titleFocused
+                         ? T("Заголовок дня · «Ввод» — к записи", "Title of the day · Return goes to the entry")
+                         : T("Заголовок дня", "Title of the day"))
                         .font(Look.serif(16.5))
                         .foregroundStyle(Look.hint)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .allowsHitTesting(false)
                 }
                 if editable {
@@ -652,7 +659,8 @@ struct DiaryPage: View {
                     TitleLine(text: titleWords, focused: $titleFocused, size: 16.5) {
                         toText = true
                     }
-                    .frame(height: 22)
+                    // Высота — по строкам (P1342): заголовок переносится.
+                    .fixedSize(horizontal: false, vertical: true)
                     // Заголовок взяли в руки — просьба «перейти в запись»,
                     // если вдруг висит, снимается (P389).
                     .onChange(of: titleFocused) { _, now in
@@ -687,7 +695,8 @@ struct DiaryPage: View {
           }
             // Заголовок — подпись к дню, а не вывеска: место на странице
             // принадлежит записи (решение P162).
-            .frame(height: 23, alignment: .leading)
+            // Не ниже строки; длинный заголовок — в несколько строк (P1342).
+            .frame(minHeight: 23, alignment: .leading)
             // Где заголовок на экране — туда бросают точку из текста (P358).
             .background(GeometryReader { geo in
                 let zone = geo.frame(in: .global)

@@ -203,17 +203,23 @@ struct TitleLine: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-    func makeUIView(context: Context) -> UITextField {
-        let field = UITextField()
+    /// Заголовок переносится на несколько строк (P1342, отзыв тестировщика:
+    /// «текст уходит за пределы экрана»): прежде это было однострочное поле
+    /// (`UITextField`), длинный заголовок уезжал вбок, а потом показывался
+    /// с «…». Новых строк в нём нет — в файле заголовок одной строкой
+    /// (`title:`), «Ввод» по-прежнему уводит в запись.
+    func makeUIView(context: Context) -> UITextView {
+        let field = UITextView()
         field.delegate = context.coordinator
         // Строка вложений над клавиатурой (P546).
         field.inputAccessoryView = KeyboardBar.view
-        field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)),
-                        for: .editingChanged)
-        field.borderStyle = .none
         field.backgroundColor = .clear
         field.textColor = UIColor(Look.ink)
         field.tintColor = UIColor(Look.accent)
+        // Как у надписи соседней страницы (P114, P759): без полей.
+        field.textContainerInset = .zero
+        field.textContainer.lineFragmentPadding = 0
+        field.isScrollEnabled = false
         // Без строки подсказок над клавиатурой (P409).
         field.autocorrectionType = .no
         field.spellCheckingType = .no
@@ -224,7 +230,7 @@ struct TitleLine: UIViewRepresentable {
         return field
     }
 
-    func updateUIView(_ field: UITextField, context: Context) {
+    func updateUIView(_ field: UITextView, context: Context) {
         context.coordinator.parent = self
         // Тот же шрифт, что у заголовка на соседних страницах (P759).
         let bold = Prefs.titleUIFont(size)
@@ -237,9 +243,18 @@ struct TitleLine: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, UITextFieldDelegate {
+    /// Высота — по строкам заголовка во всю данную ширину.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        let width = proposal.width ?? uiView.bounds.width
+        guard width > 0, width.isFinite else { return nil }
+        let line = (uiView.font ?? Prefs.titleUIFont(size)).lineHeight
+        let fit = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: max(ceil(line), ceil(fit.height)))
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
         var parent: TitleLine
-        weak var field: UITextField?
+        weak var field: UITextView?
 
         init(_ parent: TitleLine) {
             self.parent = parent
@@ -249,11 +264,33 @@ struct TitleLine: UIViewRepresentable {
                 name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         }
 
-        @objc func changed(_ field: UITextField) {
+        func textViewDidChange(_ field: UITextView) {
             parent.text = field.text ?? ""
         }
 
-        func textFieldDidBeginEditing(_ field: UITextField) {
+        /// «Ввод» — в запись; вставленный текст с переводами строк ложится
+        /// одной строкой: в файле заголовок одной строкой.
+        func textView(_ field: UITextView, shouldChangeTextIn range: NSRange,
+                      replacementText piece: String) -> Bool {
+            if piece == "\n" {
+                parent.onReturn()
+                return false
+            }
+            guard piece.contains(where: \.isNewline) else { return true }
+            let flat = piece.components(separatedBy: .newlines)
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+            if let start = field.position(from: field.beginningOfDocument, offset: range.location),
+               let end = field.position(from: start, offset: range.length),
+               let span = field.textRange(from: start, to: end) {
+                field.replace(span, withText: flat)
+                parent.text = field.text ?? ""
+            }
+            return false
+        }
+
+        func textViewDidBeginEditing(_ field: UITextView) {
             self.field = field
             if !parent.focused { parent.focused = true }
         }
@@ -282,13 +319,8 @@ struct TitleLine: UIViewRepresentable {
             }
         }
 
-        func textFieldDidEndEditing(_ field: UITextField) {
+        func textViewDidEndEditing(_ field: UITextView) {
             if parent.focused { parent.focused = false }
-        }
-
-        func textFieldShouldReturn(_ field: UITextField) -> Bool {
-            parent.onReturn()
-            return false
         }
     }
 }
