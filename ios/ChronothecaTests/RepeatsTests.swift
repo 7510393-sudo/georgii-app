@@ -113,4 +113,35 @@ final class RepeatsTests: XCTestCase {
         XCTAssertTrue(Repeats.blank("  "))
         XCTAssertFalse(Repeats.blank("Антибиотики"))
     }
+
+    /// Остановили серию, а в одном дне дело убрать не вышло — день был
+    /// открыт (P1340, автор: «часть пропала, часть осталась»). Серия
+    /// остаётся остановленной, её не дописывают, а при возвращении в
+    /// приложение дело уходит и оттуда, и серия — из списка.
+    func testОстановленнаяСерияДочищаетсяПриВозвращении() {
+        let сегодня = DayStore.today()
+        var s = Series(id: "stp345", every: "day", anchor: Vault.stamp(сегодня),
+                       until: Vault.stamp(сегодня), time: "09:00", bell: "09:00",
+                       text: "Зарядка", missed: nil)
+        Repeats.extend(&s, through: cal.date(byAdding: .day, value: 10, to: сегодня)!,
+                       vault: vault, open: nil)
+        let открыт = cal.date(byAdding: .day, value: 3, to: сегодня)!
+        let дни = Repeats.written(s, after: сегодня)
+        XCTAssertEqual(дни.count, 10)
+
+        let осталось = Repeats.clear("stp345", from: дни, vault: vault, open: открыт)
+        XCTAssertEqual(осталось, [открыт], "открытый день не трогаем")
+        XCTAssertFalse(vault.read(.planner, for: дни[0]).contains("#stp345"))
+        XCTAssertTrue(vault.read(.planner, for: открыт).contains("#stp345"))
+
+        s.stopped = true
+        s.missed = осталось.map(Vault.stamp)
+        XCTAssertTrue(Repeats.save([s], vault))
+        Repeats.extendAll(vault: vault, open: nil)
+
+        XCTAssertFalse(vault.read(.planner, for: открыт).contains("#stp345"), "дочищено")
+        let далеко = cal.date(byAdding: .day, value: 20, to: сегодня)!
+        XCTAssertFalse(vault.read(.planner, for: далеко).contains("#stp345"), "остановленную не дописывают")
+        XCTAssertTrue(Repeats.load(vault).isEmpty, "серия ушла из списка")
+    }
 }

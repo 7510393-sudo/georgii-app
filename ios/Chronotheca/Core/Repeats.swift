@@ -34,8 +34,15 @@ struct Series: Codable, Equatable {
     var bell: String?
     var text: String
     /// Дни, куда вписать не вышло — файл ещё в iCloud или был открыт;
-    /// приложение попробует снова.
+    /// приложение попробует снова. У остановленной серии — дни, откуда
+    /// дело ещё не убрано (P1340).
     var missed: [String]?
+    /// Серию остановили («этот и все следующие»), но убрать дело вышло не
+    /// из всех дней (P1340, автор: «часть пропала, часть осталась»): прежде
+    /// такие дни забывались — серия уходила из списка, а дело оставалось
+    /// в файлах навсегда. Теперь серия остаётся в списке остановленной, её
+    /// не дописывают, а оставшиеся дни чистят при каждом возвращении.
+    var stopped: Bool?
 
     var kind: Repeat.Every { Repeat.Every(rawValue: every) ?? .week }
 }
@@ -241,10 +248,16 @@ enum Repeats {
         guard !list.isEmpty else { return }
         let today = Calendar.current.startOfDay(for: Date())
         let before = list
-        for k in list.indices where blank(list[k].text) {
+        // Остановленные серии — дочистить дни, где дело осталось (P1340).
+        for k in list.indices where list[k].stopped == true {
+            let left = (list[k].missed ?? []).compactMap(Vault.date(from:))
+            list[k].missed = clear(list[k].id, from: left, vault: vault, open: open).map(Vault.stamp)
+        }
+        list.removeAll { $0.stopped == true && ($0.missed ?? []).isEmpty }
+        for k in list.indices where blank(list[k].text) && list[k].stopped != true {
             name(&list[k], vault: vault, open: open)
         }
-        for k in list.indices {
+        for k in list.indices where list[k].stopped != true {
             let horizonDay = Calendar.current.date(byAdding: .day, value: horizon(for: list[k].kind),
                                                    to: today) ?? Date()
             extend(&list[k], through: horizonDay, vault: vault, open: open)
@@ -277,6 +290,38 @@ enum Repeats {
         }
         if done { s.text = row.text }
     }
+
+    /// Убрать дело серии из файлов этих дней (P1340). Возвращает дни, где
+    /// не вышло: файл ещё в iCloud, его поправили, пока собирали, или день
+    /// открыт на экране — там правит человек.
+    static func clear(_ id: String, from days: [Date], vault: Vault, open: Date?) -> [Date] {
+        let cal = Calendar.current
+        var left: [Date] = []
+        for day in Set(days).sorted() {
+            if let open, cal.isDate(open, inSameDayAs: day) { left.append(day); continue }
+            // Двойное дело в одном дне — убираются все его строки.
+            var ok = true
+            for _ in 0..<8 {
+                var found = false
+                let done = edit(id, on: day, vault: vault) { rows, k in
+                    rows.remove(at: k)
+                    found = true
+                }
+                if !done { ok = false; break }
+                if !found { break }
+            }
+            if !ok { left.append(day) }
+        }
+        // Дни поправлены не на экране — готовые страницы соседних дней
+        // устарели (P679), опись архива тоже.
+        ReadyPages.shared.forget()
+        NotificationCenter.default.post(name: changed, object: nil)
+        return left
+    }
+
+    /// Дела в файлах будущих дней поправлены в стороне от открытого дня
+    /// (P1340): картотека и календарь перечитывают опись.
+    static let changed = Notification.Name("chronotheca.repeats.changed")
 
     /// Дни серии после `date`, уже вписанные в файлы.
     static func written(_ s: Series, after date: Date) -> [Date] {

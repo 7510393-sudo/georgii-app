@@ -443,6 +443,8 @@ final class DayStore: ObservableObject {
                        until: Vault.stamp(date), time: row.time, bell: row.bell,
                        text: row.text, missed: nil)
         Repeats.extend(&s, through: seriesHorizon(every), vault: vault, open: date)
+        ReadyPages.shared.forget()
+        NotificationCenter.default.post(name: Repeats.changed, object: nil)
         // Список не прочитался — не пишем поверх (P427): дела в файлах дней
         // уже стоят, без списка их только не будут дописывать дальше.
         if let list = Repeats.list(vault) { Repeats.save(list + [s], vault) }
@@ -472,13 +474,22 @@ final class DayStore: ObservableObject {
         if let s = list?.first(where: { $0.id == series }) {
             days.formUnion(Repeats.written(s, after: date))
         }
-        for day in days.sorted() {
-            _ = Repeats.edit(series, on: day, vault: vault) { rows, k in _ = rows.remove(at: k) }
-        }
-        if var list, list.contains(where: { $0.id == series }) {
+        // Не вышло где-то — не забывать (P1340): серия остаётся в списке
+        // остановленной, и эти дни дочищаются при возвращении.
+        let left = Repeats.clear(series, from: Array(days), vault: vault, open: date)
+        guard var list else { return }
+        if left.isEmpty {
+            guard list.contains(where: { $0.id == series }) else { return }
             list.removeAll { $0.id == series }
-            Repeats.save(list, vault)
+        } else if let k = list.firstIndex(where: { $0.id == series }) {
+            list[k].stopped = true
+            list[k].missed = left.map(Vault.stamp)
+        } else {
+            list.append(Series(id: series, every: Repeat.Every.day.rawValue, anchor: Vault.stamp(date),
+                               until: Vault.stamp(date), time: nil, bell: nil, text: "",
+                               missed: left.map(Vault.stamp), stopped: true))
         }
+        Repeats.save(list, vault)
     }
 
     /// Дело серии поправили — название, время, напоминание. Спросить,
@@ -520,6 +531,8 @@ final class DayStore: ObservableObject {
                     rows[j].bell = row.bell
                 }
             }
+            ReadyPages.shared.forget()
+            NotificationCenter.default.post(name: Repeats.changed, object: nil)
             if let k, list != nil {
                 list![k].text = row.text
                 list![k].time = row.time

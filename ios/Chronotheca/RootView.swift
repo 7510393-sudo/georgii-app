@@ -1011,6 +1011,11 @@ struct RootView: View {
             .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in
                 noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
             }
+            // Повторы убраны или поправлены в других днях (P1340) — опись
+            // перечитать: иначе картотека и календарь показывали прежнее.
+            .onReceive(NotificationCenter.default.publisher(for: Repeats.changed)) { _ in
+                archive.reloadSoon()
+            }
             // Повернули iPad — что открыто, то и большое.
             // Маленький календарь открыл день при открытой картотеке (P1273).
             .onChange(of: shell.dayFromCalendar) { _, _ in
