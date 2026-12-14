@@ -795,7 +795,7 @@ struct RootView: View {
                         }
                         .modifier(ClipIf(on: trio && !big(.map)))
                         .opacity(arriving(.map))
-                        .modifier(PenAsleep(on: shell.penWriting, dim: false))
+                        .modifier(PenAsleep(on: shell.penWriting, look: .none))
                         .overlay { smallCover(.map) }
                         .modifier(grow(.map, to: slots.map))
                         .id(Shell.Screen.map)
@@ -851,7 +851,7 @@ struct RootView: View {
                         .overlay(alignment: .top) { if trio && !big(.calendar) { PaneRule(vertical: false) } }
                         .modifier(ClipIf(on: trio && !big(.calendar)))
                         .opacity(arriving(.calendar))
-                        .modifier(PenAsleep(on: shell.penWriting, dim: false))
+                        .modifier(PenAsleep(on: shell.penWriting, look: .none))
                         .overlay { smallCover(.calendar) }
                         .modifier(grow(.calendar, to: slots.calendar))
                         .id(Shell.Screen.calendar)
@@ -1431,7 +1431,7 @@ struct RootView: View {
             }
         }
         // Режим письма пером (P1333): строка спит — рука на ней лежит.
-        .modifier(PenAsleep(on: shell.penWriting))
+        .modifier(PenAsleep(on: shell.penWriting, look: .faint))
         .frame(maxWidth: .infinity, alignment: .trailing)
         // Где верх строки — по нему листок настроек кончается над значками
         // и рамкой открытого раздела (P424).

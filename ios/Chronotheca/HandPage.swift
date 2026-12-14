@@ -35,10 +35,15 @@ enum Pen {
     enum Nudge { case tap, drag }
     static let nudged = Notification.Name("pen.nudged")
     private static var lastNudge = Date.distantPast
+    /// Когда карандаш последний раз касался полосы (P1335): пока пишут и
+    /// ещё две секунды после, ладонь ездит по экрану — это не просьба.
+    static var pencilAt = Date.distantPast
     static func nudge(_ kind: Nudge) {
-        // Не чаще раза в две секунды: ладонь касается много раз подряд.
-        guard Date().timeIntervalSince(lastNudge) > 2 else { return }
-        lastNudge = Date()
+        let now = Date()
+        guard now.timeIntervalSince(pencilAt) > 2 else { return }
+        // Не чаще раза в три секунды: ладонь касается много раз подряд.
+        guard now.timeIntervalSince(lastNudge) > 3 else { return }
+        lastNudge = now
         NotificationCenter.default.post(name: nudged, object: kind)
     }
 
@@ -50,10 +55,10 @@ enum Pen {
     }
 
     static var twoFingers: String {
-        T("Пишет карандаш. Лист двигают двумя пальцами.", "The pencil writes. Move the page with two fingers.")
+        T("Лист двигают двумя пальцами.", "Move the page with two fingers.")
     }
     static var wakeHint: String {
-        T("Сейчас пишет перо. Коснитесь пера — оживёт остальное.", "The pen is on. Tap the pen to wake the rest.")
+        T("Когда пишет перо, всё вокруг затихает.", "While the pen writes, everything around goes quiet.")
     }
 }
 
@@ -308,18 +313,74 @@ struct LivePenButtons: View {
 /// Касание по спящему ничего не делает, только зовёт подсказку (P1334).
 struct PenAsleep: ViewModifier {
     let on: Bool
-    var dim = true
+    /// Как затихает (P1335): под калькой — страница; бледнее — нижняя
+    /// строка, она сама калька; никак — маленькие части трёх частей.
+    enum Hush { case vellum, faint, none }
+    var look: Hush = .vellum
+    /// Знак двух пальцев у правого края — на набранной записи.
+    var mark = false
     func body(content: Content) -> some View {
         content
             .allowsHitTesting(!on)
-            .opacity(on && dim ? 0.45 : 1)
+            .opacity(on && look == .faint ? 0.45 : 1)
             .overlay {
                 if on {
-                    Color.white.opacity(0.001)
-                        .onTapGesture { Pen.nudge(.tap) }
+                    ZStack(alignment: .topTrailing) {
+                        if look == .vellum { SleepVellum() }
+                        Color.white.opacity(0.001)
+                            .onTapGesture { Pen.nudge(.tap) }
+                        if mark { TwoFingers().padding(.trailing, 6).padding(.top, 10) }
+                    }
+                    .transition(.opacity)
                 }
             }
-            .animation(.easeOut(duration: 0.2), value: on)
+            .animation(.easeOut(duration: 0.25), value: on)
+    }
+}
+
+/// Калька над затихшей частью (P1335, автор: «идея с калькой нравится»):
+/// та же, что у нижней строки, — размыто и белёсо, но видно, что под ней.
+private struct SleepVellum: View {
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.ultraThinMaterial)
+            Rectangle().fill(Vellum.paper)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Знак «двумя пальцами» (P1335): две точки между стрелками вверх и вниз,
+/// тихо у правого края, пока пишет перо. Повели лист одним пальцем —
+/// знак покачивается вверх-вниз.
+private struct TwoFingers: View {
+    @State private var sway: CGFloat = 0
+
+    var body: some View {
+        VStack(spacing: 3) {
+            Image(systemName: "chevron.up").font(.system(size: 10, weight: .semibold))
+            HStack(spacing: 4) {
+                Circle().frame(width: 7, height: 7)
+                Circle().frame(width: 7, height: 7)
+            }
+            Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
+        }
+        .foregroundStyle(Look.inkSoft)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 6)
+        .background(Capsule().fill(Look.inkFaint.opacity(0.18)))
+        .offset(y: sway)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onReceive(NotificationCenter.default.publisher(for: Pen.nudged)) { note in
+            guard (note.object as? Pen.Nudge) == .drag else { return }
+            Task { @MainActor in
+                for y in [-10.0, 10.0, -6.0, 0.0] {
+                    withAnimation(.easeInOut(duration: 0.16)) { sway = y }
+                    try? await Task.sleep(nanoseconds: 170_000_000)
+                }
+            }
+        }
     }
 }
 
@@ -344,7 +405,14 @@ final class OneFingerNudge: NSObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func moved(_ g: UIPanGestureRecognizer) {
-        if g.state == .changed, abs(g.translation(in: g.view).y) > 24 { Pen.nudge(.drag) }
+        // Ведут явно вверх или вниз, на полтора сантиметра.
+        let t = g.translation(in: g.view)
+        if g.state == .changed, abs(t.y) > 60, abs(t.y) > abs(t.x) * 2 { Pen.nudge(.drag) }
+    }
+
+    /// Ладонь — широкое касание: не просьба (P1335).
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        touch.majorRadius < 22
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer,
@@ -413,18 +481,24 @@ struct HandPart: View {
         // Первые три включения — подсказка сама; дальше — когда ведут
         // лист одним пальцем или касаются спящего (P1334).
         .onChange(of: desk.open) { _, open in
+            told = []
             guard open, Pen.introShown < 3 else { return }
             Pen.introShown += 1
+            told.insert(.drag)
             show(Pen.twoFingers)
         }
+        // Каждая строка — раз за включение пера (P1335); дальше подсказывают
+        // вспышка пера и знак двух пальцев.
         .onReceive(NotificationCenter.default.publisher(for: Pen.nudged)) { note in
-            guard desk.open else { return }
-            show((note.object as? Pen.Nudge) == .drag ? Pen.twoFingers : Pen.wakeHint)
+            guard desk.open, let kind = note.object as? Pen.Nudge, !told.contains(kind) else { return }
+            told.insert(kind)
+            show(kind == .drag ? Pen.twoFingers : Pen.wakeHint)
         }
     }
 
     @State private var hint: String?
     @State private var hiding: Task<Void, Never>?
+    @State private var told: Set<Pen.Nudge> = []
 
     private func show(_ text: String) {
         hint = text
@@ -510,8 +584,12 @@ private struct HandCanvas: UIViewRepresentable {
 
         func canvasViewDrawingDidChange(_ view: PKCanvasView) {
             guard !quiet else { return }
+            Pen.pencilAt = Date()
             desk.changed(view.drawing)
         }
+
+        func canvasViewDidBeginUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
+        func canvasViewDidEndUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
 
         func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
             guard let canvas else { return }
