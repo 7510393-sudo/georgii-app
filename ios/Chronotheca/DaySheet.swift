@@ -229,11 +229,6 @@ struct DaySheet<Plan: View, Diary: View>: View {
                 pull.commit = onPull
                 pull.progress = onPullMove
             }
-            // Не сегодняшний день закрывается в карточку в миг порога, вместе
-            // с толчком в руку, а не по отпусканию (P907).
-            .onChange(of: date, initial: true) { _, now in
-                pull.commitAtThreshold = !Calendar.current.isDate(now, inSameDayAs: DayStore.today())
-            }
             .onPreferenceChange(DiaryShare.self) { top in
                 onDiary?(top < (outer.size.height - Self.stripRoom) / 2)
             }
@@ -517,11 +512,6 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
     private var blockedNoted = false
     /// Касание началось, пока на листе писали.
     private var typingAtStart = false
-    /// Закрывать лист в миг порога, не дожидаясь отпускания (P907): у не
-    /// сегодняшнего дня.
-    var commitAtThreshold = false
-    /// Порог взят и лист уже закрыт — до конца касания больше ничего.
-    private var spent = false
 
     /// Ждёт ли букв какое-нибудь поле внутри листа.
     private static func typing(in view: UIView) -> Bool {
@@ -554,15 +544,12 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
         case .began:
             reset()
             blockedNoted = false
-            spent = false
             // Касание началось, пока пишут, — оно убирает клавиатуру, лист
             // не тянет до конца касания (P897: длинным движением вниз
             // клавиатура уходила, и то же движение закрывало карточку).
             typingAtStart = !enabled || Self.typing(in: view)
             last = t.y
         case .changed:
-            // Это касание своё уже сделало (P907).
-            if spent { return }
             // Вложение несут пальцем — лист держат на месте (`holdPage`), и
             // за край он не тянется (P958, автор к 293: снимок с нижней
             // строки, поднятый вверх, на полпути тащил за собой весь лист —
@@ -605,26 +592,22 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
             if now <= 0 { reset(); return }
             progress?(Self.resisted(now), dir)
             let over = now >= Self.threshold
-            if over && !armed {
-                Feel.light()
-                if commitAtThreshold {
-                    // Толчок и закрытие — одно событие (P907, автор: «совместить
-                    // закрывание с виброоткликом»).
-                    let d = dir
-                    spent = true
-                    reset(quiet: true)
-                    commit?(d)
-                    return
-                }
-            }
+            // Толчок в руку — «отпустишь, и закроется»; закрывается по
+            // отпусканию (P1327, как у Apple; отменяет закрытие в миг порога
+            // P907): пока палец на экране, можно передумать.
+            if over && !armed { Feel.light() }
             armed = over
         case .ended:
-            var go = armed ? dir : 0
-            if go == 0, let start = anchor, dir != 0 {
+            // Решает, куда лист долетел бы по инерции (P1303, P1327), — в обе
+            // стороны: за порогом, но палец бросил лист назад — лист
+            // возвращается; не дотянули, но толкнули — закрывается.
+            var go = 0
+            if let start = anchor, dir != 0 {
                 let reach = (t.y - start) * CGFloat(dir)
                 let speed = pan.velocity(in: view.window ?? view).y * CGFloat(dir)
-                if reach >= Self.flickReach, reach + Self.projected(speed) >= Self.threshold {
-                    Feel.light()
+                let lands = reach + (speed >= 0 ? Self.projected(speed) : -Self.projected(-speed))
+                if reach >= Self.flickReach, lands >= Self.threshold {
+                    if !armed { Feel.light() }
                     go = dir
                 }
             }
