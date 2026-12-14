@@ -64,15 +64,15 @@ enum Handwriting {
         let home = Vault.folder(.handwriting, in: root).appendingPathComponent(year)
         let target: URL
         if let over, let old = url(of: over.link, root: root), over.stamp != nil,
-           stamp(strokes(of: old)) == over.stamp {
+           stamp(Self.strokes(of: old)) == over.stamp {
             target = old
         } else {
             target = free(Vault.moment(date), in: home)
         }
-        if let trouble = Vault.write(data: strokes, to: strokes(of: target)) { return .failed(trouble) }
+        if let trouble = Vault.write(data: strokes, to: Self.strokes(of: target)) { return .failed(trouble) }
         if let trouble = Vault.write(data: picture, to: target) { return .failed(trouble) }
         let link = "../../" + Vault.Folder.handwriting.rawValue + "/" + year + "/" + target.lastPathComponent
-        return .saved(Read(link: link, stamp: stamp(strokes(of: target))))
+        return .saved(Read(link: link, stamp: stamp(Self.strokes(of: target))))
     }
 
     /// Имя, под которым нет ни картинки, ни штрихов: занято — « 2», « 3»…
