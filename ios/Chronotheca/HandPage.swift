@@ -151,9 +151,13 @@ final class HandDesk: ObservableObject {
             await MainActor.run {
                 self.reading = false
                 guard !text.isEmpty, store.canEditDiary else { return }
+                // Отметка времени — только в расшифрованном тексте, по
+                // тем же правилам, что у набранного (P1331); в самой
+                // рукописи ничего само не появляется.
+                let line = (store.takeStamp() ?? "") + text
                 let old = store.diaryText
-                store.diaryText = old.isEmpty ? text
-                    : old + (old.hasSuffix("\n") ? "" : "\n") + text
+                store.diaryText = old.isEmpty ? line
+                    : old + (old.hasSuffix("\n") ? "" : "\n") + line
                 self.readCount = count
                 Feel.light()
             }
