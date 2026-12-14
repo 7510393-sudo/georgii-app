@@ -80,6 +80,11 @@ final class Purchase: ObservableObject {
         if !Self.preview, ProcessInfo.processInfo.environment["CHRONOTHECA_APPSTORE"] == "1" { return .owned }
         if Self.preview || (Build.testing && UserDefaults.standard.bool(forKey: Self.pretendFreeKey)) { return .notStarted }
         if owned { return .owned }
+        // Тестировщикам — всё (P1324, автор: «конечно открой тестировщикам
+        // всё»): тестировщик из России остался после пробы с бесплатной
+        // частью, а купить там нечем. Бесплатную часть они видят
+        // переключателем выше.
+        if Self.testFlight { return .owned }
         // Магазин не ответил (P1305, P1307): впервые и не из России — всё
         // открыто; иначе — как известно телефону (проба или бесплатная часть).
         guard full != nil || Self.known else { return .unavailable }
@@ -97,6 +102,17 @@ final class Purchase: ObservableObject {
     }
 
     private init() {}
+
+    /// Сборка из TestFlight, не из App Store (P1324). Сборки проверок и
+    /// снимков (`DEBUG`) — как у покупателей: на них проверяется бесплатная
+    /// часть.
+    private static let testFlight: Bool = {
+        #if DEBUG
+        return false
+        #else
+        return Build.testing
+        #endif
+    }()
 
     /// Состояние известно и без ответа магазина: магазин отвечал прежде или
     /// учётная запись из России, где покупок нет (P1305, P1307).
