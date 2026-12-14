@@ -62,6 +62,15 @@ final class HandDesk: ObservableObject {
     @Published var open = false
     /// Идёт расшифровка — кнопка ждёт.
     @Published var reading = false
+    /// Набор письма (P1338): ластик вместо пера, толстая линия.
+    @Published var erasing = false
+    @Published var thick = false
+    /// Холст — для «шага назад».
+    weak var canvas: PKCanvasView?
+
+    func undo() {
+        canvas?.undoManager?.undo()
+    }
     /// Ширина полосы — по ней снимается картинка страницы.
     var width: CGFloat = 0
 
@@ -282,7 +291,11 @@ struct LivePenButtons: View {
             ReadButton(desk: desk, ready: desk.open && desk.hasNew, busy: desk.reading)
                 .opacity(desk.open ? 1 : 0)
         } else {
-            PenButton(desk: desk, open: desk.open)
+            HStack(spacing: 6) {
+                if desk.open { PenTools(desk: desk).transition(.opacity) }
+                PenButton(desk: desk, open: desk.open)
+            }
+            .animation(.easeOut(duration: 0.2), value: desk.open)
                 // Вспышка (P1334): коснулись спящего — кнопка пера
                 // мягко загорается три раза.
                 .background(Circle().fill(Look.accent.opacity(flash ? 0.28 : 0)).frame(width: 40, height: 40))
@@ -304,13 +317,62 @@ struct LivePenButtons: View {
     }
 }
 
+/// Набор письма (P1338): ластик, шаг назад, толщина, бумага — слева от
+/// кнопки пера, на строке «Дневника»: рука правши лежит справа и ниже.
+private struct PenTools: View {
+    @ObservedObject var desk: HandDesk
+    @AppStorage(Prefs.penPaper) private var paper = "lines"
+
+    var body: some View {
+        HStack(spacing: 2) {
+            tool(desk.erasing ? "eraser.fill" : "eraser", on: desk.erasing,
+                 label: T("Ластик", "Eraser")) { desk.erasing.toggle() }
+            tool("arrow.uturn.backward", on: false, label: T("Шаг назад", "Undo")) { desk.undo() }
+            tool(desk.thick ? "line.3.horizontal" : "minus", on: desk.thick,
+                 label: T("Толщина линии", "Line width")) { desk.thick.toggle() }
+            tool(paperIcon, on: false, label: T("Бумага", "Paper")) { nextPaper() }
+        }
+        .padding(.horizontal, 4)
+        .background(Capsule().fill(Look.inkFaint.opacity(0.14)))
+    }
+
+    private var paperIcon: String {
+        switch paper {
+        case "grid": return "squareshape.split.3x3"
+        case "plain": return "square"
+        default: return "line.3.horizontal.decrease"
+        }
+    }
+
+    /// Линейка → клетка → чистая → линейка.
+    private func nextPaper() {
+        paper = paper == "lines" ? "grid" : paper == "grid" ? "plain" : "lines"
+    }
+
+    private func tool(_ icon: String, on: Bool, label: String, act: @escaping () -> Void) -> some View {
+        Button {
+            Feel.tick()
+            act()
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: on ? .semibold : .regular))
+                .foregroundStyle(on ? Look.ink : Look.inkSoft)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(Look.accent.opacity(on ? 0.16 : 0)).frame(width: 30, height: 30))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
 /// Спящая часть страницы в режиме письма (P1333): бледнее и не отвечает.
 /// Касание по спящему ничего не делает, только зовёт подсказку (P1334).
 struct PenAsleep: ViewModifier {
     let on: Bool
-    /// Как затихает (P1335): под калькой — страница; бледнее — нижняя
-    /// строка, она сама калька; никак — маленькие части трёх частей.
-    enum Hush { case vellum, faint, none }
+    /// Как затихает (P1335, P1338): под калькой — страница и маленькие
+    /// части; бледнее — нижняя строка, она сама калька.
+    enum Hush { case vellum, faint }
     var look: Hush = .vellum
     /// Знак двух пальцев у правого края — на набранной записи.
     var mark = false
@@ -468,6 +530,19 @@ struct HandPart: View {
                     HandCanvas(desk: desk)
                 }
                 .frame(height: Pen.height(desk.drawing))
+                // Пока пишут, полоса — единственный открытый лист среди
+                // кальки (P1338): чуть светлее, с краями сверху и снизу и
+                // лёгкой тенью — сюда смотрят в первую очередь.
+                .background {
+                    if desk.open {
+                        Rectangle()
+                            .fill(Color.white.opacity(0.10))
+                            .overlay(alignment: .top) { Rectangle().fill(Look.accent.opacity(0.35)).frame(height: 1) }
+                            .overlay(alignment: .bottom) { Rectangle().fill(Look.accent.opacity(0.35)).frame(height: 1) }
+                            .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+                            .transition(.opacity)
+                    }
+                }
                 // Подсказка режима письма (P1334) — строкой над полосой,
                 // проступает и тает; писать не мешает.
                 .overlay(alignment: .top) {
@@ -572,14 +647,14 @@ private struct HandCanvas: UIViewRepresentable {
         view.backgroundColor = .clear
         view.isOpaque = false
         view.isScrollEnabled = false
-        view.tool = Coordinator.pen
+        view.tool = Coordinator.tool(desk)
         view.drawing = desk.drawing
+        desk.canvas = view
         view.delegate = context.coordinator
         // Двойное касание карандаша — ластик и обратно.
         let pencil = UIPencilInteraction()
         pencil.delegate = context.coordinator
         view.addInteraction(pencil)
-        context.coordinator.canvas = view
         return view
     }
 
@@ -587,6 +662,11 @@ private struct HandCanvas: UIViewRepresentable {
         context.coordinator.desk = desk
         // Перо выключено — рукопись только видна (P1337).
         view.isUserInteractionEnabled = desk.open
+        let tool = Coordinator.tool(desk)
+        if (view.tool is PKEraserTool) != desk.erasing
+            || (view.tool as? PKInkingTool)?.width != (tool as? PKInkingTool)?.width {
+            view.tool = tool
+        }
         if view.drawing != desk.drawing {
             context.coordinator.quiet = true
             view.drawing = desk.drawing
@@ -596,9 +676,15 @@ private struct HandCanvas: UIViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, PKCanvasViewDelegate, UIPencilInteractionDelegate {
-        static let pen = PKInkingTool(.pen, color: UIColor(Look.ink), width: 2.5)
+        /// Чернила — тёмные; в тёмном виде PencilKit сам показывает их
+        /// светлыми на тёмном листе (P1338), в картинке рукописи — тёмные
+        /// на белом.
+        static let ink = UIColor(red: 0x1C / 255, green: 0x21 / 255, blue: 0x28 / 255, alpha: 1)
+        static func tool(_ desk: HandDesk) -> PKTool {
+            desk.erasing ? PKEraserTool(.vector)
+                : PKInkingTool(.pen, color: ink, width: desk.thick ? 6 : 2.5)
+        }
         var desk: HandDesk
-        weak var canvas: PKCanvasView?
         var quiet = false
 
         init(desk: HandDesk) { self.desk = desk }
@@ -613,8 +699,7 @@ private struct HandCanvas: UIViewRepresentable {
         func canvasViewDidEndUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
 
         func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
-            guard let canvas else { return }
-            canvas.tool = canvas.tool is PKEraserTool ? Self.pen : PKEraserTool(.vector)
+            desk.erasing.toggle()
         }
     }
 }

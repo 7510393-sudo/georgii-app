@@ -795,7 +795,7 @@ struct RootView: View {
                         }
                         .modifier(ClipIf(on: trio && !big(.map)))
                         .opacity(arriving(.map))
-                        .modifier(PenAsleep(on: shell.penWriting, look: .none))
+                        .modifier(PenAsleep(on: shell.penWriting))
                         .overlay { smallCover(.map) }
                         .modifier(grow(.map, to: slots.map))
                         .id(Shell.Screen.map)
@@ -851,7 +851,7 @@ struct RootView: View {
                         .overlay(alignment: .top) { if trio && !big(.calendar) { PaneRule(vertical: false) } }
                         .modifier(ClipIf(on: trio && !big(.calendar)))
                         .opacity(arriving(.calendar))
-                        .modifier(PenAsleep(on: shell.penWriting, look: .none))
+                        .modifier(PenAsleep(on: shell.penWriting))
                         .overlay { smallCover(.calendar) }
                         .modifier(grow(.calendar, to: slots.calendar))
                         .id(Shell.Screen.calendar)

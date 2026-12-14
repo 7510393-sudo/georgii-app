@@ -365,12 +365,17 @@ struct SheetHeading: View {
             .tracking(1.8)
             .foregroundStyle(faint ? Look.inkFaint : Look.inkSoft)
             .lineLimit(1)
-            // Кнопка 44 точки: её край — в 10 точках от надписи.
+            // Кнопки — в 10 точках от надписи, сколько бы их ни было
+            // (P1338: слева от пера встаёт набор письма).
             .overlay(alignment: .leading) {
-                if let left { left.frame(width: 44, height: 44).offset(x: -54) }
+                if let left {
+                    left.fixedSize().frame(width: 0, alignment: .trailing).offset(x: -10)
+                }
             }
             .overlay(alignment: .trailing) {
-                if let right { right.frame(width: 44, height: 44).offset(x: 54) }
+                if let right {
+                    right.fixedSize().frame(width: 0, alignment: .leading).offset(x: 10)
+                }
             }
             .offset(y: drop)
             .padding(.horizontal, 16)
