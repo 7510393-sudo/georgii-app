@@ -157,7 +157,10 @@ final class MovementTests: XCTestCase {
         if first { app.typeText("Q") }
         sleep(1)
         let once = (title.value as? String) ?? ""
-        title.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.25)).tap()
+        // Второе касание — в начало второй строки: у первой слева кнопка
+        // времени, касание по ней открывает окно времени и убирает
+        // клавиатуру по праву (первый прогон робота).
+        title.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).tap()
         sleep(2)
         let second = app.keyboards.firstMatch.exists
         if second { app.typeText("Z") }
