@@ -38,6 +38,10 @@ struct DaySheet<Plan: View, Diary: View>: View {
     /// Полоска вложений — конец самой страницы, под погодой, в самом низу
     /// (P502): едет со страницей, а не стоит у нижней строки.
     var strip: AnyView? = nil
+    /// Кнопки пера у надписи «Дневник» (P1330, только iPad): перо слева,
+    /// расшифровка справа.
+    var penLeft: AnyView? = nil
+    var penRight: AnyView? = nil
     /// Тянут страницу дальше её края (P769): 1 — вниз за верх, -1 — вверх
     /// за низ. Только у открытого дня; у соседних нет.
     var onPull: ((Int) -> Void)? = nil
@@ -92,7 +96,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                         // дневника, лежащую под всей страницей.
                         .background(Ru.tint(date).overlay(PageTexture(tab: .plan, space: Self.space, aged: Ru.aged(date))))
                         VStack(alignment: .leading, spacing: 0) {
-                            SheetHeading(title: T("Дневник", "Diary"), faint: !diaryOpen)
+                            SheetHeading(title: T("Дневник", "Diary"), faint: !diaryOpen, left: penLeft, right: penRight)
                                 .id(Self.diaryTop)
                                 .background(DiaryTopMark())
                                 // Облачко «…помнишь?» сидит над заголовком,
@@ -340,6 +344,9 @@ struct SheetHeading: View {
     /// Насколько буквы ниже середины полосы; сама полоса той же высоты —
     /// строки плана остаются на линиях клетки (P413, P441).
     var drop: CGFloat = 0
+    /// По бокам надписи, не сдвигая её (P1330): кнопки пера.
+    var left: AnyView? = nil
+    var right: AnyView? = nil
 
     var body: some View {
         Text(title.uppercased())
@@ -347,6 +354,12 @@ struct SheetHeading: View {
             .tracking(1.8)
             .foregroundStyle(faint ? Look.inkFaint : Look.inkSoft)
             .lineLimit(1)
+            .overlay(alignment: .leading) {
+                if let left { left.alignmentGuide(.leading) { $0[.trailing] + 10 } }
+            }
+            .overlay(alignment: .trailing) {
+                if let right { right.alignmentGuide(.trailing) { $0[.leading] - 10 } }
+            }
             .offset(y: drop)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)

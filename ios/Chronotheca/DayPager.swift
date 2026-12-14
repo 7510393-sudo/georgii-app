@@ -76,6 +76,8 @@ struct DayPage: View {
     @State private var sheetWidth: CGFloat = 0
     /// Куда прокручен лист — для боков страницы (P737).
     @StateObject private var scroll = PageScroll()
+    /// Рукопись пером открытого дня (P1330, iPad).
+    @StateObject private var hand = HandDesk()
 
     /// Дни, чьи облачка уже прочитаны (решение P136).
     @AppStorage(Remembered.key) private var read = ""
@@ -384,6 +386,8 @@ struct DayPage: View {
                      onDiary: { [shell] in shell.lookingAtDiary = $0 },
                      diaryMark: AnyView(cloud),
                      strip: AnyView(AttachBar(live: live)),
+                     penLeft: Pen.here ? AnyView(LivePenButtons(desk: hand, right: false)) : nil,
+                     penRight: Pen.here ? AnyView(LivePenButtons(desk: hand, right: true)) : nil,
                      onPull: { [shell, store] dir in
                          // Дотянули до порога и отпустили — лента картотеки
                          // открыта (P769, P777): доезжает, пока вчера не встанет
@@ -516,6 +520,7 @@ struct DayPage: View {
                 PlanView()
             } diary: {
                 DiaryView()
+                    .environment(\.handDesk, Pen.here ? hand : nil)
             }
             .environment(\.pageScroll, scroll)
         } else {
@@ -859,7 +864,10 @@ struct SideDay: View {
                  landDiary: shell.lookingAtDiary,
                  diaryMark: AnyView(DayCloud(date: date, live: false)),
                  // Полоска вложений — конец страницы и у соседней (P502, P114).
-                 strip: AnyView(AttachBar(live: false))) {
+                 strip: AnyView(AttachBar(live: false)),
+                 // Кнопки пера — те же, без действия (P1330, P114).
+                 penLeft: Pen.here ? AnyView(PenButton(open: handOpen)) : nil,
+                 penRight: Pen.here ? AnyView(ReadButton().opacity(handOpen ? 1 : 0)) : nil) {
             plan
         } diary: {
             diary
@@ -877,6 +885,9 @@ struct SideDay: View {
         }
     }
 
+    private var handLink: String? { Handwriting.link(in: photos) }
+    private var handOpen: Bool { Pen.isOpen(date, hasHand: handLink != nil) }
+
     private var tasks: [PlanRow] { rows.filter { $0.isTask } }
 
     private var plan: some View {
@@ -887,7 +898,8 @@ struct SideDay: View {
     }
 
     private var diary: some View {
-        DiaryPage(tasks: tasks,
+        DiaryPage(hand: Pen.here ? AnyView(HandPicture(date: date, link: handLink, root: vault.root)) : nil,
+                  tasks: tasks,
                   answer: { answers[$0] ?? "" },
                   // Те же «Итоги дня», что у открытой страницы (P1012, P114).
                   isPast: date < DayStore.today(),

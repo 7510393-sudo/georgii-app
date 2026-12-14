@@ -24,8 +24,11 @@ struct DiaryView: View {
         page
     }
 
+    @Environment(\.handDesk) private var hand
+
     private var page: some View {
         DiaryPage(
+            hand: hand.map { AnyView(HandPart(desk: $0)) },
             tasks: store.tasks,
             answer: { store.answers[$0] ?? "" },
             isPast: Calendar.current.startOfDay(for: store.date) < DayStore.today(),
@@ -256,6 +259,9 @@ extension DiaryView {
 /// текст на открывающейся странице прыгает.
 struct DiaryPage: View {
 
+    /// Полоса пера над записью (P1330, iPad): у открытого листа — холст,
+    /// у соседнего — картинка из тех же штрихов.
+    var hand: AnyView? = nil
     let tasks: [PlanRow]
     let answer: (String) -> String
     /// День прошёл (P1012): в «Итогах дня» — только дела с ответом.
@@ -392,6 +398,7 @@ struct DiaryPage: View {
     /// ней и уходят вниз вместе со страницей.
     private var page: some View {
         VStack(spacing: 0) {
+            if let hand { hand }
             VStack(alignment: .leading, spacing: 0) {
                 if inCloud {
                     Text(T("Запись этого дня ещё едет из iCloud — появится, как только доедет.",

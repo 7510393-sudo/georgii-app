@@ -1,0 +1,376 @@
+import SwiftUI
+import PencilKit
+import Vision
+
+// Перо на iPad (P1193, P1330): над набранной записью дня — полоса для
+// письма пером. Кнопка пера — слева от надписи «Дневник», расшифровка —
+// справа (автор). Только iPad; на iPhone рукопись — квадратик вложения.
+
+/// Перо есть только на iPad и на Mac (там приложение — то же iPad-овское).
+enum Pen {
+    static var here: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad || ProcessInfo.processInfo.isiOSAppOnMac
+    }
+
+    /// Высота строки рукописи: пишут крупнее, чем печатают.
+    static let line: CGFloat = 40
+
+    /// Полоса — не меньше трёх пустых строк, и всегда две пустые под
+    /// последней написанной (P1330).
+    static func height(_ drawing: PKDrawing) -> CGFloat {
+        let used = drawing.strokes.isEmpty ? 0 : drawing.bounds.maxY
+        return max(3, (used / line).rounded(.up) + 2) * line
+    }
+
+    /// Открыта ли полоса пера у дня: так решил человек кнопкой, а пока не
+    /// решал — открыта, если в дне уже есть рукопись. Одно на открытый лист
+    /// и соседние (P114): иначе при перелистывании лист менял бы высоту.
+    static var chosen: [String: Bool] = [:]
+    static func isOpen(_ date: Date, hasHand: Bool) -> Bool {
+        chosen[Vault.stamp(date)] ?? hasHand
+    }
+}
+
+/// Рукопись открытого дня: штрихи, их сохранение и расшифровка.
+@MainActor
+final class HandDesk: ObservableObject {
+    @Published var drawing = PKDrawing()
+    @Published var open = false
+    /// Идёт расшифровка — кнопка ждёт.
+    @Published var reading = false
+    /// Ширина полосы — по ней снимается картинка страницы.
+    var width: CGFloat = 0
+
+    private weak var store: DayStore?
+    private var day: Date?
+    private var read: Handwriting.Read?
+    private var saving: Task<Void, Never>?
+
+    var hasNew: Bool { drawing.strokes.count > readCount }
+
+    /// Сколько штрихов уже расшифровано: следующее нажатие берёт только
+    /// новые (автор: «написал, нажал, пишешь дальше»).
+    private var readCount: Int {
+        get { read.map { UserDefaults.standard.integer(forKey: Self.readKey($0.link)) } ?? 0 }
+        set { if let read { UserDefaults.standard.set(newValue, forKey: Self.readKey(read.link)) } }
+    }
+    private static func readKey(_ link: String) -> String { "pen.read." + link }
+
+    /// Прочитать рукопись дня, если она есть.
+    func load(_ store: DayStore) {
+        if day.map({ Calendar.current.isDate($0, inSameDayAs: store.date) }) == true, self.store === store {
+            return
+        }
+        flush()
+        self.store = store
+        day = store.date
+        read = nil
+        drawing = PKDrawing()
+        if let link = Handwriting.link(in: store.photos), let root = store.handRoot,
+           let found = Handwriting.load(link, root: root),
+           let strokes = try? PKDrawing(data: found.strokes) {
+            drawing = strokes
+            read = found.read
+        }
+        open = Pen.isOpen(store.date, hasHand: read != nil)
+    }
+
+    func toggle() {
+        guard let day else { return }
+        open.toggle()
+        Pen.chosen[Vault.stamp(day)] = open
+        if !open { flush() }
+    }
+
+    /// Человек написал или стёр — положить на диск чуть погодя, не на
+    /// каждый штрих.
+    func changed(_ new: PKDrawing) {
+        drawing = new
+        saving?.cancel()
+        saving = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard !Task.isCancelled else { return }
+            self?.flush()
+        }
+    }
+
+    /// Положить рукопись сейчас: пара файлов в папке рукописей и строка
+    /// вложения в записи дня (P1328).
+    func flush() {
+        saving?.cancel()
+        saving = nil
+        guard let store, let day, let root = store.handRoot,
+              Calendar.current.isDate(day, inSameDayAs: store.date),
+              store.canEditStrip else { return }
+        // Пустую рукопись не заводим; уже заведённую — переписываем пустой.
+        if drawing.strokes.isEmpty && read == nil { return }
+        let size = CGSize(width: max(width, drawing.bounds.maxX + 20), height: Pen.height(drawing))
+        var picture: Data?
+        UITraitCollection(userInterfaceStyle: .light).performAsCurrent {
+            let ink = drawing.image(from: CGRect(origin: .zero, size: size), scale: 2)
+            picture = UIGraphicsImageRenderer(size: size).image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: size))
+                ink.draw(at: .zero)
+            }.pngData()
+        }
+        guard let picture else { return }
+        let carried = readCount
+        switch Handwriting.save(picture: picture, strokes: drawing.dataRepresentation(),
+                                over: read, date: day, root: root) {
+        case .saved(let fresh):
+            read = fresh
+            readCount = carried
+            store.attachHand(fresh.link)
+        case .failed:
+            break
+        }
+    }
+
+    /// Расшифровать то, что написано после прошлой расшифровки, и
+    /// дописать в конец записи дня. Рукопись остаётся (P1193).
+    func transcribe() {
+        guard !reading, hasNew, let store, store.canEditDiary else { return }
+        flush()
+        let fresh = PKDrawing(strokes: Array(drawing.strokes[min(readCount, drawing.strokes.count)...]))
+        let rect = fresh.bounds.insetBy(dx: -24, dy: -24)
+        var image: CGImage?
+        UITraitCollection(userInterfaceStyle: .light).performAsCurrent {
+            let ink = fresh.image(from: rect, scale: 2)
+            image = UIGraphicsImageRenderer(size: rect.size).image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: rect.size))
+                ink.draw(at: .zero)
+            }.cgImage
+        }
+        guard let image else { return }
+        let count = drawing.strokes.count
+        reading = true
+        Task.detached(priority: .userInitiated) {
+            let text = Self.recognize(image)
+            await MainActor.run {
+                self.reading = false
+                guard !text.isEmpty, store.canEditDiary else { return }
+                let old = store.diaryText
+                store.diaryText = old.isEmpty ? text
+                    : old + (old.hasSuffix("\n") ? "" : "\n") + text
+                self.readCount = count
+                Feel.light()
+            }
+        }
+    }
+
+    /// Распознавание — на самом iPad, без сети (P1193, `docs/50`).
+    nonisolated static func recognize(_ image: CGImage) -> String {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = true
+        let wanted = Array(Locale.preferredLanguages.prefix(2)) + ["ru-RU", "en-US"]
+        let known = (try? request.supportedRecognitionLanguages()) ?? []
+        request.recognitionLanguages = wanted.filter { known.contains($0) }
+        try? VNImageRequestHandler(cgImage: image).perform([request])
+        let lines = (request.results ?? [])
+            .sorted { $0.boundingBox.maxY > $1.boundingBox.maxY }
+            .compactMap { $0.topCandidates(1).first?.string }
+        return lines.joined(separator: "\n")
+    }
+}
+
+private struct HandDeskKey: EnvironmentKey {
+    static let defaultValue: HandDesk? = nil
+}
+
+extension EnvironmentValues {
+    /// Рукопись открытого дня — только у открытого листа.
+    var handDesk: HandDesk? {
+        get { self[HandDeskKey.self] }
+        set { self[HandDeskKey.self] = newValue }
+    }
+}
+
+/// Кнопки у надписи «Дневник»: перо слева, расшифровка справа (автор).
+/// У соседнего листа — те же, но без действия: страницы рисуются одним
+/// кодом (P114).
+struct PenButton: View {
+    var desk: HandDesk?
+    var open = false
+
+    var body: some View {
+        Button { desk?.toggle() } label: {
+            Image(systemName: open ? "pencil.tip.crop.circle.fill" : "pencil.tip.crop.circle")
+                .font(.system(size: 22, weight: .regular))
+                .foregroundStyle(open ? Look.ink : Look.inkFaint)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(desk == nil)
+        .accessibilityLabel(T("Перо", "Pen"))
+    }
+}
+
+struct ReadButton: View {
+    var desk: HandDesk?
+    var ready = false
+    var busy = false
+
+    var body: some View {
+        Button { desk?.transcribe() } label: {
+            ZStack {
+                Image(systemName: "text.viewfinder")
+                    .font(.system(size: 21, weight: .regular))
+                    .foregroundStyle(ready ? Look.ink : Look.inkFaint)
+                    .opacity(busy ? 0 : 1)
+                if busy { ProgressView().controlSize(.small) }
+            }
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(desk == nil || !ready || busy)
+        .accessibilityLabel(T("Расшифровать рукопись", "Transcribe handwriting"))
+    }
+}
+
+/// Кнопки открытого листа — следят за его рукописью.
+struct LivePenButtons: View {
+    @ObservedObject var desk: HandDesk
+    let right: Bool
+
+    var body: some View {
+        if right {
+            ReadButton(desk: desk, ready: desk.open && desk.hasNew, busy: desk.reading)
+                .opacity(desk.open ? 1 : 0)
+        } else {
+            PenButton(desk: desk, open: desk.open)
+        }
+    }
+}
+
+/// Строки полосы — тонкие линии, чтобы писать ровно.
+private struct HandLines: View {
+    var body: some View {
+        Canvas { ctx, size in
+            var y = Pen.line
+            while y < size.height + 0.5 {
+                var path = Path()
+                path.move(to: CGPoint(x: 16, y: y - 0.5))
+                path.addLine(to: CGPoint(x: size.width - 16, y: y - 0.5))
+                ctx.stroke(path, with: .color(Look.inkFaint.opacity(0.35)), lineWidth: 0.5)
+                y += Pen.line
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Полоса пера открытого листа.
+struct HandPart: View {
+    @EnvironmentObject private var store: DayStore
+    @ObservedObject var desk: HandDesk
+
+    var body: some View {
+        Group {
+            if desk.open {
+                ZStack(alignment: .topLeading) {
+                    HandLines()
+                    HandCanvas(desk: desk)
+                }
+                .frame(height: Pen.height(desk.drawing))
+                .background(GeometryReader { g in
+                    Color.clear.onAppear { desk.width = g.size.width }
+                        .onChange(of: g.size.width) { _, w in desk.width = w }
+                })
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: desk.open)
+        .animation(.easeOut(duration: 0.2), value: Pen.height(desk.drawing))
+        .onAppear { desk.load(store) }
+        .onChange(of: store.date) { _, _ in desk.load(store) }
+        .onDisappear { desk.flush() }
+    }
+}
+
+/// Полоса пера соседнего листа — картинкой из тех же штрихов (P114).
+struct HandPicture: View {
+    let date: Date
+    let link: String?
+    let root: URL?
+    @State private var drawing = PKDrawing()
+
+    var body: some View {
+        Group {
+            if Pen.isOpen(date, hasHand: link != nil) {
+                ZStack(alignment: .topLeading) {
+                    HandLines()
+                    GeometryReader { g in
+                        Image(uiImage: drawing.image(from: CGRect(origin: .zero, size: g.size), scale: 2))
+                    }
+                }
+                .frame(height: Pen.height(drawing))
+            }
+        }
+        .onAppear(perform: load)
+        .onChange(of: link) { _, _ in load() }
+    }
+
+    private func load() {
+        guard let link, let root, let found = Handwriting.load(link, root: root),
+              let strokes = try? PKDrawing(data: found.strokes) else { drawing = PKDrawing(); return }
+        drawing = strokes
+    }
+}
+
+/// Холст PencilKit: пишет только карандаш, палец листает страницу.
+private struct HandCanvas: UIViewRepresentable {
+    @ObservedObject var desk: HandDesk
+
+    func makeCoordinator() -> Coordinator { Coordinator(desk: desk) }
+
+    func makeUIView(context: Context) -> PKCanvasView {
+        let view = PKCanvasView()
+        view.drawingPolicy = ProcessInfo.processInfo.isiOSAppOnMac ? .anyInput : .pencilOnly
+        view.backgroundColor = .clear
+        view.isOpaque = false
+        view.isScrollEnabled = false
+        view.tool = Coordinator.pen
+        view.drawing = desk.drawing
+        view.delegate = context.coordinator
+        // Двойное касание карандаша — ластик и обратно.
+        let pencil = UIPencilInteraction()
+        pencil.delegate = context.coordinator
+        view.addInteraction(pencil)
+        context.coordinator.canvas = view
+        return view
+    }
+
+    func updateUIView(_ view: PKCanvasView, context: Context) {
+        context.coordinator.desk = desk
+        if view.drawing != desk.drawing {
+            context.coordinator.quiet = true
+            view.drawing = desk.drawing
+            context.coordinator.quiet = false
+        }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, PKCanvasViewDelegate, UIPencilInteractionDelegate {
+        static let pen = PKInkingTool(.pen, color: UIColor(Look.ink), width: 2.5)
+        var desk: HandDesk
+        weak var canvas: PKCanvasView?
+        var quiet = false
+
+        init(desk: HandDesk) { self.desk = desk }
+
+        func canvasViewDrawingDidChange(_ view: PKCanvasView) {
+            guard !quiet else { return }
+            desk.changed(view.drawing)
+        }
+
+        func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
+            guard let canvas else { return }
+            canvas.tool = canvas.tool is PKEraserTool ? Self.pen : PKEraserTool(.vector)
+        }
+    }
+}
