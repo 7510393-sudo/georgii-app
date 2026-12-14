@@ -422,8 +422,9 @@ struct DiaryPage: View {
                     Color.black.opacity(0.001).onTapGesture(perform: onClosedTap)
                 }
             }
-            // Режим письма (P1333): набранная часть спит.
-            .modifier(PenAsleep(on: asleep, mark: true))
+            // Режим письма (P1333): набранная часть не правится, но видна
+            // без кальки — под рукописью её печатный текст (P1345).
+            .modifier(PenAsleep(on: asleep, look: .open))
             // Погода и лента превью — всегда видны внизу экрана, над строкой
             // кнопок, как в Diarium (P574): пока между последними словами
             // записи и лентой есть пять строк, лента стоит внизу; запись
@@ -433,48 +434,55 @@ struct DiaryPage: View {
             // пять: прежде они прибавлялись к ним, и выходило около восьми.
             // Есть вложения — под текстом не меньше одной пустой строки до них
             // (P649); нет — прежние пять строк для письма (P592).
-            Spacer(minLength: photos.isEmpty ? gapBelowText : size * 1.45)
-            // Вложения без дела — у низа страницы, над погодой и шагами, рядами
-            // по четыре (P649, сборка C): текст растёт — пустое место над ними
-            // сокращается, а сами они стоят; когда до них остаётся одна
-            // строка, текст выталкивает их вниз. Полосы под погодой нет (P640).
-            if !photos.isEmpty {
-                PhotoStrip(photos: photos, points: points, onOpen: onOpenPhoto,
-                           onCarry: stripOn ? onStripCarry : nil,
-                           carried: stripCarried,
-                           onRemove: stripOn && onRemovePhoto != nil ? { removing = $0 } : nil)
-                    .modifier(RemoveQuestion(
-                        asking: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-                        act: { delete in
-                            if let i = removing { onRemovePhoto?(i, delete) }
-                            removing = nil
-                        }))
-                    .background(Color.clear
-                        // Полоска одна на страницу (P408): по ней узнают
-                        // «назад в полоску» и дневник, и план. Без пересчёта
-                        // на каждом кадре свайпа вбок (P833). Ленты нет — нет
-                        // и места, куда возвращать (P547).
-                        .trackFrame(appear: { frame in
-                                        if stripOn { StripZones.strip = frame; PlanZones.strip = frame }
-                                    },
-                                    change: { now in
-                                        if stripOn { StripZones.strip = now; PlanZones.strip = now }
-                                    },
-                                    gone: { if stripOn { StripZones.strip = nil; PlanZones.strip = nil } })
-                    )
-                    .modifier(PenAsleep(on: asleep))
+            // Низ страницы под записью — одной калькой до самого низа, и под
+            // строкой разделов (P1345, автор по 442: «страница разделена на
+            // белые и не белые полосы»): прежде калька лежала на каждой части
+            // отдельно — на вложениях, погоде, — а промежутки между ними
+            // оставались голыми.
+            VStack(spacing: 0) {
+                Spacer(minLength: photos.isEmpty ? gapBelowText : size * 1.45)
+                // Вложения без дела — у низа страницы, над погодой и шагами, рядами
+                // по четыре (P649, сборка C): текст растёт — пустое место над ними
+                // сокращается, а сами они стоят; когда до них остаётся одна
+                // строка, текст выталкивает их вниз. Полосы под погодой нет (P640).
+                if !photos.isEmpty {
+                    PhotoStrip(photos: photos, points: points, onOpen: onOpenPhoto,
+                               onCarry: stripOn ? onStripCarry : nil,
+                               carried: stripCarried,
+                               onRemove: stripOn && onRemovePhoto != nil ? { removing = $0 } : nil)
+                        .modifier(RemoveQuestion(
+                            asking: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                            act: { delete in
+                                if let i = removing { onRemovePhoto?(i, delete) }
+                                removing = nil
+                            }))
+                        .background(Color.clear
+                            // Полоска одна на страницу (P408): по ней узнают
+                            // «назад в полоску» и дневник, и план. Без пересчёта
+                            // на каждом кадре свайпа вбок (P833). Ленты нет — нет
+                            // и места, куда возвращать (P547).
+                            .trackFrame(appear: { frame in
+                                            if stripOn { StripZones.strip = frame; PlanZones.strip = frame }
+                                        },
+                                        change: { now in
+                                            if stripOn { StripZones.strip = now; PlanZones.strip = now }
+                                        },
+                                        gone: { if stripOn { StripZones.strip = nil; PlanZones.strip = nil } })
+                        )
+                }
+                // Погода и шаги — вровень с «＋», слева от него, над калькой
+                // (P1174, автор по 396: «шаги и погода задраны выше, чем надо»):
+                // низ строки — у низа «＋», на 12 точек над нижней строкой
+                // (`DaySheet.stripRoom` 46 минус 34). Прежде (P1151) — над
+                // всем местом «＋»; ещё раньше (P619) опускались под «＋» и с
+                // калькой ниже (P1125) уходили под неё.
+                footer
+                    // Строки нет — опускать нечего: пустому месту отступ вверх
+                    // не нужен.
+                    .padding(.bottom, (weather != nil && Prefs.weatherOn) || shownHealth != nil ? -Self.footerDrop : 0)
+        
             }
-            // Погода и шаги — вровень с «＋», слева от него, над калькой
-            // (P1174, автор по 396: «шаги и погода задраны выше, чем надо»):
-            // низ строки — у низа «＋», на 12 точек над нижней строкой
-            // (`DaySheet.stripRoom` 46 минус 34). Прежде (P1151) — над
-            // всем местом «＋»; ещё раньше (P619) опускались под «＋» и с
-            // калькой ниже (P1125) уходили под неё.
-            footer
-                .modifier(PenAsleep(on: asleep))
-                // Строки нет — опускать нечего: пустому месту отступ вверх
-                // не нужен.
-                .padding(.bottom, (weather != nil && Prefs.weatherOn) || shownHealth != nil ? -Self.footerDrop : 0)
+            .modifier(PenAsleep(on: asleep, mark: true, below: 400))
         }
         // И пустое место под текстом будущего дня (P1090, автор по 363:
         // «дела пишутся, только если нажать ближе к заголовку дня; внизу и

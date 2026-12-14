@@ -94,8 +94,9 @@ struct DaySheet<Plan: View, Diary: View>: View {
                             SheetHeading(title: T("План", "Plan"), drop: 6)
                                 .id(Self.top)
                             plan()
-                                .modifier(PenAsleep(on: asleep))
                         }
+                        // План с надписью — одной калькой (P1345).
+                        .modifier(PenAsleep(on: asleep))
                         // Под планом — клетка, она закрывает гладкую бумагу
                         // дневника, лежащую под всей страницей.
                         .background(Ru.tint(date).overlay(PageTexture(tab: .plan, space: Self.space, aged: Ru.aged(date))))
@@ -370,21 +371,18 @@ struct SheetHeading: View {
             .tracking(1.8)
             .foregroundStyle(faint ? Look.inkFaint : Look.inkSoft)
             .lineLimit(1)
-            // Кнопки — в 10 точках от надписи, сколько бы их ни было
-            // (P1338: слева от пера встаёт набор письма).
-            .overlay(alignment: .leading) {
-                if let left {
-                    left.fixedSize().frame(width: 0, alignment: .trailing).offset(x: -10)
-                }
-            }
-            .overlay(alignment: .trailing) {
-                if let right {
-                    right.fixedSize().frame(width: 0, alignment: .leading).offset(x: 10)
-                }
-            }
             .offset(y: drop)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
+            // Кнопки пера — по краям листа, а не у надписи (P1345, автор по
+            // 442: «расшифровка — максимально справа, включение режима и
+            // другие — максимально слева»).
+            .overlay(alignment: .leading) {
+                if let left { left.fixedSize().padding(.leading, 8).offset(y: drop) }
+            }
+            .overlay(alignment: .trailing) {
+                if let right { right.fixedSize().padding(.trailing, 8).offset(y: drop) }
+            }
             .frame(height: GridSnap.cell * 2)
             .accessibilityAddTraits(.isHeader)
     }

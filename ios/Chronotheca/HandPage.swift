@@ -243,14 +243,26 @@ extension EnvironmentValues {
 struct PenButton: View {
     var desk: HandDesk?
     var open = false
+    /// Вспышка: коснулись затихшего (P1334).
+    var flash = false
 
     var body: some View {
         Button { desk?.toggle() } label: {
-            Image(systemName: open ? "pencil.tip.crop.circle.fill" : "pencil.tip.crop.circle")
-                .font(.system(size: 22, weight: .regular))
-                .foregroundStyle(open ? Look.ink : Look.inkFaint)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            // Заметнее прочих (P1345, автор: «кнопка включения режима должна
+            // быть значительно заметнее»): круг цвета акцента; включено —
+            // залит, перо белое.
+            ZStack {
+                Circle().fill(open ? Look.accent : Look.accent.opacity(0.12))
+                Circle().stroke(Look.accent.opacity(open ? 0 : 0.7), lineWidth: 1.5)
+                Image(systemName: "pencil.tip")
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(open ? Color.white : Look.accent)
+            }
+            .frame(width: 38, height: 38)
+            .scaleEffect(flash ? 1.18 : 1)
+            .shadow(color: Look.accent.opacity(flash ? 0.6 : 0), radius: flash ? 8 : 0)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(desk == nil)
@@ -292,15 +304,17 @@ struct LivePenButtons: View {
             ReadButton(desk: desk, ready: desk.open && desk.hasNew, busy: desk.reading)
                 .opacity(desk.open ? 1 : 0)
         } else {
-            HStack(spacing: 6) {
+            // Перо — первым у левого края, набор письма за ним (P1345, автор:
+            // «расшифровка — максимально справа, включение режима и другие —
+            // максимально слева»).
+            HStack(spacing: 8) {
+                PenButton(desk: desk, open: desk.open, flash: flash)
                 if desk.open { PenTools(desk: desk).transition(.opacity) }
-                PenButton(desk: desk, open: desk.open)
             }
             .animation(.easeOut(duration: 0.2), value: desk.open)
-                // Вспышка (P1334): коснулись спящего — кнопка пера
-                // мягко загорается три раза.
-                .background(Circle().fill(Look.accent.opacity(flash ? 0.28 : 0)).frame(width: 40, height: 40))
-                .onReceive(NotificationCenter.default.publisher(for: Pen.nudged)) { _ in blink() }
+            // Вспышка (P1334) — на самой кнопке пера (P1345: прежде пятно
+            // вставало под серединой ряда — под кнопкой толщины).
+            .onReceive(NotificationCenter.default.publisher(for: Pen.nudged)) { _ in blink() }
         }
     }
 
@@ -329,8 +343,21 @@ private struct PenTools: View {
             tool(desk.erasing ? "eraser.fill" : "eraser", on: desk.erasing,
                  label: T("Ластик", "Eraser")) { desk.erasing.toggle() }
             tool("arrow.uturn.backward", on: false, label: T("Шаг назад", "Undo")) { desk.undo() }
-            tool(desk.thick ? "line.3.horizontal" : "minus", on: desk.thick,
-                 label: T("Толщина линии", "Line width")) { desk.thick.toggle() }
+            // Толщина — сама линия, тонкая или толстая (P1345: «≡» читалось
+            // как линейка бумаги).
+            Button {
+                Feel.tick()
+                desk.thick.toggle()
+            } label: {
+                Capsule()
+                    .fill(Look.ink)
+                    .frame(width: 20, height: desk.thick ? 6 : 2)
+                    .rotationEffect(.degrees(-30))
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("Толщина линии", "Line width"))
             tool(paperIcon, on: false, label: T("Бумага", "Paper")) { nextPaper() }
         }
         .padding(.horizontal, 4)
@@ -341,7 +368,7 @@ private struct PenTools: View {
         switch paper {
         case "grid": return "squareshape.split.3x3"
         case "plain": return "square"
-        default: return "line.3.horizontal.decrease"
+        default: return "line.3.horizontal"
         }
     }
 
@@ -373,10 +400,16 @@ struct PenAsleep: ViewModifier {
     let on: Bool
     /// Как затихает (P1335, P1338): под калькой — страница и маленькие
     /// части; бледнее — нижняя строка, она сама калька.
-    enum Hush { case vellum, faint }
+    /// `open` — без кальки: набранная запись под полосой пера видна, как
+    /// есть (P1345: «окошко — рукопись и под ней её печатный текст»), но
+    /// не правится.
+    enum Hush { case vellum, faint, open }
     var look: Hush = .vellum
     /// Знак двух пальцев у правого края — на набранной записи.
     var mark = false
+    /// Калька заходит ниже самого вида (P1345): низ страницы и место под
+    /// строкой разделов — одним листом, без полос.
+    var below: CGFloat = 0
     func body(content: Content) -> some View {
         content
             .allowsHitTesting(!on)
@@ -389,6 +422,7 @@ struct PenAsleep: ViewModifier {
                             .onTapGesture { Pen.nudge(.tap) }
                         if mark { TwoFingers().padding(.trailing, 6).padding(.top, 10) }
                     }
+                    .padding(.bottom, -below)
                     .transition(.opacity)
                 }
             }
@@ -400,11 +434,11 @@ struct PenAsleep: ViewModifier {
 /// та же, что у нижней строки, — размыто и белёсо, но видно, что под ней.
 private struct SleepVellum: View {
     var body: some View {
-        ZStack {
-            Rectangle().fill(.ultraThinMaterial)
-            Rectangle().fill(Vellum.paper)
-        }
-        .allowsHitTesting(false)
+        // Сквозь кальку видно, что под ней (P1345, автор по 442: «зачем-то
+        // исчезла часть страницы с делами»): прежде размытие прятало дела
+        // целиком. Теперь — белёсый лист без размытия.
+        Rectangle().fill(Vellum.paper.opacity(0.75))
+            .allowsHitTesting(false)
     }
 }
 
@@ -640,6 +674,42 @@ struct HandPicture: View {
     }
 }
 
+/// Холст, которому карандаш достаётся первым (P1345, автор по 442:
+/// «стилус не пишет»): жесты страницы над ним — листание дней, тяга к
+/// картотеке, касания пустого места — могли брать ход карандаша себе, и
+/// штрих обрывался. Теперь, пока перо пишет, эти жесты карандаша не видят
+/// вовсе; пальцы — как прежде.
+private final class FirstCanvas: PKCanvasView {
+    /// Чьи жесты не видят карандаш, и какие касания они видели прежде.
+    private var muted: [(g: UIGestureRecognizer, was: [NSNumber])] = []
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { claim(false) }
+    }
+
+    /// Пока перо пишет, жесты страницы выше холста не видят карандаш —
+    /// только пальцы; холст — наоборот. Перо выключили — как было.
+    func claim(_ on: Bool) {
+        if !on || window == nil {
+            for m in muted { m.g.allowedTouchTypes = m.was }
+            muted = []
+            return
+        }
+        let pencil = NSNumber(value: UITouch.TouchType.pencil.rawValue)
+        let mine = Set(gestureRecognizers?.map(ObjectIdentifier.init) ?? [])
+        var up = superview
+        while let view = up {
+            for g in view.gestureRecognizers ?? [] where !mine.contains(ObjectIdentifier(g)) {
+                guard !muted.contains(where: { $0.g === g }), g.allowedTouchTypes.contains(pencil) else { continue }
+                muted.append((g, g.allowedTouchTypes))
+                g.allowedTouchTypes = g.allowedTouchTypes.filter { $0 != pencil }
+            }
+            up = view.superview
+        }
+    }
+}
+
 /// Холст PencilKit: пишет только карандаш, палец листает страницу.
 private struct HandCanvas: UIViewRepresentable {
     @ObservedObject var desk: HandDesk
@@ -647,7 +717,7 @@ private struct HandCanvas: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(desk: desk) }
 
     func makeUIView(context: Context) -> PKCanvasView {
-        let view = PKCanvasView()
+        let view = FirstCanvas()
         view.drawingPolicy = ProcessInfo.processInfo.isiOSAppOnMac ? .anyInput : .pencilOnly
         view.backgroundColor = .clear
         view.isOpaque = false
@@ -665,6 +735,7 @@ private struct HandCanvas: UIViewRepresentable {
 
     func updateUIView(_ view: PKCanvasView, context: Context) {
         context.coordinator.desk = desk
+        (view as? FirstCanvas)?.claim(desk.open)
         // Перо выключено — рукопись только видна (P1337).
         view.isUserInteractionEnabled = desk.open
         let tool = Coordinator.tool(desk)
