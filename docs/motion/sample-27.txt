@@ -1,41 +1,336 @@
+    530 Thread_145972   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 530 start  (in dyld) + 6992  [0x102f9c4e4]
+    +   530 start_sim  (in dyld_sim) + 20  [0x102e8f0e4]
+    +     530 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1055899f8]  ChronothecaApp.swift:0
+    +       530 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10558994c]  /<compiler-generated>:0
+    +         530 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           530 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             530 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               530 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 530 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   530 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     530 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       507 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                       ! 507 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                       !   507 mach_msg  (in libsystem_kernel.dylib) + 20  [0x1030d4ef0]
+    +                       !     507 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1030dcc44]
+    +                       !       507 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1030e5e84]
+    +                       !         507 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1030d4b70]
+    +                       22 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
+    +                       ! 22 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
+    +                       !   22 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
+    +                       !     21 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
+    +                       !     : 21 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
+    +                       !     :   21 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                       !     :     20 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
+    +                       !     :     | 19 __104+[UIAccessibilityLoader _performInitialAccessibilityBundleLoad:monitorForFutureLoadEvents:trackingMode:]_block_invoke_3  (in UIAccessibility) + 168  [0x195264a5c]
+    +                       !     :     | + 6 +[AXMobileSafariFrameworkGlue accessibilityInitializeBundle]  (in MobileSafariFramework) + 32  [0x12ad59990]
+    +                       !     :     | + ! 6 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                       !     :     | + !   6 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                       !     :     | + !     6 __60+[AXMobileSafariFrameworkGlue accessibilityInitializeBundle]_block_invoke  (in MobileSafariFramework) + 68  [0x12ad599dc]
+    +                       !     :     | + !       6 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !         6 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !           6 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !             6 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !               3 __60+[AXMobileSafariFrameworkGlue accessibilityInitializeBundle]_block_invoke_4  (in MobileSafariFramework) + 684  [0x12ad59cf0]
+    +                       !     :     | + !               : 3 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !               :   3 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !               :     3 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
+    +                       !     :     | + !               :       3 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 132  [0x180040f4c]
+    +                       !     :     | + !               :         3 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x1730a0  [0x1e34640a0]
+    +                       !     :     | + !               :           3 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    +                       !     :     | + !               :             3 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    +                       !     :     | + !               :               3 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x1730ec  [0x1e34640ec]
+    +                       !     :     | + !               :                 2 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x2a3d78  [0x1e3594d78]
+    +                       !     :     | + !               :                 | 2 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    +                       !     :     | + !               :                 |   2 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    +                       !     :     | + !               :                 |     2 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x2a3e14  [0x1e3594e14]
+    +                       !     :     | + !               :                 |       2 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x2a3e8c  [0x1e3594e8c]
+    +                       !     :     | + !               :                 |         2 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x360d90  [0x1e3651d90]
+    +                       !     :     | + !               :                 |           2 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    +                       !     :     | + !               :                 |             2 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    +                       !     :     | + !               :                 |               1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x360de0  [0x1e3651de0]
+    +                       !     :     | + !               :                 |               + 1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x206a6c  [0x1e34f7a6c]
+    +                       !     :     | + !               :                 |               +   1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x135048  [0x1e3426048]
+    +                       !     :     | + !               :                 |               1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x360e7c  [0x1e3651e7c]
+    +                       !     :     | + !               :                 |                 1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x360f60  [0x1e3651f60]
+    +                       !     :     | + !               :                 |                   1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x24d5f0  [0x1e353e5f0]
+    +                       !     :     | + !               :                 |                     1 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    +                       !     :     | + !               :                 |                       1 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    +                       !     :     | + !               :                 |                         1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x24d63c  [0x1e353e63c]
+    +                       !     :     | + !               :                 |                           1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x24d6bc  [0x1e353e6bc]
+    +                       !     :     | + !               :                 |                             1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x207004  [0x1e34f8004]
+    +                       !     :     | + !               :                 |                               1 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    +                       !     :     | + !               :                 |                                 1 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    +                       !     :     | + !               :                 |                                   1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x2070ac  [0x1e34f80ac]
+    +                       !     :     | + !               :                 |                                     1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x1a543c  [0x1e349643c]
+    +                       !     :     | + !               :                 1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x2a3d48  [0x1e3594d48]
+    +                       !     :     | + !               2 __60+[AXMobileSafariFrameworkGlue accessibilityInitializeBundle]_block_invoke_4  (in MobileSafariFramework) + 964  [0x12ad59e08]
+    +                       !     :     | + !               : 2 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !               :   2 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !               :     2 look_up_class  (in libobjc.A.dylib) + 300  [0x1800490f8]
+    +                       !     :     | + !               :       2 getObjCClassByMangledName(char const*, objc_class**)  (in libswiftCore.dylib) + 192  [0x1981ba890]
+    +                       !     :     | + !               :         2 swift_stdlib_getTypeByMangledNameUntrusted  (in libswiftCore.dylib) + 108  [0x1981b78a4]
+    +                       !     :     | + !               :           2 swift_getTypeByMangledName  (in libswiftCore.dylib) + 272  [0x1981b7090]
+    +                       !     :     | + !               :             2 swift_getTypeByMangledNameImpl(swift::MetadataRequest, __swift::__runtime::llvm::StringRef, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 1016  [0x1981bcd58]
+    +                       !     :     | + !               :               2 swift_getTypeByMangledNode  (in libswiftCore.dylib) + 272  [0x1981b8ab0]
+    +                       !     :     | + !               :                 2 swift_getTypeByMangledNodeImpl(swift::MetadataRequest, swift::Demangle::__runtime::Demangler&, swift::Demangle::__runtime::Node*, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 576  [0x1981bc55c]
+    +                       !     :     | + !               :                   1 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 6788  [0x1981c2114]
+    +                       !     :     | + !               :                   | 1 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledTypeDecl(swift::Demangle::__runtime::Node*, unsigned int, swift::TargetContextDescriptor<swift::InProcess> const*&, swift::MetadataPackOrValue&, bool&)  (in libswiftCore.dylib) + 196  [0x1981c5a20]
+    +                       !     :     | + !               :                   |   1 _findContextDescriptor(swift::Demangle::__runtime::Node*, swift::Demangle::__runtime::Demangler&)  (in libswiftCore.dylib) + 740  [0x1981b5e2c]
+    +                       !     :     | + !               :                   1 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 6884  [0x1981c2174]
+    +                       !     :     | + !               :                     1 (anonymous namespace)::DecodedMetadataBuilder::createBoundGenericType(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::MetadataPackOrValue) const  (in libswiftCore.dylib) + 520  [0x1981c6114]
+    +                       !     :     | + !               :                       1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x1d3c18  [0x1e34c4c18]
+    +                       !     :     | + !               :                         1 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    +                       !     :     | + !               :                           1 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    +                       !     :     | + !               :                             1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x1d3cd8  [0x1e34c4cd8]
+    +                       !     :     | + !               :                               1 _swift_initClassMetadataImpl(swift::TargetClassMetadata<swift::InProcess, swift::TargetAnyClassMetadataObjCInterop<swift::InProcess>>*, swift::ClassLayoutFlags, unsigned long, swift::TargetTypeLayout<swift::InProcess> const* const*, unsigned long*, bool)  (in libswiftCore.dylib) + 100  [0x19819d2d8]
+    +                       !     :     | + !               :                                 1 getSuperclassMetadata  (in libswiftCore.dylib) + 276  [0x19819d090]
+    +                       !     :     | + !               :                                   1 swift_getTypeByMangledName  (in libswiftCore.dylib) + 272  [0x1981b7090]
+    +                       !     :     | + !               :                                     1 swift_getTypeByMangledNameImpl(swift::MetadataRequest, __swift::__runtime::llvm::StringRef, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 1016  [0x1981bcd58]
+    +                       !     :     | + !               :                                       1 swift_getTypeByMangledNode  (in libswiftCore.dylib) + 272  [0x1981b8ab0]
+    +                       !     :     | + !               :                                         1 swift_getTypeByMangledNodeImpl(swift::MetadataRequest, swift::Demangle::__runtime::Demangler&, swift::Demangle::__runtime::Node*, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 576  [0x1981bc55c]
+    +                       !     :     | + !               :                                           1 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 892  [0x1981c0a0c]
+    +                       !     :     | + !               :                                             1 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeGenericArgs(swift::Demangle::__runtime::Node*, unsigned int, __swift::__runtime::llvm::SmallVectorImpl<swift::MetadataPackOrValue>&)  (in libswiftCore.dylib) + 352  [0x1981c5e08]
+    +                       !     :     | + !               :                                               1 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 6884  [0x1981c2174]
+    +                       !     :     | + !               :                                                 1 (anonymous namespace)::DecodedMetadataBuilder::createBoundGenericType(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::MetadataPackOrValue) const  (in libswiftCore.dylib) + 520  [0x1981c6114]
+    +                       !     :     | + !               :                                                   1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x24e6c4  [0x1e353f6c4]
+    +                       !     :     | + !               :                                                     1 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    +                       !     :     | + !               :                                                       1 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    +                       !     :     | + !               :                                                         1 ???  (in MobileSafari)  load address 0x1e32f1000 + 0x2504e0  [0x1e35414e0]
+    +                       !     :     | + !               1 __60+[AXMobileSafariFrameworkGlue accessibilityInitializeBundle]_block_invoke_4  (in MobileSafariFramework) + 44  [0x12ad59a70]
+    +                       !     :     | + !                 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !                   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !                     1 look_up_class  (in libobjc.A.dylib) + 56  [0x180049004]
+    +                       !     :     | + !                       1 getClassExceptSomeSwift(char const*)  (in libobjc.A.dylib) + 20  [0x180041658]
+    +                       !     :     | + !                         1 getClass_impl(char const*)  (in libobjc.A.dylib) + 168  [0x1800417a8]
+    +                       !     :     | + !                           1 dyld4::APIs::_dyld_for_each_objc_class(char const*, dyld4::ReadOnlyCallback<void (void*, bool, bool*) block_pointer>)  (in dyld_sim) + 140  [0x102e89ac4]
+    +                       !     :     | + !                             1 objc::ObjectHashTable::forEachObject(char const*, void (unsigned long long, unsigned short, bool&) block_pointer) const  (in dyld_sim) + 32  [0x102e8bf3c]
+    +                       !     :     | + !                               1 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 148  [0x102e8bee4]
+    +                       !     :     | + !                                 1 strcmp  (in dyld_sim) + 4  [0x102ebaf98]
+    +                       !     :     | + 5 +[AXPhotosUIFrameworkGlue accessibilityInitializeBundle]  (in PhotosUIFramework) + 88  [0x12ac0d508]
+    +                       !     :     | + ! 5 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !   5 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !     5 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !       5 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !         1 __56+[AXPhotosUIFrameworkGlue accessibilityInitializeBundle]_block_invoke_3  (in PhotosUIFramework) + 124  [0x12ac0da54]
+    +                       !     :     | + !         : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 148  [0x192ac4f78]
+    +                       !     :     | + !         :   1 +[PUScrubberViewAccessibility(SafeCategory) safeCategoryTargetClassName]  (in PhotosUIFramework) + 0  [0x12ac1b394]
+    +                       !     :     | + !         1 __56+[AXPhotosUIFrameworkGlue accessibilityInitializeBundle]_block_invoke_3  (in PhotosUIFramework) + 144  [0x12ac0da68]
+    +                       !     :     | + !         : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !         :   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !         :     1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
+    +                       !     :     | + !         :       1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
+    +                       !     :     | + !         :         1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
+    +                       !     :     | + !         :           1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
+    +                       !     :     | + !         1 __56+[AXPhotosUIFrameworkGlue accessibilityInitializeBundle]_block_invoke_3  (in PhotosUIFramework) + 224  [0x12ac0dab8]
+    +                       !     :     | + !         : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !         :   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !         :     1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
+    +                       !     :     | + !         :       1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
+    +                       !     :     | + !         :         1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
+    +                       !     :     | + !         :           1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
+    +                       !     :     | + !         1 __56+[AXPhotosUIFrameworkGlue accessibilityInitializeBundle]_block_invoke_3  (in PhotosUIFramework) + 284  [0x12ac0daf4]
+    +                       !     :     | + !         : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
+    +                       !     :     | + !         :   1 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb40]
+    +                       !     :     | + !         :     1 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x1939501a4]
+    +                       !     :     | + !         :       1 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.dylib) + 440  [0x19394feb4]
+    +                       !     :     | + !         :         1 method_t::imp(bool) const  (in libobjc.A.dylib) + 64  [0x180045dfc]
+    +                       !     :     | + !         :           1 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x102f45258]
+    +                       !     :     | + !         :             1 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x1030e1b04]
+    +                       !     :     | + !         1 __56+[AXPhotosUIFrameworkGlue accessibilityInitializeBundle]_block_invoke_3  (in PhotosUIFramework) + 724  [0x12ac0dcac]
+    +                       !     :     | + !           1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
+    +                       !     :     | + !             1 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb40]
+    +                       !     :     | + !               1 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 356  [0x193950244]
+    +                       !     :     | + !                 1 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.dylib) + 656  [0x19394ff8c]
+    +                       !     :     | + !                   1 class_addMethodsBulk  (in libobjc.A.dylib) + 96  [0x180055240]
+    +                       !     :     | + !                     1 addMethods(objc_class*, objc_selector* const*, void (* const*)(), char const**, unsigned int, bool, unsigned int*)  (in libobjc.A.dylib) + 500  [0x1800554ac]
+    +                       !     :     | + !                       1 addMethods_finish(objc_class*, method_list_t*)  (in libobjc.A.dylib) + 204  [0x180046048]
+    +                       !     :     | + !                         1 flushCaches(objc_class*, char const*, bool (objc_class*) block_pointer)  (in libobjc.A.dylib) + 148  [0x180044c48]
+    +                       !     :     | + !                           1 invocation function for block in flushCaches(objc_class*, char const*, bool (objc_class*) block_pointer)  (in libobjc.A.dylib) + 312  [0x180044ec8]
+    +                       !     :     | + !                             1 cache_t::collectNolock(bool)  (in libobjc.A.dylib) + 68  [0x18003d0d8]
+    +                       !     :     | + !                               1 _collecting_in_critical()  (in libobjc.A.dylib) + 136  [0x18003d2f0]
+    +                       !     :     | + !                                 1 thread_get_state  (in libsystem_kernel.dylib) + 252  [0x1030dd2c0]
+    +                       !     :     | + !                                   1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1030e5e84]
+    +                       !     :     | + !                                     1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1030d4b70]
+    +                       !     :     | + 1 +[AXAuthenticationServicesGlue accessibilityInitializeBundle]  (in AuthenticationServices) + 92  [0x129518c94]
+    +                       !     :     | + ! 1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !   1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !     1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !       1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !         1 __61+[AXAuthenticationServicesGlue accessibilityInitializeBundle]_block_invoke_3  (in AuthenticationServices) + 44  [0x129518d40]
+    +                       !     :     | + !           1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !             1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !               1 look_up_class  (in libobjc.A.dylib) + 56  [0x180049004]
+    +                       !     :     | + !                 1 getClassExceptSomeSwift(char const*)  (in libobjc.A.dylib) + 20  [0x180041658]
+    +                       !     :     | + !                   1 getClass_impl(char const*)  (in libobjc.A.dylib) + 168  [0x1800417a8]
+    +                       !     :     | + !                     1 dyld4::APIs::_dyld_for_each_objc_class(char const*, dyld4::ReadOnlyCallback<void (void*, bool, bool*) block_pointer>)  (in dyld_sim) + 140  [0x102e89ac4]
+    +                       !     :     | + !                       1 objc::ObjectHashTable::forEachObject(char const*, void (unsigned long long, unsigned short, bool&) block_pointer) const  (in dyld_sim) + 32  [0x102e8bf3c]
+    +                       !     :     | + !                         1 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 148  [0x102e8bee4]
+    +                       !     :     | + !                           1 strcmp  (in dyld_sim) + 4  [0x102ebaf98]
+    +                       !     :     | + 1 +[AXBannerKitGlue accessibilityInitializeBundle]  (in BannerKit) + 92  [0x12ab68d1c]
+    +                       !     :     | + ! 1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !   1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !     1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !       1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !         1 __48+[AXBannerKitGlue accessibilityInitializeBundle]_block_invoke_3  (in BannerKit) + 44  [0x12ab68dc8]
+    +                       !     :     | + !           1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
+    +                       !     :     | + !             1 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb40]
+    +                       !     :     | + !               1 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x1939501a4]
+    +                       !     :     | + !                 1 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.dylib) + 432  [0x19394feac]
+    +                       !     :     | + !                   1 class_getInstanceMethod  (in libobjc.A.dylib) + 56  [0x18005326c]
+    +                       !     :     | + !                     1 resolveMethod_locked(objc_object*, objc_selector*, objc_class*, int)  (in libobjc.A.dylib) + 272  [0x180053684]
+    +                       !     :     | + !                       1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    +                       !     :     | + !                         1 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    +                       !     :     | + !                           1 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
+    +                       !     :     | + !                             1 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+    +                       !     :     | + !                               1 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
+    +                       !     :     | + !                                 1 +[BNContentViewController initialize]  (in BannerKit) + 0  [0x1d6d7d70c]
+    +                       !     :     | + 1 +[AXHealthKitGlue accessibilityInitializeBundle]  (in HealthKit) + 92  [0x129455064]
+    +                       !     :     | + ! 1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !   1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !     1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !       1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !         1 __48+[AXHealthKitGlue accessibilityInitializeBundle]_block_invoke_3  (in HealthKit) + 44  [0x129455110]
+    +                       !     :     | + !           1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !             1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !               1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
+    +                       !     :     | + !                 1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
+    +                       !     :     | + !                   1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1828  [0x180042414]
+    +                       !     :     | + !                     1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
+    +                       !     :     | + 1 +[AXPhotoLibraryServicesGlue accessibilityInitializeBundle]  (in PhotoLibraryServices) + 68  [0x12805cdc4]
+    +                       !     :     | + ! 1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !   1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !     1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !       1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !         1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !           1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !             1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
+    +                       !     :     | + !               1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
+    +                       !     :     | + !                 1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1828  [0x180042414]
+    +                       !     :     | + !                   1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
+    +                       !     :     | + 1 +[AXRemoteUIGlue accessibilityInitializeBundle]  (in RemoteUIFramework) + 92  [0x128a4cd8c]
+    +                       !     :     | + ! 1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !   1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !     1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !       1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !         1 __47+[AXRemoteUIGlue accessibilityInitializeBundle]_block_invoke_3  (in RemoteUIFramework) + 64  [0x128a4cef8]
+    +                       !     :     | + !           1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !             1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !               1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
+    +                       !     :     | + !                 1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
+    +                       !     :     | + !                   1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
+    +                       !     :     | + !                     1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
+    +                       !     :     | + 1 +[AXShareSheetGlue accessibilityInitializeBundle]  (in ShareSheet) + 92  [0x128100d6c]
+    +                       !     :     | + ! 1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !   1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !     1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !       1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !         1 __49+[AXShareSheetGlue accessibilityInitializeBundle]_block_invoke_3  (in ShareSheet) + 144  [0x128100e7c]
+    +                       !     :     | + !           1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !             1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !               1 look_up_class  (in libobjc.A.dylib) + 56  [0x180049004]
+    +                       !     :     | + !                 1 getClassExceptSomeSwift(char const*)  (in libobjc.A.dylib) + 20  [0x180041658]
+    +                       !     :     | + !                   1 getClass_impl(char const*)  (in libobjc.A.dylib) + 168  [0x1800417a8]
+    +                       !     :     | + !                     1 dyld4::APIs::_dyld_for_each_objc_class(char const*, dyld4::ReadOnlyCallback<void (void*, bool, bool*) block_pointer>)  (in dyld_sim) + 140  [0x102e89ac4]
+    +                       !     :     | + !                       1 objc::ObjectHashTable::forEachObject(char const*, void (unsigned long long, unsigned short, bool&) block_pointer) const  (in dyld_sim) + 32  [0x102e8bf3c]
+    +                       !     :     | + !                         1 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 148  [0x102e8bee4]
+    +                       !     :     | + !                           1 strcmp  (in dyld_sim) + 20  [0x102ebafa8]
+    +                       !     :     | + 1 +[AXTemplateKitGlue accessibilityInitializeBundle]  (in TemplateKit) + 32  [0x128a34c90]
+    +                       !     :     | + ! 1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    +                       !     :     | + !   1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                       !     :     | + !     1 __50+[AXTemplateKitGlue accessibilityInitializeBundle]_block_invoke  (in TemplateKit) + 68  [0x128a34cdc]
+    +                       !     :     | + !       1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | + !         1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | + !           1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | + !             1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | + !               1 __50+[AXTemplateKitGlue accessibilityInitializeBundle]_block_invoke_4  (in TemplateKit) + 44  [0x128a34d64]
+    +                       !     :     | + !                 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | + !                   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | + !                     1 look_up_class  (in libobjc.A.dylib) + 56  [0x180049004]
+    +                       !     :     | + !                       1 getClassExceptSomeSwift(char const*)  (in libobjc.A.dylib) + 20  [0x180041658]
+    +                       !     :     | + !                         1 getClass_impl(char const*)  (in libobjc.A.dylib) + 168  [0x1800417a8]
+    +                       !     :     | + !                           1 dyld4::APIs::_dyld_for_each_objc_class(char const*, dyld4::ReadOnlyCallback<void (void*, bool, bool*) block_pointer>)  (in dyld_sim) + 140  [0x102e89ac4]
+    +                       !     :     | + !                             1 objc::ObjectHashTable::forEachObject(char const*, void (unsigned long long, unsigned short, bool&) block_pointer) const  (in dyld_sim) + 32  [0x102e8bf3c]
+    +                       !     :     | + !                               1 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 148  [0x102e8bee4]
+    +                       !     :     | + !                                 1 strcmp  (in dyld_sim) + 4  [0x102ebaf98]
+    +                       !     :     | + 1 +[AXVisionKitCoreGlue accessibilityInitializeBundle]  (in VisionKitCore) + 92  [0x1293c0dc4]
+    +                       !     :     | +   1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
+    +                       !     :     | +     1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    +                       !     :     | +       1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    +                       !     :     | +         1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
+    +                       !     :     | +           1 __52+[AXVisionKitCoreGlue accessibilityInitializeBundle]_block_invoke_3  (in VisionKitCore) + 64  [0x1293c0e84]
+    +                       !     :     | +             1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
+    +                       !     :     | +               1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
+    +                       !     :     | +                 1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
+    +                       !     :     | +                   1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
+    +                       !     :     | +                     1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 340  [0x180041e44]
+    +                       !     :     | +                       1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
+    +                       !     :     | +                         1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
+    +                       !     :     | 1 -[AXBinaryMonitor _handleLoadedImagePath:]  (in AXCoreUtilities) + 356  [0x192abf750]
+    +                       !     :     |   1 -[AXBinaryMonitor _applyHandlerBlocks:handlerMap:]  (in AXCoreUtilities) + 172  [0x192abf574]
+    +                       !     :     |     1 __44+[AXAVKitGlue accessibilityInitializeBundle]_block_invoke_4  (in AVKit) + 48  [0x1249ed96c]
+    +                       !     :     |       1 AXAccessibilityBundlesDirectory  (in AXCoreUtilities) + 40  [0x192ac8d1c]
+    +                       !     :     |         1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    +                       !     :     |           1 lookUpImpOrForward  (in libobjc.A.dylib) + 112  [0x180053344]
+    +                       !     :     |             1 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x102f45258]
+    +                       !     :     |               1 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x1030e1b04]
+    +                       !     :     1 _Block_release  (in libsystem_blocks.dylib) + 280  [0x180106b34]
+    +                       !     :       1 _call_dispose_helpers_excp  (in libsystem_blocks.dylib) + 68  [0x180105c78]
+    +                       !     :         1 HelperBase<GenericInline>::destroyBlock(Block_layout*, bool, unsigned char*)  (in libsystem_blocks.dylib) + 108  [0x180106428]
+    +                       !     :           1 <deduplicated_symbol>  (in libsystem_blocks.dylib) + 64  [0x1801072c0]
+    +                       !     :             1 -[NSConstantIntegerNumber release]  (in Foundation) + 0  [0x181187b94]
+    +                       !     1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 644  [0x180195b24]
+    +                       !       1 _dispatch_source_invoke  (in libdispatch.dylib) + 1800  [0x18019df44]
+    +                       !         1 _dispatch_continuation_pop  (in libdispatch.dylib) + 776  [0x18018b068]
+    +                       !           1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    +                       !             1 ___axmonitor_dyld_image_callback_block_invoke  (in AXCoreUtilities) + 92  [0x192abf964]
+    +                       !               1 -[AXBinaryMonitor _handleLoadedImagePath:]  (in AXCoreUtilities) + 68  [0x192abf630]
+    +                       !                 1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    +                       !                   1 lookUpImpOrForward  (in libobjc.A.dylib) + 112  [0x180053344]
+    +                       !                     1 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x102f45258]
+    +                       !                       1 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x1030e1b04]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1456  [0x180421ac0]
+    +                         1 mach_port_extract_member  (in libsystem_kernel.dylib) + 32  [0x1030d7ed0]
+    +                           1 _kernelrpc_mach_port_extract_member_trap  (in libsystem_kernel.dylib) + 8  [0x1030d4a5c]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        1192
-        mach_msg2_trap  (in libsystem_kernel.dylib)        700
-        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        491
-        semaphore_wait_trap  (in libsystem_kernel.dylib)        452
-        __semwait_signal  (in libsystem_kernel.dylib)        139
-        writev  (in libsystem_kernel.dylib)        28
-        pthread_setspecific  (in libsystem_pthread.dylib)        25
-        objc_msgSend  (in libobjc.A.dylib)        22
-        pthread_getspecific  (in libsystem_pthread.dylib)        19
-        __CFStringHash  (in CoreFoundation)        10
-        __CF_IS_OBJC  (in CoreFoundation)        9
-        _platform_memmove  (in libsystem_platform.dylib)        9
-        <deduplicated_symbol>  (in SwiftUI)        8
-        _xzm_free  (in libsystem_malloc.dylib)        7
-        <deduplicated_symbol>  (in SwiftUICore)        6
-        __CFStringEqual  (in CoreFoundation)        6
-        swift_bridgeObjectRetain  (in libswiftCore.dylib)        6
-        _CFRelease  (in CoreFoundation)        5
-        ___CFBasicHashFindBucket_Linear  (in CoreFoundation)        5
-        _platform_memset  (in libsystem_platform.dylib)        5
-        objc_autoreleaseReturnValue  (in libobjc.A.dylib)        5
-        swift_retain  (in libswiftCore.dylib)        5
+        __workq_kernreturn  (in libsystem_kernel.dylib)        4508
+        mach_msg2_trap  (in libsystem_kernel.dylib)        1043
+        __semwait_signal  (in libsystem_kernel.dylib)        521
+        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        377
+        mach_msg2_trap  (in dyld)        324
+        __ulock_wait2  (in libsystem_kernel.dylib)        237
+        read  (in libsystem_kernel.dylib)        54
+        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib)        36
+        <deduplicated_symbol>  (in dyld)        30
+        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        27
+        readClass(objc_class*, bool, bool)  (in libobjc.A.dylib)        23
+        strcmp  (in dyld_sim)        23
+        mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim)        20
+        getSuperclassForMaybeIncompleteMetadata(swift::TargetMetadata<swift::InProcess> const*, std::optional<swift::MetadataState>, bool)  (in libswiftCore.dylib)        13
+        invocation function for block in mach_o::UnsafeHeader::forEachSegment(void (mach_o::UnsafeHeader::SegmentInfo const&, bool&) block_pointer) const  (in dyld_sim)        13
+        getContextDescriptor(swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        11
+        __getdirentries64  (in libsystem_kernel.dylib)        9
+        map_images_nolock  (in libobjc.A.dylib)        9
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        9
+        start_wqthread  (in libsystem_pthread.dylib)        9
+        swift::equalContexts(swift::TargetContextDescriptor<swift::InProcess> const*, swift::TargetContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib)        8
+        prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib)        7
+        _platform_memmove  (in libsystem_platform.dylib)        6
+        swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::find<swift::MetadataCacheKey>(swift::MetadataCacheKey const&, swift::ConcurrentReadableHashMap<swift::HashMapElementWrapper<swift::GenericCacheEntry>, swift::Mutex>::IndexStorage, unsigned long, swift::HashMapElementWrapper<swift::GenericCacheEntry>*)  (in libswiftCore.dylib)        6
+        _swift_class_getSuperclass  (in libswiftCore.dylib)        5
+        performOnMetadataCache<swift::MetadataResponse, swift_checkMetadataState::CheckStateCallbacks>(swift::TargetMetadata<swift::InProcess> const*, swift_checkMetadataState::CheckStateCallbacks&&)  (in libswiftCore.dylib)        5
 
 Binary Images:
-       0x102bac000 -        0x102baf507 +com.kobiashvili.diary (2 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/F0BF66FE-4454-4715-9829-8025811682BD/Chronotheca.app/Chronotheca
-       0x102bc0000 -        0x102bfaee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x102c40000 -        0x102c483d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x102d00000 -        0x102d4ee9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x102dbc000 -        0x102dff65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x102f10000 -        0x102f1c10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x102f94000 -        0x103047523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x1030ec000 -        0x1031852af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x103888000 -        0x10389149f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x1038ac000 -        0x1038b403f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x1039c0000 -        0x1039c0b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x1039d0000 -        0x1039db39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x1039f4000 -        0x1039f6dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x103a0c000 -        0x103a12b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x103a2c000 -        0x103a332df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x102e74000 -        0x102e77507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/90D9BD76-D886-4D09-86E4-556E46CDB840/Chronotheca.app/Chronotheca
+       0x102e84000 -        0x102ed2e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x102f44000 -        0x102f4c3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x102f7c000 -        0x10302f523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x1030d4000 -        0x10310eee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x103164000 -        0x1031a765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x103334000 -        0x10334010b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x1033f0000 -        0x1034892af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x103b54000 -        0x103b56dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x103b70000 -        0x103b7803f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x103c84000 -        0x103c84b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
