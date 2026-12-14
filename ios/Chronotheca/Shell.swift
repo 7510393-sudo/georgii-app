@@ -15,6 +15,9 @@ final class Shell: ObservableObject {
 
     /// Что-то несут пальцем (P799) — разделы вбок не листаются.
     @Published var holding = false
+    /// Режим письма пером (P1333, iPad): всё, кроме полосы пера и её
+    /// кнопок, не отвечает на касания — рука лежит на экране.
+    @Published var penWriting = false
     @Published var tab: DayTab = .plan
 
     /// Над каким делом плана несут снимок или точку из дневника или из

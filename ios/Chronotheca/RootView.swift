@@ -65,6 +65,15 @@ struct RootView: View {
     /// экран не выключается (P1266).
     @State private var leftover: UIView?
     @State private var leftoverRect: CGRect = .zero
+    /// Снимок маленькой части, что выходит на большое место, — какой она
+    /// была (P1332, видео автора по 440: «маленький экран, перед тем как
+    /// сделаться большим, скачком становится немножко другим»). Растущая
+    /// часть с первого кадра собрана по-большому и сжата в маленькое окно —
+    /// календарь с переключателем «Год | Месяц», день с другой шириной
+    /// строк. Поверх неё — снимок прежней маленькой, растёт вместе с ней
+    /// и тает в начале роста.
+    @State private var smallShot: UIView?
+    @State private var smallT: Double = 0
     /// Встаёт в маленькое окно — проступает (P893), а не появляется разом.
     @State private var arriveScreen: Shell.Screen?
     @State private var arriveT: Double = 1
@@ -786,6 +795,8 @@ struct RootView: View {
                         }
                         .modifier(ClipIf(on: trio && !big(.map)))
                         .opacity(arriving(.map))
+                        .allowsHitTesting(!shell.penWriting)
+                        .overlay { smallCover(.map) }
                         .modifier(grow(.map, to: slots.map))
                         .id(Shell.Screen.map)
                     // Поворот iPad (P1253, автор по 412: «карта сначала плавно
@@ -820,6 +831,7 @@ struct RootView: View {
                         // ленты заходят под нижнюю строку (P744).
                         .modifier(ClipIf(on: trio && !big(.today)))
                         .opacity(arriving(.today))
+                        .overlay { smallCover(.today) }
                         .modifier(grow(.today, to: slots.day))
                         .id(Shell.Screen.today)
                     // Календарь меряет свою часть сам (P1259) — заново не
@@ -839,6 +851,8 @@ struct RootView: View {
                         .overlay(alignment: .top) { if trio && !big(.calendar) { PaneRule(vertical: false) } }
                         .modifier(ClipIf(on: trio && !big(.calendar)))
                         .opacity(arriving(.calendar))
+                        .allowsHitTesting(!shell.penWriting)
+                        .overlay { smallCover(.calendar) }
                         .modifier(grow(.calendar, to: slots.calendar))
                         .id(Shell.Screen.calendar)
                 }
@@ -924,6 +938,7 @@ struct RootView: View {
                     dissolve {
                         growScreen = nil
                         leftover = nil
+                        smallShot = nil
                         arriveScreen = nil
                         arriveT = 1
                         shownMain = now
@@ -936,6 +951,9 @@ struct RootView: View {
                 let origin = geo.frame(in: .global).origin
                 let frozen = AppWindow.current?.resizableSnapshotView(
                     from: before.rect(old).offsetBy(dx: origin.x, dy: origin.y),
+                    afterScreenUpdates: false, withCapInsets: .zero)
+                let small = AppWindow.current?.resizableSnapshotView(
+                    from: before.rect(now).offsetBy(dx: origin.x, dy: origin.y),
                     afterScreenUpdates: false, withCapInsets: .zero)
                 swapID &+= 1
                 let id = swapID
@@ -950,6 +968,8 @@ struct RootView: View {
                     growT = 0
                     leftover = frozen
                     leftoverRect = after.rect(now)
+                    smallShot = small
+                    smallT = 1
                     // Ушедшая — сразу в своём маленьком окне, проступает
                     // вместе с ростом новой (P1283, P893).
                     arriveScreen = old
@@ -961,6 +981,8 @@ struct RootView: View {
                 }
                 NextFrame.run {
                     withAnimation(.easeOut(duration: 0.25)) { arriveT = 1 }
+                    // Прежний маленький вид тает в начале роста (P1332).
+                    withAnimation(.easeIn(duration: 0.18)) { smallT = 0 }
                     withAnimation(.spring(response: 0.42, dampingFraction: 0.92)) {
                         growT = 1
                     } completion: {
@@ -968,6 +990,7 @@ struct RootView: View {
                         withTransaction(still) {
                             growScreen = nil
                             leftover = nil
+                            smallShot = nil
                             arriveScreen = nil
                             arriveT = 1
                         }
@@ -1000,6 +1023,7 @@ struct RootView: View {
                 withTransaction(quiet) {
                     swapID &+= 1
                     leftover = nil
+                    smallShot = nil
                     arriveScreen = nil
                     arriveT = 1
                     bigPane = current
@@ -1052,6 +1076,15 @@ struct RootView: View {
     private func grow(_ screen: Shell.Screen, to rect: CGRect) -> GrowFrom {
         let on = growScreen == screen
         return GrowFrom(t: on ? growT : 1, from: on ? growFrom : rect, to: rect, lifted: on)
+    }
+
+    /// Прежний вид маленькой части поверх растущей (P1332).
+    @ViewBuilder private func smallCover(_ screen: Shell.Screen) -> some View {
+        if growScreen == screen, let smallShot {
+            Frozen(view: smallShot)
+                .opacity(smallT)
+                .allowsHitTesting(false)
+        }
     }
 
     /// Проступает ли часть в своём маленьком окне (P1266).
@@ -1321,7 +1354,7 @@ struct RootView: View {
     private var pagingFree: Bool {
         !shell.deck.isPulled && !shell.holding && !overlays.showingSettings && overlays.settingsPull == nil
             && overlays.movingTask == nil && shell.screen != .map
-            && vault.moving == nil && !mapSettling
+            && vault.moving == nil && !mapSettling && !shell.penWriting
     }
 
     /// Открытый раздел; лента картотеки — продолжение «Дневника».
@@ -1397,6 +1430,10 @@ struct RootView: View {
                     .ignoresSafeArea(edges: .bottom)
             }
         }
+        // Режим письма пером (P1333): строка спит — рука на ней лежит.
+        .allowsHitTesting(!shell.penWriting)
+        .opacity(shell.penWriting ? 0.45 : 1)
+        .animation(.easeOut(duration: 0.2), value: shell.penWriting)
         .frame(maxWidth: .infinity, alignment: .trailing)
         // Где верх строки — по нему листок настроек кончается над значками
         // и рамкой открытого раздела (P424).

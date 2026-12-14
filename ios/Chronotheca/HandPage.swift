@@ -79,7 +79,7 @@ final class HandDesk: ObservableObject {
         guard let day else { return }
         open.toggle()
         Pen.chosen[Vault.stamp(day)] = open
-        if !open { flush() }
+        if open { hideKeyboard() } else { flush() }
     }
 
     /// Человек написал или стёр — положить на диск чуть погодя, не на
@@ -184,7 +184,17 @@ private struct HandDeskKey: EnvironmentKey {
     static let defaultValue: HandDesk? = nil
 }
 
+private struct PenAsleepKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
+    /// Режим письма (P1333): всё на странице, кроме полосы пера, спит.
+    var penAsleep: Bool {
+        get { self[PenAsleepKey.self] }
+        set { self[PenAsleepKey.self] = newValue }
+    }
+
     /// Рукопись открытого дня — только у открытого листа.
     var handDesk: HandDesk? {
         get { self[HandDeskKey.self] }
@@ -248,6 +258,17 @@ struct LivePenButtons: View {
         } else {
             PenButton(desk: desk, open: desk.open)
         }
+    }
+}
+
+/// Спящая часть страницы в режиме письма (P1333): бледнее и не отвечает.
+struct PenAsleep: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        content
+            .allowsHitTesting(!on)
+            .opacity(on ? 0.45 : 1)
+            .animation(.easeOut(duration: 0.2), value: on)
     }
 }
 

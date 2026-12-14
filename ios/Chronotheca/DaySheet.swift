@@ -16,6 +16,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
 
     /// Куда сдвинут лист — бокам страницы (P737).
     @Environment(\.pageScroll) private var pageScroll
+    @Environment(\.penAsleep) private var asleep
     /// Высота нижней строки под страницей (P1124): лист уходит под кальку.
     @Environment(\.barBelow) private var below
 
@@ -91,6 +92,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                             SheetHeading(title: T("План", "Plan"), drop: 6)
                                 .id(Self.top)
                             plan()
+                                .modifier(PenAsleep(on: asleep))
                         }
                         // Под планом — клетка, она закрывает гладкую бумагу
                         // дневника, лежащую под всей страницей.
@@ -139,7 +141,12 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     // пальцем на пару сантиметров и, когда клавиатура уходила,
                     // прыгала обратно (запись экрана автора). Это и был
                     // «скачок».
-                    .background(NoBounce(box: scroller, pull: onPull == nil ? nil : pull))
+                    .background(NoBounce(box: scroller, pull: onPull == nil || asleep ? nil : pull))
+                    // Режим письма (P1333): ладонь лежит на странице и её не
+                    // двигает — лист листают двумя пальцами.
+                    .onChange(of: asleep, initial: true) { _, now in
+                        scroller.view?.panGestureRecognizer.minimumNumberOfTouches = now ? 2 : 1
+                    }
                     // Где лист и какой он высоты без места под клавиатуру —
                     // по ним место отпускается, когда клавиатура ушла (P446).
                     .background(GeometryReader { g in
@@ -201,6 +208,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     // Выше края страницы (P511), ещё на 8 точек (P619): «＋»
                     // сливалась с нижней строкой.
                     strip
+                        .modifier(PenAsleep(on: asleep))
                         .frame(height: KeyboardBar.attachHeight)
                         .padding(.bottom, Self.stripRoom - KeyboardBar.attachHeight + 8 + below)
                         .opacity(keyboard > 0 ? 0 : 1)

@@ -262,6 +262,7 @@ struct DiaryPage: View {
     /// Полоса пера над записью (P1330, iPad): у открытого листа — холст,
     /// у соседнего — картинка из тех же штрихов.
     var hand: AnyView? = nil
+    @Environment(\.penAsleep) private var asleep
     let tasks: [PlanRow]
     let answer: (String) -> String
     /// День прошёл (P1012): в «Итогах дня» — только дела с ответом.
@@ -421,6 +422,8 @@ struct DiaryPage: View {
                     Color.black.opacity(0.001).onTapGesture(perform: onClosedTap)
                 }
             }
+            // Режим письма (P1333): набранная часть спит.
+            .modifier(PenAsleep(on: asleep))
             // Погода и лента превью — всегда видны внизу экрана, над строкой
             // кнопок, как в Diarium (P574): пока между последними словами
             // записи и лентой есть пять строк, лента стоит внизу; запись
@@ -459,6 +462,7 @@ struct DiaryPage: View {
                                     },
                                     gone: { if stripOn { StripZones.strip = nil; PlanZones.strip = nil } })
                     )
+                    .modifier(PenAsleep(on: asleep))
             }
             // Погода и шаги — вровень с «＋», слева от него, над калькой
             // (P1174, автор по 396: «шаги и погода задраны выше, чем надо»):
@@ -467,6 +471,7 @@ struct DiaryPage: View {
             // всем местом «＋»; ещё раньше (P619) опускались под «＋» и с
             // калькой ниже (P1125) уходили под неё.
             footer
+                .modifier(PenAsleep(on: asleep))
                 // Строки нет — опускать нечего: пустому месту отступ вверх
                 // не нужен.
                 .padding(.bottom, (weather != nil && Prefs.weatherOn) || shownHealth != nil ? -Self.footerDrop : 0)

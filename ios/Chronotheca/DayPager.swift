@@ -77,7 +77,7 @@ struct DayPage: View {
     /// Куда прокручен лист — для боков страницы (P737).
     @StateObject private var scroll = PageScroll()
     /// Рукопись пером открытого дня (P1330, iPad).
-    @StateObject private var hand = HandDesk()
+    @State private var hand = HandDesk()
 
     /// Дни, чьи облачка уже прочитаны (решение P136).
     @AppStorage(Remembered.key) private var read = ""
@@ -523,6 +523,13 @@ struct DayPage: View {
                     .environment(\.handDesk, Pen.here ? hand : nil)
             }
             .environment(\.pageScroll, scroll)
+            .environment(\.penAsleep, shell.penWriting)
+            // Режим письма (P1333) — пока полоса пера открыта у открытого дня.
+            .onReceive(hand.$open) { open in
+                let now = open && Pen.here
+                if shell.penWriting != now { shell.penWriting = now }
+            }
+            .onDisappear { if shell.penWriting { shell.penWriting = false } }
         } else {
             SideDay(date: date)
         }
