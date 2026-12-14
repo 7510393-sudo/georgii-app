@@ -9,6 +9,8 @@ import UIKit
 enum Device {
     static let word: String = {
         #if canImport(UIKit)
+        // На Mac приложение для iPad называло бы себя «iPad» (P1325).
+        if ProcessInfo.processInfo.isiOSAppOnMac { return "Mac" }
         return UIDevice.current.model.hasPrefix("iPad") ? "iPad" : "iPhone"
         #else
         return "iPhone"

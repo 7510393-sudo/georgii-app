@@ -131,8 +131,14 @@ struct PlanTitle: UIViewRepresentable {
 
         if typing, !view.isFirstResponder {
             view.becomeFirstResponder()
-            let end = NSRange(location: (view.text as NSString).length, length: 0)
-            view.selectedRange = end
+            // Курсор — туда, куда коснулись (P1325, автор: «не могу
+            // поставить курсор в середину текста, он всегда становится
+            // назад»); не касанием (из меню, новое дело) — в конец.
+            let length = (view.text as NSString).length
+            let at = min(context.coordinator.touched ?? length, length)
+            context.coordinator.touched = nil
+            view.selectedRange = NSRange(location: at, length: 0)
+            Trace.note("дело: курсор \(at) из \(length)")
         }
         if !typing, view.isFirstResponder {
             view.resignFirstResponder()
@@ -268,7 +274,7 @@ struct PlanTitle: UIViewRepresentable {
             if g is UILongPressGestureRecognizer {
                 return parent.onLift != nil && view?.isFirstResponder == false
             }
-            return open != nil
+            return true
         }
 
         /// Где палец поднял дело — в координатах окна: поле едет вместе с
@@ -333,9 +339,22 @@ struct PlanTitle: UIViewRepresentable {
         }
 
         @objc func tapped(_ g: UITapGestureRecognizer) {
+            if let view = g.view as? UITextView {
+                // Куда коснулись — сюда встанет курсор, когда поле станет
+                // правимым (P1325). Само поле его не ставит: пока дело не
+                // правят, поле не выделяется, и касание ловит строка плана.
+                if !view.isFirstResponder,
+                   let spot = view.closestPosition(to: g.location(in: view)) {
+                    touched = view.offset(from: view.beginningOfDocument, to: spot)
+                }
+                Trace.note("дело: касание, правят \(view.isFirstResponder)")
+            }
             guard let point = point(at: g) else { return }
             open?(point)
         }
+
+        /// Куда коснулись ещё не правимого названия — место курсора (P1325).
+        var touched: Int?
 
         init(_ parent: PlanTitle) {
             self.parent = parent
@@ -412,7 +431,13 @@ struct PlanTitle: UIViewRepresentable {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.showCaret() }
         }
 
-        func textViewDidEndEditing(_ view: UITextView) { parent.onDone() }
+        func textViewDidEndEditing(_ view: UITextView) {
+            // Кто убрал клавиатуру — для робота (P1325, автор: «при повторном
+            // нажатии на строку убирает клаву»).
+            Trace.note("дело: правка кончилась; " + Thread.callStackSymbols.prefix(14)
+                .map { $0.split(separator: " ").dropFirst(3).prefix(1).joined() }.joined(separator: " < "))
+            parent.onDone()
+        }
 
         // «Ввод» переводит строку внутри дела (P652; прежде уводил к делу
         // ниже — P172, P180, P193). Продолжение лежит в файле строками с

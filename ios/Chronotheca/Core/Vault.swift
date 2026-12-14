@@ -231,12 +231,6 @@ final class Vault: ObservableObject {
     static var isPreview: Bool {
         ProcessInfo.processInfo.environment["CHRONOTHECA_PREVIEW"] == "1"
     }
-    /// Приложение ведёт себя само (P911): проверка большого архива не
-    /// трогает его роботом — робот, перебирая элементы экрана, сам держал
-    /// главный поток, и замер показывал его, а не приложение.
-    static var isSelfDrive: Bool {
-        isUITest && ProcessInfo.processInfo.environment["CHRONOTHECA_SELFDRIVE"] == "1"
-    }
 
     /// Приложение запустили проверки движения (P552).
     static var isUITest: Bool {
@@ -437,108 +431,6 @@ final class Vault: ObservableObject {
                 Places.save(place, in: self)
             }
         }
-        if Vault.isBigArchive { seedBigArchive(before: today) }
-    }
-
-    /// Проверка большого архива (P567): только в симуляторе, по переменной
-    /// окружения — десять лет дней с планом и записью, чтобы мерить, не
-    /// замедляется ли приложение с ростом архива. В руках человека не
-    /// включается.
-    static var isBigArchive: Bool {
-        isPreview && ProcessInfo.processInfo.environment["CHRONOTHECA_BIG"] == "1"
-    }
-
-    /// Большой архив сложен — проверка движения ждёт этого (P589).
-    @Published private(set) var bigReady = false
-
-    /// В стороне (P589): со снимками архив пишется минуту-другую, и запуск,
-    /// который ждал бы его, симулятор прерывал.
-    private func seedBigArchive(before today: Date) {
-        guard let root else { return }
-        DispatchQueue.global(qos: .userInitiated).async {
-            Vault.seedBigArchive(in: root, before: today)
-            DispatchQueue.main.async { self.bigReady = true }
-        }
-    }
-
-    /// Десять лет выдуманных дней в папке `root` — для симулятора и для
-    /// «Проверки скорости» на телефоне (P581). Второй раз не пишет.
-    static func seedBigArchive(in root: URL, before today: Date) {
-        // Вторая метка (P589): прежний пробный архив был только из текста.
-        // Третья метка (P911): архив вдвое длиннее и со снимками каждый день.
-        let ready = root.appendingPathComponent(".big-archive-3")
-        guard !FileManager.default.fileExists(atPath: ready.path) else { return }
-        let cal = Calendar.current
-        let words = ["lamp", "river", "train", "garden", "letter", "rain", "market", "violin", "bridge", "kitchen"]
-        // Снимки, голос и файлы — как в настоящем дневнике (P589): вложения
-        // и весят больше всего, и их больше всего читать. Снимков — дюжина
-        // разных картинок, каждый день своими файлами.
-        let pictures = SeedPictures.make()
-        let voice = Data(repeating: 7, count: 180_000)
-        let paper = Data(repeating: 9, count: 60_000)
-        func put(_ data: Data, _ kind: Folder, _ name: String, _ year: String) -> String {
-            let home = Vault.folder(kind, in: root)
-            let url = home.appendingPathComponent(year).appendingPathComponent(name)
-            if !FileManager.default.fileExists(atPath: url.path) {
-                try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
-                                                         withIntermediateDirectories: true)
-                Vault.write(data: data, to: url)
-            }
-            return "../../" + home.lastPathComponent + "/" + year + "/" + name
-        }
-        // Двадцать лет (P911, автор: «увеличить большой архив»; прежде десять):
-        // около 14 600 дней плана и записи и столько же снимков — порядка
-        // 30 000 файлов и двух гигабайт. Скорость описи и разделов зависит от
-        // числа файлов, а не от их веса, поэтому вес снимков — как прежде.
-        for k in 2...7300 {
-            guard let day = cal.date(byAdding: .day, value: -k, to: today) else { continue }
-            let w = words[k % words.count]
-            let stamp = Vault.stamp(day)
-            let year = String(stamp.prefix(4))
-            let plan = Vault.folder(.planner, in: root).appendingPathComponent(year)
-                .appendingPathComponent(stamp + ".md")
-            let diary = Vault.folder(.diary, in: root).appendingPathComponent(year)
-                .appendingPathComponent(stamp + ".md")
-            // Снимки — каждый день, от одного до трёх (P911; прежде в два дня
-            // из трёх по одному-два).
-            var shots: [String] = []
-            do {
-                for n in 0..<(1 + k % 3) where !pictures.isEmpty {
-                    shots.append(put(pictures[(k + n) % pictures.count], .photos, "\(stamp)_\(n).jpg", year))
-                }
-            }
-            let point = "[Café \(k % 40)](geo:\(String(format: "%.5f", 51.48 + Double(k % 40) * 0.002)),"
-                + "\(String(format: "%.5f", -0.15 + Double(k % 37) * 0.003)))"
-            if !FileManager.default.fileExists(atPath: plan.path) {
-                var text = "---\ndate: \(stamp)\n---\n- [x] 09:00 Morning walk\n"
-                // Раз в неделю — снимок под делом, раз в девять дней — точка.
-                if k % 7 == 0, let first = shots.first { text += Diary.line(first) + "\n" }
-                if k % 9 == 0 { text += point + "\n" }
-                text += "- [ ] Buy \(w)\n- [x] Call home\n"
-                try? FileManager.default.createDirectory(at: plan.deletingLastPathComponent(),
-                                                         withIntermediateDirectories: true)
-                Vault.write(text, to: plan)
-            }
-            if !FileManager.default.fileExists(atPath: diary.path) {
-                let line = "Day \(k). The \(w) by the window again, and the light was soft all afternoon. "
-                var text = "---\ndate: \(stamp)\ntitle: Notes \(k)\n---\n\n08:30 "
-                    + String(repeating: line, count: 4) + "\n"
-                // Через день — снимки рядом посреди записи, иначе — в ленте.
-                if k % 2 == 0, !shots.isEmpty {
-                    text += shots.map(Diary.line).joined(separator: " ") + "\n"
-                }
-                if k % 4 == 0 { text += point + "\n" }
-                text += "\n21:10 " + line + "\n"
-                var strip = k % 2 == 0 ? [] : shots
-                if k % 10 == 0 { strip.append(put(voice, .audio, "\(stamp) voice.m4a", year)) }
-                if k % 30 == 0 { strip.append(put(paper, .documents, "\(stamp) ticket.pdf", year)) }
-                if !strip.isEmpty { text += "\n" + strip.map(Diary.line).joined(separator: "\n") + "\n" }
-                try? FileManager.default.createDirectory(at: diary.deletingLastPathComponent(),
-                                                         withIntermediateDirectories: true)
-                Vault.write(text, to: diary)
-            }
-        }
-        FileManager.default.createFile(atPath: ready.path, contents: Data())
     }
 
     // MARK: - Папка

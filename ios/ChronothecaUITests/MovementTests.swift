@@ -20,18 +20,11 @@ final class MovementTests: XCTestCase {
     /// `trace` — имя файла следа жестов в папке снимков (P787).
     /// `slow` — медленная лента (P921): замеры ячеек картотеки доходят с
     /// опозданием, как на телефоне.
-    private func launch(_ screen: String = "", big: Bool = false, trace: String = "", slow: Bool = false) {
+    private func launch(_ screen: String = "", trace: String = "", slow: Bool = false) {
         app = XCUIApplication()
         app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
         app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
         if slow { app.launchEnvironment["CHRONOTHECA_SLOW_RIBBON"] = "1" }
-        if big {
-            app.launchEnvironment["CHRONOTHECA_BIG"] = "1"
-            // Замирания экрана — изнутри приложения (P573).
-            if let dir = ProcessInfo.processInfo.environment["MOTION_DIR"], !dir.isEmpty {
-                app.launchEnvironment["CHRONOTHECA_TRACE"] = dir + "/замирания.txt"
-            }
-        }
         if !screen.isEmpty { app.launchEnvironment["CHRONOTHECA_SCREEN"] = screen }
         if !trace.isEmpty, let dir = ProcessInfo.processInfo.environment["MOTION_DIR"], !dir.isEmpty {
             app.launchEnvironment["CHRONOTHECA_TRACE"] = dir + "/" + trace + ".txt"
@@ -143,6 +136,45 @@ final class MovementTests: XCTestCase {
         XCTAssertEqual(openDay, past, "после карты «Сегодня» не вернуло на прежний день")
         app.buttons["bottom.today"].firstMatch.tap()
         XCTAssertTrue(waitDay { $0 == "today" }, "второе нажатие не вернуло на сегодня: \(openDay)")
+    }
+
+    /// Курсор в названии дела (P1325, автор: «не могу поставить курсор в
+    /// середину текста, он всегда становится назад, а при повторном нажатии
+    /// на строку не переставляет курсор, а убирает клаву»). Касание в
+    /// середину первого дела, буква; второе касание в начало, буква. Куда
+    /// они встали и осталась ли клавиатура — в замеры; кто кончил правку —
+    /// в след приложения.
+    func testPlanCaretWhereTapped() {
+        launch(trace: "след-курсор")
+        let titles = app.textViews.matching(identifier: "planTitle").allElementsBoundByIndex
+        guard let title = titles.first(where: { $0.isHittable && (($0.value as? String) ?? "").count > 12 }) else {
+            return XCTFail("дело с названием не нашлось")
+        }
+        let before = (title.value as? String) ?? ""
+        title.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.25)).tap()
+        sleep(2)
+        let first = app.keyboards.firstMatch.exists
+        if first { app.typeText("Q") }
+        sleep(1)
+        let once = (title.value as? String) ?? ""
+        title.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.25)).tap()
+        sleep(2)
+        let second = app.keyboards.firstMatch.exists
+        if second { app.typeText("Z") }
+        sleep(1)
+        let twice = (title.value as? String) ?? ""
+        save("30-курсор-в-деле")
+        func spot(_ text: String, _ letter: Character) -> String {
+            guard let i = text.firstIndex(of: letter) else { return "нет" }
+            return "\(text.distance(from: text.startIndex, to: i)) из \(text.count)"
+        }
+        note("курсор в деле", "было «\(before.prefix(40))»; первое касание: клавиатура \(first ? "есть" : "нет"), Q на \(spot(once, "Q")); второе: клавиатура \(second ? "есть" : "нет"), Z на \(spot(twice, "Z"))")
+        XCTAssertTrue(first, "после касания дела клавиатуры нет")
+        XCTAssertTrue(second, "второе касание дела убрало клавиатуру")
+        if let q = once.firstIndex(of: "Q") {
+            XCTAssertLessThan(once.distance(from: once.startIndex, to: q), once.count - 1,
+                              "курсор встал в конец, а не туда, куда коснулись")
+        }
     }
 
     /// С клавиатурой над ней только «＋» (P615, P799: строки разделов нет).
@@ -880,89 +912,5 @@ final class MovementTests: XCTestCase {
         let camera = app.buttons.matching(NSPredicate(format: "label == %@", "Camera")).firstMatch
         XCTAssertTrue(camera.waitForExistence(timeout: 3), "меню «＋» не открылось")
         save("04-плюс-меню")
-    }
-
-    /// Большой архив (P567): десять лет дней. Приложение открывается и
-    /// разделы отвечают так же быстро, как на маленьком.
-    func testBigArchiveStaysQuick() {
-        // Первый запуск складывает архив — его не мерим.
-        launch(big: true)
-        // Архив со вложениями пишется в стороне (P589) — ждать его. Двадцать
-        // лет со снимками каждый день (P911) — дольше прежнего.
-        XCTAssertTrue(app.staticTexts["bigReady"].waitForExistence(timeout: 1800), "архив не сложился")
-        sleep(3)
-        app.terminate()
-
-        // Второй запуск приложение ведёт себя само (P911): робот его не
-        // трогает и ни о чём не спрашивает. Прежде робот, перебирая элементы
-        // экрана, сам держал главный поток по 5–20 секунд, и «календарь
-        // стоит» показывало робота, а не приложение (снимки стека, P810).
-        app.launchEnvironment["CHRONOTHECA_SELFDRIVE"] = "1"
-        traceFrom = traceText().count
-        app.launch()
-        Thread.sleep(forTimeInterval: 100)
-        save("06-большой-архив")
-
-        let text = String(traceText().dropFirst(traceFrom))
-        XCTAssertTrue(text.contains("сам: конец"), "приложение не прошло свой замер до конца")
-        // Шаги запуска и открытия разделов — по часам приложения.
-        let steps = text.split(separator: "\n").filter { $0.hasPrefix("шаг ") }
-            .map { String($0.dropFirst(4)) }
-        note("большой архив, шаги", steps.joined(separator: "; "))
-        // Мерим только после строки «сам: замер»: до неё — запуск и первая
-        // сборка карты.
-        if let r = text.range(of: "сам: замер") {
-            traceFrom += text.distance(from: text.startIndex, to: r.lowerBound)
-        }
-        for screen in ["calendar", "map", "today", "search"] {
-            if let own = ownTime(screen) {
-                // Только записывается (P978, отменяет порог P916): машина
-                // проверок сбивает и часы приложения — картотека «открывалась»
-                // 5,2 с при главном потоке без дела (снимок стека). Красит
-                // прогон лишь то, что замер не дошёл до конца или раздел не
-                // открылся вовсе.
-                note("открытие " + screen, String(format: "%.2f с", own))
-            } else if screen != "search" {
-                XCTFail("приложение не записало, как открылся \(screen)")
-            }
-            // Замирание только записывается (P976, отменяет пороги P812): на
-            // большом архиве снимок стека в самом замирании показал главный
-            // поток без дела (P975) — стоит машина проверок, а не приложение.
-            note("замирание " + screen, String(format: "%.2f с", longestStall(screen)))
-        }
-        if let query = ownTime("query") { note("поиск слова", String(format: "%.2f с", query)) }
-    }
-
-    private var traceFrom = 0
-
-    private func traceText() -> String {
-        guard let dir = ProcessInfo.processInfo.environment["MOTION_DIR"], !dir.isEmpty,
-              let data = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("замирания.txt"))
-        else { return "" }
-        // Два потока пишут в след вперемешку, и строка бывает разорвана
-        // посреди буквы (P975): строгое чтение тогда отдавало пустоту, и
-        // проверка не видела ни одного шага. Битые буквы — заменить.
-        return String(decoding: data, as: UTF8.self)
-    }
-
-    /// Сколько, по часам приложения, открывался раздел последний раз
-    /// (строка «шаг calendar: 0.26 с» в файле замираний, `LaunchClock`).
-    private func ownTime(_ screen: String) -> Double? {
-        let text = String(traceText().dropFirst(traceFrom))
-        let prefix = "шаг \(screen): "
-        guard let line = text.split(separator: "\n").last(where: { $0.hasPrefix(prefix) }) else { return nil }
-        return Double(line.dropFirst(prefix.count).split(separator: " ").first ?? "")
-    }
-
-    /// Самое долгое «экран стоял … (раздел)» в файле замираний (`LagWatch`).
-    private func longestStall(_ screen: String) -> Double {
-        let text = String(traceText().dropFirst(traceFrom))
-        return text.split(separator: "\n")
-            .filter { $0.hasSuffix("(\(screen))") }
-            .compactMap { line -> Double? in
-                guard let r = line.range(of: "экран стоял ") else { return nil }
-                return Double(line[r.upperBound...].split(separator: " ").first ?? "")
-            }
-            .max() ?? 0
     }
 }

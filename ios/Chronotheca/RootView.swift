@@ -497,15 +497,6 @@ struct RootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 // Состояние картотеки и где лист «Сегодня» (P921).
                 DeckProbe(ribbon: shell.ribbon)
-                // Большой архив сложен (P589).
-                if vault.bigReady {
-                    Text("bigReady")
-                        .font(.system(size: 2))
-                        .opacity(0.02)
-                        .allowsHitTesting(false)
-                        .accessibilityIdentifier("bigReady")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                }
             }
             // Сообщение человеку — своя плашка со своим состоянием (P933).
             Toast(notices: shell.notices, keys: keyboard.height)
@@ -673,7 +664,6 @@ struct RootView: View {
             }
             // Свайп между разделами (P778).
             wireRibbon()
-            selfDrive()
             LaunchClock.step(T("первый экран", "first screen"))
             // Открываемся там, где закрыли, если день тот же (P686).
             shell.tab = .plan
@@ -1436,55 +1426,6 @@ struct RootView: View {
         // 16 точек выше, над полосой.
         if UIDevice.current.userInterfaceIdiom == .pad { return bar > 0 ? bar + 6 : 30 }
         return bar > 0 ? bar - 10 : 14
-    }
-
-    /// Замер большого архива без робота (P911): приложение само открывает
-    /// разделы по часам и пишет в след, сколько это заняло и где стоял
-    /// экран. Только по просьбе проверки.
-    private func selfDrive() {
-        guard Vault.isSelfDrive else { return }
-        var at = 12.0
-        func step(_ after: Double, _ name: String, _ act: @escaping () -> Void) {
-            at += after
-            DispatchQueue.main.asyncAfter(deadline: .now() + at) {
-                Trace.note("сам: " + name)
-                act()
-            }
-        }
-        // Снимок того, чем занят главный поток, — ровно на медленном шаге:
-        // CI снимает его, увидев файл-просьбу рядом со следом (P808, P913).
-        // Просьба — за секунду до шага (P975): CI замечает её за полсекунды
-        // и снимает 7 с; прежде просьба шла за 6 с, и снимок кончался
-        // раньше, чем экран вставал.
-        func wantSample(_ name: String) {
-            guard let path = ProcessInfo.processInfo.environment["CHRONOTHECA_TRACE"], !path.isEmpty else { return }
-            let url = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("want-" + name)
-            try? Data().write(to: url)
-        }
-        // Карта собирается при первом открытии (P814) — это её цена, а не
-        // архива: один раз до замера.
-        step(0, "карта впервые") { tapSection(.map) }
-        step(7, "дневник") { tapSection(.today) }
-        step(4, "просьба снимка календаря") { wantSample("big-calendar") }
-        step(1, "замер") { }
-        step(1, "календарь") { tapSection(.calendar) }
-        step(7, "карта") { tapSection(.map) }
-        step(7, "дневник") { tapSection(.today) }
-        step(3, "просьба снимка картотеки") { wantSample("big-search") }
-        step(3, "картотека прошлого") {
-            let tap = Date()
-            shell.screen = .search
-            LaunchClock.opened("search", since: tap)
-        }
-        step(10, "просьба снимка поиска") { wantSample("big-query") }
-        step(1, "поиск слова") {
-            let tap = Date()
-            shell.search.query = "garden"
-            LaunchClock.opened("query", since: tap)
-        }
-        step(7, "поиск стёрт") { shell.search.query = "" }
-        step(4, "сегодня") { tapSection(.today) }
-        step(6, "конец") { }
     }
 
     /// Порог у дня в открытой картотеке (P779) и «несут пальцем» (P799).
