@@ -629,6 +629,12 @@ struct DiaryPage: View {
         return ([head] + points).filter { !$0.isEmpty }.joined(separator: " ")
     }
 
+    /// Размер заголовка дня (P1343: 18 вместо 16,5 P162 — чуть крупнее
+    /// записи, чтобы его не путали с ней). Растёт с размером текста iPhone,
+    /// как запись (P1290): иначе при крупном тексте был бы мельче её —
+    /// теперь он переносится и место ему есть.
+    static var titleSize: CGFloat { 18 * Prefs.textScale }
+
     private var titleField: some View {
         let points = Geo.points(inText: title)
         let ns = title as NSString
@@ -642,7 +648,7 @@ struct DiaryPage: View {
                     Text(titleFocused
                          ? T("Заголовок дня · «Ввод» — к записи", "Title of the day · Return goes to the entry")
                          : T("Заголовок дня", "Title of the day"))
-                        .font(Look.serif(16.5))
+                        .font(Look.serif(DiaryPage.titleSize))
                         .foregroundStyle(Look.hint)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -656,7 +662,7 @@ struct DiaryPage: View {
                     // берёт курсор прямо из него, и клавиатура остаётся на
                     // месте. Прежде заголовок сперва её убирал, а запись
                     // поднимала снова — на глазах (видео автора к 228).
-                    TitleLine(text: titleWords, focused: $titleFocused, size: 16.5) {
+                    TitleLine(text: titleWords, focused: $titleFocused, size: DiaryPage.titleSize) {
                         toText = true
                     }
                     // Высота — по строкам (P1342): заголовок переносится.
@@ -669,7 +675,7 @@ struct DiaryPage: View {
                 } else {
                     Text(Geo.stripped(title))
                         // Тот же шрифт, что в поле открытой страницы (P759).
-                        .font(Font(Prefs.titleUIFont(16.5)))
+                        .font(Font(Prefs.titleUIFont(DiaryPage.titleSize)))
                         .foregroundStyle(Look.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -705,8 +711,10 @@ struct DiaryPage: View {
                     .onChange(of: zone) { _, now in if editable { DiaryEditor.titleZone = now } }
             })
             // Черты под заголовком нет (P680): она читалась как незакрашенная
-            // щель между заголовком и текстом; её один пункт — в отступе.
-            .padding(.bottom, 6)
+            // щель между заголовком и текстом. Отступ до записи — полстроки
+            // (P1343, автор: «отступ и чуть крупнее шрифт»; было 6): заголовок
+            // и запись — два разных куска.
+            .padding(.bottom, 13)
         }
         .padding(.top, 4)
     }
