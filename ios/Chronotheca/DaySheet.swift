@@ -354,11 +354,12 @@ struct SheetHeading: View {
             .tracking(1.8)
             .foregroundStyle(faint ? Look.inkFaint : Look.inkSoft)
             .lineLimit(1)
+            // Кнопка 44 точки: её край — в 10 точках от надписи.
             .overlay(alignment: .leading) {
-                if let left { left.alignmentGuide(.leading) { $0[.trailing] + 10 } }
+                if let left { left.frame(width: 44, height: 44).offset(x: -54) }
             }
             .overlay(alignment: .trailing) {
-                if let right { right.alignmentGuide(.trailing) { $0[.leading] - 10 } }
+                if let right { right.frame(width: 44, height: 44).offset(x: 54) }
             }
             .offset(y: drop)
             .padding(.horizontal, 16)
