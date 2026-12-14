@@ -440,20 +440,10 @@ struct TodayPeek: View {
             // ленте и при подъёме в день — без хода.
             .animation(.easeOut(duration: Motion.big), value: aloneBottom)
             .animation(.easeOut(duration: Motion.big), value: aloneTop)
-            // Низ листа «Сегодня» в ленте, что уходит вверх, — полоска со
-            // своей бумагой и затёртым скруглённым краем (P1131; P1184: срез
-            // самого листа ровный и под ней). Вся — с первой точки хода
-            // (P1238): срез листа сразу под ней, другого низа у листа нет.
-            // Дошёл до верха — его низ рисует сам лист у верха: края,
-            // нарисованные дважды, темнели бы.
-            if rising && !standHigh {
-                TodayTop(part: .paper,
-                         sheet: (at: TodaySpot.strip(onSheetAt: 0, height: size.height), page: size.height))
-                    .frame(width: size.width, height: FollowRibbon.peekTop)
-                    .offset(y: topY)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            // Низ листа «Сегодня» в ленте, что уходит вверх, — полоска с
+            // затёртым краем (P1131, P1238) — рисует сам лист в своём слое
+            // (`FollowRibbon`, P1344): прежде она была здесь, отдельно от
+            // листа, и в начале хода между ними проступала гладкая бумага.
             // На листе, который уходит вверх, — только надпись на его чистом
             // нижнем поле, без своей бумаги и черты (P907); сама по себе —
             // полоской низа листа.

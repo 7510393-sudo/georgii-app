@@ -1330,6 +1330,23 @@ struct FollowRibbon: ViewModifier {
                 Rectangle().frame(width: 10_000,
                                   height: max(0, Self.paper(off, height: ribbon.height) - Self.corner))
             }
+            // Низ поднятого листа «Сегодня» — полоска с затёртым краем —
+            // рисуется вместе с самим листом, в его слое и с его сдвигом
+            // (P1344, видео автора по 441 и снимки `47-подъём-*`: в первые
+            // миллиметры хода между срезом листа и полоской, что рисовалась
+            // отдельно поверх всего, проступала гладкая бумага без краёв —
+            // «до поднятия один низ, после другой, и границу видно»).
+            .overlay(alignment: .topLeading) {
+                if off < 0, ribbon.stick, ribbon.height > 0 {
+                    let at = TodaySpot.strip(onSheetAt: 0, height: ribbon.height)
+                    TodayTop(part: .paper, sheet: (at: at, page: ribbon.height))
+                        .frame(height: Self.peekTop)
+                        .frame(maxWidth: .infinity)
+                        .offset(y: at)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
             .offset(y: off)
             // Лист всегда поверх картотеки (P860, вместо ухода под неё за
             // верхней четвертью P831): карточки будущего выходят из-под его
