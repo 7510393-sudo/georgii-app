@@ -57,6 +57,11 @@ struct DayPage: View {
 
     let date: Date
     let live: Bool
+    /// Насколько видны план и дневник (P1323): у листа «Сегодня», что стоит
+    /// корешком внизу, под нижней строкой просвечивала бы первая строка
+    /// плана — там чистая бумага, как у прежнего корешка; встаёт в день —
+    /// проступают.
+    var filled: Double = 1
 
     @EnvironmentObject private var vault: Vault
     @EnvironmentObject private var store: DayStore
@@ -81,6 +86,7 @@ struct DayPage: View {
                 .zIndex(1)
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .opacity(filled)
                 // План и дневник уходят под шапку мягко, тая (P435): у
                 // верхнего края страницы — полоса её цвета, прозрачная
                 // книзу. Касания проходят насквозь.

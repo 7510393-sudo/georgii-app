@@ -907,7 +907,10 @@ struct TodayStand: View {
             : TodaySpot.sheetHigh(size.height)
         let left: CGFloat = rising ? 1 - move.p : 1
         let strip = TodaySpot.strip(onSheetAt: 0, height: size.height)
-        DayPage(date: DayStore.today(), live: false)
+        // Корешком внизу — без плана и дневника: под нижней строкой чистая
+        // бумага; встаёт — они проступают за первую треть хода.
+        let filled = side > 0 ? (rising ? Double(min(1, move.p * 3)) : 0) : 1
+        DayPage(date: DayStore.today(), live: false, filled: filled)
             .frame(width: size.width, height: size.height)
             // У верха — тем же низом, что у поднятого листа (P1320): срез на
             // скругление выше низа бумаги, под ним — полоска с затёртым
