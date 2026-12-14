@@ -110,7 +110,9 @@ final class HandDesk: ObservableObject {
         guard let day else { return }
         open.toggle()
         Pen.chosen[Vault.stamp(day)] = open
-        if open { hideKeyboard() } else { flush() }
+        if open {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        } else { flush() }
     }
 
     /// Человек написал или стёр — положить на диск чуть погодя, не на
