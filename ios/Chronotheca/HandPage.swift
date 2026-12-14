@@ -12,8 +12,9 @@ enum Pen {
         UIDevice.current.userInterfaceIdiom == .pad || ProcessInfo.processInfo.isiOSAppOnMac
     }
 
-    /// Высота строки рукописи: пишут крупнее, чем печатают.
-    static let line: CGFloat = 40
+    /// Высота строки рукописи: пишут крупнее, чем печатают. Две клетки
+    /// плана (P1336): у клетки каждая вторая линия — линия строки.
+    static let line: CGFloat = PageTexture.cell * 2
 
     /// Полоса — не меньше трёх пустых строк, и всегда две пустые под
     /// последней написанной (P1330).
@@ -422,16 +423,38 @@ final class OneFingerNudge: NSObject, UIGestureRecognizerDelegate {
 }
 
 /// Строки полосы — тонкие линии, чтобы писать ровно.
+/// Какая бумага под пером — в настройках (P1336): линейка, клетка, как
+/// в плане, или чистая.
 private struct HandLines: View {
+    @AppStorage(Prefs.penPaper) private var paper = "lines"
+
     var body: some View {
         Canvas { ctx, size in
-            var y = Pen.line
-            while y < size.height + 0.5 {
-                var path = Path()
-                path.move(to: CGPoint(x: 16, y: y - 0.5))
-                path.addLine(to: CGPoint(x: size.width - 16, y: y - 0.5))
-                ctx.stroke(path, with: .color(Look.inkFaint.opacity(0.35)), lineWidth: 0.5)
-                y += Pen.line
+            switch paper {
+            case "grid":
+                let cell = PageTexture.cell
+                let ink = GraphicsContext.Shading.color(Look.accent.opacity(0.17))
+                var y = cell
+                while y < size.height + 0.5 {
+                    ctx.fill(Path(CGRect(x: 0, y: y - 0.7, width: size.width, height: 0.7)), with: ink)
+                    y += cell
+                }
+                var x = PageTexture.gridX
+                while x < size.width {
+                    ctx.fill(Path(CGRect(x: x, y: 0, width: 0.7, height: size.height)), with: ink)
+                    x += cell
+                }
+            case "plain":
+                break
+            default:
+                var y = Pen.line
+                while y < size.height + 0.5 {
+                    var path = Path()
+                    path.move(to: CGPoint(x: 16, y: y - 0.5))
+                    path.addLine(to: CGPoint(x: size.width - 16, y: y - 0.5))
+                    ctx.stroke(path, with: .color(Look.inkFaint.opacity(0.35)), lineWidth: 0.5)
+                    y += Pen.line
+                }
             }
         }
         .allowsHitTesting(false)

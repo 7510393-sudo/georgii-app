@@ -410,6 +410,14 @@ struct SettingsSticker: View {
         NoteRow(title: T("Цветовая гамма", "Colour scheme")) {
             SchemeChoice(tint: $calendarTint, plain: $plainPast)
         }
+        // Бумага под пером (P1336) — только где есть перо.
+        if Pen.here {
+            NoteRow(title: T("Бумага для пера", "Paper for the pen")) {
+                Choice(options: [("lines", T("линейка", "lined")), ("grid", T("клетка", "grid")),
+                                 ("plain", T("чистая", "plain"))],
+                       selection: $penPaper)
+            }
+        }
     }
 
     @ViewBuilder private var purchasePart: some View {
@@ -523,6 +531,7 @@ struct SettingsSticker: View {
     }
     @AppStorage(DayEvents.holidaysKey) private var calendarHolidays = false
     @AppStorage(Prefs.calendarTint) private var calendarTint = "distance"
+    @AppStorage(Prefs.penPaper) private var penPaper = "lines"
     @State private var showingTrash = false
     @State private var showingPDF = false
     @State private var showingBackup = false
