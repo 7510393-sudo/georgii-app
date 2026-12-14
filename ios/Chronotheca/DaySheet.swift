@@ -244,6 +244,11 @@ struct DaySheet<Plan: View, Diary: View>: View {
                 pull.commit = onPull
                 pull.progress = onPullMove
             }
+            // Снимок начала подъёма (P1341): тяга от проверки — как от пальца.
+            .onReceive(NotificationCenter.default.publisher(for: Shell.previewLift)) { note in
+                guard Vault.isPreview, let amount = note.userInfo?["amount"] as? CGFloat else { return }
+                onPullMove?(amount, -1)
+            }
             .onPreferenceChange(DiaryShare.self) { top in
                 onDiary?(top < (outer.size.height - Self.stripRoom) / 2)
             }

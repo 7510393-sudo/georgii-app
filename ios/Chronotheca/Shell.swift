@@ -253,6 +253,11 @@ final class Shell: ObservableObject {
     /// страницей «Сегодня» — что-то при запуске возвращало приложение на
     /// неё раньше, чем снималось (P448). Повтор делает снимки надёжными;
     /// всё, что он ставит, — те же значения, второй раз ничего не сдвигает.
+    /// Тяга листа для снимка (P1341) — уже начата.
+    private var liftHeld = false
+    /// Тяга листа для снимка: сколько точек (P1341).
+    static let previewLift = Notification.Name("preview.lift")
+
     func openRequestedScreen(_ store: DayStore) {
         guard Vault.isPreview,
               let name = ProcessInfo.processInfo.environment["CHRONOTHECA_SCREEN"]
@@ -311,6 +316,24 @@ final class Shell: ObservableObject {
             // календаря, которого больше нет.
             screen = .search
         default: break
+        }
+        // Лист «Сегодня» чуть подняли пальцем и держат (P1341, видео автора
+        // по 441: шов у низа листа в начале подъёма): «lift12» — на 12
+        // точек. Тяга — тем же путём, что от пальца (`DaySheet`), после
+        // последней расстановки экрана выше, и не отпускается.
+        if name.hasPrefix("lift"), let points = Double(name.dropFirst(4)) {
+            if !liftHeld {
+                liftHeld = true
+                // Первые движения могут уйти на то, чтобы поставить ленту
+                // под день (`Ribbon.begin`), — поэтому движений с запасом.
+                for k in 0...30 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 5.0 + Double(k) * 0.05) {
+                        NotificationCenter.default.post(name: Self.previewLift, object: nil,
+                                                        userInfo: ["amount": CGFloat(points) * CGFloat(min(10, max(1, k))) / 10])
+                    }
+                }
+            }
+            return
         }
         // Для снимков — сразу, без хода (P799: разделы — лента вбок).
         instant = true
