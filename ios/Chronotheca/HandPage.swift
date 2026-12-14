@@ -522,7 +522,10 @@ struct HandPart: View {
     @ObservedObject var desk: HandDesk
 
     var body: some View {
-        Group {
+        // Не пустая стопка (P1339): у пустой `onAppear` не приходит, и
+        // рукопись дня не читалась — перо не включалось (снимки iPad к 442).
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 0)
             // Рукопись видна всегда, когда она есть (P1337); перо только
             // включает письмо. Пустая полоса — только пока пишут.
             if desk.open || !desk.drawing.strokes.isEmpty {
@@ -614,7 +617,8 @@ struct HandPicture: View {
     @State private var drawing = PKDrawing()
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 0)
             if !drawing.strokes.isEmpty {
                 ZStack(alignment: .topLeading) {
                     HandLines()
