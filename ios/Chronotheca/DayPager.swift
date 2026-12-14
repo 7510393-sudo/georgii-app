@@ -4,6 +4,7 @@ import PhotosUI
 import Photos
 import UniformTypeIdentifiers
 import CoreTransferable
+import Combine
 
 /// Открытый день.
 ///
@@ -988,6 +989,13 @@ struct DayCloud: View {
     /// на сегодняшнем и будущих днях; когда день проходит, оно тает само.
     @State private var today = DayStore.today()
 
+    /// Прокрутка листа — по первому её ходу облачко тает (P1329).
+    @Environment(\.pageScroll) private var pageScroll
+    @State private var scrollAt: CGFloat?
+    /// Когда облачко показалось: первые мгновения лист ещё встаёт на место,
+    /// это не ход человека.
+    @State private var shownAt = Date.distantFuture
+
     var body: some View {
         ZStack {
             // Следит за сменой суток: без этого страница, открытая в полночь,
@@ -999,6 +1007,18 @@ struct DayCloud: View {
                     refreshToday()
                 }
             cloud
+        }
+    }
+
+    /// Облачко своё отслужило (P1329): тает и в этот день не приходит.
+    private func fade(quiet: Bool = false) {
+        guard live else { return }
+        let stamp = Vault.stamp(date)
+        guard !Remembered.has(stamp, in: read) else { return }
+        if quiet {
+            read = Remembered.adding(stamp, to: read)
+        } else {
+            withAnimation(.easeOut(duration: Motion.big)) { read = Remembered.adding(stamp, to: read) }
         }
     }
 
@@ -1028,10 +1048,27 @@ struct DayCloud: View {
                 // Показалось облачко «месяц или неделю назад» — следующее
                 // такое через неделю (P1013).
                 .onAppear {
+                    shownAt = Date()
                     guard live, date == today, let found = archive.remembered(for: date) else { return }
                     if case .years = found.ago { return }
                     NearMemory.shown(date)
                 }
+                // Облачко необязательное (P1329, автор: «будет раздражать, когда
+                // я на него не нажал, занялся другим, вернул сегодняшний день, а
+                // оно всё равно висит»; как подсказки Apple, TipKit): первое
+                // своё действие — прокрутили лист, начали писать, тянут
+                // картотеку, ушли в другой раздел или на другой день — и оно
+                // тает; в этот день больше не приходит.
+                .onReceive(pageScroll?.$y.eraseToAnyPublisher() ?? Empty().eraseToAnyPublisher()) { y in
+                    guard let start = scrollAt, Date().timeIntervalSince(shownAt) > 1 else { return scrollAt = y }
+                    if abs(y - start) > 24 { fade() }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                    fade()
+                }
+                .onChange(of: shell.screen) { _, _ in fade() }
+                .onChange(of: shell.deck.isLive) { _, now in if now { fade() } }
+                .onDisappear { fade(quiet: true) }
         }
     }
 }

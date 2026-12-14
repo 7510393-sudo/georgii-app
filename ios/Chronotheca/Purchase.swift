@@ -244,8 +244,24 @@ final class Purchase: ObservableObject {
 
     var priceText: String { full?.displayPrice ?? "£15" }
 
+    /// Оплата через App Store сейчас не проходит (P1329): учётная запись
+    /// там, где Apple покупок пока не проводит (Россия, P1305), и магазин
+    /// цены не дал. Человеку — не «магазин не ответил, попробуйте ещё»,
+    /// а что полная версия ждёт его.
+    var paymentPaused: Bool {
+        full == nil && UserDefaults.standard.string(forKey: Self.countryKey) == "RUS"
+    }
+
+    /// Надпись автора (P1329): без «страны» и «региона».
+    static let pausedText = T("Как только оплата через App Store заработает, всё откроется здесь. Мы ждём этого вместе с вами.",
+                              "As soon as payment through the App Store works again, everything will open right here. We’re waiting for it together with you.")
+
     /// Строка для настроек.
     var summary: String {
+        if paymentPaused, state == .expired || state == .notStarted {
+            return T("бесплатная часть; как только оплата через App Store заработает, всё откроется здесь",
+                     "the free part; as soon as payment through the App Store works again, everything will open here")
+        }
         switch state {
         case .owned: return T("куплено — навсегда", "purchased — for good")
         case .trial(let n): return T("проба: впереди дней — \(n)", "trial: \(n) days ahead")
@@ -280,13 +296,16 @@ struct PurchaseSheet: View {
                         // Что бесплатно и что в полной версии (P1306).
                         Text(T("Дневник, три дела в день с «Как прошло?», одно вложение в день и точки на карте — бесплатно, всегда. Дела и вложения без счёта, повтор дел, погода, шаги и «Здоровье», навигатор и описание мест, «Сверить» с другим устройством — в полной версии.",
                                "The diary, three tasks a day with “How did it go?”, one attachment a day and places on the map are free, always. Unlimited tasks and attachments, repeating tasks, weather, steps and Health, directions and notes on places, Sync with another device — in the full version."))
+                        if !purchase.paymentPaused {
                         Text(T("Попробуйте полную версию две недели, без урезаний. Понравится — одна покупка за \(purchase.priceText), навсегда и без подписки.",
                                "Try the full version for two weeks, nothing held back. If you like it — one purchase of \(purchase.priceText), for good, no subscription."))
+                        }
                         Text(T("Решите не покупать — ничего не потеряете: всё написанное остаётся вашим, в вашей папке, и видно всегда.",
                                "Decide not to buy and you lose nothing: everything you wrote stays yours, in your folder, and always visible."))
                             .foregroundStyle(Look.inkSoft)
                     }
-                    if purchase.state == .notStarted {
+                    // Оплата не проходит (P1329) — кнопок, которые не сработают, нет.
+                    if purchase.state == .notStarted && !purchase.paymentPaused {
                         Text(T("Начать пробу можно в любой день — она ни к чему не обязывает.",
                                "You can start the trial any day — it commits you to nothing."))
                             .font(Look.sans(15, weight: .semibold))
@@ -301,7 +320,11 @@ struct PurchaseSheet: View {
                     }
                     // Магазин не ответил (P1209): сказать и дать спросить
                     // ещё раз — прежде кнопки молча серели.
-                    if purchase.full == nil && !Purchase.preview {
+                    if purchase.paymentPaused && !Purchase.preview {
+                        Text(Purchase.pausedText)
+                            .font(Look.sans(15, weight: .semibold))
+                            .foregroundStyle(Look.ink)
+                    } else if purchase.full == nil && !Purchase.preview {
                         Text(T("Магазин App Store пока не ответил. Проверьте связь и попробуйте ещё раз.",
                                "The App Store hasn’t answered yet. Check the connection and try again."))
                             .foregroundStyle(Look.inkSoft)
@@ -313,7 +336,7 @@ struct PurchaseSheet: View {
                         .buttonStyle(.bordered)
                         .disabled(purchase.busy)
                     }
-                    if purchase.state != .owned {
+                    if purchase.state != .owned && !purchase.paymentPaused {
                         Button {
                             Task { await purchase.buy(purchase.full) }
                         } label: {
