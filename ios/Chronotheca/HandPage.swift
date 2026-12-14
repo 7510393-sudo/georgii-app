@@ -255,6 +255,7 @@ struct PenButton: View {
         .buttonStyle(.plain)
         .disabled(desk == nil)
         .accessibilityLabel(T("Перо", "Pen"))
+        .accessibilityIdentifier(desk == nil ? "pen.side" : "pen.toggle")
     }
 }
 
