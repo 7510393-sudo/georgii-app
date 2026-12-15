@@ -477,7 +477,10 @@ struct SearchView: View {
             // 427: «одновременно со щелчком резко укорачивается низ
             // страницы»): прежде край вставал по верх строки, и низ листа
             // пропадал разом.
-            fold.visible = height - under + barBelow
+            // До низа своей бумаги (P1352): лист, тронутый вверх, сам
+            // короче, и его скруглённый затёртый низ под нижней строкой не
+            // срезается.
+            fold.visible = height - under + max(barBelow, DayPage.under)
         }
         var target = CGRect.zero
         // Замер замирания в миг закрытия (P929): когда показан первый кадр
@@ -662,7 +665,8 @@ struct SearchView: View {
             // (P1304): у листа, утянутого вверх, под ним уже картотека и
             // корешок «Сегодня», и снимок прихватывал их — они летели
             // вместе с листом и сплющивались.
-            let bottom = min(height, lead + height + barBelow)
+            // Низ листа — свой, с краем (P1352): снимок до него, не выше.
+            let bottom = min(height, lead + height + max(barBelow, DayPage.under))
             let band = max(Search.tabHeight + 40, bottom - top)
             let rect = CGRect(x: 0, y: top, width: width, height: band)
             let area = ribbon.unfold.area
@@ -1653,8 +1657,12 @@ struct MorphFolder: Shape {
         let maxY = r.minY + at + height
         let edge = r.minX + FolderShape.tabWidth(r.width, share: share)
         let shoulder = minY + tabH
+        // Низ скруглён, как у листа (P1352, автор по 447: «закрываемая
+        // страница не имеет низа»): у листа — его углы, к карточке в гнезде
+        // сходят на нет (её низ под соседней карточкой).
+        let footR = min(mix(0, sheet.body), max(0, (maxY - shoulder) / 2))
         var p = Path()
-        p.move(to: CGPoint(x: r.minX, y: maxY))
+        p.move(to: CGPoint(x: r.minX, y: maxY - footR))
         p.addLine(to: CGPoint(x: r.minX, y: minY + leftR))
         p.addArc(tangent1End: CGPoint(x: r.minX, y: minY),
                  tangent2End: CGPoint(x: r.minX + leftR, y: minY), radius: leftR)
@@ -1667,7 +1675,17 @@ struct MorphFolder: Shape {
         p.addLine(to: CGPoint(x: r.maxX - bodyR, y: shoulder))
         p.addArc(tangent1End: CGPoint(x: r.maxX, y: shoulder),
                  tangent2End: CGPoint(x: r.maxX, y: shoulder + bodyR), radius: bodyR)
-        p.addLine(to: CGPoint(x: r.maxX, y: maxY))
+        if footR > 0.5 {
+            p.addLine(to: CGPoint(x: r.maxX, y: maxY - footR))
+            p.addArc(tangent1End: CGPoint(x: r.maxX, y: maxY),
+                     tangent2End: CGPoint(x: r.maxX - footR, y: maxY), radius: footR)
+            p.addLine(to: CGPoint(x: r.minX + footR, y: maxY))
+            p.addArc(tangent1End: CGPoint(x: r.minX, y: maxY),
+                     tangent2End: CGPoint(x: r.minX, y: maxY - footR), radius: footR)
+        } else {
+            p.addLine(to: CGPoint(x: r.maxX, y: maxY))
+            p.addLine(to: CGPoint(x: r.minX, y: maxY))
+        }
         p.closeSubpath()
         let nh = min(notch, maxY - shoulder)
         if nh > 1 {

@@ -151,6 +151,9 @@ struct PageSides: View {
     /// Картинок столько же, сколько было, — памяти и работы не прибавилось.
     let seed: Int
     @ObservedObject var scroll: PageScroll
+    /// Сколько листа ниже страницы (P1352): под нижней строкой с запасом
+    /// (`DayPage.reach`) или, у тронутого вверх, до низа поля (`under`).
+    var below: CGFloat = DayPage.reach
     @Environment(\.colorScheme) private var scheme
     @AppStorage(Prefs.plainPast) private var plainPast = false
     // periphery:ignore - не читается, но перерисовывает вид, когда заготовки готовы
@@ -242,12 +245,20 @@ struct PageSides: View {
             }
             // Следы рук (P680): нижний внешний угол, нижний левый, правый край.
             GeometryReader { geo in
+                // У конца страницы — на том же месте, какой бы длины ни
+                // был лист (P1352): у тронутого вверх он короче.
                 PageTexture.thumbSmudge(radius: 95, opacity: 0.20)
-                    .position(x: geo.size.width, y: geo.size.height - DayPage.reach)
+                    .position(x: geo.size.width, y: geo.size.height - below)
                 PageTexture.thumbSmudge(radius: 70, opacity: 0.11)
-                    .position(x: 0, y: geo.size.height - DayPage.reach - 6)
+                    .position(x: 0, y: geo.size.height - below - 6)
                 PageTexture.thumbSmudge(radius: 60, opacity: 0.09)
-                    .position(x: geo.size.width + 4, y: geo.size.height * 0.62)
+                    .position(x: geo.size.width + 4, y: (geo.size.height - below + DayPage.reach) * 0.62)
+                // Нижние углы самого листа — как были у полоски «Сегодня»
+                // (P1190), теперь у любого листа.
+                PageTexture.thumbSmudge(radius: 40, opacity: 0.14)
+                    .position(x: geo.size.width, y: geo.size.height)
+                PageTexture.thumbSmudge(radius: 32, opacity: 0.09)
+                    .position(x: 0, y: geo.size.height)
             }
             bottomWear
         }

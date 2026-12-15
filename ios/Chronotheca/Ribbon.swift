@@ -1316,40 +1316,20 @@ struct FollowRibbon: ViewModifier {
     func body(content: Content) -> some View {
         let off = Self.off(ribbon, fold: fold, live: live)
         content
-            // Запас бумаги под калькой (P1124, `DayPage.reach`) уходит, пока
-            // лист поднимается к верху (P1131): у верха он торчал пустой
-            // полосой под «Сегодня» и закрывал завтрашнюю карточку.
-            // Срез — ровный и на скругление выше низа бумаги (P1184, автор
-            // по 398: «тёмные клинья под скруглениями полоски „Сегодня“»):
-            // лист лежит в рамке UIKit, и скруглённую маску iPhone применял
-            // к ней прямоугольником — углы листа с затёртыми боками торчали
-            // из-под скруглений полоски. Теперь углы среза под полоской, а
-            // скруглённый низ листа — сама полоска (`TodayPeek`, P1187).
+            // Ниже своей бумаги лист ничего не показывает (P1124, P1131).
+            // Низ листа — его собственный (P1352): тронутый вверх лист сам
+            // короче (`SheetLift`) — та же бумага, бока до скруглённых углов
+            // и затёртый низ. Прежде его обрезали ровной чертой на
+            // скругление выше низа бумаги (P1184), и у «Сегодня» под ней
+            // рисовалась отдельная полоска с краем (P1238, P1344, P1347) —
+            // «низ из нескольких слоёв», а у прошлого и будущего — голый срез.
             // Широкая — чтобы не обрезать то, что выходит за бока листа.
             .mask(alignment: .top) {
                 Rectangle().frame(width: 10_000,
-                                  height: max(0, Self.paper(off, height: ribbon.height) - Self.corner))
+                                  height: max(0, Self.paper(off, height: ribbon.height)))
             }
-            // Низ поднятого листа «Сегодня» — полоска с затёртым краем —
-            // рисуется вместе с самим листом, в его слое и с его сдвигом
-            // (P1344, видео автора по 441 и снимки `47-подъём-*`: в первые
-            // миллиметры хода между срезом листа и полоской, что рисовалась
-            // отдельно поверх всего, проступала гладкая бумага без краёв —
-            // «до поднятия один низ, после другой, и границу видно»).
-            .overlay(alignment: .topLeading) {
-                if off < 0, ribbon.stick, ribbon.height > 0 {
-                    let at = TodaySpot.strip(onSheetAt: 0, height: ribbon.height)
-                    // Бумага над низом проступает за первые 90 точек хода
-                    // (P1347): прежде вставала разом и резала низ записи.
-                    TodayTop(part: .paper, sheet: (at: at, page: ribbon.height),
-                             fill: min(1, max(0, -off / 90)))
-                        .frame(height: Self.peekTop)
-                        .frame(maxWidth: .infinity)
-                        .offset(y: at)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
+            .onChange(of: off < 0, initial: true) { _, now in SheetLift.shared.set(now) }
+            .onChange(of: Self.cover(off, ribbon: ribbon), initial: true) { _, now in SheetVeil.shared.set(now) }
             .offset(y: off)
             // Лист всегда поверх картотеки (P860, вместо ухода под неё за
             // верхней четвертью P831): карточки будущего выходят из-под его
@@ -1379,9 +1359,16 @@ struct FollowRibbon: ViewModifier {
         return height + (off < 0 ? DayPage.under : DayPage.reach)
     }
 
-    /// Скругление низа полоски «Сегодня» (`TodayTop`): на столько срез листа
-    /// выше низа его бумаги (P1184).
-    static let corner: CGFloat = 16
+    /// Насколько закрыто нижнее поле листа «Сегодня» (P1352): у верха
+    /// экрана на нём надпись, и запись под ней скрыта. Закрывается за
+    /// последние `SheetVeil.span` точек пути к верху; у не сегодняшнего
+    /// листа — никогда.
+    static func cover(_ off: CGFloat, ribbon: Ribbon) -> CGFloat {
+        guard off < 0, ribbon.stick, ribbon.height > 0 else { return 0 }
+        let left = off - TodaySpot.sheetHigh(ribbon.height)
+        let shut = min(1, max(0, 1 - left / SheetVeil.span))
+        return (shut * 50).rounded() / 50
+    }
 
     /// Сколько листа видно внизу: корешок с именем дня и датой (P860).
     /// Край листа справа от корешка — вровень с верхом нижней строки

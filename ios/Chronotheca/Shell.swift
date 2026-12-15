@@ -323,7 +323,11 @@ final class Shell: ObservableObject {
         // по 441: шов у низа листа в начале подъёма): «lift12» — на 12
         // точек. Тяга — тем же путём, что от пальца (`DaySheet`), после
         // последней расстановки экрана выше, и не отпускается.
-        if name.hasPrefix("lift"), let points = Double(name.dropFirst(4)) {
+        // «pastlift120» — то же у вчерашнего листа (P1352: свой низ у
+        // прошлого и будущего).
+        if name.hasPrefix("pastlift"), store.date != day(-1) { store.go(to: day(-1)) }
+        let liftTail = name.hasPrefix("pastlift") ? name.dropFirst(8) : name.hasPrefix("lift") ? name.dropFirst(4) : nil
+        if let liftTail, let points = Double(liftTail) {
             if !liftHeld {
                 liftHeld = true
                 // Первые движения могут уйти на то, чтобы поставить ленту

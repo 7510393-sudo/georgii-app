@@ -64,6 +64,9 @@ struct DayPage: View {
     /// плана — там чистая бумага, как у прежнего корешка; встаёт в день —
     /// проступают.
     var filled: Double = 1
+    /// Низ листа задан сам (P1352): короткий ли лист и насколько закрыто
+    /// его нижнее поле; `nil` — как у листа в ленте (`SheetLift`, `SheetVeil`).
+    var paper: (short: Bool, cover: CGFloat)? = nil
 
     @EnvironmentObject private var vault: Vault
     @EnvironmentObject private var store: DayStore
@@ -114,11 +117,21 @@ struct DayPage: View {
         // их не видно — прежде по ним проходил затёртый край страницы и
         // выдавал подделку. Всё, что на странице, — на прежних местах.
         // Затёртые бока — на всю страницу разом, без шва под шапкой (P735).
+        // Под нижним полем у верха экрана — чистая бумага листа (P1352):
+        // на ней надпись «Сегодня», и запись под ней скрыта. Та же бумага,
+        // что под листом, — под затёртыми боками, а не поверх них.
         .overlay(alignment: .top) {
             GeometryReader { g in
-                PageSides(aged: Ru.aged(date), seed: PageTexture.seed(date), scroll: scroll)
-                    .frame(height: g.size.height + DayPage.reach)
-                    .clipShape(DayPage.folder)
+                SheetCover(page: g.size.height, fixed: paper?.cover) { background }
+            }
+            .allowsHitTesting(false)
+        }
+        .overlay(alignment: .top) {
+            GeometryReader { g in
+                SheetPaper(page: g.size.height, fixed: paper?.short) { below in
+                    PageSides(aged: Ru.aged(date), seed: PageTexture.seed(date), scroll: scroll, below: below)
+                        .clipShape(DayPage.folder)
+                }
             }
             .allowsHitTesting(false)
         }
@@ -126,17 +139,18 @@ struct DayPage: View {
         // картотеки, с чёткой обводкой.
         .background(alignment: .top) {
             GeometryReader { g in
-                background
-                    .frame(height: g.size.height + DayPage.reach)
-                    .clipShape(DayPage.folder)
+                SheetPaper(page: g.size.height, fixed: paper?.short) { _ in
+                    background.clipShape(DayPage.folder)
+                }
             }
         }
         // Край листа — чёткой линией (P802): у сегодняшнего фактуры нет, и
         // без линии глаз не видел, где кончается лист.
         .overlay(alignment: .top) {
             GeometryReader { g in
-                DayPage.folder.stroke(DayPage.edge, lineWidth: 1)
-                    .frame(height: g.size.height + DayPage.reach)
+                SheetPaper(page: g.size.height, fixed: paper?.short) { _ in
+                    DayPage.folder.stroke(DayPage.edge, lineWidth: 1)
+                }
             }
             .allowsHitTesting(false)
         }
