@@ -46,6 +46,12 @@ struct PlanRowLine: View {
     var onLift: ((Lift) -> Void)?
     /// «⋯» у дела, которое сейчас пишут (P1113, вариант C) — меню дела.
     var onMenu: (() -> Void)? = nil
+    /// Строку здесь не правят — событие Календаря (P1351): касание по
+    /// названию или времени дважды вспыхивает квадратиком номера (попытку
+    /// заметили, это не сбой), потом зовёт `onLocked` — окно события.
+    var onLocked: (() -> Void)? = nil
+    /// Квадратик номера вспыхнул (P1351).
+    @State private var flash = false
 
     /// Дело поднято (P362): контур синий и ярче (P374).
     var lifted = false
@@ -335,14 +341,38 @@ struct PlanRowLine: View {
             .overlay {
                 if row.done { Strike().stroke(Look.ink, style: StrokeStyle(lineWidth: 1.8, lineCap: .round)) }
             }
+            // Вспышка (P1351): квадратик заливается цветом своего
+            // календаря и гаснет — место и размер не меняются (P1116).
+            .overlay {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill((stripe ?? Look.accent).opacity(0.45))
+                    .opacity(flash ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
             // У пустой плашки следующего дела и номер бледный (P417; прежде
             // — обычной яркости, P406).
             .opacity(ghost ? 0.55 : 1)
             .padding(.horizontal, PlanRowLine.boxInset)
     }
 
+    /// Попытка поправить нередактируемую строку (P1351): две плавные
+    /// вспышки квадратика, затем окно — одно движение за другим (P1280).
+    private func locked() {
+        guard let onLocked else { return }
+        Feel.light()
+        Task { @MainActor in
+            for _ in 0..<2 {
+                withAnimation(.easeInOut(duration: 0.13)) { flash = true }
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                withAnimation(.easeInOut(duration: 0.13)) { flash = false }
+                try? await Task.sleep(nanoseconds: 150_000_000)
+            }
+            onLocked()
+        }
+    }
+
     private var time: some View {
-        Button { onTime?() } label: {
+        Button { if let onTime { onTime() } else { locked() } } label: {
             // 12 или 24 часа — как выбрано (P602); в файле — «21:30».
             Text(row.time.map(Clock.show) ?? "--:--")
                 // «9:00 AM» на два знака длиннее «09:00» — мельче, чтобы
@@ -376,7 +406,7 @@ struct PlanRowLine: View {
         // Не .disabled: система рисует выключенную кнопку бледнее, и время
         // на соседней странице выцветало, а после поворота «загоралось».
         // Вид не должен зависеть от того, можно ли нажать (P130).
-        .allowsHitTesting(onTime != nil)
+        .allowsHitTesting(onTime != nil || onLocked != nil)
     }
 
     /// Колокольчик — в клетке за временем, только если напоминание есть
@@ -424,7 +454,8 @@ struct PlanRowLine: View {
                   editable: text != nil && typing,
                   typing: typing,
                   onDone: onDone,
-                  onLift: onLift)
+                  onLift: onLift,
+                  onTap: onLocked == nil ? nil : { locked() })
             .opacity(dim)
             .alignmentGuide(.firstTextBaseline) { _ in PlanTitle.baseline }
     }

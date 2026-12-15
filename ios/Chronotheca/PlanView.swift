@@ -783,12 +783,14 @@ struct PlanView: View {
                         faded: false,
                         bellColor: Look.accent,
                         stripe: e.color.map { Color(cgColor: $0) },
-                        // Касание по событию Календарь не открывает (P1116,
-                        // автор: «всё должно быть единообразно»): в Календарь —
-                        // через «⋯» → «Перейти в календарь».
                         onCheck: { checkEvent(e) },
                         onLift: { eventLift(e, $0) },
                         onMenu: { askingEvent = e },
+                        // Касание по названию или времени события — номер
+                        // дважды вспыхивает и открывается окно события в
+                        // Календаре, где его правят (P1351; отменяет «касание
+                        // Календарь не открывает» P1116).
+                        onLocked: { open(e) },
                         lifted: up || photoToEvent == e.key || shell.eventHover == e.key,
                         past: store.isPast,
                         swipe: up && eventSlide < 0 ? eventSlide : 0,

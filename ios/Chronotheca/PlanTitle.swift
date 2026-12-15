@@ -39,6 +39,9 @@ struct PlanTitle: UIViewRepresentable {
     /// него (P361, P362): дело поднимается в тот же миг, как нажатие стало
     /// долгим, и идёт за пальцем.
     var onLift: ((Lift) -> Void)?
+    /// Касание по названию, которое здесь не правят (P1351, событие
+    /// Календаря): строка сама скажет, что её правят в Календаре.
+    var onTap: (() -> Void)?
 
     static var placeholder: String { T("Без названия", "Untitled") }
     /// На ступень крупнее прежних 15 и растёт с настройкой (P274).
@@ -349,8 +352,8 @@ struct PlanTitle: UIViewRepresentable {
                 }
                 Trace.note("дело: касание, правят \(view.isFirstResponder)")
             }
-            guard let point = point(at: g) else { return }
-            open?(point)
+            if let point = point(at: g) { open?(point); return }
+            if !parent.editable { parent.onTap?() }
         }
 
         /// Куда коснулись ещё не правимого названия — место курсора (P1325).
