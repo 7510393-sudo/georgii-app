@@ -423,6 +423,7 @@ struct PenLayer: View {
             .overlay(alignment: .bottom) {
                 if desk.open {
                     PenSheet(desk: desk)
+                        .background(OutsideHook(outside: outside))
                         .background(GeometryReader { g in
                             Color.clear
                                 .onAppear { shell.penRoom = g.size.height }
@@ -432,9 +433,36 @@ struct PenLayer: View {
                 }
             }
             .onChange(of: desk.open) { _, open in
-                outside.set(open)
                 if !open { shell.penRoom = 0 }
             }
+    }
+}
+
+/// Вешает «касание вне листа» на окно, где лист: пока лист есть — висит.
+private struct OutsideHook: UIViewRepresentable {
+    let outside: PenOutside
+
+    func makeUIView(context: Context) -> Hook {
+        let view = Hook()
+        view.outside = outside
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: Hook, context: Context) {
+        view.outside = outside
+    }
+
+    static func dismantleUIView(_ view: Hook, coordinator: ()) {
+        view.outside?.attach(to: nil)
+    }
+
+    final class Hook: UIView {
+        var outside: PenOutside?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            outside?.attach(to: window)
+        }
     }
 }
 
@@ -454,8 +482,9 @@ final class PenOutside: NSObject, UIGestureRecognizerDelegate {
         return g
     }()
 
-    @MainActor func set(_ on: Bool) {
-        if on, let window = AppWindow.current {
+    /// На окно, где лежит сам лист; лист ушёл — снять.
+    @MainActor func attach(to window: UIWindow?) {
+        if let window {
             if tap.view !== window { tap.view?.removeGestureRecognizer(tap); window.addGestureRecognizer(tap) }
         } else {
             tap.view?.removeGestureRecognizer(tap)
