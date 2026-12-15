@@ -62,6 +62,9 @@ final class HandDesk: ObservableObject {
     /// Строки, поднятые двумя пальцами сверх трёх (P1348). Сами строки не
     /// прибавляются: лист, уезжающий из-под пера, раздражал.
     @Published var extra = 0
+    /// Лист смахнули вниз (P1355): видно не больше стольких строк, остальное
+    /// — внутри листа, выше; `nil` — сколько есть.
+    @Published var cap: Int?
     /// Пишут пальцем — подсказка: над кнопкой пера проступает карандаш
     /// (P1353). Растёт с каждым таким касанием.
     @Published var fingerHint = 0
@@ -83,7 +86,7 @@ final class HandDesk: ObservableObject {
 
     /// Сколько строк видно: лист поднимается не выше `HandDesk.tallest`,
     /// дальше строки прибавляются внутри него и уходят вверх (P1349).
-    var shown: Int { min(lines, Self.tallest) }
+    var shown: Int { min(lines, Self.tallest, cap ?? Int.max) }
 
     /// Строк, занятых написанным: столько лист не отдаёт, пока не
     /// расшифровали.
@@ -113,6 +116,7 @@ final class HandDesk: ObservableObject {
         self.store = store
         day = store.date
         extra = 0
+        cap = nil
         drawing = PenDraft.load(store.date) ?? PKDrawing()
         // Новый день — пером не пишут, пока не включат (P1337).
         open = false
@@ -136,6 +140,7 @@ final class HandDesk: ObservableObject {
     /// Убрать лист — кнопкой или касанием вне его (P1348).
     func close() {
         guard open else { return }
+        cap = nil
         withAnimation(.easeOut(duration: Motion.big)) { open = false }
         flush()
     }
@@ -908,18 +913,50 @@ private struct HandCanvas: UIViewRepresentable {
         /// Двумя пальцами вверх — строка: сперва лист растёт до предела,
         /// дальше строки прибавляются внутри него (P1349). Вниз — меньше, но
         /// не меньше трёх и не меньше написанного.
+        /// Смахнули двумя пальцами вниз (P1355, автор: «если большой лист
+        /// двумя пальцами смахиваю вниз, он остаётся четырьмя строчками; если
+        /// из этого положения ещё раз смахиваю вниз — пропадает»): большой
+        /// лист опускается до трёх строк для письма (написанное — внутри
+        /// листа, видны последние строки); из трёх — лист уходит.
         private var liftFrom = 0
+        private var capFrom: Int?
+        private var shownFrom = 0
         @objc func lifted(_ g: UIPanGestureRecognizer) {
             switch g.state {
             case .began:
                 liftFrom = desk.extra
+                capFrom = desk.cap
+                shownFrom = desk.shown
             case .changed:
                 let step = Int((-g.translation(in: g.view).y / Pen.line).rounded())
+                if let capFrom {
+                    // Смахнутый лист тянут вверх — сперва проступают строки,
+                    // ушедшие внутрь; все видны — он снова как прежде.
+                    let next = max(Pen.empty, capFrom + step)
+                    let full = min(desk.lines, HandDesk.tallest)
+                    let cap: Int? = next >= full ? nil : next
+                    if cap != desk.cap {
+                        desk.cap = cap
+                        Feel.tick()
+                    }
+                    return
+                }
                 let least = max(0, desk.used - Pen.empty)
                 let next = min(HandDesk.most, max(least, liftFrom + step))
                 if next != desk.extra {
                     desk.extra = next
                     Feel.tick()
+                }
+            case .ended:
+                let speed = g.velocity(in: g.view).y
+                let went = g.translation(in: g.view).y
+                guard speed > 700, went > 30 else { return }
+                if shownFrom > Pen.empty {
+                    desk.extra = max(desk.extra, max(0, desk.used - Pen.empty))
+                    desk.cap = Pen.empty
+                    Feel.tick()
+                } else {
+                    desk.close()
                 }
             default:
                 break
