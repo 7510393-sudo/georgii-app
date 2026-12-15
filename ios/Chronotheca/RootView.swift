@@ -1443,15 +1443,6 @@ struct RootView: View {
                     .ignoresSafeArea(edges: .bottom)
             }
         }
-        // Кнопка пера — слева внизу, на уровне строки (P1348, автор):
-        // поднимает лист для письма. Только iPad, только у «Дневника».
-        .overlay(alignment: .topLeading) {
-            if Pen.here && keyboard.height == 0 && (shell.screen == .today || shell.spread) {
-                PenButton(desk: hand, open: false)
-                    .padding(.leading, 12)
-                    .padding(.top, Vellum.lip + (SectionsRow.height - 44) / 2)
-            }
-        }
         .frame(maxWidth: .infinity, alignment: .trailing)
         // Где верх строки — по нему листок настроек кончается над значками
         // и рамкой открытого раздела (P424).

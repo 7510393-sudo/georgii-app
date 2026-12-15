@@ -1,7 +1,7 @@
 import XCTest
 import UIKit
 
-/// Лист пера на iPad (P1348): робот поднимает лист кнопкой у нижней строки,
+/// Лист пера на iPad (P1348, P1353): робот снимает кнопку у «＋», поднимает ею лист,
 /// снимает; касается записи — лист уходит, снимает; поднимает снова и
 /// убирает кнопкой на листе. Стоя и лёжа.
 /// Идёт лишь в прогоне «Снимки экрана» (`PAD_SHOTS_DIR`).
@@ -30,6 +30,7 @@ final class PadPenShots: XCTestCase {
                 app.terminate()
                 continue
             }
+            save("46-\(name)-перо-0-кнопка", in: dir)
             pen.tap()
             RunLoop.current.run(until: Date().addingTimeInterval(2))
             save("46-\(name)-перо-1-включено", in: dir)
