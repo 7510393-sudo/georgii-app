@@ -453,6 +453,13 @@ struct RootView: View {
             // поднялось между ними (P229).
             corners
 
+            // Лист пера (P1348) — снизу, как клавиатура, во всю ширину окна:
+            // поверх нижней строки и маленьких частей.
+            if Pen.here {
+                PenLayer(desk: hand)
+                    .ignoresSafeArea(.all, edges: .bottom)
+            }
+
             // Листки висят от верха экрана под строкой часов; выезжают они
             // из-под неё, поэтому всё, что выше, обрезано.
             // Листок лежит наложением на пустое место во весь экран (P658):
@@ -1346,6 +1353,9 @@ struct RootView: View {
     /// картотеку или несут дело, не под листком и не во время переезда.
     /// С картотеки ушли на карту или календарь — вернёмся в неё же (P907).
     @State private var ribbonAway = false
+    /// Лист пера (P1348). Не наблюдается здесь: всё окно перерисовывалось
+    /// бы на каждый штрих — лист следит за собой сам (`PenLayer`).
+    private var hand: HandDesk { .shared }
     /// Лист «Сегодня» поднимается с открытого дня (P924): 1 — снизу,
     /// −1 — сверху, 0 — нет.
     @State private var todayRise = 0
@@ -1433,11 +1443,15 @@ struct RootView: View {
                     .ignoresSafeArea(edges: .bottom)
             }
         }
-        // Пишут пером (P1346): строку закрывает полоса для письма — низ
-        // листа «Дневника»; строка тает и не ловит касаний.
-        .opacity(shell.penWriting ? 0 : 1)
-        .allowsHitTesting(!shell.penWriting)
-        .animation(.easeOut(duration: Motion.change), value: shell.penWriting)
+        // Кнопка пера — слева внизу, на уровне строки (P1348, автор):
+        // поднимает лист для письма. Только iPad, только у «Дневника».
+        .overlay(alignment: .topLeading) {
+            if Pen.here && keyboard.height == 0 && (shell.screen == .today || shell.spread) {
+                PenButton(desk: hand, open: false)
+                    .padding(.leading, 12)
+                    .padding(.top, Vellum.lip + (SectionsRow.height - 44) / 2)
+            }
+        }
         .frame(maxWidth: .infinity, alignment: .trailing)
         // Где верх строки — по нему листок настроек кончается над значками
         // и рамкой открытого раздела (P424).

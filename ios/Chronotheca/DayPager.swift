@@ -77,7 +77,8 @@ struct DayPage: View {
     /// Куда прокручен лист — для боков страницы (P737).
     @StateObject private var scroll = PageScroll()
     /// Рукопись пером открытого дня (P1330, iPad).
-    @State private var hand = HandDesk()
+    /// Лист пера — один на приложение, пишут в открытый день (P1348).
+    private var hand: HandDesk { .shared }
 
     /// Дни, чьи облачка уже прочитаны (решение P136).
     @AppStorage(Remembered.key) private var read = ""
@@ -386,9 +387,6 @@ struct DayPage: View {
                      onDiary: { [shell] in shell.lookingAtDiary = $0 },
                      diaryMark: AnyView(cloud),
                      strip: AnyView(AttachBar(live: live)),
-                     penLeft: Pen.here ? AnyView(LivePenButton(desk: hand)) : nil,
-                     penPanel: Pen.here ? AnyView(PenPanel(desk: hand)) : nil,
-                     penDesk: Pen.here ? hand : nil,
                      onPull: { [shell, store] dir in
                          // Дотянули до порога и отпустили — лента картотеки
                          // открыта (P769, P777): доезжает, пока вчера не встанет
@@ -523,7 +521,7 @@ struct DayPage: View {
                 DiaryView()
             }
             .environment(\.pageScroll, scroll)
-            .environment(\.penWriting, shell.penWriting)
+            .environment(\.penRoom, shell.penWriting ? shell.penRoom : 0)
             // Черновик пера открытого дня (P1346).
             .onAppear { if Pen.here { hand.load(store) } }
             .onChange(of: store.date) { _, _ in if Pen.here { hand.load(store) } }
@@ -533,7 +531,7 @@ struct DayPage: View {
                 if shell.penWriting != now { shell.penWriting = now }
             }
             .onDisappear {
-                if Pen.here { hand.flush() }
+                if Pen.here { hand.close() }
                 if shell.penWriting { shell.penWriting = false }
             }
         } else {
@@ -877,9 +875,7 @@ struct SideDay: View {
                  landDiary: shell.lookingAtDiary,
                  diaryMark: AnyView(DayCloud(date: date, live: false)),
                  // Полоска вложений — конец страницы и у соседней (P502, P114).
-                 strip: AnyView(AttachBar(live: false)),
-                 // Кнопка пера — та же, без действия (P1330, P114).
-                 penLeft: Pen.here ? AnyView(PenButton()) : nil) {
+                 strip: AnyView(AttachBar(live: false))) {
             plan
         } diary: {
             diary

@@ -2,10 +2,11 @@ import SwiftUI
 import PencilKit
 import Vision
 
-// Перо на iPad (P1193, P1346): кнопка пера — слева от надписи «Дневник».
-// Нажали — низ листа и нижнюю строку разделов закрывает полоса для письма:
-// строка кнопок и под ней строки. Расшифровка встаёт в конец записи, над
-// полосой; лист растёт вверх, как переписка. Только iPad и Mac.
+// Перо на iPad (P1193, P1348): кнопка пера — слева от нижней строки
+// разделов. Нажали — снизу, как клавиатура, поднимается лист для письма во
+// всю ширину экрана: первая строка — кнопки, ниже — строки. Коснулись
+// пальцем чего-то вне листа — лист уходит вниз. Расшифровка встаёт в конец
+// записи. Только iPad и Mac.
 
 /// Перо есть только на iPad и на Mac (там приложение — то же iPad-овское).
 enum Pen {
@@ -17,12 +18,18 @@ enum Pen {
     /// плана (P1336): у клетки каждая вторая линия — линия строки.
     static let line: CGFloat = PageTexture.cell * 2
 
-    /// Пустых строк под написанным — не меньше трёх (P1346).
+    /// Строк для письма у только что поднятого листа: с кнопками — четыре
+    /// (P1348).
     static let empty = 3
 
-    /// Полоса выросла или ужалась — лист доезжает так, чтобы полоса
-    /// стояла внизу экрана (P1346: «страница растёт вверх»).
+    /// Запись пополнилась расшифровкой — лист дня доезжает до её конца над
+    /// листом пера.
     static let grew = Notification.Name("pen.grew")
+
+    /// Где лист пера на экране: касание пальцем вне его убирает лист.
+    @MainActor static var sheetRect: CGRect = .zero
+    /// Когда карандаш последний раз писал: ладонь в это время — не касание.
+    @MainActor static var pencilAt = Date.distantPast
 
     /// Полоса «домой» у низа окна — последняя строка над ней.
     @MainActor static var homeInset: CGFloat {
@@ -34,12 +41,16 @@ enum Pen {
 
 /// Рукопись открытого дня: штрихи, их черновик и расшифровка.
 ///
-/// Рукопись — черновик для текста (P1346): расшифрованное тает из полосы,
+/// Рукопись — черновик для текста (P1346): расшифрованное тает с листа,
 /// в папке человека остаётся только текст записи. Нерасшифрованное
 /// приложение держит у себя, пока его не расшифруют, — закрыли iPad, оно
 /// не пропало.
 @MainActor
 final class HandDesk: ObservableObject {
+    /// Один на приложение: лист пера лежит поверх всего экрана, а пишут в
+    /// открытый день (P1348).
+    static let shared = HandDesk()
+
     @Published var drawing = PKDrawing()
     @Published var open = false
     /// Идёт расшифровка — кнопка ждёт.
@@ -47,12 +58,11 @@ final class HandDesk: ObservableObject {
     /// Набор письма (P1338): ластик вместо пера, толстая линия.
     @Published var erasing = false
     @Published var thick = false
-    /// Строки, вытянутые двумя пальцами сверх трёх пустых (P1346).
+    /// Строки, поднятые двумя пальцами сверх трёх (P1348). Сами строки не
+    /// прибавляются: лист, уезжающий из-под пера, раздражал.
     @Published var extra = 0
     /// Холст — для «шага назад».
     weak var canvas: PKCanvasView?
-    /// Высота экрана листа: пустых строк — не больше, чем на него влезет.
-    var room: CGFloat = 0
 
     private weak var store: DayStore?
     private var day: Date?
@@ -64,20 +74,13 @@ final class HandDesk: ObservableObject {
 
     var hasNew: Bool { !drawing.strokes.isEmpty }
 
-    /// Сколько строк занято написанным.
-    private var used: Int {
-        drawing.strokes.isEmpty ? 0 : Int((drawing.bounds.maxY / Pen.line).rounded(.up))
-    }
+    /// Строк для письма.
+    var lines: Int { Pen.empty + extra }
 
-    /// Строк для письма: под написанным — три пустые, или сколько вытянули.
-    var lines: Int { max(used + Pen.empty, Pen.empty + extra) }
-
-    /// Вытянули ещё строку двумя пальцами — если пустых меньше экрана.
-    func stretch() -> Bool {
-        let most = max(Pen.empty, Int(room / Pen.line) - 1)
-        guard lines + 1 - used <= most else { return false }
-        extra = lines + 1 - Pen.empty
-        return true
+    /// Сколько строк можно поднять сверх трёх: лист — не выше экрана.
+    static var most: Int {
+        let room = AppWindow.bounds.height - 60 - Pen.line
+        return max(0, Int(room / Pen.line) - Pen.empty)
     }
 
     /// Черновик открытого дня, если он есть.
@@ -95,13 +98,25 @@ final class HandDesk: ObservableObject {
     }
 
     func toggle() {
-        guard day != nil else { return }
-        if !open {
-            guard store?.canEditDiary == true else { return }
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        open ? close() : raise()
+    }
+
+    /// Поднять лист. Открыта клавиатура — сперва она уходит, потом
+    /// поднимается лист: два хода разом дают скачки (P1280).
+    func raise() {
+        guard day != nil, !open, store?.canEditDiary == true else { return }
+        let typing = UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                     to: nil, from: nil, for: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + (typing ? 0.35 : 0)) {
+            withAnimation(.easeOut(duration: Motion.big)) { self.open = true }
         }
-        open.toggle()
-        if !open { flush() }
+    }
+
+    /// Убрать лист — кнопкой или касанием вне его (P1348).
+    func close() {
+        guard open else { return }
+        withAnimation(.easeOut(duration: Motion.big)) { open = false }
+        flush()
     }
 
     /// Человек написал или стёр — положить черновик чуть погодя, не на
@@ -159,7 +174,7 @@ final class HandDesk: ObservableObject {
     }
 
     /// Убрать расшифрованные штрихи; написанное за время расшифровки
-    /// поднимается на верхнюю строку.
+    /// поднимается на верхнюю строку. Высота листа — та же (P1348).
     private func forget(_ count: Int) {
         let rest = Array(drawing.strokes.dropFirst(count))
         var next = PKDrawing(strokes: rest)
@@ -168,7 +183,6 @@ final class HandDesk: ObservableObject {
             next = next.transformed(using: CGAffineTransform(translationX: 0, y: -max(0, top)))
         }
         drawing = next
-        extra = 0
         flush()
     }
 
@@ -214,20 +228,21 @@ enum PenDraft {
     }
 }
 
-private struct PenWritingKey: EnvironmentKey {
-    static let defaultValue = false
+private struct PenRoomKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
 }
 
 extension EnvironmentValues {
-    /// Пишут пером (P1346): низ листа — полоса для письма.
-    var penWriting: Bool {
-        get { self[PenWritingKey.self] }
-        set { self[PenWritingKey.self] = newValue }
+    /// Сколько низа экрана закрыл лист пера (P1348); 0 — лист внизу.
+    /// Только у открытого дня.
+    var penRoom: CGFloat {
+        get { self[PenRoomKey.self] }
+        set { self[PenRoomKey.self] = newValue }
     }
 }
 
-/// Кнопка пера — слева от надписи «Дневник» (автор). У соседнего листа —
-/// та же, без действия: страницы рисуются одним кодом (P114).
+/// Кнопка пера (P1348): слева от нижней строки разделов, пока лист внизу;
+/// поднят — на первой строке листа, слева.
 struct PenButton: View {
     var desk: HandDesk?
     var open = false
@@ -251,16 +266,7 @@ struct PenButton: View {
         .buttonStyle(.plain)
         .disabled(desk == nil)
         .accessibilityLabel(T("Перо", "Pen"))
-        .accessibilityIdentifier(desk == nil ? "pen.side" : tag)
-    }
-}
-
-/// Кнопка пера открытого листа — следит за его рукописью.
-struct LivePenButton: View {
-    @ObservedObject var desk: HandDesk
-
-    var body: some View {
-        PenButton(desk: desk, open: desk.open)
+        .accessibilityIdentifier(tag)
     }
 }
 
@@ -302,23 +308,27 @@ private struct PenTools: View {
 
     var body: some View {
         HStack(spacing: 2) {
+            // Ластик или линия — включено одно (P1348, автор: «две кнопки
+            // могут быть нажаты одновременно, а так быть не может»).
             tool(desk.erasing ? "eraser.fill" : "eraser", on: desk.erasing,
                  label: T("Ластик", "Eraser")) { desk.erasing.toggle() }
-            tool("arrow.uturn.backward", on: false, label: T("Шаг назад", "Undo")) { desk.undo() }
-            // Толщина — сама линия, тонкая или толстая (P1345).
+            // Линия — сама линия, тонкая или толстая (P1345). Нажали при
+            // ластике — снова пишет; ещё раз — другая толщина.
             Button {
                 Feel.tick()
-                desk.thick.toggle()
+                if desk.erasing { desk.erasing = false } else { desk.thick.toggle() }
             } label: {
                 Capsule()
                     .fill(Look.ink)
                     .frame(width: 20, height: desk.thick ? 6 : 2)
                     .rotationEffect(.degrees(-30))
                     .frame(width: 36, height: 36)
+                    .background(Circle().fill(Look.accent.opacity(desk.erasing ? 0 : 0.16)).frame(width: 30, height: 30))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("Толщина линии", "Line width"))
+            tool("arrow.uturn.backward", on: false, label: T("Шаг назад", "Undo")) { desk.undo() }
             tool(paperIcon, on: false, label: T("Бумага", "Paper")) { nextPaper() }
         }
         .padding(.horizontal, 4)
@@ -355,18 +365,17 @@ private struct PenTools: View {
     }
 }
 
-/// Полоса для письма — низ листа, пока пишут (P1346). Первая строка —
-/// кнопки (автор: «кнопки управления — на первой строке письменной
-/// области»): набор письма слева, «Расшифровать» у правого края — рука
-/// правши лежит справа и ниже, но расшифровывают, когда уже не пишут.
-struct PenPanel: View {
+/// Лист пера (P1348): поднимается снизу, как клавиатура, во всю ширину
+/// экрана — закрывает нижнюю строку и маленькие части. Первая строка —
+/// кнопки (автор): перо (убрать лист), набор письма, «Расшифровать» у
+/// правого края. Ниже — строки; двумя пальцами лист поднимают выше, не
+/// выше экрана. Сам он не растёт.
+struct PenSheet: View {
     @ObservedObject var desk: HandDesk
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                // Выключить перо — и отсюда (P1347): у длинной записи кнопка
-                // у «Дневника» уходит вверх за край экрана.
                 PenButton(desk: desk, open: true, tag: "pen.off")
                 PenTools(desk: desk)
                 Spacer(minLength: 12)
@@ -381,67 +390,85 @@ struct PenPanel: View {
             .frame(height: CGFloat(desk.lines) * Pen.line)
         }
         .padding(.bottom, Pen.homeInset)
-        // Чуть светлее листа, край цвета акцента сверху и лёгкая тень над
-        // ним (P1338): сюда смотрят, когда пишут.
         .background {
-            Rectangle()
-                .fill(Color.white.opacity(0.10))
-                .overlay(alignment: .top) { Rectangle().fill(Look.accent.opacity(0.35)).frame(height: 1) }
-                .shadow(color: .black.opacity(0.10), radius: 8, y: -2)
+            UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14)
+                .fill(Ru.tint(DayStore.today()))
+                .overlay(alignment: .top) {
+                    UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14)
+                        .stroke(Look.accent.opacity(0.35), lineWidth: 1)
+                }
+                .shadow(color: .black.opacity(0.14), radius: 10, y: -2)
+                .ignoresSafeArea(edges: .bottom)
         }
+        .background(GeometryReader { g in
+            Color.clear
+                .onAppear { Pen.sheetRect = g.frame(in: .global) }
+                .onChange(of: g.frame(in: .global)) { _, f in Pen.sheetRect = f }
+        })
+        .onDisappear { Pen.sheetRect = .zero }
         .animation(.easeOut(duration: Motion.change), value: desk.lines)
-        .onChange(of: desk.lines) { _, _ in
-            NotificationCenter.default.post(name: Pen.grew, object: nil)
-        }
     }
 }
 
-/// Лист тянут двумя пальцами вверх дальше его конца — полоса пера
-/// прибавляет строку (P1346, автор: «пустые строки дополняются при
-/// вытягивании двумя пальцами, но пустую страницу можно вытянуть только на
-/// высоту одного экрана»). Своя тяга рядом с прокруткой листа: прокрутке
-/// не мешает, касаний не забирает.
-final class PenStretch: NSObject, UIGestureRecognizerDelegate {
-    weak var desk: HandDesk?
-    private var start: CGFloat = 0
-    /// Где был конец листа, когда прибавили строку: следующую — когда лист
-    /// уже вырос.
-    private var grownAt: CGFloat = -1
+/// Слой листа пера над всем окном (P1348): лист выезжает снизу; его
+/// высота — месту под концом записи; касание вне его — лист уходит.
+struct PenLayer: View {
+    @ObservedObject var desk: HandDesk
+    @EnvironmentObject private var shell: Shell
+    @State private var outside = PenOutside()
 
-    private lazy var pan: UIPanGestureRecognizer = {
-        let g = UIPanGestureRecognizer(target: self, action: #selector(moved(_:)))
-        g.minimumNumberOfTouches = 2
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .bottom) {
+                if desk.open {
+                    PenSheet(desk: desk)
+                        .background(GeometryReader { g in
+                            Color.clear
+                                .onAppear { shell.penRoom = g.size.height }
+                                .onChange(of: g.size.height) { _, h in shell.penRoom = h }
+                        })
+                        .transition(.move(edge: .bottom))
+                }
+            }
+            .onChange(of: desk.open) { _, open in
+                outside.set(open)
+                if !open { shell.penRoom = 0 }
+            }
+    }
+}
+
+/// Касание пальцем вне листа пера убирает лист (P1348, автор: «когда
+/// человек касается других элементов экрана, лист уходит вниз»). Само
+/// касание делает своё, как без листа. Листают — лист остаётся: это не
+/// касание, а ход. Ладонь (широкое касание) и касания, пока пишет
+/// карандаш, — не в счёт.
+final class PenOutside: NSObject, UIGestureRecognizerDelegate {
+    private lazy var tap: UITapGestureRecognizer = {
+        let g = UITapGestureRecognizer(target: self, action: #selector(tapped))
         g.cancelsTouchesInView = false
+        g.delaysTouchesBegan = false
+        g.delaysTouchesEnded = false
+        g.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
         g.delegate = self
         return g
     }()
 
-    func set(_ on: Bool, on view: UIView?) {
-        if on, let view {
-            if pan.view !== view { pan.view?.removeGestureRecognizer(pan); view.addGestureRecognizer(pan) }
+    @MainActor func set(_ on: Bool) {
+        if on, let window = AppWindow.current {
+            if tap.view !== window { tap.view?.removeGestureRecognizer(tap); window.addGestureRecognizer(tap) }
         } else {
-            pan.view?.removeGestureRecognizer(pan)
+            tap.view?.removeGestureRecognizer(tap)
         }
     }
 
-    @MainActor @objc private func moved(_ g: UIPanGestureRecognizer) {
-        guard let scroll = g.view as? UIScrollView, let desk, desk.open else { return }
-        switch g.state {
-        case .began:
-            start = scroll.contentOffset.y
-            grownAt = -1
-        case .changed:
-            let wanted = start - g.translation(in: scroll).y
-            let end = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
-            guard end != grownAt, wanted - end > Pen.line * 0.6 else { return }
-            desk.room = scroll.bounds.height
-            if desk.stretch() {
-                grownAt = end
-                Feel.tick()
-            }
-        default:
-            break
-        }
+    @MainActor @objc private func tapped() {
+        HandDesk.shared.close()
+    }
+
+    @MainActor func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard touch.majorRadius < 22, Date().timeIntervalSince(Pen.pencilAt) > 1 else { return false }
+        return !Pen.sheetRect.contains(touch.location(in: nil))
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer,
@@ -539,6 +566,11 @@ private struct HandCanvas: UIViewRepresentable {
         view.drawing = desk.drawing
         desk.canvas = view
         view.delegate = context.coordinator
+        // Двумя пальцами лист поднимают выше или опускают (P1348).
+        let lift = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.lifted(_:)))
+        lift.minimumNumberOfTouches = 2
+        lift.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+        view.addGestureRecognizer(lift)
         // Двойное касание карандаша — ластик и обратно.
         let pencil = UIPencilInteraction()
         pencil.delegate = context.coordinator
@@ -580,7 +612,30 @@ private struct HandCanvas: UIViewRepresentable {
 
         func canvasViewDrawingDidChange(_ view: PKCanvasView) {
             guard !quiet else { return }
+            Pen.pencilAt = Date()
             desk.changed(view.drawing)
+        }
+
+        func canvasViewDidBeginUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
+        func canvasViewDidEndUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
+
+        /// Две строки пальцев вверх — строка листа; вниз — меньше, но не
+        /// меньше трёх.
+        private var liftFrom = 0
+        @objc func lifted(_ g: UIPanGestureRecognizer) {
+            switch g.state {
+            case .began:
+                liftFrom = desk.extra
+            case .changed:
+                let step = Int((-g.translation(in: g.view).y / Pen.line).rounded())
+                let next = min(HandDesk.most, max(0, liftFrom + step))
+                if next != desk.extra {
+                    desk.extra = next
+                    Feel.tick()
+                }
+            default:
+                break
+            }
         }
 
         func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {

@@ -18,6 +18,8 @@ final class Shell: ObservableObject {
     /// Режим письма пером (P1333, iPad): всё, кроме полосы пера и её
     /// кнопок, не отвечает на касания — рука лежит на экране.
     @Published var penWriting = false
+    /// Высота поднятого листа пера (P1348): столько низа экрана он закрыл.
+    @Published var penRoom: CGFloat = 0
     @Published var tab: DayTab = .plan
 
     /// Над каким делом плана несут снимок или точку из дневника или из

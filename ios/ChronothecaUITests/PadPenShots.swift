@@ -1,9 +1,9 @@
 import XCTest
 import UIKit
 
-/// Письмо пером на iPad (P1346): робот включает перо, снимает страницу —
-/// «Дневник» вверху, запись, полоса для письма внизу экрана с кнопками на
-/// первой строке, — выключает перо. Стоя и лёжа.
+/// Лист пера на iPad (P1348): робот поднимает лист кнопкой у нижней строки,
+/// снимает; касается записи — лист уходит, снимает; поднимает снова и
+/// убирает кнопкой на листе. Стоя и лёжа.
 /// Идёт лишь в прогоне «Снимки экрана» (`PAD_SHOTS_DIR`).
 final class PadPenShots: XCTestCase {
 
@@ -33,9 +33,16 @@ final class PadPenShots: XCTestCase {
             pen.tap()
             RunLoop.current.run(until: Date().addingTimeInterval(2))
             save("46-\(name)-перо-1-включено", in: dir)
-            pen.tap()
+            // Касание вне листа — лист уходит вниз (P1348).
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+            RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+            save("46-\(name)-перо-2-касание-вне", in: dir)
+            if pen.waitForExistence(timeout: 3), pen.isHittable { pen.tap() }
             RunLoop.current.run(until: Date().addingTimeInterval(2))
-            save("46-\(name)-перо-2-выключено", in: dir)
+            let off = app.buttons["pen.off"].firstMatch
+            if off.waitForExistence(timeout: 3) { off.tap() }
+            RunLoop.current.run(until: Date().addingTimeInterval(2))
+            save("46-\(name)-перо-3-выключено", in: dir)
             app.terminate()
         }
         XCUIDevice.shared.orientation = .portrait
