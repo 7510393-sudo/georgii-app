@@ -1913,13 +1913,6 @@ struct SearchBar: View {
                     // Пока клавиатура не тронулась — строки не видно: она
                     // появляется над клавиатурой, а не внизу и прыжком (P1286).
                     .opacity(rising ? 0 : 1)
-            } else {
-                HStack {
-                    Spacer(minLength: 0)
-                    loupe
-                }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 8)
             }
         }
         .opacity(shell.screen == .search ? 1 : 0)
@@ -1935,6 +1928,15 @@ struct SearchBar: View {
         .keyboardHeight($keyboard)
         .onChange(of: keyboard > 0) { _, up in
             if up { rising = false }
+        }
+        // Лупу коснулись (`SearchLoupe`, она на картотеке под листом —
+        // P1354): строка и страница ждут клавиатуру (P1286); внешняя
+        // клавиатура iPad экранной не поднимет — тогда ждут недолго.
+        .onChange(of: search.open) { _, now in
+            guard now, !typing else { return }
+            rising = keyboard == 0
+            DispatchQueue.main.async { typing = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { rising = false }
         }
         .onChange(of: typing) { _, now in
             if search.typing != now { search.typing = now }
@@ -2021,28 +2023,6 @@ struct SearchBar: View {
             return shell.deck.side == .past ? FollowRibbon.peekBottom : 0
         }
         return keys + 4
-    }
-
-    /// Лупа в стеклянном кружке, размером с «＋» дня (P798).
-    private var loupe: some View {
-        Button {
-            // Строка и страница ждут клавиатуру (P1286); внешняя клавиатура
-            // iPad экранной не поднимет — тогда ждут недолго.
-            rising = keyboard == 0
-            search.open = true
-            DispatchQueue.main.async { typing = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { rising = false }
-        } label: {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Look.inkSoft)
-                .frame(width: 44, height: 44)
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.5), lineWidth: 1))
-                .shadow(color: .black.opacity(0.15), radius: 3, x: 1.5, y: 1.5)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("Поиск", "Search"))
     }
 
     /// Строка поиска — внизу ленты (P797).
@@ -2138,5 +2118,40 @@ struct SearchBar: View {
         case .diary: return T("Поиск в дневнике", "Search the diary")
         case .plan:  return T("Поиск в плане", "Search the plan")
         }
+    }
+}
+
+/// Лупа в стеклянном кружке, размером с «＋» дня (P798) и на том же месте.
+/// Лежит на самой картотеке, под листом «Сегодня» (P1354, автор: «плюс и
+/// увеличительное стекло просто заменяют друг друга; хочу, чтобы стекло
+/// закрывалось страницей „Сегодня“, когда она опускается сверху или
+/// поднимается снизу»): прежде она была поверх всего и таяла, уступая
+/// место «＋». Теперь стоит, где стояла, лист с его «＋» наезжает на неё и
+/// накрывает; проступает вместе с картотекой. Касание — строка поиска
+/// (`SearchBar`).
+struct SearchLoupe: View {
+    @EnvironmentObject private var search: SearchState
+
+    var body: some View {
+        let shown = search.open || !search.query.isEmpty
+        Button {
+            search.open = true
+        } label: {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Look.inkSoft)
+                .frame(width: 44, height: 44)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(Look.inkFaint.opacity(0.5), lineWidth: 1))
+                .shadow(color: .black.opacity(0.15), radius: 3, x: 1.5, y: 1.5)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("Поиск", "Search"))
+        .padding(.trailing, 12)
+        .padding(.bottom, 8)
+        // Раскрылась строка — лупы нет; тем же ходом, что строка (P931).
+        .opacity(shown ? 0 : 1)
+        .allowsHitTesting(!shown)
+        .animation(.easeOut(duration: Motion.change), value: shown)
     }
 }

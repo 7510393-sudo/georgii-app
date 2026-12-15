@@ -1202,6 +1202,9 @@ struct RootView: View {
             // уходит под картотеку будущего, и стол ленты закрыл бы его.
             SearchView(height: size.height)
                 .frame(width: size.width, height: size.height)
+                // Лупа — на картотеке, под листом «Сегодня» (P1354): лист
+                // со своим «＋» накрывает её, а не сменяет.
+                .overlay(alignment: .bottomTrailing) { SearchLoupe() }
                 // Картотека проступает плавно, по мере того как лист уходит
                 // (P858): прежде появлялась разом с первым движением.
                 .modifier(RibbonFade(ribbon: shell.ribbon, unfold: shell.ribbon.unfold,
