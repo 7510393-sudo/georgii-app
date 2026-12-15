@@ -501,6 +501,11 @@ struct TodayTop: View {
     /// листа. Фактура, затёртые бока и следы рук — с того же места, что у
     /// листа, и полоска продолжает его без шва.
     var sheet: (at: CGFloat, page: CGFloat) = (0, 0)
+    /// Насколько проступила бумага над скруглённым низом (P1347): в начале
+    /// подъёма листа полоска ложилась на низ записи разом и резала его —
+    /// «до поднятия один низ, после другой, и границу видно». Низ со
+    /// скруглением и затёртым краем — всегда целиком.
+    var fill: CGFloat = 1
     private var bare: Bool { part == .label }
     @Environment(\.colorScheme) private var scheme
     @AppStorage(Prefs.plainPast) private var plainPast = false
@@ -516,6 +521,12 @@ struct TodayTop: View {
             // бумаги»): цвет дня и волокно дневника, а не ровная заливка.
             if bare { Color.clear } else {
                 Ru.tint(today).overlay(PageTexture(tab: .diary, shift: sheet.at, aged: Ru.aged(today)))
+                    .mask {
+                        VStack(spacing: 0) {
+                            Color.black.opacity(fill)
+                            Color.black.frame(height: FollowRibbon.corner)
+                        }
+                    }
             }
             // Затёртая кромка — под надписью, а не поверх (P1186).
             if !bare && worn(today) { wear(shape, seed: PageTexture.seed(today)) }

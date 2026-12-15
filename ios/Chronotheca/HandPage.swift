@@ -231,6 +231,7 @@ extension EnvironmentValues {
 struct PenButton: View {
     var desk: HandDesk?
     var open = false
+    var tag = "pen.toggle"
 
     var body: some View {
         Button { desk?.toggle() } label: {
@@ -250,7 +251,7 @@ struct PenButton: View {
         .buttonStyle(.plain)
         .disabled(desk == nil)
         .accessibilityLabel(T("Перо", "Pen"))
-        .accessibilityIdentifier(desk == nil ? "pen.side" : "pen.toggle")
+        .accessibilityIdentifier(desk == nil ? "pen.side" : tag)
     }
 }
 
@@ -363,7 +364,10 @@ struct PenPanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
+            HStack(spacing: 8) {
+                // Выключить перо — и отсюда (P1347): у длинной записи кнопка
+                // у «Дневника» уходит вверх за край экрана.
+                PenButton(desk: desk, open: true, tag: "pen.off")
                 PenTools(desk: desk)
                 Spacer(minLength: 12)
                 ReadButton(desk: desk, ready: desk.hasNew, busy: desk.reading)

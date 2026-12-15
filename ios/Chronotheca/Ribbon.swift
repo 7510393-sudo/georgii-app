@@ -1339,7 +1339,10 @@ struct FollowRibbon: ViewModifier {
             .overlay(alignment: .topLeading) {
                 if off < 0, ribbon.stick, ribbon.height > 0 {
                     let at = TodaySpot.strip(onSheetAt: 0, height: ribbon.height)
-                    TodayTop(part: .paper, sheet: (at: at, page: ribbon.height))
+                    // Бумага над низом проступает за первые 90 точек хода
+                    // (P1347): прежде вставала разом и резала низ записи.
+                    TodayTop(part: .paper, sheet: (at: at, page: ribbon.height),
+                             fill: min(1, max(0, -off / 90)))
                         .frame(height: Self.peekTop)
                         .frame(maxWidth: .infinity)
                         .offset(y: at)
