@@ -75,14 +75,31 @@ final class HandDesk: ObservableObject {
 
     var hasNew: Bool { !drawing.strokes.isEmpty }
 
-    /// Строк для письма.
+    /// Строк для письма — всего, и видных, и ушедших вверх внутри листа.
     var lines: Int { Pen.empty + extra }
 
-    /// Сколько строк можно поднять сверх трёх: лист — не выше экрана.
-    static var most: Int {
-        let room = AppWindow.bounds.height - 60 - Pen.line
-        return max(0, Int(room / Pen.line) - Pen.empty)
+    /// Сколько строк видно: лист поднимается не выше `HandDesk.tallest`,
+    /// дальше строки прибавляются внутри него и уходят вверх (P1349).
+    var shown: Int { min(lines, Self.tallest) }
+
+    /// Строк, занятых написанным: столько лист не отдаёт, пока не
+    /// расшифровали.
+    var used: Int {
+        drawing.strokes.isEmpty ? 0 : Int((drawing.bounds.maxY / Pen.line - 0.15).rounded(.up))
     }
+
+    /// Выше всего лист встаёт так, что над ним видны корешок дня с датой,
+    /// надпись «Дневник» и три строки записи (P1349, автор: «сверху — место
+    /// для корешка и даты, затем „Дневник“, затем 2–3 строчки текста»).
+    static var tallest: Int {
+        let top = (AppWindow.current?.safeAreaInsets.top ?? 24) + DayPage.folder.tabHeight
+            + GridSnap.cell * 2 + DiaryView.size * 1.45 * 3 + 8
+        let room = AppWindow.bounds.height - top - Pen.line - Pen.homeInset
+        return max(Pen.empty, Int(room / Pen.line))
+    }
+
+    /// Строк внутри листа — с запасом, но не без конца.
+    static let most = 60
 
     /// Черновик открытого дня, если он есть.
     func load(_ store: DayStore) {
@@ -388,7 +405,10 @@ struct PenSheet: View {
                 HandLines()
                 HandCanvas(desk: desk)
             }
-            .frame(height: CGFloat(desk.lines) * Pen.line)
+            // Видно не больше `tallest` строк; остальные — внутри листа,
+            // выше, холст прокручен к последней (P1349).
+            .frame(height: CGFloat(desk.shown) * Pen.line)
+            .clipped()
         }
         .padding(.bottom, Pen.homeInset)
         .background {
@@ -407,7 +427,7 @@ struct PenSheet: View {
                 .onChange(of: g.frame(in: .global)) { _, f in Pen.sheetRect = f }
         })
         .onDisappear { Pen.sheetRect = .zero }
-        .animation(.easeOut(duration: Motion.change), value: desk.lines)
+        .animation(.easeOut(duration: Motion.change), value: desk.shown)
     }
 }
 
@@ -633,6 +653,12 @@ private struct HandCanvas: UIViewRepresentable {
         view.drawing = desk.drawing
         desk.canvas = view
         view.delegate = context.coordinator
+        // Холст длиннее видного (P1349): строки выше уходят внутрь листа.
+        // Пальцем его не листают — его ведут двумя пальцами (ниже).
+        view.isScrollEnabled = true
+        view.panGestureRecognizer.isEnabled = false
+        view.alwaysBounceVertical = false
+        view.showsVerticalScrollIndicator = false
         // Двумя пальцами лист поднимают выше или опускают (P1348).
         let lift = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.lifted(_:)))
         lift.minimumNumberOfTouches = 2
@@ -660,6 +686,16 @@ private struct HandCanvas: UIViewRepresentable {
             view.drawing = desk.drawing
             context.coordinator.quiet = false
         }
+        // Холст — все строки, видна последняя часть (P1349).
+        let total = CGFloat(desk.lines) * Pen.line
+        let hidden = CGFloat(desk.lines - desk.shown) * Pen.line
+        let width = max(1, view.bounds.width)
+        if view.contentSize != CGSize(width: width, height: total) {
+            view.contentSize = CGSize(width: width, height: total)
+        }
+        if abs(view.contentOffset.y - hidden) > 0.5 {
+            view.setContentOffset(CGPoint(x: 0, y: hidden), animated: false)
+        }
     }
 
     @MainActor
@@ -686,8 +722,9 @@ private struct HandCanvas: UIViewRepresentable {
         func canvasViewDidBeginUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
         func canvasViewDidEndUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
 
-        /// Две строки пальцев вверх — строка листа; вниз — меньше, но не
-        /// меньше трёх.
+        /// Двумя пальцами вверх — строка: сперва лист растёт до предела,
+        /// дальше строки прибавляются внутри него (P1349). Вниз — меньше, но
+        /// не меньше трёх и не меньше написанного.
         private var liftFrom = 0
         @objc func lifted(_ g: UIPanGestureRecognizer) {
             switch g.state {
@@ -695,7 +732,8 @@ private struct HandCanvas: UIViewRepresentable {
                 liftFrom = desk.extra
             case .changed:
                 let step = Int((-g.translation(in: g.view).y / Pen.line).rounded())
-                let next = min(HandDesk.most, max(0, liftFrom + step))
+                let least = max(0, desk.used - Pen.empty)
+                let next = min(HandDesk.most, max(least, liftFrom + step))
                 if next != desk.extra {
                     desk.extra = next
                     Feel.tick()
