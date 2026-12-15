@@ -65,6 +65,11 @@ final class HandDesk: ObservableObject {
     /// Насколько лист утянут двумя пальцами вниз ниже самого маленького
     /// (P1356): за порогом `HandDesk.drop` отпустили — лист уходит.
     @Published var sink: CGFloat = 0
+    /// Пока лист ведут двумя пальцами (P1357): доля строки сверх целых —
+    /// лист идёт за пальцами плавно, а не скачками по строке; отпустили —
+    /// встаёт по ближайшей строке.
+    @Published var stretch: CGFloat = 0
+    @Published var dragging = false
     /// Пишут пальцем — подсказка: над кнопкой пера проступает карандаш
     /// (P1353). Растёт с каждым таким касанием.
     @Published var fingerHint = 0
@@ -87,6 +92,11 @@ final class HandDesk: ObservableObject {
     /// Сколько строк видно: лист поднимается не выше `HandDesk.tallest`,
     /// дальше строки прибавляются внутри него и уходят вверх (P1349).
     var shown: Int { min(lines, Self.tallest) }
+
+    /// Высота строк для письма — всех и видных — с долей строки под
+    /// пальцами (P1357).
+    var total: CGFloat { CGFloat(lines) * Pen.line + stretch }
+    var visible: CGFloat { min(total, CGFloat(Self.tallest) * Pen.line) }
 
     /// Строк, занятых написанным: столько лист не отдаёт, пока не
     /// расшифровали.
@@ -465,12 +475,16 @@ struct PenSheet: View {
             .padding(.trailing, 12 + 44 + 8)
             .frame(height: Pen.line)
             ZStack(alignment: .topLeading) {
+                // Линейка — вровень со строками холста и тогда, когда
+                // холст сдвинут на долю строки (P1357).
                 HandLines()
+                    .frame(height: desk.visible + Pen.line)
+                    .offset(y: -(desk.total - desk.visible).truncatingRemainder(dividingBy: Pen.line))
                 HandCanvas(desk: desk)
             }
             // Видно не больше `tallest` строк; остальные — внутри листа,
             // выше, холст прокручен к последней (P1349).
-            .frame(height: CGFloat(desk.shown) * Pen.line)
+            .frame(height: desk.visible)
             .clipped()
         }
         .padding(.bottom, Pen.homeInset)
@@ -490,7 +504,8 @@ struct PenSheet: View {
                 .onChange(of: g.frame(in: .global)) { _, f in Pen.sheetRect = f }
         })
         .onDisappear { Pen.sheetRect = .zero }
-        .animation(.easeOut(duration: Motion.change), value: desk.shown)
+        // Пальцы ведут — лист за ними без хода; иначе — мягко (P1357).
+        .animation(desk.dragging ? nil : .easeOut(duration: Motion.change), value: desk.visible)
     }
 }
 
@@ -522,8 +537,13 @@ struct PenLayer: View {
                         .background(OutsideHook(outside: outside))
                         .background(GeometryReader { g in
                             Color.clear
-                                .onAppear { shell.penRoom = g.size.height }
-                                .onChange(of: g.size.height) { _, h in shell.penRoom = h }
+                                // Место под записью — по целым строкам (P1357):
+                                // пока пальцы ведут лист, страница дня не
+                                // пересчитывается на каждом кадре.
+                                .onAppear { shell.penRoom = g.size.height - desk.stretch }
+                                .onChange(of: g.size.height - desk.stretch) { _, h in
+                                    if abs(shell.penRoom - h) > 1 { shell.penRoom = h }
+                                }
                         })
                         .transition(.move(edge: .bottom))
                 }
@@ -602,9 +622,12 @@ private final class OutsideWatch: UIGestureRecognizer {
     convenience init() { self.init(target: nil, action: nil) }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard touches.count == 1, let touch = touches.first, touch.type == .direct,
+        // Карандашом — тоже (P1357, автор по 448: «рукописная страница
+        // должна уходить при любом касании»): вне листа карандаш не пишет.
+        guard touches.count == 1, let touch = touches.first,
+              touch.type == .pencil || touch.type == .direct,
               (event.allTouches?.count ?? 1) == 1,
-              Date().timeIntervalSince(Pen.pencilAt) > 1 else { start = nil; return }
+              touch.type == .pencil || Date().timeIntervalSince(Pen.pencilAt) > 1 else { start = nil; return }
         let at = touch.location(in: nil)
         start = Pen.sheetRect.contains(at) ? nil : at
         began = Date()
@@ -802,6 +825,33 @@ private struct HandLines: View {
 private final class FirstCanvas: PKCanvasView {
     /// Чьи жесты не видят карандаш, и какие касания они видели прежде.
     private var muted: [(g: UIGestureRecognizer, was: [NSNumber])] = []
+    /// Высота всех строк холста.
+    var rows: CGFloat = 0
+    private var seen: CGFloat = 0
+
+    /// Холст — во всю свою ширину (P1357, автор по 448: «начинаешь писать —
+    /// следов нет, потом поле вдруг реагирует, и появляются написанные
+    /// раньше фигуры»): ширину холста задавали при первом показе, когда
+    /// своей ширины у него ещё не было, — в точку, и штрихи ложились за
+    /// его край, пока что-нибудь не пересчитывало лист. Теперь — при каждой
+    /// раскладке.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        fit(shown: seen)
+    }
+
+    /// Видна последняя часть холста высотой `shown`.
+    func fit(shown: CGFloat) {
+        seen = shown
+        let width = bounds.width
+        guard width > 0 else { return }
+        let size = CGSize(width: width, height: max(rows, bounds.height))
+        if contentSize != size { contentSize = size }
+        let hidden = max(0, size.height - max(shown, bounds.height))
+        if abs(contentOffset.y - hidden) > 0.5 {
+            setContentOffset(CGPoint(x: 0, y: hidden), animated: false)
+        }
+    }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -820,7 +870,10 @@ private final class FirstCanvas: PKCanvasView {
         let mine = Set(gestureRecognizers?.map(ObjectIdentifier.init) ?? [])
         var up = superview
         while let view = up {
-            for g in view.gestureRecognizers ?? [] where !mine.contains(ObjectIdentifier(g)) {
+            // Свои наблюдатели на окне карандаш видят (P1357): касание
+            // карандашом вне листа его убирает.
+            for g in view.gestureRecognizers ?? [] where !mine.contains(ObjectIdentifier(g))
+                && !(g is OutsideWatch) && !(g is PencilWatch) {
                 guard !muted.contains(where: { $0.g === g }), g.allowedTouchTypes.contains(pencil) else { continue }
                 muted.append((g, g.allowedTouchTypes))
                 g.allowedTouchTypes = g.allowedTouchTypes.filter { $0 != pencil }
@@ -883,16 +936,10 @@ private struct HandCanvas: UIViewRepresentable {
             view.drawing = desk.drawing
             context.coordinator.quiet = false
         }
-        // Холст — все строки, видна последняя часть (P1349).
-        let total = CGFloat(desk.lines) * Pen.line
-        let hidden = CGFloat(desk.lines - desk.shown) * Pen.line
-        let width = max(1, view.bounds.width)
-        if view.contentSize != CGSize(width: width, height: total) {
-            view.contentSize = CGSize(width: width, height: total)
-        }
-        if abs(view.contentOffset.y - hidden) > 0.5 {
-            view.setContentOffset(CGPoint(x: 0, y: hidden), animated: false)
-        }
+        // Холст — все строки, видна последняя часть (P1349); с долей
+        // строки под пальцами (P1357).
+        (view as? FirstCanvas)?.rows = desk.total
+        (view as? FirstCanvas)?.fit(shown: desk.visible)
     }
 
     @MainActor
@@ -935,19 +982,23 @@ private struct HandCanvas: UIViewRepresentable {
             case .began:
                 liftFrom = desk.extra
                 past = false
+                desk.dragging = true
             case .changed:
+                // Сколько строк сверх трёх просят пальцы — дробно (P1357):
+                // целые — строки, доля — лист идёт за пальцами плавно.
                 let moved = -g.translation(in: g.view).y
-                let step = Int((moved / Pen.line).rounded())
                 let least = max(0, desk.used - Pen.empty)
-                let next = min(HandDesk.most, max(least, liftFrom + step))
-                if next != desk.extra {
-                    desk.extra = next
+                let want = CGFloat(liftFrom) * Pen.line + moved
+                let held = min(CGFloat(HandDesk.most) * Pen.line, max(CGFloat(least) * Pen.line, want))
+                let whole = Int(held / Pen.line)
+                let part = held - CGFloat(whole) * Pen.line
+                if whole != desk.extra {
+                    desk.extra = whole
                     Feel.tick()
                 }
-                // Ниже самого маленького — сколько пальцы прошли сверх того,
-                // что ушло на строки.
-                let spare = -moved - CGFloat(liftFrom - least) * Pen.line
-                let sink = max(0, spare)
+                if abs(part - desk.stretch) > 0.25 { desk.stretch = part }
+                // Ниже самого маленького — лист под край (P1356).
+                let sink = max(0, CGFloat(least) * Pen.line - want)
                 if sink != desk.sink { desk.sink = sink }
                 let beyond = sink > HandDesk.drop
                 if beyond != past {
@@ -956,10 +1007,18 @@ private struct HandCanvas: UIViewRepresentable {
                     if beyond { Feel.light() } else { Feel.tick() }
                 }
             case .ended, .cancelled, .failed:
+                desk.dragging = false
                 if past && g.state == .ended {
+                    desk.stretch = 0
                     desk.close()
-                } else if desk.sink != 0 {
-                    withAnimation(.easeOut(duration: Motion.change)) { desk.sink = 0 }
+                } else {
+                    // Встаёт по ближайшей строке.
+                    let up = desk.stretch > Pen.line / 2 && desk.extra < HandDesk.most
+                    withAnimation(.easeOut(duration: Motion.change)) {
+                        if up { desk.extra += 1 }
+                        desk.stretch = 0
+                        desk.sink = 0
+                    }
                 }
                 past = false
             default:
