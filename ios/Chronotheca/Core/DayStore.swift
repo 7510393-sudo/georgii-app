@@ -730,16 +730,6 @@ final class DayStore: ObservableObject {
         return true
     }
 
-    /// Корень папки записей — для рукописи пера (P1330).
-    var handRoot: URL? { vault.root }
-
-    /// Рукопись пера — в ряд вложений дня, раз (P1328, P1330). Не считается
-    /// вложением бесплатной части: пишут её на самой странице.
-    func attachHand(_ link: String) {
-        guard canEditStrip, !photos.contains(link) else { return }
-        attach(link)
-    }
-
     /// В ряд внизу страницы (P665) — в файле дневника, и в будущем дне тоже
     /// (P961).
     private func attach(_ link: String) {

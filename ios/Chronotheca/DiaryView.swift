@@ -24,11 +24,8 @@ struct DiaryView: View {
         page
     }
 
-    @Environment(\.handDesk) private var hand
-
     private var page: some View {
         DiaryPage(
-            hand: hand.map { AnyView(HandPart(desk: $0)) },
             tasks: store.tasks,
             answer: { store.answers[$0] ?? "" },
             isPast: Calendar.current.startOfDay(for: store.date) < DayStore.today(),
@@ -259,10 +256,8 @@ extension DiaryView {
 /// текст на открывающейся странице прыгает.
 struct DiaryPage: View {
 
-    /// Полоса пера над записью (P1330, iPad): у открытого листа — холст,
-    /// у соседнего — картинка из тех же штрихов.
-    var hand: AnyView? = nil
-    @Environment(\.penAsleep) private var asleep
+    /// Пишут пером (P1346): под записью — одна строка до полосы для письма.
+    @Environment(\.penWriting) private var writing
     let tasks: [PlanRow]
     let answer: (String) -> String
     /// День прошёл (P1012): в «Итогах дня» — только дела с ответом.
@@ -399,7 +394,6 @@ struct DiaryPage: View {
     /// ней и уходят вниз вместе со страницей.
     private var page: some View {
         VStack(spacing: 0) {
-            if let hand { hand }
             VStack(alignment: .leading, spacing: 0) {
                 if inCloud {
                     Text(T("Запись этого дня ещё едет из iCloud — появится, как только доедет.",
@@ -422,9 +416,6 @@ struct DiaryPage: View {
                     Color.black.opacity(0.001).onTapGesture(perform: onClosedTap)
                 }
             }
-            // Режим письма (P1333): набранная часть не правится, но видна
-            // без кальки — под рукописью её печатный текст (P1345).
-            .modifier(PenAsleep(on: asleep, look: .open))
             // Погода и лента превью — всегда видны внизу экрана, над строкой
             // кнопок, как в Diarium (P574): пока между последними словами
             // записи и лентой есть пять строк, лента стоит внизу; запись
@@ -434,13 +425,10 @@ struct DiaryPage: View {
             // пять: прежде они прибавлялись к ним, и выходило около восьми.
             // Есть вложения — под текстом не меньше одной пустой строки до них
             // (P649); нет — прежние пять строк для письма (P592).
-            // Низ страницы под записью — одной калькой до самого низа, и под
-            // строкой разделов (P1345, автор по 442: «страница разделена на
-            // белые и не белые полосы»): прежде калька лежала на каждой части
-            // отдельно — на вложениях, погоде, — а промежутки между ними
-            // оставались голыми.
             VStack(spacing: 0) {
-                Spacer(minLength: photos.isEmpty ? gapBelowText : size * 1.45)
+                // Пишут пером — расшифровка встаёт вплотную над полосой для
+                // письма: под записью одна строка, а не пять (P1346).
+                Spacer(minLength: photos.isEmpty && !writing ? gapBelowText : size * 1.45)
                 // Вложения без дела — у низа страницы, над погодой и шагами, рядами
                 // по четыре (P649, сборка C): текст растёт — пустое место над ними
                 // сокращается, а сами они стоят; когда до них остаётся одна
@@ -482,7 +470,6 @@ struct DiaryPage: View {
                     .padding(.bottom, (weather != nil && Prefs.weatherOn) || shownHealth != nil ? -Self.footerDrop : 0)
         
             }
-            .modifier(PenAsleep(on: asleep, mark: true, below: 400))
         }
         // И пустое место под текстом будущего дня (P1090, автор по 363:
         // «дела пишутся, только если нажать ближе к заголовку дня; внизу и

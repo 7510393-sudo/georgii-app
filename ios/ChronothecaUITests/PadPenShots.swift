@@ -1,9 +1,9 @@
 import XCTest
 import UIKit
 
-/// Режим письма пером на iPad (P1333–P1338): робот включает перо, снимает
-/// страницу — калька вокруг, полоса письма, набор слева от пера, — касается
-/// затихшего плана и снимает подсказку, выключает перо. Стоя и лёжа.
+/// Письмо пером на iPad (P1346): робот включает перо, снимает страницу —
+/// «Дневник» вверху, запись, полоса для письма внизу экрана с кнопками на
+/// первой строке, — выключает перо. Стоя и лёжа.
 /// Идёт лишь в прогоне «Снимки экрана» (`PAD_SHOTS_DIR`).
 final class PadPenShots: XCTestCase {
 
@@ -33,13 +33,9 @@ final class PadPenShots: XCTestCase {
             pen.tap()
             RunLoop.current.run(until: Date().addingTimeInterval(2))
             save("46-\(name)-перо-1-включено", in: dir)
-            // Касание затихшего плана — вспышка пера и строка подсказки.
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
-            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
-            save("46-\(name)-перо-2-касание-плана", in: dir)
             pen.tap()
             RunLoop.current.run(until: Date().addingTimeInterval(2))
-            save("46-\(name)-перо-3-выключено", in: dir)
+            save("46-\(name)-перо-2-выключено", in: dir)
             app.terminate()
         }
         XCUIDevice.shared.orientation = .portrait

@@ -386,8 +386,9 @@ struct DayPage: View {
                      onDiary: { [shell] in shell.lookingAtDiary = $0 },
                      diaryMark: AnyView(cloud),
                      strip: AnyView(AttachBar(live: live)),
-                     penLeft: Pen.here ? AnyView(LivePenButtons(desk: hand, right: false)) : nil,
-                     penRight: Pen.here ? AnyView(LivePenButtons(desk: hand, right: true)) : nil,
+                     penLeft: Pen.here ? AnyView(LivePenButton(desk: hand)) : nil,
+                     penPanel: Pen.here ? AnyView(PenPanel(desk: hand)) : nil,
+                     penDesk: Pen.here ? hand : nil,
                      onPull: { [shell, store] dir in
                          // Дотянули до порога и отпустили — лента картотеки
                          // открыта (P769, P777): доезжает, пока вчера не встанет
@@ -520,16 +521,21 @@ struct DayPage: View {
                 PlanView()
             } diary: {
                 DiaryView()
-                    .environment(\.handDesk, Pen.here ? hand : nil)
             }
             .environment(\.pageScroll, scroll)
-            .environment(\.penAsleep, shell.penWriting)
-            // Режим письма (P1333) — пока полоса пера открыта у открытого дня.
+            .environment(\.penWriting, shell.penWriting)
+            // Черновик пера открытого дня (P1346).
+            .onAppear { if Pen.here { hand.load(store) } }
+            .onChange(of: store.date) { _, _ in if Pen.here { hand.load(store) } }
+            // Пишут пером (P1333, P1346) — пока полоса пера открыта у открытого дня.
             .onReceive(hand.$open) { open in
                 let now = open && Pen.here
                 if shell.penWriting != now { shell.penWriting = now }
             }
-            .onDisappear { if shell.penWriting { shell.penWriting = false } }
+            .onDisappear {
+                if Pen.here { hand.flush() }
+                if shell.penWriting { shell.penWriting = false }
+            }
         } else {
             SideDay(date: date)
         }
@@ -872,9 +878,8 @@ struct SideDay: View {
                  diaryMark: AnyView(DayCloud(date: date, live: false)),
                  // Полоска вложений — конец страницы и у соседней (P502, P114).
                  strip: AnyView(AttachBar(live: false)),
-                 // Кнопки пера — те же, без действия (P1330, P114).
-                 penLeft: Pen.here ? AnyView(PenButton()) : nil,
-                 penRight: Pen.here ? AnyView(ReadButton().opacity(0)) : nil) {
+                 // Кнопка пера — та же, без действия (P1330, P114).
+                 penLeft: Pen.here ? AnyView(PenButton()) : nil) {
             plan
         } diary: {
             diary
@@ -892,8 +897,6 @@ struct SideDay: View {
         }
     }
 
-    private var handLink: String? { Handwriting.link(in: photos) }
-
     private var tasks: [PlanRow] { rows.filter { $0.isTask } }
 
     private var plan: some View {
@@ -904,8 +907,7 @@ struct SideDay: View {
     }
 
     private var diary: some View {
-        DiaryPage(hand: Pen.here ? AnyView(HandPicture(date: date, link: handLink, root: vault.root)) : nil,
-                  tasks: tasks,
+        DiaryPage(tasks: tasks,
                   answer: { answers[$0] ?? "" },
                   // Те же «Итоги дня», что у открытой страницы (P1012, P114).
                   isPast: date < DayStore.today(),

@@ -16,9 +16,10 @@ struct DaySheet<Plan: View, Diary: View>: View {
 
     /// Куда сдвинут лист — бокам страницы (P737).
     @Environment(\.pageScroll) private var pageScroll
-    @Environment(\.penAsleep) private var asleep
-    /// Ведут лист одним пальцем в режиме письма — подсказка (P1334).
-    @State private var nudger = OneFingerNudge()
+    /// Пишут пером (P1346): низ листа — полоса для письма.
+    @Environment(\.penWriting) private var writing
+    /// Тянут лист двумя пальцами за конец — полоса прибавляет строку.
+    @State private var stretcher = PenStretch()
     /// Высота нижней строки под страницей (P1124): лист уходит под кальку.
     @Environment(\.barBelow) private var below
 
@@ -41,10 +42,12 @@ struct DaySheet<Plan: View, Diary: View>: View {
     /// Полоска вложений — конец самой страницы, под погодой, в самом низу
     /// (P502): едет со страницей, а не стоит у нижней строки.
     var strip: AnyView? = nil
-    /// Кнопки пера у надписи «Дневник» (P1330, только iPad): перо слева,
-    /// расшифровка справа.
+    /// Кнопка пера слева от надписи «Дневник» (P1330, только iPad).
     var penLeft: AnyView? = nil
-    var penRight: AnyView? = nil
+    /// Полоса для письма — низ листа, пока пишут (P1346). Только у
+    /// открытого дня.
+    var penPanel: AnyView? = nil
+    var penDesk: HandDesk? = nil
     /// Тянут страницу дальше её края (P769): 1 — вниз за верх, -1 — вверх
     /// за низ. Только у открытого дня; у соседних нет.
     var onPull: ((Int) -> Void)? = nil
@@ -95,24 +98,30 @@ struct DaySheet<Plan: View, Diary: View>: View {
                                 .id(Self.top)
                             plan()
                         }
-                        // План с надписью — одной калькой (P1345).
-                        .modifier(PenAsleep(on: asleep))
                         // Под планом — клетка, она закрывает гладкую бумагу
                         // дневника, лежащую под всей страницей.
                         .background(Ru.tint(date).overlay(PageTexture(tab: .plan, space: Self.space, aged: Ru.aged(date))))
-                        VStack(alignment: .leading, spacing: 0) {
-                            SheetHeading(title: T("Дневник", "Diary"), faint: !diaryOpen, left: penLeft, right: penRight)
-                                .id(Self.diaryTop)
-                                .background(DiaryTopMark())
-                                // Облачко «…помнишь?» сидит над заголовком,
-                                // у правого края (P436): низом на его верху.
-                                .overlay(alignment: .topTrailing) {
-                                    if let diaryMark {
-                                        diaryMark.alignmentGuide(.top) { $0[.bottom] - 6 }
+                        // Пока пишут пером, дневник — не короче экрана, и
+                        // полоса для письма — у его низа (P1346): «Дневник»
+                        // вверху, запись под ним, полоса закрывает низ экрана.
+                        PinLast(least: writing && penPanel != nil ? outer.size.height + below : 0) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                SheetHeading(title: T("Дневник", "Diary"), faint: !diaryOpen, left: penLeft)
+                                    .id(Self.diaryTop)
+                                    .background(DiaryTopMark())
+                                    // Облачко «…помнишь?» сидит над заголовком,
+                                    // у правого края (P436): низом на его верху.
+                                    .overlay(alignment: .topTrailing) {
+                                        if let diaryMark {
+                                            diaryMark.alignmentGuide(.top) { $0[.bottom] - 6 }
+                                        }
                                     }
-                                }
-                                .zIndex(1)
-                            diary()
+                                    .zIndex(1)
+                                diary()
+                            }
+                            if writing, let penPanel {
+                                penPanel.transition(.opacity)
+                            }
                         }
                         .background {
                             if onDiary != nil {
@@ -137,19 +146,27 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     // И ещё на высоту нижней строки (P1124): лист уходит под
                     // кальку и просвечивает сквозь неё, а в покое конец
                     // записи — над ней, как прежде.
-                    .padding(.bottom, Self.stripRoom + tabRoom + below)
+                    // Пока пишут, полоса пера доходит до низа экрана — под
+                    // нижней строкой, её не видно (P1346).
+                    .padding(.bottom, writing && penPanel != nil ? tabRoom : Self.stripRoom + tabRoom + below)
                     .frame(minHeight: outer.size.height + below, alignment: .top)
                     // Страница не оттягивается пальцем за край (P445):
                     // клавиатуру смахивали вниз — короткая страница ехала за
                     // пальцем на пару сантиметров и, когда клавиатура уходила,
                     // прыгала обратно (запись экрана автора). Это и был
                     // «скачок».
-                    .background(NoBounce(box: scroller, pull: onPull == nil || asleep ? nil : pull))
-                    // Режим письма (P1333): ладонь лежит на странице и её не
-                    // двигает — лист листают двумя пальцами.
-                    .onChange(of: asleep, initial: true) { _, now in
+                    .background(NoBounce(box: scroller, pull: onPull == nil || writing ? nil : pull))
+                    // Пишут пером (P1333, P1346): ладонь лежит на странице и её
+                    // не двигает — лист листают двумя пальцами; лист доезжает
+                    // до конца — полоса для письма встаёт внизу экрана.
+                    .onChange(of: writing, initial: true) { _, now in
                         scroller.view?.panGestureRecognizer.minimumNumberOfTouches = now ? 2 : 1
-                        nudger.set(now, on: scroller.view)
+                        stretcher.desk = penDesk
+                        stretcher.set(now && penDesk != nil, on: scroller.view)
+                        if now { toPenEnd(after: keyboard > 0 ? 0.4 : 0.08) }
+                    }
+                    .onReceive(NotificationCenter.default.publisher(for: Pen.grew)) { _ in
+                        if writing { toPenEnd(after: 0.06) }
                     }
                     // Где лист и какой он высоты без места под клавиатуру —
                     // по ним место отпускается, когда клавиатура ушла (P446).
@@ -211,12 +228,13 @@ struct DaySheet<Plan: View, Diary: View>: View {
                 if let strip {
                     // Выше края страницы (P511), ещё на 8 точек (P619): «＋»
                     // сливалась с нижней строкой.
+                    // Пока пишут пером, «＋» под полосой для письма (P1346).
                     strip
-                        .modifier(PenAsleep(on: asleep))
                         .frame(height: KeyboardBar.attachHeight)
                         .padding(.bottom, Self.stripRoom - KeyboardBar.attachHeight + 8 + below)
-                        .opacity(keyboard > 0 ? 0 : 1)
-                        .allowsHitTesting(keyboard == 0)
+                        .opacity(keyboard > 0 || writing ? 0 : 1)
+                        .allowsHitTesting(keyboard == 0 && !writing)
+                        .animation(.easeOut(duration: Motion.change), value: writing)
                 }
             }
             // Клавиатура ушла — место под ней остаётся, пока страница стоит
@@ -281,6 +299,20 @@ struct DaySheet<Plan: View, Diary: View>: View {
         }
     }
 
+    /// Лист — до конца (P1346): полоса для письма внизу экрана, запись над
+    /// ней. Пока лист держат пальцами — не трогать.
+    private func toPenEnd(after delay: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            guard let view = scroller.view, !view.isTracking else { return }
+            let inset = view.adjustedContentInset
+            let end = max(-inset.top, view.contentSize.height - view.bounds.height + inset.bottom)
+            guard abs(view.contentOffset.y - end) > 0.5 else { return }
+            UIView.animate(withDuration: Motion.big, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+                view.contentOffset.y = end
+            }
+        }
+    }
+
     /// Сколько страницы закрыто клавиатурой вместе с полоской вложений над
     /// ней.
     private func covered(_ outer: GeometryProxy, _ keyboard: CGFloat) -> CGFloat {
@@ -333,6 +365,28 @@ struct DaySheet<Plan: View, Diary: View>: View {
     }
 }
 
+/// Первое — сверху, второе — у низа; вместе не ниже `least` (P1346):
+/// полоса пера стоит у низа экрана, как бы коротка ни была запись.
+private struct PinLast: Layout {
+    var least: CGFloat = 0
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) }
+        let width = proposal.width ?? sizes.map(\.width).max() ?? 0
+        return CGSize(width: width, height: max(least, sizes.reduce(0) { $0 + $1.height }))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
+                       cache: inout ()) {
+        let width = ProposedViewSize(width: bounds.width, height: nil)
+        guard let first = subviews.first else { return }
+        first.place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading, proposal: width)
+        guard subviews.count > 1, let last = subviews.last else { return }
+        let h = last.sizeThatFits(width).height
+        last.place(at: CGPoint(x: bounds.minX, y: bounds.maxY - h), anchor: .topLeading, proposal: width)
+    }
+}
+
 /// Где лист в окне и какой он высоты без места под клавиатуру (P446).
 private struct SheetBox: PreferenceKey {
     static let defaultValue: CGRect = .zero
@@ -361,9 +415,8 @@ struct SheetHeading: View {
     /// Насколько буквы ниже середины полосы; сама полоса той же высоты —
     /// строки плана остаются на линиях клетки (P413, P441).
     var drop: CGFloat = 0
-    /// По бокам надписи, не сдвигая её (P1330): кнопки пера.
+    /// Слева от надписи, не сдвигая её (P1330): кнопка пера.
     var left: AnyView? = nil
-    var right: AnyView? = nil
 
     var body: some View {
         Text(title.uppercased())
@@ -374,14 +427,9 @@ struct SheetHeading: View {
             .offset(y: drop)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
-            // Кнопки пера — по краям листа, а не у надписи (P1345, автор по
-            // 442: «расшифровка — максимально справа, включение режима и
-            // другие — максимально слева»).
+            // Кнопка пера — у левого края листа (P1345, P1346).
             .overlay(alignment: .leading) {
                 if let left { left.fixedSize().padding(.leading, 8).offset(y: drop) }
-            }
-            .overlay(alignment: .trailing) {
-                if let right { right.fixedSize().padding(.trailing, 8).offset(y: drop) }
             }
             .frame(height: GridSnap.cell * 2)
             .accessibilityAddTraits(.isHeader)
