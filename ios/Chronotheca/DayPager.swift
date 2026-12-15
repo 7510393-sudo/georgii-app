@@ -5,6 +5,7 @@ import Photos
 import UniformTypeIdentifiers
 import CoreTransferable
 import Combine
+import EventKit
 
 /// Открытый день.
 ///
@@ -888,6 +889,14 @@ struct SideDay: View {
         // Запись открытого дня легла на диск — её страница в готовых уже
         // выброшена (`DayStore.save`), соседние остаются как были (P679).
         .onChange(of: store.savedTick) { _, _ in
+            loadedStamp = nil
+            load()
+        }
+        // Событие поправили в Календаре — и соседняя страница его перечитывает
+        // (P1350): прежде она держала прежнее название.
+        .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)
+            .receive(on: RunLoop.main)) { _ in
+            ReadyPages.shared.forget(date)
             loadedStamp = nil
             load()
         }

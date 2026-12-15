@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import EventKit
 
 /// Поиск по архиву.
 ///
@@ -27,6 +28,8 @@ struct SearchView: View {
     /// Какая стопка пустых дней раскрыта (P988): число её первого дня.
     /// Раскрыта всегда одна — раскрыли другую, прежняя сложилась.
     @State private var unfolded: String?
+    /// Календарь поправили — карточки будущего перечитывают события (P1350).
+    @State private var calendarTick = 0
     /// Когда последний раз сама пришла подсказка, что стопку раскрывают
     /// долгим нажатием (P989, автор по 314: «подсказка хорошая, пусть будет
     /// периодически вылезать»; вместо «первые три раза» P988): не чаще раза
@@ -40,6 +43,15 @@ struct SearchView: View {
 
     var body: some View {
         ribbonList
+            // Событие поправили в Календаре (P1350, автор: «на карточках
+            // будущего в закрытом виде осталась прежняя надпись, а открытая
+            // карточка — уже отредактированная»): закрытые карточки брали
+            // события из своей памяти, и она не обновлялась.
+            .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)
+                .receive(on: RunLoop.main)) { _ in
+                DayEvents.forgetCache()
+                calendarTick += 1
+            }
             // Листы старой бумаги для карточек прошлого — все сразу, заранее
             // (P847): лист рисуется, когда карточка показалась впервые, и пока
             // его нет, карточка ровная — в картотеке одни карточки были с
@@ -877,6 +889,7 @@ struct SearchView: View {
     /// Дела будущего дня вместе с событиями Календаря iPhone — как в
     /// «Списке» календаря (P376).
     private func plan(_ day: Archive.Day) -> [PlanRow] {
+        _ = calendarTick
         let marks = archive.day(day.stamp)?.marks ?? []
         let events = DayEvents.shown(DayEvents.cachedItems(for: day.date), marks: marks).map(\.row)
         return events + archive.tasks(day.stamp)
