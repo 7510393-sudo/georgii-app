@@ -1,0 +1,29 @@
+    4550 Thread_41638   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 4550 start  (in dyld) + 6992  [0x102bcc4e4]
+    +   4550 start_sim  (in dyld_sim) + 20  [0x10298b0e4]
+    +     4550 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104f5db78]  ChronothecaApp.swift:0
+    +       4550 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104f5dacc]  /<compiler-generated>:0
+    +         4550 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    +           4550 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x104f5db64]  /<compiler-generated>:0
+    +             4550 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x104f5995c]  ChronothecaApp.swift:33
+    +               4550 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x1056f4714]  Vault.swift:0
+    +                 4550 Vault.init()  (in Chronotheca.debug.dylib) + 1516  [0x1056f4d0c]  Vault.swift:223
+    +                   4550 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x1056f55fc]  Vault.swift:256
+    +                     4550 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1432  [0x1056f7f24]  Vault.swift:281
+    +                       4550 Vault.write(_:to:for:)  (in Chronotheca.debug.dylib) + 316  [0x1056fa714]  Vault.swift:1195
+    +                         4550 static Vault.write(_:to:)  (in Chronotheca.debug.dylib) + 116  [0x10570d540]  Vault.swift:1203
+    +                           4550 static Vault.write(data:to:)  (in Chronotheca.debug.dylib) + 1068  [0x10570e12c]  Vault.swift:1226
+    +                             4550 -[NSFileCoordinator coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 84  [0x1811c78b4]
+    +                               4550 -[NSFileCoordinator(NSPrivate) _coordinateWritingItemAtURL:options:error:byAccessor:]  (in Foundation) + 540  [0x1811c9c3c]
+    +                                 4550 -[NSFileCoordinator(NSPrivate) _blockOnAccessClaim:withAccessArbiter:]  (in Foundation) + 320  [0x1811c8c0c]
+    +                                   4550 interposed_dispatch_semaphore_wait  (in libRPAC.dylib) + 124  [0x102d8c458]
+    +                                     4550 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) + 128  [0x1801883c0]
+    +                                       4550 _dispatch_sema4_wait  (in libdispatch.dylib) + 24  [0x180187d60]
+    +                                         4550 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x102840aec]
+
+Sort by top of stack, same collapsed (when >= 5):
+        __workq_kernreturn  (in libsystem_kernel.dylib)        4550
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        4550
+
+Binary images description not available
+
