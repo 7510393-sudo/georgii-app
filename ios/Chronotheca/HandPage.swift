@@ -1,5 +1,6 @@
 import SwiftUI
 import PencilKit
+import UIKit.UIGestureRecognizerSubclass
 import Vision
 
 // Перо на iPad (P1193, P1348): кнопка пера — слева от нижней строки
@@ -469,39 +470,76 @@ private struct OutsideHook: UIViewRepresentable {
 /// Касание пальцем вне листа пера убирает лист (P1348, автор: «когда
 /// человек касается других элементов экрана, лист уходит вниз»). Само
 /// касание делает своё, как без листа. Листают — лист остаётся: это не
-/// касание, а ход. Ладонь (широкое касание) и касания, пока пишет
-/// карандаш, — не в счёт.
-final class PenOutside: NSObject, UIGestureRecognizerDelegate {
-    private lazy var tap: UITapGestureRecognizer = {
-        let g = UITapGestureRecognizer(target: self, action: #selector(tapped))
-        g.cancelsTouchesInView = false
-        g.delaysTouchesBegan = false
-        g.delaysTouchesEnded = false
-        g.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
-        g.delegate = self
+/// касание, а ход. Касания, пока пишет карандаш, и два пальца — не в счёт.
+final class PenOutside {
+    private lazy var watch: OutsideWatch = {
+        let g = OutsideWatch()
+        g.onTap = { HandDesk.shared.close() }
         return g
     }()
 
     /// На окно, где лежит сам лист; лист ушёл — снять.
     @MainActor func attach(to window: UIWindow?) {
         if let window {
-            if tap.view !== window { tap.view?.removeGestureRecognizer(tap); window.addGestureRecognizer(tap) }
+            if watch.view !== window { watch.view?.removeGestureRecognizer(watch); window.addGestureRecognizer(watch) }
         } else {
-            tap.view?.removeGestureRecognizer(tap)
+            watch.view?.removeGestureRecognizer(watch)
         }
     }
+}
 
-    @MainActor @objc private func tapped() {
-        HandDesk.shared.close()
+/// Смотрит на касания и ничего не забирает: всегда «не вышло», и касание
+/// идёт куда шло. Палец лёг вне листа пера и поднялся почти на месте —
+/// значит, коснулись другого. Обычное «касание» среди жестов страницы до
+/// своей очереди не доходило — на снимках лист не уходил.
+private final class OutsideWatch: UIGestureRecognizer {
+    var onTap: (@MainActor () -> Void)?
+    private var start: CGPoint?
+    private var began = Date.distantPast
+
+    override init(target: Any?, action: Selector?) {
+        super.init(target: target, action: action)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
     }
 
-    @MainActor func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        guard touch.majorRadius < 22, Date().timeIntervalSince(Pen.pencilAt) > 1 else { return false }
-        return !Pen.sheetRect.contains(touch.location(in: nil))
+    convenience init() { self.init(target: nil, action: nil) }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard touches.count == 1, let touch = touches.first, touch.type == .direct,
+              (event.allTouches?.count ?? 1) == 1,
+              Date().timeIntervalSince(Pen.pencilAt) > 1 else { start = nil; return }
+        let at = touch.location(in: nil)
+        start = Pen.sheetRect.contains(at) ? nil : at
+        began = Date()
     }
 
-    func gestureRecognizer(_ g: UIGestureRecognizer,
-                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let from = start, let touch = touches.first else { return }
+        let at = touch.location(in: nil)
+        if hypot(at.x - from.x, at.y - from.y) > 12 { start = nil }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        if start != nil, Date().timeIntervalSince(began) < 0.6, let onTap {
+            Task { @MainActor in onTap() }
+        }
+        start = nil
+        state = .failed
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        start = nil
+        state = .failed
+    }
+
+    override func reset() {
+        super.reset()
+        start = nil
+    }
+
+    override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
 }
 
 /// Строки полосы — тонкие линии, чтобы писать ровно.
