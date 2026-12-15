@@ -62,9 +62,9 @@ final class HandDesk: ObservableObject {
     /// Строки, поднятые двумя пальцами сверх трёх (P1348). Сами строки не
     /// прибавляются: лист, уезжающий из-под пера, раздражал.
     @Published var extra = 0
-    /// Лист смахнули вниз (P1355): видно не больше стольких строк, остальное
-    /// — внутри листа, выше; `nil` — сколько есть.
-    @Published var cap: Int?
+    /// Насколько лист утянут двумя пальцами вниз ниже самого маленького
+    /// (P1356): за порогом `HandDesk.drop` отпустили — лист уходит.
+    @Published var sink: CGFloat = 0
     /// Пишут пальцем — подсказка: над кнопкой пера проступает карандаш
     /// (P1353). Растёт с каждым таким касанием.
     @Published var fingerHint = 0
@@ -86,7 +86,7 @@ final class HandDesk: ObservableObject {
 
     /// Сколько строк видно: лист поднимается не выше `HandDesk.tallest`,
     /// дальше строки прибавляются внутри него и уходят вверх (P1349).
-    var shown: Int { min(lines, Self.tallest, cap ?? Int.max) }
+    var shown: Int { min(lines, Self.tallest) }
 
     /// Строк, занятых написанным: столько лист не отдаёт, пока не
     /// расшифровали.
@@ -104,6 +104,9 @@ final class HandDesk: ObservableObject {
         return max(Pen.empty, Int(room / Pen.line))
     }
 
+    /// Порог ухода листа вниз (P1356): на столько ниже самого маленького.
+    static let drop: CGFloat = 60
+
     /// Строк внутри листа — с запасом, но не без конца.
     static let most = 60
 
@@ -116,7 +119,7 @@ final class HandDesk: ObservableObject {
         self.store = store
         day = store.date
         extra = 0
-        cap = nil
+        sink = 0
         drawing = PenDraft.load(store.date) ?? PKDrawing()
         // Новый день — пером не пишут, пока не включат (P1337).
         open = false
@@ -140,8 +143,12 @@ final class HandDesk: ObservableObject {
     /// Убрать лист — кнопкой или касанием вне его (P1348).
     func close() {
         guard open else { return }
-        cap = nil
         withAnimation(.easeOut(duration: Motion.big)) { open = false }
+        // Утянутый вниз лист уходит оттуда, где его отпустили; ушёл — место
+        // на будущее чистое.
+        if sink != 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Motion.big) { self.sink = 0 }
+        }
         flush()
     }
 
@@ -510,6 +517,8 @@ struct PenLayer: View {
             .overlay(alignment: .bottom) {
                 if desk.open {
                     PenSheet(desk: desk)
+                        // Утянут двумя пальцами ниже самого маленького (P1356).
+                        .offset(y: desk.sink)
                         .background(OutsideHook(outside: outside))
                         .background(GeometryReader { g in
                             Color.clear
@@ -913,51 +922,46 @@ private struct HandCanvas: UIViewRepresentable {
         /// Двумя пальцами вверх — строка: сперва лист растёт до предела,
         /// дальше строки прибавляются внутри него (P1349). Вниз — меньше, но
         /// не меньше трёх и не меньше написанного.
-        /// Смахнули двумя пальцами вниз (P1355, автор: «если большой лист
-        /// двумя пальцами смахиваю вниз, он остаётся четырьмя строчками; если
-        /// из этого положения ещё раз смахиваю вниз — пропадает»): большой
-        /// лист опускается до трёх строк для письма (написанное — внутри
-        /// листа, видны последние строки); из трёх — лист уходит.
+        /// Дальше вниз лист идёт за пальцами под край (P1356, автор: «без
+        /// промежуточной остановки; виброотклик, когда лист проходит порог
+        /// четырёх строчек снизу; выше — остаётся как есть, прошёл — после
+        /// отпускания мягко уходит под экран»; отменяет смахивание до трёх
+        /// строк P1355): прошёл порог — толчок в руку, вернули выше — ещё
+        /// толчок; отпустили за порогом — лист уходит, выше — встаёт на место.
         private var liftFrom = 0
-        private var capFrom: Int?
-        private var shownFrom = 0
+        private var past = false
         @objc func lifted(_ g: UIPanGestureRecognizer) {
             switch g.state {
             case .began:
                 liftFrom = desk.extra
-                capFrom = desk.cap
-                shownFrom = desk.shown
+                past = false
             case .changed:
-                let step = Int((-g.translation(in: g.view).y / Pen.line).rounded())
-                if let capFrom {
-                    // Смахнутый лист тянут вверх — сперва проступают строки,
-                    // ушедшие внутрь; все видны — он снова как прежде.
-                    let next = max(Pen.empty, capFrom + step)
-                    let full = min(desk.lines, HandDesk.tallest)
-                    let cap: Int? = next >= full ? nil : next
-                    if cap != desk.cap {
-                        desk.cap = cap
-                        Feel.tick()
-                    }
-                    return
-                }
+                let moved = -g.translation(in: g.view).y
+                let step = Int((moved / Pen.line).rounded())
                 let least = max(0, desk.used - Pen.empty)
                 let next = min(HandDesk.most, max(least, liftFrom + step))
                 if next != desk.extra {
                     desk.extra = next
                     Feel.tick()
                 }
-            case .ended:
-                let speed = g.velocity(in: g.view).y
-                let went = g.translation(in: g.view).y
-                guard speed > 700, went > 30 else { return }
-                if shownFrom > Pen.empty {
-                    desk.extra = max(desk.extra, max(0, desk.used - Pen.empty))
-                    desk.cap = Pen.empty
-                    Feel.tick()
-                } else {
-                    desk.close()
+                // Ниже самого маленького — сколько пальцы прошли сверх того,
+                // что ушло на строки.
+                let spare = -moved - CGFloat(liftFrom - least) * Pen.line
+                let sink = max(0, spare)
+                if sink != desk.sink { desk.sink = sink }
+                let beyond = sink > HandDesk.drop
+                if beyond != past {
+                    past = beyond
+                    // Тот же толчок, что у порога листа дня (P1327).
+                    if beyond { Feel.light() } else { Feel.tick() }
                 }
+            case .ended, .cancelled, .failed:
+                if past && g.state == .ended {
+                    desk.close()
+                } else if desk.sink != 0 {
+                    withAnimation(.easeOut(duration: Motion.change)) { desk.sink = 0 }
+                }
+                past = false
             default:
                 break
             }
