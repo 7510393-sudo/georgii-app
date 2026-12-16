@@ -354,7 +354,7 @@ final class HandDesk: ObservableObject {
         guard let image else { return }
         reading = true
         Task.detached(priority: .userInitiated) {
-            let text = Self.recognize(image)
+            let text = await Self.recognize(image)
             await MainActor.run {
                 self.reading = false
                 guard !text.isEmpty, store.canEditDiary else { return }
@@ -371,8 +371,29 @@ final class HandDesk: ObservableObject {
         }
     }
 
-    /// Распознавание — на самом iPad, без сети (P1193, `docs/50`).
-    nonisolated static func recognize(_ image: CGImage) -> String {
+    /// Распознавание — на самом iPad, без сети (P1193, `docs/50`). На iOS 26
+    /// — способ Apple «документ целиком» (P1365; выбран ещё в P1193 по
+    /// образцу почерка автора: читает все строки, старый их терял), на
+    /// прежних iOS — старый.
+    nonisolated static func recognize(_ image: CGImage) async -> String {
+        if #available(iOS 26.0, *) {
+            let request = RecognizeDocumentsRequest()
+            if let found = try? await request.perform(on: image) {
+                // Строки рукописи — строками текста; пустые между ними — прочь.
+                let text = found.map { $0.document.text.transcript }
+                    .joined(separator: "\n")
+                    .components(separatedBy: "\n")
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }
+                    .joined(separator: "\n")
+                if !text.isEmpty { return text }
+            }
+        }
+        return lines(image)
+    }
+
+    /// Старый способ — построчно (iOS 17–25).
+    nonisolated private static func lines(_ image: CGImage) -> String {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
@@ -1333,9 +1354,15 @@ private struct HandCanvas: UIViewRepresentable {
         /// светлыми на тёмном листе (P1338), в картинке рукописи — тёмные
         /// на белом.
         static let ink = UIColor(red: 0x1C / 255, green: 0x21 / 255, blue: 0x28 / 255, alpha: 1)
+        /// Перьевое перо (P1365, автор: «как в Nebo: вниз — одной толщины,
+        /// вбок — тоньше; эффект hand-made, приятно для процесса»): у пера
+        /// Apple линия зависит от направления и нажима, как у скошенного
+        /// кончика. Кнопка толщины — тонкое перо или широкое.
         static func tool(_ desk: HandDesk) -> PKTool {
-            desk.erasing ? PKEraserTool(.vector)
-                : PKInkingTool(.pen, color: ink, width: desk.thick ? 6 : 2.5)
+            if desk.erasing { return PKEraserTool(.vector) }
+            let range = PKInkingTool.InkType.fountainPen.validWidthRange
+            let width = min(max(desk.thick ? 9 : 4, range.lowerBound), range.upperBound)
+            return PKInkingTool(.fountainPen, color: ink, width: width)
         }
         var desk: HandDesk
         var quiet = false
