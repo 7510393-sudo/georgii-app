@@ -43,7 +43,7 @@ final class PadPenShots: XCTestCase {
             if pen.waitForExistence(timeout: 3) { pen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
             RunLoop.current.run(until: Date().addingTimeInterval(2))
             let off = app.buttons["pen.off"].firstMatch
-            if off.waitForExistence(timeout: 3) { off.tap() }
+            if off.waitForExistence(timeout: 3) { off.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
             RunLoop.current.run(until: Date().addingTimeInterval(2))
             save("46-\(name)-перо-3-выключено", in: dir)
             app.terminate()

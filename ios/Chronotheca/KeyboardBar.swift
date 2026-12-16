@@ -116,7 +116,8 @@ final class PassBox: UIView {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         // «＋» — 44 точки у правого края с отступом 12, и немного воздуха.
         let plusRight = bounds.width - KeyboardBar.lane.right
-        let plusLeft = plusRight - 12 - 44 - 8
+        // На iPad слева от «＋» ещё кнопка пера (P1361).
+        let plusLeft = plusRight - 12 - 44 - 8 - (Pen.here ? 44 + 8 : 0)
         if point.y < KeyboardBar.attachRoom, point.x < plusLeft || point.x > plusRight { return false }
         return super.point(inside: point, with: event)
     }
@@ -140,8 +141,12 @@ struct KeyboardBarView: View {
 
     /// Вместо пяти кнопок — одна «＋» справа (P615), как и на странице.
     var attachments: some View {
-        HStack {
+        HStack(spacing: 8) {
             Spacer(minLength: 0)
+            // Кнопка пера поднимается с «＋» над клавиатурой (P1361, автор по
+            // 449: «остаётся под клавиатурой ни для чего»): нажали —
+            // клавиатура уходит, поднимается лист пера.
+            if Pen.here { PagePen() }
             PlusMenu(id: "keyboard.plus")
         }
         .padding(.horizontal, 12)

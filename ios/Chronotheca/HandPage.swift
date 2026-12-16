@@ -96,7 +96,11 @@ final class HandDesk: ObservableObject {
         canvas?.undoManager?.undo()
     }
 
-    var hasNew: Bool { !drawing.strokes.isEmpty }
+    /// Есть нерасшифрованное: штрихи, которых ещё не читали (P1361).
+    var hasNew: Bool { drawing.strokes.contains { !read.contains($0.randomSeed) } }
+    /// Расшифрованные штрихи — по их меткам: рукопись остаётся на листе,
+    /// а второй раз то же не расшифровывается (P1361).
+    private var read: Set<UInt32> = []
 
     /// Строк для письма — всего, и видных, и ушедших вверх внутри листа.
     var lines: Int { Pen.empty + extra }
@@ -148,6 +152,7 @@ final class HandDesk: ObservableObject {
         day = store.date
         extra = 0
         drawing = PenDraft.load(store.date) ?? PKDrawing()
+        read = PenDraft.read(store.date)
         measure()
         // Новый день — пером не пишут, пока не включат (P1337).
         open = false
@@ -199,15 +204,19 @@ final class HandDesk: ObservableObject {
         PenDraft.save(drawing, for: day)
     }
 
-    /// Расшифровать написанное и дописать в конец записи дня; расшифрованные
-    /// штрихи тают из полосы (P1346).
+    /// Расшифровать ещё не читанное и дописать в конец записи дня.
+    /// Рукопись остаётся на листе (P1361, автор по 449: «текст должен
+    /// оставаться там, где его написал пользователь; захочет удалить часть
+    /// — ластиком»; отменяет таяние штрихов P1346).
     func transcribe() {
-        guard !reading, hasNew, let store, store.canEditDiary else { return }
-        let taken = drawing.strokes.count
-        let rect = drawing.bounds.insetBy(dx: -24, dy: -24)
+        guard !reading, hasNew, let store, store.canEditDiary, let day else { return }
+        let fresh = drawing.strokes.filter { !read.contains($0.randomSeed) }
+        let seeds = Set(fresh.map(\.randomSeed))
+        let part = PKDrawing(strokes: fresh)
+        let rect = part.bounds.insetBy(dx: -24, dy: -24)
         var image: CGImage?
         UITraitCollection(userInterfaceStyle: .light).performAsCurrent {
-            let ink = drawing.image(from: rect, scale: 2)
+            let ink = part.image(from: rect, scale: 2)
             image = UIGraphicsImageRenderer(size: rect.size).image { ctx in
                 UIColor.white.setFill()
                 ctx.fill(CGRect(origin: .zero, size: rect.size))
@@ -226,24 +235,12 @@ final class HandDesk: ObservableObject {
                 let old = store.diaryText
                 store.diaryText = old.isEmpty ? line
                     : old + (old.hasSuffix("\n") ? "" : "\n") + line
-                self.forget(taken)
+                self.read.formUnion(seeds)
+                PenDraft.keep(read: self.read, for: day)
                 Feel.light()
                 NotificationCenter.default.post(name: Pen.grew, object: nil)
             }
         }
-    }
-
-    /// Убрать расшифрованные штрихи; написанное за время расшифровки
-    /// поднимается на верхнюю строку. Высота листа — та же (P1348).
-    private func forget(_ count: Int) {
-        let rest = Array(drawing.strokes.dropFirst(count))
-        var next = PKDrawing(strokes: rest)
-        if !rest.isEmpty {
-            let top = (next.bounds.minY / Pen.line).rounded(.down) * Pen.line
-            next = next.transformed(using: CGAffineTransform(translationX: 0, y: -max(0, top)))
-        }
-        drawing = next
-        flush()
     }
 
     /// Распознавание — на самом iPad, без сети (P1193, `docs/50`).
@@ -263,12 +260,27 @@ final class HandDesk: ObservableObject {
 }
 
 /// Черновик рукописи — у самого приложения, не в папке человека (P1346):
-/// это ещё не запись, а то, что станет текстом. Расшифровали — файла нет.
+/// это ещё не запись, а то, что станет текстом. Расшифрованное остаётся на
+/// листе (P1361); файла нет, когда штрихов не осталось.
 enum PenDraft {
     private static func url(_ date: Date) -> URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
             .appendingPathComponent("PenDraft")
             .appendingPathComponent(String(Vault.stamp(date).prefix(10)) + ".drawing")
+    }
+
+    /// Метки расшифрованных штрихов дня (P1361).
+    private static func readKey(_ date: Date) -> String {
+        "pen.read." + String(Vault.stamp(date).prefix(10))
+    }
+
+    static func read(_ date: Date) -> Set<UInt32> {
+        let list = UserDefaults.standard.array(forKey: readKey(date)) as? [NSNumber] ?? []
+        return Set(list.map(\.uint32Value))
+    }
+
+    static func keep(read: Set<UInt32>, for date: Date) {
+        UserDefaults.standard.set(read.map { NSNumber(value: $0) }, forKey: readKey(date))
     }
 
     static func load(_ date: Date) -> PKDrawing? {
@@ -364,6 +376,17 @@ private struct PenTouch: UIViewRepresentable {
     }
 }
 
+extension View {
+    /// Кнопки листа пера отвечают и стилусу (P1361, автор по 449: «плохо
+    /// реагируют кнопки на листе»): пока перо пишет, жесты страницы — а с
+    /// ними и обычные кнопки — карандаш не видят (P1357), и касание
+    /// стилусом по кнопке пропадало. Своё касание кнопки видит и стилус, и
+    /// палец.
+    func penTap(_ act: @escaping @MainActor () -> Void) -> some View {
+        allowsHitTesting(false).overlay { PenTouch(pencil: act, finger: act) }
+    }
+}
+
 /// Кнопка пера (P1348, P1353): на странице — слева от «＋»; на первой
 /// строке листа — на том же месте.
 struct PenButton: View {
@@ -421,6 +444,7 @@ private struct ReadButton: View {
         .disabled(!ready || busy)
         .animation(.easeOut(duration: Motion.change), value: ready)
         .accessibilityLabel(T("Расшифровать рукопись", "Transcribe handwriting"))
+        .penTap { desk.transcribe() }
     }
 }
 
@@ -451,6 +475,10 @@ private struct PenTools: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("Толщина линии", "Line width"))
+            .penTap {
+                Feel.tick()
+                if desk.erasing { desk.erasing = false } else { desk.thick.toggle() }
+            }
             tool("arrow.uturn.backward", on: false, label: T("Шаг назад", "Undo")) { desk.undo() }
             tool(paperIcon, on: false, label: T("Бумага", "Paper")) { nextPaper() }
         }
@@ -485,6 +513,10 @@ private struct PenTools: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .penTap {
+            Feel.tick()
+            act()
+        }
     }
 }
 
@@ -537,6 +569,7 @@ struct PenSheet: View {
                 // Там же, где кнопка на странице, — слева от места «＋»
                 // (P1353): поднялся лист — она на его верхней строке.
                 PenButton(desk: desk, open: true, tag: "pen.off")
+                    .penTap { desk.close() }
             }
             .padding(.leading, 12)
             .padding(.trailing, 12 + 44 + 8)
