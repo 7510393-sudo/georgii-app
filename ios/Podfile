@@ -18,8 +18,12 @@ post_install do |installer|
   # симуляторе библиотеки Google не подключаются, код расшифровки там
   # выключен (`#if !targetEnvironment(simulator)`), робот и снимки идут
   # как прежде.
+end
+# Симулятору — без библиотек ML Kit: у них нет сборки для него (P1366).
+post_integrate do |installer|
   installer.aggregate_targets.each do |agg|
-    agg.xcconfig_paths.each do |path|
+    agg.user_build_configurations.keys.each do |config|
+      path = agg.xcconfig_path(config)
       text = File.read(path)
       next if text.include?('OTHER_LDFLAGS[sdk=iphonesimulator*]')
       File.write(path, text + "\nOTHER_LDFLAGS[sdk=iphonesimulator*] = $(inherited)\n")
