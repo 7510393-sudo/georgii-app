@@ -12,6 +12,10 @@ post_install do |installer|
   installer.pods_project.targets.each do |t|
     t.build_configurations.each do |c|
       c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
+      # ML Kit просит собирать для симулятора только x86_64 — тогда
+      # приложение в симуляторе идёт через Rosetta, в разы медленнее, и
+      # робот со снимками не дожидаются экранов. Собираем как прежде.
+      c.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = ''
     end
   end
   # У ML Kit нет сборки для симулятора на машинах Apple (arm64): в
@@ -24,9 +28,12 @@ post_integrate do |installer|
   installer.aggregate_targets.each do |agg|
     agg.user_build_configurations.keys.each do |config|
       path = agg.xcconfig_path(config)
-      text = File.read(path)
-      next if text.include?('OTHER_LDFLAGS[sdk=iphonesimulator*]')
-      File.write(path, text + "\nOTHER_LDFLAGS[sdk=iphonesimulator*] = $(inherited)\n")
+      text = File.read(path).lines
+                            .reject { |l| l.start_with?('EXCLUDED_ARCHS') }.join
+      unless text.include?('OTHER_LDFLAGS[sdk=iphonesimulator*]')
+        text += "\nOTHER_LDFLAGS[sdk=iphonesimulator*] = $(inherited)\n"
+      end
+      File.write(path, text)
     end
   end
 end
