@@ -122,6 +122,13 @@ final class HandDesk: ObservableObject {
     private var asked: CGFloat { CGFloat(lines) * cell + stretch }
     var total: CGFloat { max(asked, CGFloat(used) * cell) }
     var visible: CGFloat { min(asked, max(CGFloat(Pen.empty), (Self.room / cell).rounded(.down)) * cell) }
+    /// Сколько строк ушло вверх внутри листа — с долей под пальцами.
+    var hidden: CGFloat { total - visible }
+    /// Высота холста и линейки — по целым строкам, с запасом в строку
+    /// (P1364): пока пальцы ведут лист, холст не пересчитывается на каждом
+    /// кадре, а только на новой строке; сдвигаются холст и линейка одним
+    /// и тем же смещением — написанное не отстаёт от строк.
+    var paper: CGFloat { ((total / cell).rounded(.up) + 1) * cell }
 
     /// Ширина листа — от холста при каждой раскладке, при подъёме — окна.
     func measure(_ width: CGFloat? = nil) {
@@ -453,58 +460,110 @@ struct PagePen: View {
 
     var body: some View {
         PenButton(desk: desk, open: false)
-            .penTap { desk.raise() }
             .opacity(desk.open ? 0 : 1)
             .allowsHitTesting(!desk.open)
     }
 }
 
-/// Касание кнопки и стилусом, и пальцем (P1361): обычные кнопки стилус
-/// не видят, пока перо пишет.
-private struct PenTouch: UIViewRepresentable {
-    let pencil: @MainActor () -> Void
-    let finger: @MainActor () -> Void
+/// Кнопки листа пера для стилуса (P1364, автор по 450/451: «кнопки стилусом
+/// не нажимаются почти совсем»; отменяет своё касание у кнопки P1361).
+/// Пока перо пишет, карандаш забирают себе холст и жесты страницы, и до
+/// кнопки касание стилуса почти не доходило. Теперь кнопки листа
+/// записаны с местом на экране, а касание стилусом смотрит наблюдатель
+/// на самом окне (`PenSpotWatch`), которому никто не может помешать:
+/// стилус лёг на кнопку и поднялся почти на месте — нажата она. Палец
+/// нажимает кнопку как обычно; дважды одно нажатие не срабатывает.
+@MainActor
+enum PenSpots {
+    struct Spot {
+        var rect: CGRect
+        var act: @MainActor () -> Void
+    }
+    static var spots: [String: Spot] = [:]
+    private static var last: [String: Date] = [:]
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.backgroundColor = .clear
-        let byPencil = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pencilTap))
-        byPencil.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.pencil.rawValue)]
-        view.addGestureRecognizer(byPencil)
-        let byFinger = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.fingerTap))
-        byFinger.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue),
-                                      NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
-        view.addGestureRecognizer(byFinger)
-        context.coordinator.pencil = pencil
-        context.coordinator.finger = finger
-        return view
+    /// Нажать кнопку — один раз, откуда бы ни пришло касание.
+    static func fire(_ id: String, _ act: @MainActor () -> Void) {
+        if let at = last[id], Date().timeIntervalSince(at) < 0.4 { return }
+        last[id] = Date()
+        act()
     }
 
-    func updateUIView(_ view: UIView, context: Context) {
-        context.coordinator.pencil = pencil
-        context.coordinator.finger = finger
-    }
-
-    @MainActor
-    final class Coordinator: NSObject {
-        var pencil: (@MainActor () -> Void)?
-        var finger: (@MainActor () -> Void)?
-        @objc func pencilTap() { pencil?() }
-        @objc func fingerTap() { finger?() }
+    /// Кнопка под стилусом — с запасом в несколько точек.
+    static func hit(_ point: CGPoint) -> String? {
+        spots.first { $0.value.rect.insetBy(dx: -6, dy: -6).contains(point) }?.key
     }
 }
 
 extension View {
-    /// Кнопки листа пера отвечают и стилусу (P1361, автор по 449: «плохо
-    /// реагируют кнопки на листе»): пока перо пишет, жесты страницы — а с
-    /// ними и обычные кнопки — карандаш не видят (P1357), и касание
-    /// стилусом по кнопке пропадало. Своё касание кнопки видит и стилус, и
-    /// палец.
-    func penTap(_ act: @escaping @MainActor () -> Void) -> some View {
-        allowsHitTesting(false).overlay { PenTouch(pencil: act, finger: act) }
+    /// Кнопка листа пера, которую нажимает и стилус (P1364).
+    func penSpot(_ id: String, _ act: @escaping @MainActor () -> Void) -> some View {
+        background(GeometryReader { g in
+            Color.clear
+                .onAppear { PenSpots.spots[id] = .init(rect: g.frame(in: .global), act: act) }
+                .onChange(of: g.frame(in: .global)) { _, f in PenSpots.spots[id] = .init(rect: f, act: act) }
+                .onDisappear { PenSpots.spots[id] = nil }
+        })
     }
+}
+
+/// Смотрит касания стилуса на окне, пока лист пера поднят (P1364).
+/// Ничего не забирает и не даёт себя остановить чужим жестам.
+final class PenSpotWatch: UIGestureRecognizer {
+    private var start: CGPoint?
+    private var began = Date.distantPast
+
+    override init(target: Any?, action: Selector?) {
+        super.init(target: target, action: action)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+        allowedTouchTypes = [NSNumber(value: UITouch.TouchType.pencil.rawValue)]
+    }
+
+    convenience init() { self.init(target: nil, action: nil) }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let touch = touches.first, touch.type == .pencil else { return }
+        let at = touch.location(in: nil)
+        start = MainActor.assumeIsolated { PenSpots.hit(at) } == nil ? nil : at
+        began = Date()
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let from = start, let touch = touches.first else { return }
+        let at = touch.location(in: nil)
+        if hypot(at.x - from.x, at.y - from.y) > 14 { start = nil }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        press()
+        state = .failed
+    }
+
+    /// Касание отняли (холст или система) — нажатие всё равно в счёт.
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        press()
+        state = .failed
+    }
+
+    private func press() {
+        defer { start = nil }
+        guard let from = start, Date().timeIntervalSince(began) < 0.8 else { return }
+        Task { @MainActor in
+            guard let id = PenSpots.hit(from), let spot = PenSpots.spots[id] else { return }
+            Feel.tick()
+            PenSpots.fire(id, spot.act)
+        }
+    }
+
+    override func reset() {
+        super.reset()
+        start = nil
+    }
+
+    override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
 }
 
 /// Кнопка пера (P1348, P1353): на странице — слева от «＋»; на первой
@@ -515,7 +574,7 @@ struct PenButton: View {
     var tag = "pen.toggle"
 
     var body: some View {
-        Button { desk?.toggle() } label: {
+        Button { PenSpots.fire(tag) { desk?.toggle() } } label: {
             // Заметнее прочих (P1345): круг цвета акцента; включено —
             // залит, перо белое.
             ZStack {
@@ -542,7 +601,7 @@ private struct ReadButton: View {
     var busy = false
 
     var body: some View {
-        Button { desk.transcribe() } label: {
+        Button { PenSpots.fire("pen.read") { desk.transcribe() } } label: {
             HStack(spacing: 6) {
                 ZStack {
                     Image(systemName: "text.viewfinder")
@@ -564,7 +623,7 @@ private struct ReadButton: View {
         .disabled(!ready || busy)
         .animation(.easeOut(duration: Motion.change), value: ready)
         .accessibilityLabel(T("Расшифровать рукопись", "Transcribe handwriting"))
-        .penTap { desk.transcribe() }
+        .penSpot("pen.read") { if ready && !busy { desk.transcribe() } }
     }
 }
 
@@ -583,7 +642,7 @@ private struct PenTools: View {
             // ластике — снова пишет; ещё раз — другая толщина.
             Button {
                 Feel.tick()
-                if desk.erasing { desk.erasing = false } else { desk.thick.toggle() }
+                PenSpots.fire("pen.width") { line() }
             } label: {
                 Capsule()
                     .fill(Look.ink)
@@ -595,15 +654,17 @@ private struct PenTools: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("Толщина линии", "Line width"))
-            .penTap {
-                Feel.tick()
-                if desk.erasing { desk.erasing = false } else { desk.thick.toggle() }
-            }
+            .penSpot("pen.width") { line() }
             tool("arrow.uturn.backward", on: false, label: T("Шаг назад", "Undo")) { desk.undo() }
             tool(paperIcon, on: false, label: T("Бумага", "Paper")) { nextPaper() }
         }
         .padding(.horizontal, 4)
         .background(Capsule().fill(Look.inkFaint.opacity(0.14)))
+    }
+
+    /// Нажали линию при ластике — снова пишет; ещё раз — другая толщина.
+    private func line() {
+        if desk.erasing { desk.erasing = false } else { desk.thick.toggle() }
     }
 
     private var paperIcon: String {
@@ -619,10 +680,10 @@ private struct PenTools: View {
         paper = paper == "lines" ? "grid" : paper == "grid" ? "plain" : "lines"
     }
 
-    private func tool(_ icon: String, on: Bool, label: String, act: @escaping () -> Void) -> some View {
+    private func tool(_ icon: String, on: Bool, label: String, act: @escaping @MainActor () -> Void) -> some View {
         Button {
             Feel.tick()
-            act()
+            PenSpots.fire(label, act)
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: on ? .semibold : .regular))
@@ -633,10 +694,7 @@ private struct PenTools: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-        .penTap {
-            Feel.tick()
-            act()
-        }
+        .penSpot(label, act)
     }
 }
 
@@ -657,23 +715,19 @@ struct PenSheet: View {
                 // Там же, где кнопка на странице, — слева от места «＋»
                 // (P1353): поднялся лист — она на его верхней строке.
                 PenButton(desk: desk, open: true, tag: "pen.off")
-                    .penTap { desk.close() }
+                    .penSpot("pen.off") { desk.close() }
             }
             .padding(.leading, 12)
             .padding(.trailing, 12 + 44 + 8)
             .frame(height: Pen.line)
-            ZStack(alignment: .topLeading) {
-                // Линейка — вровень со строками холста и тогда, когда
-                // холст сдвинут на долю строки (P1357).
-                HandLines(scale: desk.scale)
-                    .frame(height: desk.visible + desk.cell)
-                    .offset(y: -(desk.total - desk.visible).truncatingRemainder(dividingBy: desk.cell))
-                HandCanvas(desk: desk)
-            }
+            // Линейка и холст — одной высоты и одним смещением (P1364, автор
+            // по 451: «двигаю двумя пальцами — разлиновка уходит вверх, а
+            // буквы трогаются только через строку»): прежде линейку двигал
+            // лист, а написанное — прокрутка холста, и они расходились.
             // Видно не больше строк, чем помещается в `room`; остальные — внутри листа,
-            // выше, холст прокручен к последней (P1349).
-            .frame(height: desk.visible)
-            .clipped()
+            // выше (P1349).
+            HandCanvas(desk: desk)
+                .frame(height: desk.visible)
         }
         .padding(.bottom, Pen.homeInset)
         .overlay(alignment: .top) { PenGrip(desk: desk).offset(y: -PenGrip.height) }
@@ -714,9 +768,11 @@ private struct PenGrip: View {
     }
 
     var body: some View {
+        // Цвета листа (P1364, автор по 451: «корешок покрасить в цвет
+        // страницы, не белым»): та же бумага, тот же край.
         GripOutline()
-            .fill(Look.chrome.opacity(0.65))
-            .overlay(GripOutline().stroke(Look.inkSoft.opacity(0.65), lineWidth: 1))
+            .fill(Ru.tint(DayStore.today()))
+            .overlay(GripOutline().stroke(Look.accent.opacity(0.35), lineWidth: 1))
             .overlay(
                 HStack(spacing: 10) {
                     Image(systemName: "chevron.up")
@@ -726,22 +782,66 @@ private struct PenGrip: View {
                 .foregroundStyle(Look.inkSoft)
                 .offset(y: 1))
             .frame(width: Self.width, height: Self.height)
-            .contentShape(Rectangle().inset(by: -10))
-            .gesture(
-                DragGesture(minimumDistance: 2, coordinateSpace: .global)
-                    .onChanged { v in
-                        if !desk.dragging { desk.liftBegan() }
-                        desk.lifted(-v.translation.height)
-                    }
-                    .onEnded { v in
-                        desk.liftEnded(flung: v.velocity.height > 700)
-                    })
+            // Ведёт лист тот же ход, что и два пальца по листу (P1364, автор
+            // по 451: «за корешок страница идёт так, словно процессор не
+            // успевает — дёргается, догоняет и прыгает»): прежний ход SwiftUI
+            // спорил с листанием дней; этот забирает касание себе.
+            .overlay(GripPan(desk: desk).padding(-10))
             .accessibilityLabel(T("Высота листа", "Sheet height"))
             .accessibilityAdjustableAction { dir in
                 desk.liftBegan()
                 desk.lifted(dir == .increment ? desk.cell : -desk.cell)
                 desk.liftEnded(flung: false)
             }
+    }
+}
+
+/// Ход за корешок (P1364): одним пальцем, прочие жесты ждут, пока он не
+/// окажется не ходом.
+private struct GripPan: UIViewRepresentable {
+    var desk: HandDesk
+
+    func makeCoordinator() -> Coordinator { Coordinator(desk: desk) }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        let pan = GripRecognizer(target: context.coordinator, action: #selector(Coordinator.moved(_:)))
+        pan.maximumNumberOfTouches = 1
+        pan.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue),
+                                 NSNumber(value: UITouch.TouchType.pencil.rawValue)]
+        view.addGestureRecognizer(pan)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.desk = desk
+    }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var desk: HandDesk
+        init(desk: HandDesk) { self.desk = desk }
+
+        @objc func moved(_ g: UIPanGestureRecognizer) {
+            switch g.state {
+            case .began:
+                desk.liftBegan()
+                desk.lifted(-g.translation(in: nil).y)
+            case .changed:
+                desk.lifted(-g.translation(in: nil).y)
+            case .ended, .cancelled, .failed:
+                desk.liftEnded(flung: g.state == .ended && g.velocity(in: nil).y > 700)
+            default:
+                break
+            }
+        }
+    }
+
+    private final class GripRecognizer: UIPanGestureRecognizer {
+        override func shouldBeRequiredToFail(by other: UIGestureRecognizer) -> Bool {
+            !(other is PenSpotWatch) && !(other is OutsideWatch)
+        }
     }
 }
 
@@ -845,28 +945,38 @@ final class PenOutside {
         return g
     }()
 
+    /// Кнопки листа под стилусом (P1364).
+    private let spots = PenSpotWatch()
+
     /// На окно, где лежит сам лист; лист ушёл — снять.
     @MainActor func attach(to window: UIWindow?) {
-        if let window {
-            if watch.view !== window { watch.view?.removeGestureRecognizer(watch); window.addGestureRecognizer(watch) }
-        } else {
-            watch.view?.removeGestureRecognizer(watch)
+        for g in [watch, spots] as [UIGestureRecognizer] {
+            if let window {
+                if g.view !== window { g.view?.removeGestureRecognizer(g); window.addGestureRecognizer(g) }
+            } else {
+                g.view?.removeGestureRecognizer(g)
+            }
         }
     }
 }
 
-/// Смотрит на касания и ничего не забирает: всегда «не вышло», и касание
-/// идёт куда шло. Палец лёг вне листа пера и поднялся почти на месте —
-/// значит, коснулись другого. Обычное «касание» среди жестов страницы до
-/// своей очереди не доходило — на снимках лист не уходил.
+/// Касание вне листа пера только убирает лист (P1364, автор по 451:
+/// «любое касание свободного экрана вне поднятого листа — сигнал, чтобы
+/// лист ушёл; поставить курсор — ещё раз нажать»; прежде касание делало
+/// и своё — ставило курсор, поднимало клавиатуру). Палец лёг вне листа и
+/// поднялся почти на месте — касание забирается целиком: прочие жесты
+/// ждут, пока это не окажется ходом. Ход (листание, тяга) — сразу «не
+/// вышло», и он идёт куда шёл; долгое нажатие — тоже, через полсекунды.
+/// Внутри листа и сразу после карандаша (ладонь) — «не вышло» сразу.
 private final class OutsideWatch: UIGestureRecognizer {
     var onTap: (@MainActor () -> Void)?
     private var start: CGPoint?
     private var began = Date.distantPast
+    private static let hold: TimeInterval = 0.5
 
     override init(target: Any?, action: Selector?) {
         super.init(target: target, action: action)
-        cancelsTouchesInView = false
+        cancelsTouchesInView = true
         delaysTouchesBegan = false
         delaysTouchesEnded = false
     }
@@ -876,31 +986,39 @@ private final class OutsideWatch: UIGestureRecognizer {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         // Карандашом — тоже (P1357, автор по 448: «рукописная страница
         // должна уходить при любом касании»): вне листа карандаш не пишет.
-        guard touches.count == 1, let touch = touches.first,
+        guard start == nil, touches.count == 1, let touch = touches.first,
               touch.type == .pencil || touch.type == .direct,
               (event.allTouches?.count ?? 1) == 1,
-              touch.type == .pencil || Date().timeIntervalSince(Pen.pencilAt) > 1 else { start = nil; return }
+              touch.type == .pencil || Date().timeIntervalSince(Pen.pencilAt) > 1
+        else { state = .failed; return }
         let at = touch.location(in: nil)
-        start = Pen.sheetRect.contains(at) ? nil : at
-        began = Date()
+        guard !MainActor.assumeIsolated({ Pen.sheetRect }).contains(at) else { state = .failed; return }
+        start = at
+        let mark = Date()
+        began = mark
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(Self.hold * 1_000_000_000))
+            guard let self, self.began == mark, self.state == .possible, self.start != nil else { return }
+            self.state = .failed
+        }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
         guard let from = start, let touch = touches.first else { return }
         let at = touch.location(in: nil)
-        if hypot(at.x - from.x, at.y - from.y) > 12 { start = nil }
+        if hypot(at.x - from.x, at.y - from.y) > 12 { state = .failed }
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-        if start != nil, Date().timeIntervalSince(began) < 0.6, let onTap {
-            Task { @MainActor in onTap() }
+        guard start != nil, Date().timeIntervalSince(began) < Self.hold, let onTap else {
+            state = .failed
+            return
         }
-        start = nil
-        state = .failed
+        state = .ended
+        Task { @MainActor in onTap() }
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
-        start = nil
         state = .failed
     }
 
@@ -909,7 +1027,11 @@ private final class OutsideWatch: UIGestureRecognizer {
         start = nil
     }
 
-    override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    /// Прочие жесты ждут, пока это не окажется не касанием, — кроме
+    /// кнопок листа под стилусом.
+    override func shouldBeRequiredToFail(by other: UIGestureRecognizer) -> Bool {
+        !(other is PenSpotWatch)
+    }
 }
 
 /// Карандаш коснулся открытого дня (P1353, «В»): лист пера поднимается.
@@ -984,44 +1106,86 @@ private struct PencilHook: UIViewRepresentable {
     }
 }
 
-/// Строки полосы — тонкие линии, чтобы писать ровно.
-/// Какая бумага под пером — в настройках (P1336): линейка, клетка, как
-/// в плане, или чистая.
-private struct HandLines: View {
-    @AppStorage(Prefs.penPaper) private var paper = "lines"
+/// Строки полосы — тонкие линии, чтобы писать ровно (P1336: линейка,
+/// клетка, как в плане, или чистая — в настройках). Рисуются в одной
+/// рамке с холстом и сдвигаются вместе с ним (P1364).
+private final class HandRuling: UIView {
+    var paper = "lines" { didSet { if paper != oldValue { setNeedsDisplay() } } }
     /// Уменьшение листа (P1360): клетка и строки — вровень с холстом.
-    var scale: CGFloat = 1
+    var scale: CGFloat = 1 { didSet { if scale != oldValue { setNeedsDisplay() } } }
 
-    var body: some View {
-        Canvas { ctx, size in
-            switch paper {
-            case "grid":
-                let cell = PageTexture.cell * scale
-                let ink = GraphicsContext.Shading.color(Look.accent.opacity(0.17))
-                var y = cell
-                while y < size.height + 0.5 {
-                    ctx.fill(Path(CGRect(x: 0, y: y - 0.7, width: size.width, height: 0.7)), with: ink)
-                    y += cell
-                }
-                var x = PageTexture.gridX * scale
-                while x < size.width {
-                    ctx.fill(Path(CGRect(x: x, y: 0, width: 0.7, height: size.height)), with: ink)
-                    x += cell
-                }
-            case "plain":
-                break
-            default:
-                var y = Pen.line * scale
-                while y < size.height + 0.5 {
-                    var path = Path()
-                    path.move(to: CGPoint(x: 16, y: y - 0.5))
-                    path.addLine(to: CGPoint(x: size.width - 16, y: y - 0.5))
-                    ctx.stroke(path, with: .color(Look.inkFaint.opacity(0.35)), lineWidth: 0.5)
-                    y += Pen.line * scale
-                }
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        isOpaque = false
+        isUserInteractionEnabled = false
+        contentMode = .redraw
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func draw(_ rect: CGRect) {
+        guard let ctx = UIGraphicsGetCurrentContext() else { return }
+        let size = bounds.size
+        switch paper {
+        case "grid":
+            let cell = PageTexture.cell * scale
+            ctx.setFillColor(UIColor(Look.accent).withAlphaComponent(0.17).cgColor)
+            var y = cell
+            while y < size.height + 0.5 {
+                ctx.fill(CGRect(x: 0, y: y - 0.7, width: size.width, height: 0.7))
+                y += cell
             }
+            var x = PageTexture.gridX * scale
+            while x < size.width {
+                ctx.fill(CGRect(x: x, y: 0, width: 0.7, height: size.height))
+                x += cell
+            }
+        case "plain":
+            break
+        default:
+            ctx.setStrokeColor(UIColor(Look.inkFaint).withAlphaComponent(0.35).cgColor)
+            ctx.setLineWidth(0.5)
+            var y = Pen.line * scale
+            while y < size.height + 0.5 {
+                ctx.move(to: CGPoint(x: 16, y: y - 0.5))
+                ctx.addLine(to: CGPoint(x: size.width - 16, y: y - 0.5))
+                y += Pen.line * scale
+            }
+            ctx.strokePath()
         }
-        .allowsHitTesting(false)
+    }
+}
+
+/// Рамка листа под строками (P1364): внутри — линейка и холст одной
+/// высоты, сдвинутые одним смещением; рамка обрезает и ловит касания
+/// только в видной части — выше листа холст не пишет.
+private final class HandBox: UIView {
+    let ruling = HandRuling()
+    let canvas = FirstCanvas()
+    /// Высота линейки и холста и сколько их ушло вверх.
+    var paper: CGFloat = 0 { didSet { if paper != oldValue { setNeedsLayout() } } }
+    var hidden: CGFloat = 0 { didSet { if hidden != oldValue { place() } } }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        clipsToBounds = true
+        backgroundColor = .clear
+        addSubview(ruling)
+        addSubview(canvas)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        place()
+    }
+
+    private func place() {
+        let frame = CGRect(x: 0, y: -hidden, width: bounds.width, height: max(paper, bounds.height + hidden))
+        if ruling.frame != frame { ruling.frame = frame }
+        if canvas.frame != frame { canvas.frame = frame }
     }
 }
 
@@ -1033,9 +1197,6 @@ private struct HandLines: View {
 private final class FirstCanvas: PKCanvasView {
     /// Чьи жесты не видят карандаш, и какие касания они видели прежде.
     private var muted: [(g: UIGestureRecognizer, was: [NSNumber])] = []
-    /// Высота всех строк холста.
-    var rows: CGFloat = 0
-    private var seen: CGFloat = 0
     /// Уменьшение рукописи (P1360) и кому сказать о новой ширине.
     var scale: CGFloat = 1
     var onWidth: (@MainActor (CGFloat) -> Void)?
@@ -1049,12 +1210,11 @@ private final class FirstCanvas: PKCanvasView {
     /// раскладке.
     override func layoutSubviews() {
         super.layoutSubviews()
-        fit(shown: seen)
+        fit()
     }
 
-    /// Видна последняя часть холста высотой `shown`.
-    func fit(shown: CGFloat) {
-        seen = shown
+    /// Холст — весь на виду у листа: сам он не прокручивается (P1364).
+    func fit() {
         let width = bounds.width
         guard width > 0 else { return }
         if abs(width - told) > 0.5 {
@@ -1070,12 +1230,8 @@ private final class FirstCanvas: PKCanvasView {
             maximumZoomScale = scale
             zoomScale = scale
         }
-        let size = CGSize(width: width, height: max(rows, bounds.height))
-        if contentSize != size { contentSize = size }
-        let hidden = max(0, size.height - max(shown, bounds.height))
-        if abs(contentOffset.y - hidden) > 0.5 {
-            setContentOffset(CGPoint(x: 0, y: hidden), animated: false)
-        }
+        if contentSize != bounds.size { contentSize = bounds.size }
+        if contentOffset != .zero { setContentOffset(.zero, animated: false) }
     }
 
     override func didMoveToWindow() {
@@ -1098,7 +1254,7 @@ private final class FirstCanvas: PKCanvasView {
             // Свои наблюдатели на окне карандаш видят (P1357): касание
             // карандашом вне листа его убирает.
             for g in view.gestureRecognizers ?? [] where !mine.contains(ObjectIdentifier(g))
-                && !(g is OutsideWatch) && !(g is PencilWatch) {
+                && !(g is OutsideWatch) && !(g is PencilWatch) && !(g is PenSpotWatch) {
                 guard !muted.contains(where: { $0.g === g }), g.allowedTouchTypes.contains(pencil) else { continue }
                 muted.append((g, g.allowedTouchTypes))
                 g.allowedTouchTypes = g.allowedTouchTypes.filter { $0 != pencil }
@@ -1111,11 +1267,13 @@ private final class FirstCanvas: PKCanvasView {
 /// Холст PencilKit: пишет только карандаш, палец листает страницу.
 private struct HandCanvas: UIViewRepresentable {
     @ObservedObject var desk: HandDesk
+    @AppStorage(Prefs.penPaper) private var paper = "lines"
 
     func makeCoordinator() -> Coordinator { Coordinator(desk: desk) }
 
-    func makeUIView(context: Context) -> PKCanvasView {
-        let view = FirstCanvas()
+    func makeUIView(context: Context) -> HandBox {
+        let box = HandBox()
+        let view = box.canvas
         view.drawingPolicy = ProcessInfo.processInfo.isiOSAppOnMac ? .anyInput : .pencilOnly
         view.backgroundColor = .clear
         view.isOpaque = false
@@ -1124,8 +1282,9 @@ private struct HandCanvas: UIViewRepresentable {
         view.drawing = desk.drawing
         desk.canvas = view
         view.delegate = context.coordinator
-        // Холст длиннее видного (P1349): строки выше уходят внутрь листа.
-        // Пальцем его не листают — его ведут двумя пальцами (ниже).
+        // Холст длиннее видного (P1349): строки выше уходят внутрь листа —
+        // лист сдвигает весь холст (P1364). Пальцем его не листают — его
+        // ведут двумя пальцами (ниже).
         view.isScrollEnabled = true
         view.panGestureRecognizer.isEnabled = false
         view.alwaysBounceVertical = false
@@ -1139,12 +1298,17 @@ private struct HandCanvas: UIViewRepresentable {
         let pencil = UIPencilInteraction()
         pencil.delegate = context.coordinator
         view.addInteraction(pencil)
-        return view
+        return box
     }
 
-    func updateUIView(_ view: PKCanvasView, context: Context) {
+    func updateUIView(_ box: HandBox, context: Context) {
+        let view = box.canvas
+        box.ruling.paper = paper
+        box.ruling.scale = desk.scale
+        box.paper = desk.paper
+        box.hidden = desk.hidden
         context.coordinator.desk = desk
-        (view as? FirstCanvas)?.claim(desk.open)
+        view.claim(desk.open)
         // Перо выключено — рукопись только видна (P1337).
         view.isUserInteractionEnabled = desk.open
         let tool = Coordinator.tool(desk)
@@ -1157,12 +1321,10 @@ private struct HandCanvas: UIViewRepresentable {
             view.drawing = desk.drawing
             context.coordinator.quiet = false
         }
-        // Холст — все строки, видна последняя часть (P1349); с долей
-        // строки под пальцами (P1357).
-        (view as? FirstCanvas)?.scale = desk.scale
-        (view as? FirstCanvas)?.onWidth = { [weak desk] w in desk?.measure(w) }
-        (view as? FirstCanvas)?.rows = desk.total
-        (view as? FirstCanvas)?.fit(shown: desk.visible)
+        // Холст — все строки; какая часть видна, решает лист (P1364).
+        view.scale = desk.scale
+        view.onWidth = { [weak desk] w in desk?.measure(w) }
+        view.fit()
     }
 
     @MainActor
