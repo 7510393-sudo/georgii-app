@@ -75,6 +75,16 @@ final class HandDesk: ObservableObject {
     /// встаёт по ближайшей строке.
     @Published var stretch: CGFloat = 0
     @Published var dragging = false
+    /// Рукопись во всю ширину листа в любом положении (P1360, автор: «не
+    /// ухудшать горизонталь в угоду вертикали; на iPad mini — совсем узко»).
+    /// Написанное шире листа — после поворота — лист показывает уменьшенным,
+    /// целиком: строки, линейка и почерк мельче, ничего не обрезано.
+    /// Считается, когда лист поднимают и когда меняется его ширина, — не на
+    /// каждом штрихе, чтобы лист не мельчал под пером.
+    @Published private(set) var scale: CGFloat = 1
+    private var width: CGFloat = 0
+    /// Строка на экране — с уменьшением.
+    var cell: CGFloat { Pen.line * scale }
     /// Холст — для «шага назад».
     weak var canvas: PKCanvasView?
 
@@ -91,15 +101,24 @@ final class HandDesk: ObservableObject {
     /// Строк для письма — всего, и видных, и ушедших вверх внутри листа.
     var lines: Int { Pen.empty + extra }
 
-    // Лист поднимается не выше `HandDesk.tallest`, дальше строки
+    // Лист поднимается не выше `HandDesk.room`, дальше строки
     // прибавляются внутри него и уходят вверх (P1349) — `visible`.
 
     /// Высота строк для письма — всех и видных — с долей строки под
     /// пальцами (P1357). Всех — не меньше написанного: лист опустили ниже
     /// него — верх написанного внутри листа, видны последние строки (P1358).
-    private var asked: CGFloat { CGFloat(lines) * Pen.line + stretch }
-    var total: CGFloat { max(asked, CGFloat(used) * Pen.line) }
-    var visible: CGFloat { min(asked, CGFloat(Self.tallest) * Pen.line) }
+    private var asked: CGFloat { CGFloat(lines) * cell + stretch }
+    var total: CGFloat { max(asked, CGFloat(used) * cell) }
+    var visible: CGFloat { min(asked, max(CGFloat(Pen.empty), (Self.room / cell).rounded(.down)) * cell) }
+
+    /// Ширина листа — от холста при каждой раскладке, при подъёме — окна.
+    func measure(_ width: CGFloat? = nil) {
+        if let width { self.width = width }
+        guard self.width > 0 else { return }
+        let wide = drawing.strokes.isEmpty ? 0 : drawing.bounds.maxX
+        let next = min(1, self.width / max(self.width, wide))
+        if abs(next - scale) > 0.005 { scale = next }
+    }
 
     /// Строк, занятых написанным: столько лист не отдаёт, пока не
     /// расшифровали.
@@ -110,11 +129,10 @@ final class HandDesk: ObservableObject {
     /// Выше всего лист встаёт так, что над ним видны корешок дня с датой,
     /// надпись «Дневник» и три строки записи (P1349, автор: «сверху — место
     /// для корешка и даты, затем „Дневник“, затем 2–3 строчки текста»).
-    static var tallest: Int {
+    static var room: CGFloat {
         let top = (AppWindow.current?.safeAreaInsets.top ?? 24) + DayPage.folder.tabHeight
             + GridSnap.cell * 2 + DiaryView.size * 1.45 * 3 + 8
-        let room = AppWindow.bounds.height - top - Pen.line - Pen.homeInset
-        return max(Pen.empty, Int(room / Pen.line))
+        return AppWindow.bounds.height - top - Pen.line - Pen.homeInset
     }
 
     /// Строк внутри листа — с запасом, но не без конца.
@@ -130,6 +148,7 @@ final class HandDesk: ObservableObject {
         day = store.date
         extra = 0
         drawing = PenDraft.load(store.date) ?? PKDrawing()
+        measure()
         // Новый день — пером не пишут, пока не включат (P1337).
         open = false
     }
@@ -145,6 +164,7 @@ final class HandDesk: ObservableObject {
         // Поднимается всегда на штатные три строки (P1358).
         extra = 0
         stretch = 0
+        measure(AppWindow.bounds.width)
         let typing = UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                                      to: nil, from: nil, for: nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + (typing ? 0.35 : 0)) {
@@ -524,12 +544,12 @@ struct PenSheet: View {
             ZStack(alignment: .topLeading) {
                 // Линейка — вровень со строками холста и тогда, когда
                 // холст сдвинут на долю строки (P1357).
-                HandLines()
-                    .frame(height: desk.visible + Pen.line)
-                    .offset(y: -(desk.total - desk.visible).truncatingRemainder(dividingBy: Pen.line))
+                HandLines(scale: desk.scale)
+                    .frame(height: desk.visible + desk.cell)
+                    .offset(y: -(desk.total - desk.visible).truncatingRemainder(dividingBy: desk.cell))
                 HandCanvas(desk: desk)
             }
-            // Видно не больше `tallest` строк; остальные — внутри листа,
+            // Видно не больше строк, чем помещается в `room`; остальные — внутри листа,
             // выше, холст прокручен к последней (P1349).
             .frame(height: desk.visible)
             .clipped()
@@ -782,19 +802,21 @@ private struct PencilHook: UIViewRepresentable {
 /// в плане, или чистая.
 private struct HandLines: View {
     @AppStorage(Prefs.penPaper) private var paper = "lines"
+    /// Уменьшение листа (P1360): клетка и строки — вровень с холстом.
+    var scale: CGFloat = 1
 
     var body: some View {
         Canvas { ctx, size in
             switch paper {
             case "grid":
-                let cell = PageTexture.cell
+                let cell = PageTexture.cell * scale
                 let ink = GraphicsContext.Shading.color(Look.accent.opacity(0.17))
                 var y = cell
                 while y < size.height + 0.5 {
                     ctx.fill(Path(CGRect(x: 0, y: y - 0.7, width: size.width, height: 0.7)), with: ink)
                     y += cell
                 }
-                var x = PageTexture.gridX
+                var x = PageTexture.gridX * scale
                 while x < size.width {
                     ctx.fill(Path(CGRect(x: x, y: 0, width: 0.7, height: size.height)), with: ink)
                     x += cell
@@ -802,13 +824,13 @@ private struct HandLines: View {
             case "plain":
                 break
             default:
-                var y = Pen.line
+                var y = Pen.line * scale
                 while y < size.height + 0.5 {
                     var path = Path()
                     path.move(to: CGPoint(x: 16, y: y - 0.5))
                     path.addLine(to: CGPoint(x: size.width - 16, y: y - 0.5))
                     ctx.stroke(path, with: .color(Look.inkFaint.opacity(0.35)), lineWidth: 0.5)
-                    y += Pen.line
+                    y += Pen.line * scale
                 }
             }
         }
@@ -827,6 +849,10 @@ private final class FirstCanvas: PKCanvasView {
     /// Высота всех строк холста.
     var rows: CGFloat = 0
     private var seen: CGFloat = 0
+    /// Уменьшение рукописи (P1360) и кому сказать о новой ширине.
+    var scale: CGFloat = 1
+    var onWidth: (@MainActor (CGFloat) -> Void)?
+    private var told: CGFloat = 0
 
     /// Холст — во всю свою ширину (P1357, автор по 448: «начинаешь писать —
     /// следов нет, потом поле вдруг реагирует, и появляются написанные
@@ -844,6 +870,19 @@ private final class FirstCanvas: PKCanvasView {
         seen = shown
         let width = bounds.width
         guard width > 0 else { return }
+        if abs(width - told) > 0.5 {
+            told = width
+            let tell = onWidth
+            Task { @MainActor in tell?(width) }
+        }
+        // Как в образце PencilKit: холст шириной в лист, уменьшен целиком;
+        // пальцами его не увеличивают.
+        if zoomScale != scale || minimumZoomScale != scale || maximumZoomScale != scale {
+            maximumZoomScale = max(scale, maximumZoomScale)
+            minimumZoomScale = scale
+            maximumZoomScale = scale
+            zoomScale = scale
+        }
         let size = CGSize(width: width, height: max(rows, bounds.height))
         if contentSize != size { contentSize = size }
         let hidden = max(0, size.height - max(shown, bounds.height))
@@ -933,6 +972,8 @@ private struct HandCanvas: UIViewRepresentable {
         }
         // Холст — все строки, видна последняя часть (P1349); с долей
         // строки под пальцами (P1357).
+        (view as? FirstCanvas)?.scale = desk.scale
+        (view as? FirstCanvas)?.onWidth = { [weak desk] w in desk?.measure(w) }
         (view as? FirstCanvas)?.rows = desk.total
         (view as? FirstCanvas)?.fit(shown: desk.visible)
     }
@@ -981,10 +1022,11 @@ private struct HandCanvas: UIViewRepresentable {
                 // Сколько строк сверх трёх просят пальцы — дробно (P1357):
                 // целые — строки, доля — лист идёт за пальцами плавно.
                 let moved = -g.translation(in: g.view).y
-                let want = CGFloat(liftFrom) * Pen.line + moved
-                let held = min(CGFloat(HandDesk.most) * Pen.line, max(0, want))
-                let whole = Int(held / Pen.line)
-                let part = held - CGFloat(whole) * Pen.line
+                let line = desk.cell
+                let want = CGFloat(liftFrom) * line + moved
+                let held = min(CGFloat(HandDesk.most) * line, max(0, want))
+                let whole = Int(held / line)
+                let part = held - CGFloat(whole) * line
                 if whole != desk.extra {
                     desk.extra = whole
                     Feel.tick()
@@ -994,7 +1036,7 @@ private struct HandCanvas: UIViewRepresentable {
                 desk.dragging = false
                 let flung = g.state == .ended && g.velocity(in: g.view).y > 700
                 // Встаёт по ближайшей строке; смахнули — на штатные три.
-                let up = !flung && desk.stretch > Pen.line / 2 && desk.extra < HandDesk.most
+                let up = !flung && desk.stretch > desk.cell / 2 && desk.extra < HandDesk.most
                 withAnimation(.easeOut(duration: Motion.change)) {
                     if flung { desk.extra = 0 } else if up { desk.extra += 1 }
                     desk.stretch = 0
