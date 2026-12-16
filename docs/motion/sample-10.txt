@@ -1,79 +1,41 @@
-    250 Thread_77088   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 250 start  (in dyld) + 6992  [0x100a204e4]
-    +   250 start_sim  (in dyld_sim) + 20  [0x1008cf0e4]
-    +     250 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x103119b78]  ChronothecaApp.swift:0
-    +       250 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x103119acc]  /<compiler-generated>:0
-    +         250 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           250 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             250 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               250 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 250 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   250 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     250 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       249 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                       ! 249 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                       !   249 mach_msg  (in libsystem_kernel.dylib) + 20  [0x100b58ef0]
-    +                       !     249 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x100b60c44]
-    +                       !       249 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x100b69e84]
-    +                       !         249 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x100b58b70]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
-    +                         1 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
-    +                           1 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
-    +                             1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
-    +                               1 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
-    +                                 1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                                   1 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
-    +                                     1 __104+[UIAccessibilityLoader _performInitialAccessibilityBundleLoad:monitorForFutureLoadEvents:trackingMode:]_block_invoke_3  (in UIAccessibility) + 168  [0x195264a5c]
-    +                                       1 +[AXMessageUIFrameworkGlue accessibilityInitializeBundle]  (in MessageUIFramework) + 92  [0x11f92d144]
-    +                                         1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                                           1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                                             1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                                               1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
-    +                                                 1 __57+[AXMessageUIFrameworkGlue accessibilityInitializeBundle]_block_invoke_3  (in MessageUIFramework) + 164  [0x11f92d6ec]
-    +                                                   1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                                                     1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                                                       1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                                                         1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                                                           1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 340  [0x180041e44]
-    +                                                             1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 580  [0x180041f34]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        3749
-        mach_msg2_trap  (in libsystem_kernel.dylib)        606
-        start_wqthread  (in libsystem_pthread.dylib)        250
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        210
-        mach_msg2_trap  (in dyld)        170
-        __getdirentries64  (in libsystem_kernel.dylib)        75
-        generationCountFromListOfSources  (in CoreFoundation)        14
-        _CFStringGetCStringPtrInternal  (in CoreFoundation)        8
-        _swift_class_getSuperclass  (in libswiftCore.dylib)        8
-        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        8
-        getContextDescriptor(swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        8
-        static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        8
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib)        8
-        at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        7
-        objc_msgSend  (in libobjc.A.dylib)        7
-        pthread_getspecific  (in libsystem_pthread.dylib)        7
-        static PageTexture.grey.getter  (in Chronotheca.debug.dylib)        7
-        swift_beginAccess  (in libswiftCore.dylib)        7
-        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        6
-        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        6
-        __CFStringHash  (in CoreFoundation)        5
-        getSuperclassForMaybeIncompleteMetadata(swift::TargetMetadata<swift::InProcess> const*, std::optional<swift::MetadataState>, bool)  (in libswiftCore.dylib)        5
-        objc_retain_x8  (in libobjc.A.dylib)        5
+        ???  (in Rosetta Runtime Routines)  [0x100b5fb80]        4067
+        ???  (in Rosetta Runtime Routines)  [0x7ff7fff95ed0]        849
+        ???  (in <unknown binary>)  [0x108bac3f0]        153
+        ???  (in Rosetta Runtime Routines)  [0x100b5d150]        24
+        ???  (in Rosetta JIT)  [0x1012088c8]        21
+        ???  (in Rosetta JIT)  [0x1012088a8]        18
+        ???  (in Rosetta Runtime Routines)  [0x100b5d1b4]        16
+        ???  (in Rosetta JIT)  [0x1012088d8]        12
+        ???  (in Rosetta JIT)  [0x101208b70]        11
+        ???  (in Rosetta Runtime Routines)  [0x7ff7fff95950]        11
+        ???  (in Rosetta JIT)  [0x101207e10]        9
+        ???  (in Rosetta Runtime Routines)  [0x7ff7fff9b678]        8
+        ???  (in Rosetta JIT)  [0x100c675ac]        7
+        ???  (in Rosetta JIT)  [0x101208b54]        7
+        ???  (in Rosetta Runtime Routines)  [0x100b5d1a8]        7
+        ???  (in Rosetta Runtime Routines)  [0x7ff7fff9a4a0]        7
+        ???  (in Rosetta JIT)  [0x100cd3080]        6
+        ???  (in Rosetta JIT)  [0x1012088cc]        6
+        ???  (in Rosetta Runtime Routines)  [0x100b5d144]        6
+        ???  (in Rosetta Runtime Routines)  [0x7ff7fff99ce0]        6
+        ???  (in Rosetta JIT)  [0x100c99f44]        5
+        ???  (in Rosetta JIT)  [0x100cbbf18]        5
+        ???  (in Rosetta JIT)  [0x10120889c]        5
+        ???  (in Rosetta Runtime Routines)  [0x100b5e3b4]        5
 
 Binary Images:
-       0x1008b4000 -        0x1008b7507 +Chronotheca (3 - 0) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/09B6D679-7B55-4C66-9EC8-0149984E04D0/Chronotheca.app/Chronotheca
-       0x1008c4000 -        0x100912e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x100984000 -        0x10098c3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x1009b0000 -        0x1009bc10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x100a00000 -        0x100ab3523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x100b58000 -        0x100b92ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x100be8000 -        0x100c2b65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x100e74000 -        0x100f0d2af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x101590000 -        0x101592dff +SpeakTypingServices (1.0 - 3191.35) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x1015ac000 -        0x1015b403f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x1016c0000 -        0x1016c0b99 +AXGuestPassServices (1.0 - 3191.35) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x1016d0000 -        0x1016db39f +AXFrontBoardUtils (1.0 - 3191.35) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x1016f4000 -        0x1016f7e5f +SpeakThisServices (1.0 - 3191.35) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x101714000 -        0x10171d49f +AccessibilityUI (1.0 - 3191.35) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x100b4d000 -        0x100b50dd3 +Chronotheca (3 - 0) <58805C1C-F6B3-3F08-A5CD-9D5389A8CBF1> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/08CFCE79-8085-49F8-97CB-22F1A6719FD6/Chronotheca.app/Chronotheca
+       0x109024000 -        0x10902ace3 +libiconv.2.dylib (115.120.2) <A8BB5CB4-073C-34E6-AEB4-E73A48374161> /Volumes/*/libiconv.2.dylib
+       0x109035000 -        0x109035537 +AVFoundation (2.0 - 2420.7.1) <1863B607-80E0-34A7-84C1-EA2BC378115B> /Volumes/*/AVFoundation.framework/AVFoundation
+       0x109048000 -        0x1090499b7 +libSystem.B.dylib (1356) <4A41C53F-0809-3EED-BE79-8073EE6921F0> /Volumes/*/libSystem.B.dylib
+       0x109054000 -        0x1090680b1 +DeveloperToolsSupport (23.40.26 - 23.40.26) <774464AF-35DD-3243-9618-0B1ED6CB18D0> /Volumes/*/DeveloperToolsSupport.framework/DeveloperToolsSupport
+       0x109082000 -        0x10908254f +UIKit (1.0 - 9126.5.5.2.103) <6A03C37C-3D5B-38EA-BB88-FD43587458C1> /Volumes/*/UIKit.framework/UIKit
+       0x10908f000 -        0x1090a262b +libz.1.dylib (100.120.1) <9E884E3F-9098-3121-A616-6ACE0B5AEFDB> /Volumes/*/libz.1.dylib
+       0x1090b7000 -        0x1091029db +LocalAuthentication (1.0 - 2005.120.18) <EBCCAD75-AD1D-3247-955B-D4E8AD584DBF> /Volumes/*/LocalAuthentication.framework/LocalAuthentication
+       0x10915c000 -        0x1091bf9b3 +dyld_sim (1378) <6BBCEC0E-27A0-38F3-A222-53DFD14CD37D> /Volumes/*/dyld_sim
+       0x109220000 -        0x10924b457 +libMainThreadChecker.dylib (64575.39.1) <7B6F1F99-4E70-3B73-8504-C298680E9795> /Volumes/*/libMainThreadChecker.dylib
+       0x109356000 -        0x1093dfc33 +libc++.1.dylib (2100.43) <F6660CA9-502D-3521-BD46-6A0353675893> /Volumes/*/libc++.1.dylib
+       0x10945a000 -        0x109461ce8 +_AVKit_SwiftUI (1.0 - 1330.6.1.1) <66E1AD7B-6712-3E8D-A6D8-DD5E99F58601> /Volumes/*/_AVKit_SwiftUI.framework/_AVKit_SwiftUI
+       0x109470000 -        0x109472543 +libswiftDarwin.dylib (377.120.8) <68206510-4371-3235-9C33-884E063B4EE1> /Volumes/*/libswiftDarwin.dylib

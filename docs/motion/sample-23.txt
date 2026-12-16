@@ -1,86 +1,41 @@
-    873 Thread_120642   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 873 start  (in dyld) + 6992  [0x1048844e4]
-    +   873 start_sim  (in dyld_sim) + 20  [0x10475f0e4]
-    +     873 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x106db5b78]  ChronothecaApp.swift:0
-    +       873 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x106db5acc]  /<compiler-generated>:0
-    +         873 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           873 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             873 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               873 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 873 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   873 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     873 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       870 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                       ! 870 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                       !   870 mach_msg  (in libsystem_kernel.dylib) + 20  [0x104614ef0]
-    +                       !     870 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x10461cc44]
-    +                       !       870 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x104625e84]
-    +                       !         870 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x104614b70]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
-    +                       ! 1 __CFRunLoopDoSources0  (in CoreFoundation) + 220  [0x180422634]
-    +                       !   1 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
-    +                       !     1 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
-    +                       !       1 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
-    +                       !         1 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
-    +                       !           1 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
-    +                       !             1 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 84  [0x1863b5aec]
-    +                       !               1 +[CATransaction(CATransactionPrivate) setUpdateDeadline:]  (in QuartzCore) + 140  [0x18d03c29c]
-    +                       !                 1 CA::Transaction::set_value(unsigned int, _CAValueType, void const*)  (in QuartzCore) + 188  [0x18cefabf0]
-    +                       !                   1 CA::AttrList::set(unsigned int, _CAValueType, void const*)  (in QuartzCore) + 0  [0x18d0297e4]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1832  [0x180421c38]
-    +                       ! 1 _CFAutoreleasePoolPush  (in CoreFoundation) + 16  [0x1804d98f4]
-    +                       !   1 AutoreleasePoolPage::push()  (in libobjc.A.dylib) + 44  [0x180062074]
-    +                       !     1 DYLD-STUB$$pthread_setspecific  (in libobjc.A.dylib) + 4  [0x180064a3c]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
-    +                         1 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
-    +                           1 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
-    +                             1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
-    +                               1 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
-    +                                 1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                                   1 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
-    +                                     1 thunk for @escaping @callee_guaranteed () -> ()  (in Chronotheca.debug.dylib) + 48  [0x106cc2b9c]  /<compiler-generated>:0
-    +                                       1 closure #1 in closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 188  [0x1074bf7b0]  Shell.swift:373
-    +                                         1 _dispatch_semaphore_signal_slow  (in libdispatch.dylib) + 48  [0x1801882f4]
-    +                                           1 _dispatch_sema4_signal  (in libdispatch.dylib) + 28  [0x180187d14]
-    +                                             1 semaphore_signal_trap  (in libsystem_kernel.dylib) + 8  [0x104614ac8]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        2619
-        mach_msg2_trap  (in libsystem_kernel.dylib)        1743
-        __semwait_signal  (in libsystem_kernel.dylib)        867
-        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        563
-        __CFStringCreateImmutableFunnel3  (in CoreFoundation)        309
+        ???  (in Rosetta Runtime Routines)  [0x1006b5b80]        3457
+        ???  (in Rosetta Runtime Routines)  [0x7ff7ffcdced0]        489
+        ???  (in Rosetta Runtime Routines)  [0x7ff7ffcdcd98]        163
+        ???  (in Rosetta JIT)  [0x1007cd224]        66
+        ???  (in <unknown binary>)  [0x1087023f0]        60
+        ???  (in Rosetta JIT)  [0x100d5fb50]        37
+        ???  (in Rosetta JIT)  [0x100d5fb70]        35
+        ???  (in Rosetta JIT)  [0x100d5fb80]        29
+        ???  (in Rosetta JIT)  [0x100811fe8]        24
+        ???  (in Rosetta JIT)  [0x100d5fdfc]        16
+        ???  (in Rosetta JIT)  [0x1007e7940]        14
+        ???  (in Rosetta Runtime Routines)  [0x1006b3150]        13
+        ???  (in Rosetta Runtime Routines)  [0x7ff7ffcdcdbc]        13
+        ???  (in Rosetta JIT)  [0x100d5f0b8]        11
+        ???  (in Rosetta JIT)  [0x1006c3314]        9
+        ???  (in Rosetta JIT)  [0x100d5fb44]        8
+        ???  (in Rosetta JIT)  [0x100d5fe18]        8
+        ???  (in Rosetta JIT)  [0x1007cd284]        7
+        ???  (in Rosetta JIT)  [0x101f90f88]        5
+        ???  (in Rosetta Runtime Routines)  [0x7ff7ffcdce40]        5
 
 Binary Images:
-       0x104600000 -        0x104603507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/09B6D679-7B55-4C66-9EC8-0149984E04D0/Chronotheca.app/Chronotheca
-       0x104614000 -        0x10464eee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x104694000 -        0x10469c3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x104754000 -        0x1047a2e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x104810000 -        0x10481c10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x104864000 -        0x104917523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x1049bc000 -        0x1049ff65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x104b10000 -        0x104ba92af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x1052dc000 -        0x1052dcb99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x1052f0000 -        0x1052f803f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x105404000 -        0x10540f39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x105428000 -        0x10542adff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x105448000 -        0x10545149f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x10546c000 -        0x105472b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x10548c000 -        0x1054932df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x1054b8000 -        0x1054bbe5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x105658000 -        0x10565b1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x105a30000 -        0x105c8bbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x1062ac000 -        0x1062c527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x1062fc000 -        0x106301407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x106318000 -        0x10631c6ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x1063a4000 -        0x1063caf5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x106c00000 -        0x106c537bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x106cb4000 -        0x1076da867 +Chronotheca.debug.dylib (0) <BA8C3BD9-957B-3220-B1A6-00BDA8908173> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/09B6D679-7B55-4C66-9EC8-0149984E04D0/Chronotheca.app/Chronotheca.debug.dylib
-       0x10add0000 -        0x10ae0a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
-       0x10aed4000 -        0x10aef6cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x10afd8000 -        0x10afdd7df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
-       0x10d230000 -        0x10d231a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
-       0x113e20000 -        0x114013d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
-       0x114660000 -        0x1146cfcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
-       0x114860000 -        0x114861f7f  com.apple.RealityFoundation.axbundle (1.0 - 1.0) <6C245B7D-6C04-31D7-9CA0-27091B29C32E> /Volumes/*/RealityFoundation
-       0x115724000 -        0x11573841f  com.apple.AVKit.axbundle (1.0 - 1.0) <C5AC1369-B745-33DD-9237-CBAAD541CBE3> /Volumes/*/AVKit
+       0x1006a3000 -        0x1006a6dd3 +Chronotheca (3 - 0) <58805C1C-F6B3-3F08-A5CD-9D5389A8CBF1> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/08CFCE79-8085-49F8-97CB-22F1A6719FD6/Chronotheca.app/Chronotheca
+       0x108c78000 -        0x108c7ece3 +libiconv.2.dylib (115.120.2) <A8BB5CB4-073C-34E6-AEB4-E73A48374161> /Volumes/*/libiconv.2.dylib
+       0x108c89000 -        0x108c89537 +AVFoundation (2.0 - 2420.7.1) <1863B607-80E0-34A7-84C1-EA2BC378115B> /Volumes/*/AVFoundation.framework/AVFoundation
+       0x108c9c000 -        0x108c9d9b7 +libSystem.B.dylib (1356) <4A41C53F-0809-3EED-BE79-8073EE6921F0> /Volumes/*/libSystem.B.dylib
+       0x108ca8000 -        0x108cbc0b1 +DeveloperToolsSupport (23.40.26 - 23.40.26) <774464AF-35DD-3243-9618-0B1ED6CB18D0> /Volumes/*/DeveloperToolsSupport.framework/DeveloperToolsSupport
+       0x108cd6000 -        0x108cd654f +UIKit (1.0 - 9126.5.5.2.103) <6A03C37C-3D5B-38EA-BB88-FD43587458C1> /Volumes/*/UIKit.framework/UIKit
+       0x108ce3000 -        0x108cf662b +libz.1.dylib (100.120.1) <9E884E3F-9098-3121-A616-6ACE0B5AEFDB> /Volumes/*/libz.1.dylib
+       0x108d09000 -        0x108d549db +LocalAuthentication (1.0 - 2005.120.18) <EBCCAD75-AD1D-3247-955B-D4E8AD584DBF> /Volumes/*/LocalAuthentication.framework/LocalAuthentication
+       0x108daf000 -        0x108e129b3 +dyld_sim (1378) <6BBCEC0E-27A0-38F3-A222-53DFD14CD37D> /Volumes/*/dyld_sim
+       0x108e73000 -        0x108e9e457 +libMainThreadChecker.dylib (64575.39.1) <7B6F1F99-4E70-3B73-8504-C298680E9795> /Volumes/*/libMainThreadChecker.dylib
+       0x108fa9000 -        0x109032c33 +libc++.1.dylib (2100.43) <F6660CA9-502D-3521-BD46-6A0353675893> /Volumes/*/libc++.1.dylib
+       0x1090ad000 -        0x1090b4ce8 +_AVKit_SwiftUI (1.0 - 1330.6.1.1) <66E1AD7B-6712-3E8D-A6D8-DD5E99F58601> /Volumes/*/_AVKit_SwiftUI.framework/_AVKit_SwiftUI
+       0x1090c3000 -        0x1090c5543 +libswiftDarwin.dylib (377.120.8) <68206510-4371-3235-9C33-884E063B4EE1> /Volumes/*/libswiftDarwin.dylib
+       0x1090d0000 -        0x1090d1025 +libswiftMetalKit.dylib (1.3) <D902F118-51D8-3C3E-B7FF-8ADAF572BB79> /Volumes/*/libswiftMetalKit.dylib
+       0x1090de000 -        0x109147377 +libRPAC.dylib (103) <1FFCCADA-2C5C-37E5-BEE9-087154D25C50> /Volumes/*/libRPAC.dylib
+       0x10975b000 -        0x1099341d8 +Security (10.0 - 61901.120.67) <15D3BB49-C527-3E66-9405-E61BB614EDE7> /Volumes/*/Security.framework/Security
+       0x109aac000 -        0x109ae62a4 +libobjc.A.dylib (951.7) <F329C492-711F-3AE8-B3AB-969B1B2687C8> /Volumes/*/libobjc.A.dylib
