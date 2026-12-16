@@ -1165,7 +1165,7 @@ private final class HandBox: UIView {
     let canvas = FirstCanvas()
     /// Высота линейки и холста и сколько их ушло вверх.
     var paper: CGFloat = 0 { didSet { if paper != oldValue { setNeedsLayout() } } }
-    var hidden: CGFloat = 0 { didSet { if hidden != oldValue { place() } } }
+    var above: CGFloat = 0 { didSet { if above != oldValue { place() } } }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -1183,7 +1183,7 @@ private final class HandBox: UIView {
     }
 
     private func place() {
-        let frame = CGRect(x: 0, y: -hidden, width: bounds.width, height: max(paper, bounds.height + hidden))
+        let frame = CGRect(x: 0, y: -above, width: bounds.width, height: max(paper, bounds.height + above))
         if ruling.frame != frame { ruling.frame = frame }
         if canvas.frame != frame { canvas.frame = frame }
     }
@@ -1306,7 +1306,7 @@ private struct HandCanvas: UIViewRepresentable {
         box.ruling.paper = paper
         box.ruling.scale = desk.scale
         box.paper = desk.paper
-        box.hidden = desk.hidden
+        box.above = desk.hidden
         context.coordinator.desk = desk
         view.claim(desk.open)
         // Перо выключено — рукопись только видна (P1337).
