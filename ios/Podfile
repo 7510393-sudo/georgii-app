@@ -31,7 +31,8 @@ post_integrate do |installer|
       text = File.read(path).lines
                             .reject { |l| l.start_with?('EXCLUDED_ARCHS') }.join
       unless text.include?('OTHER_LDFLAGS[sdk=iphonesimulator*]')
-        text += "\nOTHER_LDFLAGS[sdk=iphonesimulator*] = $(inherited)\n"
+        # Не $(inherited): у условной строки он берёт строку выше, с ML Kit.
+        text += "\nOTHER_LDFLAGS[sdk=iphonesimulator*] = -ObjC\n"
       end
       File.write(path, text)
     end
