@@ -31,14 +31,16 @@ final class PadPenShots: XCTestCase {
                 continue
             }
             save("46-\(name)-перо-0-кнопка", in: dir)
-            pen.tap()
+            // По месту, а не по кнопке (P1359): касания ловит слой под
+            // ней — стилус или палец, — сама кнопка их не берёт.
+            pen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             RunLoop.current.run(until: Date().addingTimeInterval(2))
             save("46-\(name)-перо-1-включено", in: dir)
             // Касание вне листа — лист уходит вниз (P1348).
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
             RunLoop.current.run(until: Date().addingTimeInterval(1.5))
             save("46-\(name)-перо-2-касание-вне", in: dir)
-            if pen.waitForExistence(timeout: 3), pen.isHittable { pen.tap() }
+            if pen.waitForExistence(timeout: 3) { pen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
             RunLoop.current.run(until: Date().addingTimeInterval(2))
             let off = app.buttons["pen.off"].firstMatch
             if off.waitForExistence(timeout: 3) { off.tap() }

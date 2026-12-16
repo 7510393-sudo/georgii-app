@@ -15,6 +15,12 @@ enum Pen {
         UIDevice.current.userInterfaceIdiom == .pad || ProcessInfo.processInfo.isiOSAppOnMac
     }
 
+    /// Кнопка пера поднимает лист и пальцем (P1359): на Mac стилуса нет,
+    /// робот снимков касается как пальцем.
+    static var fingerOpens: Bool {
+        ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.environment["CHRONOTHECA_UITEST"] == "1"
+    }
+
     /// Высота строки рукописи: пишут крупнее, чем печатают. Две клетки
     /// плана (P1336): у клетки каждая вторая линия — линия строки.
     static let line: CGFloat = PageTexture.cell * 2
@@ -69,9 +75,6 @@ final class HandDesk: ObservableObject {
     /// встаёт по ближайшей строке.
     @Published var stretch: CGFloat = 0
     @Published var dragging = false
-    /// Пишут пальцем — подсказка: над кнопкой пера проступает карандаш
-    /// (P1353). Растёт с каждым таким касанием.
-    @Published var fingerHint = 0
     /// Холст — для «шага назад».
     weak var canvas: PKCanvasView?
 
@@ -280,14 +283,64 @@ extension EnvironmentValues {
 
 /// Кнопка пера у открытого дня (P1353): слева от «＋». Лист поднят — она
 /// под ним, а на его верхней строке на том же месте — такая же, ею лист
-/// убирают.
+/// убирают и пальцем, и стилусом.
+/// Поднимает лист только стилус (P1359, автор по 448: «кнопка не
+/// нажимается пальцем; нажали пальцем — над ней на секунду появляется
+/// значок стилуса, чтобы было понятно, что кнопка работает только от
+/// стилуса; убрать можно и пальцем»). На Mac стилуса нет — там и мышью;
+/// робот снимков жмёт как пальцем — ему тоже можно.
 struct PagePen: View {
     @ObservedObject private var desk = HandDesk.shared
+    @State private var hint = 0
 
     var body: some View {
         PenButton(desk: desk, open: false)
+            .allowsHitTesting(false)
+            .overlay {
+                PenTouch(pencil: { desk.raise() }, finger: {
+                    if Pen.fingerOpens { desk.raise() } else { hint += 1 }
+                })
+            }
+            .overlay(alignment: .bottom) { PencilHint(count: hint) }
             .opacity(desk.open ? 0 : 1)
             .allowsHitTesting(!desk.open)
+    }
+}
+
+/// Чем коснулись кнопки — стилусом или пальцем (P1359): SwiftUI этого
+/// не различает.
+private struct PenTouch: UIViewRepresentable {
+    let pencil: @MainActor () -> Void
+    let finger: @MainActor () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        let byPencil = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pencilTap))
+        byPencil.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.pencil.rawValue)]
+        view.addGestureRecognizer(byPencil)
+        let byFinger = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.fingerTap))
+        byFinger.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue),
+                                      NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
+        view.addGestureRecognizer(byFinger)
+        context.coordinator.pencil = pencil
+        context.coordinator.finger = finger
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.pencil = pencil
+        context.coordinator.finger = finger
+    }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var pencil: (@MainActor () -> Void)?
+        var finger: (@MainActor () -> Void)?
+        @objc func pencilTap() { pencil?() }
+        @objc func fingerTap() { finger?() }
     }
 }
 
@@ -415,11 +468,12 @@ private struct PenTools: View {
     }
 }
 
-/// Подсказка (P1353, автор: «если человек начнёт нажимать пальцем, над
-/// кнопкой должно появиться изображение стилуса, мягко материализуясь из
-/// прозрачности в полупрозрачность, а потом обратно»): лист пишет только
-/// карандашом. Коснулись его пальцем — над кнопкой пера проступает
-/// карандаш и тает.
+/// Подсказка (P1353, P1359; автор: «если человек начнёт нажимать пальцем,
+/// над кнопкой должно появиться изображение стилуса, мягко материализуясь
+/// из прозрачности в полупрозрачность, а потом обратно»; «кнопка не
+/// нажимается пальцем — чтобы было понятно, что она работает только от
+/// стилуса»): кнопку пера на странице нажали пальцем — над ней проступает
+/// стилус и тает.
 private struct PencilHint: View {
     let count: Int
     @State private var shown = false
@@ -463,7 +517,6 @@ struct PenSheet: View {
                 // Там же, где кнопка на странице, — слева от места «＋»
                 // (P1353): поднялся лист — она на его верхней строке.
                 PenButton(desk: desk, open: true, tag: "pen.off")
-                    .overlay(alignment: .bottom) { PencilHint(count: desk.fingerHint) }
             }
             .padding(.leading, 12)
             .padding(.trailing, 12 + 44 + 8)
@@ -647,52 +700,6 @@ private final class OutsideWatch: UIGestureRecognizer {
     override func reset() {
         super.reset()
         start = nil
-    }
-
-    override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
-}
-
-/// Палец на листе пера (P1353): лист пишет только карандашом — одно
-/// касание пальцем (не два пальца, не ладонь, не сразу после карандаша)
-/// зовёт подсказку. Ничего не забирает.
-private final class FingerWatch: UIGestureRecognizer {
-    var onFinger: (@MainActor () -> Void)?
-    private var single = false
-
-    override init(target: Any?, action: Selector?) {
-        super.init(target: target, action: action)
-        cancelsTouchesInView = false
-        delaysTouchesBegan = false
-        delaysTouchesEnded = false
-    }
-
-    convenience init() { self.init(target: nil, action: nil) }
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        let all = event.allTouches ?? touches
-        guard let touch = touches.first, touch.type == .direct else { return }
-        single = all.count == 1 && touch.majorRadius < 30
-            && Date().timeIntervalSince(Pen.pencilAt) > 1.5
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
-        if (event.allTouches?.count ?? 1) > 1 { single = false }
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-        if single, let onFinger { Task { @MainActor in onFinger() } }
-        single = false
-        state = .failed
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
-        single = false
-        state = .failed
-    }
-
-    override func reset() {
-        super.reset()
-        single = false
     }
 
     override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
@@ -902,10 +909,6 @@ private struct HandCanvas: UIViewRepresentable {
         lift.minimumNumberOfTouches = 2
         lift.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
         view.addGestureRecognizer(lift)
-        // Пишут пальцем — подсказка над кнопкой пера (P1353).
-        let finger = FingerWatch()
-        finger.onFinger = { [weak desk] in desk?.fingerHint += 1 }
-        view.addGestureRecognizer(finger)
         // Двойное касание карандаша — ластик и обратно.
         let pencil = UIPencilInteraction()
         pencil.delegate = context.coordinator
