@@ -15,12 +15,6 @@ enum Pen {
         UIDevice.current.userInterfaceIdiom == .pad || ProcessInfo.processInfo.isiOSAppOnMac
     }
 
-    /// Кнопка пера поднимает лист и пальцем (P1359): на Mac стилуса нет,
-    /// робот снимков касается как пальцем.
-    static var fingerOpens: Bool {
-        ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.environment["CHRONOTHECA_UITEST"] == "1"
-    }
-
     /// Высота строки рукописи: пишут крупнее, чем печатают. Две клетки
     /// плана (P1336): у клетки каждая вторая линия — линия строки.
     static let line: CGFloat = PageTexture.cell * 2
@@ -137,6 +131,41 @@ final class HandDesk: ObservableObject {
         let top = (AppWindow.current?.safeAreaInsets.top ?? 24) + DayPage.folder.tabHeight
             + GridSnap.cell * 2 + DiaryView.size * 1.45 * 3 + 8
         return AppWindow.bounds.height - top - Pen.line - Pen.homeInset
+    }
+
+    /// Лист ведут — двумя пальцами по листу или одним за корешок (P1362).
+    /// Вверх — сперва лист растёт до предела, дальше строки прибавляются
+    /// внутри него (P1349). Вниз — сперва убираются строки внутри, потом
+    /// лист опускается до штатных трёх строк, не ниже (P1358). Пальцы
+    /// ведут дробно (P1357): целые — строки, доля — лист идёт плавно.
+    private var liftFrom = 0
+    func liftBegan() {
+        liftFrom = extra
+        dragging = true
+    }
+
+    /// `moved` — насколько пальцы ушли вверх от начала.
+    func lifted(_ moved: CGFloat) {
+        let line = cell
+        let want = CGFloat(liftFrom) * line + moved
+        let held = min(CGFloat(Self.most) * line, max(0, want))
+        let whole = Int(held / line)
+        let part = held - CGFloat(whole) * line
+        if whole != extra {
+            extra = whole
+            Feel.tick()
+        }
+        if abs(part - stretch) > 0.25 { stretch = part }
+    }
+
+    /// Отпустили: встаёт по ближайшей строке; смахнули вниз — на три.
+    func liftEnded(flung: Bool) {
+        dragging = false
+        let up = !flung && stretch > cell / 2 && extra < Self.most
+        withAnimation(.easeOut(duration: Motion.change)) {
+            if flung { extra = 0 } else if up { extra += 1 }
+            stretch = 0
+        }
     }
 
     /// Строк внутри листа — с запасом, но не без конца.
@@ -313,34 +342,25 @@ extension EnvironmentValues {
     }
 }
 
-/// Кнопка пера у открытого дня (P1353): слева от «＋». Лист поднят — она
-/// под ним, а на его верхней строке на том же месте — такая же, ею лист
-/// убирают и пальцем, и стилусом.
-/// Поднимает лист только стилус (P1359, автор по 448: «кнопка не
-/// нажимается пальцем; нажали пальцем — над ней на секунду появляется
-/// значок стилуса, чтобы было понятно, что кнопка работает только от
-/// стилуса; убрать можно и пальцем»). На Mac стилуса нет — там и мышью;
-/// робот снимков жмёт как пальцем — ему тоже можно.
+/// Кнопка пера у открытого дня (P1353): слева от «＋», над клавиатурой —
+/// тоже. Лист поднят — она под ним, а на его верхней строке на том же
+/// месте — такая же, ею лист убирают. Поднимает лист и палец, и стилус
+/// (P1362, автор по 449: «пока мы не в рукописном тексте, руками на эту
+/// область не облокачиваемся — вызов только стилусом избыточен»; отменяет
+/// P1359 и подсказку стилусом P1353).
 struct PagePen: View {
     @ObservedObject private var desk = HandDesk.shared
-    @State private var hint = 0
 
     var body: some View {
         PenButton(desk: desk, open: false)
-            .allowsHitTesting(false)
-            .overlay {
-                PenTouch(pencil: { desk.raise() }, finger: {
-                    if Pen.fingerOpens { desk.raise() } else { hint += 1 }
-                })
-            }
-            .overlay(alignment: .bottom) { PencilHint(count: hint) }
+            .penTap { desk.raise() }
             .opacity(desk.open ? 0 : 1)
             .allowsHitTesting(!desk.open)
     }
 }
 
-/// Чем коснулись кнопки — стилусом или пальцем (P1359): SwiftUI этого
-/// не различает.
+/// Касание кнопки и стилусом, и пальцем (P1361): обычные кнопки стилус
+/// не видят, пока перо пишет.
 private struct PenTouch: UIViewRepresentable {
     let pencil: @MainActor () -> Void
     let finger: @MainActor () -> Void
@@ -520,38 +540,6 @@ private struct PenTools: View {
     }
 }
 
-/// Подсказка (P1353, P1359; автор: «если человек начнёт нажимать пальцем,
-/// над кнопкой должно появиться изображение стилуса, мягко материализуясь
-/// из прозрачности в полупрозрачность, а потом обратно»; «кнопка не
-/// нажимается пальцем — чтобы было понятно, что она работает только от
-/// стилуса»): кнопку пера на странице нажали пальцем — над ней проступает
-/// стилус и тает.
-private struct PencilHint: View {
-    let count: Int
-    @State private var shown = false
-    @State private var run = 0
-
-    var body: some View {
-        Image(systemName: "applepencil")
-            .font(.system(size: 30, weight: .regular))
-            .rotationEffect(.degrees(-35))
-            .foregroundStyle(Look.ink)
-            .opacity(shown ? 0.5 : 0)
-            .offset(y: -52)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-            .onChange(of: count) { _, _ in
-                run += 1
-                let mine = run
-                withAnimation(.easeInOut(duration: 0.6)) { shown = true }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                    guard mine == run else { return }
-                    withAnimation(.easeInOut(duration: 0.8)) { shown = false }
-                }
-            }
-    }
-}
-
 /// Лист пера (P1348): поднимается снизу, как клавиатура, во всю ширину
 /// экрана — закрывает нижнюю строку и маленькие части. Первая строка —
 /// кнопки (автор): перо (убрать лист), набор письма, «Расшифровать» у
@@ -588,6 +576,7 @@ struct PenSheet: View {
             .clipped()
         }
         .padding(.bottom, Pen.homeInset)
+        .overlay(alignment: .top) { PenGrip(desk: desk).offset(y: -PenGrip.height) }
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14)
                 .fill(Ru.tint(DayStore.today()))
@@ -600,12 +589,77 @@ struct PenSheet: View {
         }
         .background(GeometryReader { g in
             Color.clear
-                .onAppear { Pen.sheetRect = g.frame(in: .global) }
-                .onChange(of: g.frame(in: .global)) { _, f in Pen.sheetRect = f }
+                // С корешком (P1362): касание корешка — не «вне листа».
+                .onAppear { Pen.sheetRect = PenGrip.with(g.frame(in: .global)) }
+                .onChange(of: g.frame(in: .global)) { _, f in Pen.sheetRect = PenGrip.with(f) }
         })
         .onDisappear { Pen.sheetRect = .zero }
         // Пальцы ведут — лист за ними без хода; иначе — мягко (P1357).
         .animation(desk.dragging ? nil : .easeOut(duration: Motion.change), value: desk.visible)
+    }
+}
+
+/// Корешок посередине верха листа пера (P1362, автор по 449: «маленький
+/// корешок, чтобы одним пальцем за него вытягивать страницу на нужную
+/// высоту; как корешок, который убирает в сторону карту, только
+/// посередине верхней части листа; на нём две стрелочки вверх и вниз»).
+/// Ведёт лист так же, как два пальца по листу.
+private struct PenGrip: View {
+    @ObservedObject var desk: HandDesk
+    static let height: CGFloat = 22
+    static let width: CGFloat = 116
+
+    static func with(_ sheet: CGRect) -> CGRect {
+        CGRect(x: sheet.minX, y: sheet.minY - height, width: sheet.width, height: sheet.height + height)
+    }
+
+    var body: some View {
+        GripOutline()
+            .fill(Look.chrome.opacity(0.65))
+            .overlay(GripOutline().stroke(Look.inkSoft.opacity(0.65), lineWidth: 1))
+            .overlay(
+                HStack(spacing: 10) {
+                    Image(systemName: "chevron.up")
+                    Image(systemName: "chevron.down")
+                }
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Look.inkSoft)
+                .offset(y: 1))
+            .frame(width: Self.width, height: Self.height)
+            .contentShape(Rectangle().inset(by: -10))
+            .gesture(
+                DragGesture(minimumDistance: 2, coordinateSpace: .global)
+                    .onChanged { v in
+                        if !desk.dragging { desk.liftBegan() }
+                        desk.lifted(-v.translation.height)
+                    }
+                    .onEnded { v in
+                        desk.liftEnded(flung: v.velocity.height > 700)
+                    })
+            .accessibilityLabel(T("Высота листа", "Sheet height"))
+            .accessibilityAdjustableAction { dir in
+                desk.liftBegan()
+                desk.lifted(dir == .increment ? desk.cell : -desk.cell)
+                desk.liftEnded(flung: false)
+            }
+    }
+}
+
+/// Трапеция на верхнем крае листа: у листа шире, кверху скошена — как
+/// корешок у края карты (P855), повёрнутый.
+private struct GripOutline: Shape {
+    func path(in r: CGRect) -> Path {
+        let bevel: CGFloat = 12
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.maxY + 1))
+        p.addLine(to: CGPoint(x: r.minX + bevel, y: r.minY + 3))
+        p.addQuadCurve(to: CGPoint(x: r.minX + bevel + 4, y: r.minY),
+                       control: CGPoint(x: r.minX + bevel + 0.5, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - bevel - 4, y: r.minY))
+        p.addQuadCurve(to: CGPoint(x: r.maxX - bevel, y: r.minY + 3),
+                       control: CGPoint(x: r.maxX - bevel - 0.5, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY + 1))
+        return p
     }
 }
 
@@ -1035,45 +1089,15 @@ private struct HandCanvas: UIViewRepresentable {
         func canvasViewDidBeginUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
         func canvasViewDidEndUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
 
-        /// Двумя пальцами вверх — строка: сперва лист растёт до предела,
-        /// дальше строки прибавляются внутри него (P1349). Вниз — сперва
-        /// убираются строки внутри, потом лист опускается — до штатных трёх
-        /// строк, и не ниже (P1358, автор по 448: «убрать функцию, когда
-        /// можно смахнуть страницу полностью под экран; вызов и убирание —
-        /// только кнопкой; большую страницу смахиваем вниз — она остаётся на
-        /// своём минимуме, три строки от низа — её штатное положение»;
-        /// отменяет уход листа через порог P1356). Написанное, что не
-        /// помещается, — внутри листа, видны последние строки. Смахнули
-        /// вниз — лист встаёт на три строки.
-        private var liftFrom = 0
+        /// Двумя пальцами — лист выше или ниже (P1348, P1358).
         @objc func lifted(_ g: UIPanGestureRecognizer) {
             switch g.state {
             case .began:
-                liftFrom = desk.extra
-                desk.dragging = true
+                desk.liftBegan()
             case .changed:
-                // Сколько строк сверх трёх просят пальцы — дробно (P1357):
-                // целые — строки, доля — лист идёт за пальцами плавно.
-                let moved = -g.translation(in: g.view).y
-                let line = desk.cell
-                let want = CGFloat(liftFrom) * line + moved
-                let held = min(CGFloat(HandDesk.most) * line, max(0, want))
-                let whole = Int(held / line)
-                let part = held - CGFloat(whole) * line
-                if whole != desk.extra {
-                    desk.extra = whole
-                    Feel.tick()
-                }
-                if abs(part - desk.stretch) > 0.25 { desk.stretch = part }
+                desk.lifted(-g.translation(in: g.view).y)
             case .ended, .cancelled, .failed:
-                desk.dragging = false
-                let flung = g.state == .ended && g.velocity(in: g.view).y > 700
-                // Встаёт по ближайшей строке; смахнули — на штатные три.
-                let up = !flung && desk.stretch > desk.cell / 2 && desk.extra < HandDesk.most
-                withAnimation(.easeOut(duration: Motion.change)) {
-                    if flung { desk.extra = 0 } else if up { desk.extra += 1 }
-                    desk.stretch = 0
-                }
+                desk.liftEnded(flung: g.state == .ended && g.velocity(in: g.view).y > 700)
             default:
                 break
             }
