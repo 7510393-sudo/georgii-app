@@ -60,11 +60,10 @@ final class HandDesk: ObservableObject {
     @Published var erasing = false
     @Published var thick = false
     /// Строки, поднятые двумя пальцами сверх трёх (P1348). Сами строки не
-    /// прибавляются: лист, уезжающий из-под пера, раздражал.
+    /// прибавляются: лист, уезжающий из-под пера, раздражал. Три строки —
+    /// штатное место листа (P1358): с ним лист поднимается кнопкой и к нему
+    /// опускается двумя пальцами, написанное — внутри листа.
     @Published var extra = 0
-    /// Насколько лист утянут двумя пальцами вниз ниже самого маленького
-    /// (P1356): за порогом `HandDesk.drop` отпустили — лист уходит.
-    @Published var sink: CGFloat = 0
     /// Пока лист ведут двумя пальцами (P1357): доля строки сверх целых —
     /// лист идёт за пальцами плавно, а не скачками по строке; отпустили —
     /// встаёт по ближайшей строке.
@@ -89,14 +88,15 @@ final class HandDesk: ObservableObject {
     /// Строк для письма — всего, и видных, и ушедших вверх внутри листа.
     var lines: Int { Pen.empty + extra }
 
-    /// Сколько строк видно: лист поднимается не выше `HandDesk.tallest`,
-    /// дальше строки прибавляются внутри него и уходят вверх (P1349).
-    var shown: Int { min(lines, Self.tallest) }
+    // Лист поднимается не выше `HandDesk.tallest`, дальше строки
+    // прибавляются внутри него и уходят вверх (P1349) — `visible`.
 
     /// Высота строк для письма — всех и видных — с долей строки под
-    /// пальцами (P1357).
-    var total: CGFloat { CGFloat(lines) * Pen.line + stretch }
-    var visible: CGFloat { min(total, CGFloat(Self.tallest) * Pen.line) }
+    /// пальцами (P1357). Всех — не меньше написанного: лист опустили ниже
+    /// него — верх написанного внутри листа, видны последние строки (P1358).
+    private var asked: CGFloat { CGFloat(lines) * Pen.line + stretch }
+    var total: CGFloat { max(asked, CGFloat(used) * Pen.line) }
+    var visible: CGFloat { min(asked, CGFloat(Self.tallest) * Pen.line) }
 
     /// Строк, занятых написанным: столько лист не отдаёт, пока не
     /// расшифровали.
@@ -114,9 +114,6 @@ final class HandDesk: ObservableObject {
         return max(Pen.empty, Int(room / Pen.line))
     }
 
-    /// Порог ухода листа вниз (P1356): на столько ниже самого маленького.
-    static let drop: CGFloat = 60
-
     /// Строк внутри листа — с запасом, но не без конца.
     static let most = 60
 
@@ -129,7 +126,6 @@ final class HandDesk: ObservableObject {
         self.store = store
         day = store.date
         extra = 0
-        sink = 0
         drawing = PenDraft.load(store.date) ?? PKDrawing()
         // Новый день — пером не пишут, пока не включат (P1337).
         open = false
@@ -143,6 +139,9 @@ final class HandDesk: ObservableObject {
     /// поднимается лист: два хода разом дают скачки (P1280).
     func raise() {
         guard day != nil, !open, store?.canEditDiary == true else { return }
+        // Поднимается всегда на штатные три строки (P1358).
+        extra = 0
+        stretch = 0
         let typing = UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                                      to: nil, from: nil, for: nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + (typing ? 0.35 : 0)) {
@@ -154,11 +153,6 @@ final class HandDesk: ObservableObject {
     func close() {
         guard open else { return }
         withAnimation(.easeOut(duration: Motion.big)) { open = false }
-        // Утянутый вниз лист уходит оттуда, где его отпустили; ушёл — место
-        // на будущее чистое.
-        if sink != 0 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Motion.big) { self.sink = 0 }
-        }
         flush()
     }
 
@@ -532,8 +526,6 @@ struct PenLayer: View {
             .overlay(alignment: .bottom) {
                 if desk.open {
                     PenSheet(desk: desk)
-                        // Утянут двумя пальцами ниже самого маленького (P1356).
-                        .offset(y: desk.sink)
                         .background(OutsideHook(outside: outside))
                         .background(GeometryReader { g in
                             Color.clear
@@ -967,29 +959,27 @@ private struct HandCanvas: UIViewRepresentable {
         func canvasViewDidEndUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
 
         /// Двумя пальцами вверх — строка: сперва лист растёт до предела,
-        /// дальше строки прибавляются внутри него (P1349). Вниз — меньше, но
-        /// не меньше трёх и не меньше написанного.
-        /// Дальше вниз лист идёт за пальцами под край (P1356, автор: «без
-        /// промежуточной остановки; виброотклик, когда лист проходит порог
-        /// четырёх строчек снизу; выше — остаётся как есть, прошёл — после
-        /// отпускания мягко уходит под экран»; отменяет смахивание до трёх
-        /// строк P1355): прошёл порог — толчок в руку, вернули выше — ещё
-        /// толчок; отпустили за порогом — лист уходит, выше — встаёт на место.
+        /// дальше строки прибавляются внутри него (P1349). Вниз — сперва
+        /// убираются строки внутри, потом лист опускается — до штатных трёх
+        /// строк, и не ниже (P1358, автор по 448: «убрать функцию, когда
+        /// можно смахнуть страницу полностью под экран; вызов и убирание —
+        /// только кнопкой; большую страницу смахиваем вниз — она остаётся на
+        /// своём минимуме, три строки от низа — её штатное положение»;
+        /// отменяет уход листа через порог P1356). Написанное, что не
+        /// помещается, — внутри листа, видны последние строки. Смахнули
+        /// вниз — лист встаёт на три строки.
         private var liftFrom = 0
-        private var past = false
         @objc func lifted(_ g: UIPanGestureRecognizer) {
             switch g.state {
             case .began:
                 liftFrom = desk.extra
-                past = false
                 desk.dragging = true
             case .changed:
                 // Сколько строк сверх трёх просят пальцы — дробно (P1357):
                 // целые — строки, доля — лист идёт за пальцами плавно.
                 let moved = -g.translation(in: g.view).y
-                let least = max(0, desk.used - Pen.empty)
                 let want = CGFloat(liftFrom) * Pen.line + moved
-                let held = min(CGFloat(HandDesk.most) * Pen.line, max(CGFloat(least) * Pen.line, want))
+                let held = min(CGFloat(HandDesk.most) * Pen.line, max(0, want))
                 let whole = Int(held / Pen.line)
                 let part = held - CGFloat(whole) * Pen.line
                 if whole != desk.extra {
@@ -997,30 +987,15 @@ private struct HandCanvas: UIViewRepresentable {
                     Feel.tick()
                 }
                 if abs(part - desk.stretch) > 0.25 { desk.stretch = part }
-                // Ниже самого маленького — лист под край (P1356).
-                let sink = max(0, CGFloat(least) * Pen.line - want)
-                if sink != desk.sink { desk.sink = sink }
-                let beyond = sink > HandDesk.drop
-                if beyond != past {
-                    past = beyond
-                    // Тот же толчок, что у порога листа дня (P1327).
-                    if beyond { Feel.light() } else { Feel.tick() }
-                }
             case .ended, .cancelled, .failed:
                 desk.dragging = false
-                if past && g.state == .ended {
+                let flung = g.state == .ended && g.velocity(in: g.view).y > 700
+                // Встаёт по ближайшей строке; смахнули — на штатные три.
+                let up = !flung && desk.stretch > Pen.line / 2 && desk.extra < HandDesk.most
+                withAnimation(.easeOut(duration: Motion.change)) {
+                    if flung { desk.extra = 0 } else if up { desk.extra += 1 }
                     desk.stretch = 0
-                    desk.close()
-                } else {
-                    // Встаёт по ближайшей строке.
-                    let up = desk.stretch > Pen.line / 2 && desk.extra < HandDesk.most
-                    withAnimation(.easeOut(duration: Motion.change)) {
-                        if up { desk.extra += 1 }
-                        desk.stretch = 0
-                        desk.sink = 0
-                    }
                 }
-                past = false
             default:
                 break
             }
