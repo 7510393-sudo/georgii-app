@@ -38,7 +38,7 @@ jobs:
 
       - name: Собрать проект Xcode из project.yml
         working-directory: ios
-        run: xcodegen generate
+        run: ./gen.sh
 
       - name: Выбрать симулятор
         id: sim
@@ -67,7 +67,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Chronotheca \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build \
@@ -291,7 +291,7 @@ jobs:
           # Лёжа (P1199, P1204): симулятор поворачивает робот — просьба
           # приложения повернуть экран на iPad не исполнялась.
           xcodebuild build-for-testing \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Movement \
             -destination "id=$PAD" \
             -derivedDataPath build-pad \
@@ -299,7 +299,7 @@ jobs:
           TEST_RUNNER_PAD_SHOTS_DIR="$GITHUB_WORKSPACE/docs/screens/ipad" \
           TEST_RUNNER_PAD_PHOTOS="$GITHUB_WORKSPACE/docs/appstore/photos" \
             xcodebuild test-without-building \
-              -project Chronotheca.xcodeproj \
+              -workspace Chronotheca.xcworkspace \
               -scheme Movement \
               -destination "id=$PAD" \
               -derivedDataPath build-pad \

@@ -77,7 +77,7 @@ jobs:
 
       - name: Собрать проект Xcode из project.yml
         working-directory: ios
-        run: xcodegen generate
+        run: ./gen.sh
 
       - name: Выбрать симулятор
         id: sim
@@ -98,7 +98,23 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Chronotheca \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             CODE_SIGNING_ALLOWED=NO
+
+      # Расшифровка Google ML Kit собирается только для настоящего iPad
+      # (P1366: в симуляторе её нет) — проверить, что она собирается, до
+      # доставки в TestFlight.
+      - name: Собрать для устройства
+        working-directory: ios
+        run: |
+          set +e
+          xcodebuild build \
+            -workspace Chronotheca.xcworkspace \
+            -scheme Chronotheca \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO > device.log 2>&1
+          status=$?
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" device.log | tail -40
+          exit $status

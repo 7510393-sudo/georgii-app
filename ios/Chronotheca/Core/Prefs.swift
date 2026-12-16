@@ -18,6 +18,8 @@ enum Prefs {
     static let plainPast = "prefs.plainPast"
     /// Бумага под пером на iPad (P1336): "lines", "grid", "plain".
     static let penPaper = "prefs.penPaper"
+    /// true — рукопись расшифровывает Google ML Kit (P1366).
+    static let inkGoogle = "prefs.inkGoogle"
     static let stackHintAt = "prefs.stackHintAt"  // когда сама пришла подсказка раскрыть стопку пустых дней (P989)
 
     static var weatherOn: Bool { !UserDefaults.standard.bool(forKey: noWeather) }

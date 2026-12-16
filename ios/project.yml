@@ -21,6 +21,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kobiashvili.diary
+        # Сценарии CocoaPods (ML Kit, P1366) пишут вне песочницы сценариев.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         GENERATE_INFOPLIST_FILE: YES
         # Ключи, которых нет среди INFOPLIST_KEY_*: Xcode сливает этот файл
         # с тем, что строит сам. Здесь — запись голоса не обрывается, когда

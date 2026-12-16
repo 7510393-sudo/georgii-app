@@ -34,14 +34,14 @@ jobs:
 
       - name: Собрать проект Xcode из project.yml
         working-directory: ios
-        run: xcodegen generate
+        run: ./gen.sh
 
       - name: Найти неиспользуемое
         working-directory: ios
         run: |
           set +e
           periphery scan \
-            --project Chronotheca.xcodeproj \
+            --workspace Chronotheca.xcworkspace \
             --schemes Chronotheca \
             --retain-swift-ui-previews \
             --retain-codable-properties \

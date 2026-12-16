@@ -92,7 +92,7 @@ jobs:
           echo "Номер сборки: $BUILD_NO"
           sed -i '' "s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"${BUILD_NO}\"/" project.yml
           grep CURRENT_PROJECT_VERSION project.yml
-          xcodegen generate
+          ./gen.sh
 
       - name: Положить ключ App Store Connect и убедиться, что он настоящий
         env:
@@ -188,7 +188,7 @@ jobs:
           # для нового аккаунта создать нельзя — в нём нет зарегистрированных
           # устройств. Профиль распространения устройств не требует.
           xcodebuild archive \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Chronotheca \
             -destination 'generic/platform=iOS' \
             -archivePath build/Chronotheca.xcarchive \

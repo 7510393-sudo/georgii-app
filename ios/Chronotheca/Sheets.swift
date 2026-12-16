@@ -264,6 +264,26 @@ struct SettingsSticker: View {
                           "Keyboards from the App Store (such as Gboard or SwiftKey) can see everything you type if they have “Full Access”. When this is on, only the standard \(Device.word) keyboard works in RollingDays. You may need to restart the app.")) {
             Lever(isOn: $ownKeyboardOnly)
         }
+        // Расшифровка Google (P1366): включается только после предупреждения.
+        if Pen.here {
+            NoteRow(title: T("Расшифровка рукописи Google", "Google handwriting recognition"),
+                    info: T("Google ML Kit читает рукопись по движениям пера и обычно точнее. Словарь языка (около 20 МБ) скачивается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Выключено — расшифровывает Apple.",
+                              "Google ML Kit reads handwriting from the pen’s movements and is usually more accurate. The language dictionary (about 20 MB) downloads from Google’s servers once. Handwriting is recognised on your \(Device.word) and goes nowhere. When off, Apple recognises it.")) {
+                Lever(isOn: Binding(get: { inkGoogle }, set: { on in
+                    if on { askingInk = true } else { inkGoogle = false }
+                }))
+            }
+            .alert(T("Включить расшифровку Google?", "Turn on Google recognition?"), isPresented: $askingInk) {
+                Button(T("Включить", "Turn on")) {
+                    inkGoogle = true
+                    HandInk.fetch()
+                }
+                Button(T("Отмена", "Cancel"), role: .cancel) { }
+            } message: {
+                Text(T("Словарь языка (около 20 МБ) скачается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Google может получать общие сведения о работе библиотеки — без ваших записей.",
+                       "The language dictionary (about 20 MB) will download from Google’s servers once. Handwriting is recognised on your \(Device.word) and goes nowhere. Google may receive general information about how the library works — without your entries."))
+            }
+        }
     }
 
     @ViewBuilder private var dayPart: some View {
@@ -490,6 +510,8 @@ struct SettingsSticker: View {
     @AppStorage("reminders.eveningLast") private var eveningLast = 21
     @AppStorage(Prefs.lock) private var locked = false
     @AppStorage(Prefs.ownKeyboardOnly) private var ownKeyboardOnly = false
+    @AppStorage(Prefs.inkGoogle) private var inkGoogle = false
+    @State private var askingInk = false
     @AppStorage(Prefs.theme) private var theme = "system"
     @AppStorage(Prefs.font) private var fontKey = "newyork"
     @AppStorage(Prefs.noWeather) private var noWeather = false

@@ -230,6 +230,7 @@ final class HandDesk: ObservableObject {
     func raise() {
         guard day != nil, !open, store?.canEditDiary == true else { return }
         forgetIfRemoved()
+        HandInk.fetch()
         // Поднимается всегда на штатные три строки (P1358).
         extra = 0
         stretch = 0
@@ -352,9 +353,13 @@ final class HandDesk: ObservableObject {
             }.cgImage
         }
         guard let image else { return }
+        // По штрихам — ML Kit, если включён (P1366); иначе по картинке.
+        let rows = HandInk.on ? HandInk.rows(fresh) : []
         reading = true
         Task.detached(priority: .userInitiated) {
-            let text = await Self.recognize(image)
+            var text = ""
+            if !rows.isEmpty, let ink = await HandInk.read(rows) { text = ink }
+            if text.isEmpty { text = await Self.recognize(image) }
             await MainActor.run {
                 self.reading = false
                 guard !text.isEmpty, store.canEditDiary else { return }

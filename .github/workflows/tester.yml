@@ -35,7 +35,7 @@ jobs:
 
       - name: Собрать проект Xcode из project.yml
         working-directory: ios
-        run: xcodegen generate
+        run: ./gen.sh
 
       - name: Выбрать симулятор
         id: sim
@@ -58,7 +58,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Movement \
             -destination "id=$UDID" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -20
@@ -80,7 +80,7 @@ jobs:
           echo "видео началось: $(date -u +%Y-%m-%dT%H:%M:%SZ)" > ../docs/tester/начало.txt
           status=0
           xcodebuild test-without-building \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Movement \
             -destination "id=$UDID" \
             -only-testing:ChronothecaUITests/TourTests \

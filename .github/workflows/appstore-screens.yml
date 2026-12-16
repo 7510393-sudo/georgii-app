@@ -39,7 +39,7 @@ jobs:
 
       - name: Собрать проект Xcode из project.yml
         working-directory: ios
-        run: xcodegen generate
+        run: ./gen.sh
 
       - name: Выбрать симулятор
         id: sim
@@ -68,7 +68,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Chronotheca \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build \
@@ -269,7 +269,7 @@ jobs:
 
       - name: Собрать проект Xcode из project.yml
         working-directory: ios
-        run: xcodegen generate
+        run: ./gen.sh
 
       - name: Выбрать симулятор iPad
         id: sim
@@ -298,7 +298,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Chronotheca \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build \

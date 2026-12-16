@@ -35,7 +35,7 @@ jobs:
 
       - name: Собрать проект Xcode из project.yml
         working-directory: ios
-        run: xcodegen generate
+        run: ./gen.sh
 
       - name: Выбрать симулятор
         id: sim
@@ -108,7 +108,7 @@ jobs:
           sampler=$!
           status=0
           xcodebuild test \
-            -project Chronotheca.xcodeproj \
+            -workspace Chronotheca.xcworkspace \
             -scheme Movement \
             -destination "id=$UDID" \
             -skip-testing:ChronothecaUITests/TourTests \
