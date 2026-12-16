@@ -42,15 +42,24 @@ enum Pen {
 
 /// Рукопись открытого дня: штрихи, их черновик и расшифровка.
 ///
-/// Рукопись — черновик для текста (P1346): расшифрованное тает с листа,
-/// в папке человека остаётся только текст записи. Нерасшифрованное
-/// приложение держит у себя, пока его не расшифруют, — закрыли iPad, оно
-/// не пропало.
+/// Рукопись — вложение дня (P1363, отменяет черновик у приложения P1346):
+/// убрали лист — она ложится в папку дня парой файлов, картинкой и
+/// штрихами (`Handwriting`), и встаёт плиткой в ряд вложений, как снимок.
+/// Пока пишут — штрихи чуть погодя ложатся черновиком у приложения
+/// (`PenDraft`): закрыли iPad посреди письма — не пропало.
 @MainActor
 final class HandDesk: ObservableObject {
     /// Один на приложение: лист пера лежит поверх всего экрана, а пишут в
     /// открытый день (P1348).
     static let shared = HandDesk()
+
+    private init() {
+        // Ушли из приложения — рукопись ложится в папку дня (P1363).
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
+                                               object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { HandDesk.shared.settle() }
+        }
+    }
 
     @Published var drawing = PKDrawing()
     @Published var open = false
@@ -85,6 +94,11 @@ final class HandDesk: ObservableObject {
     private weak var store: DayStore?
     private var day: Date?
     private var saving: Task<Void, Never>?
+    /// Пара файлов рукописи дня, как её прочитали (P1363): по метке видно,
+    /// не правили ли её с тех пор в другом месте.
+    private var pair: Handwriting.Read?
+    /// Писали или стирали с тех пор, как рукопись легла в папку.
+    private var dirty = false
 
     func undo() {
         canvas?.undoManager?.undo()
@@ -176,11 +190,24 @@ final class HandDesk: ObservableObject {
         if day.map({ Calendar.current.isDate($0, inSameDayAs: store.date) }) == true, self.store === store {
             return
         }
-        flush()
+        settle()
         self.store = store
         day = store.date
         extra = 0
-        drawing = PenDraft.load(store.date) ?? PKDrawing()
+        pair = nil
+        dirty = false
+        drawing = PKDrawing()
+        let links = store.photos + DayStore.attachmentLinks(in: store.diaryText)
+        if let link = Handwriting.link(in: links), let root = store.handRoot,
+           let found = Handwriting.load(link, root: root),
+           let strokes = try? PKDrawing(data: found.strokes) {
+            drawing = strokes
+            pair = found.read
+        }
+        // Черновик, не дошедший до папки (iPad закрыли посреди письма, или
+        // написан сборками 445–449, когда рукопись была только у приложения),
+        // — новее пары: с ним и пишут дальше, уберут лист — ляжет в папку.
+        if let draft = PenDraft.load(store.date) { drawing = draft }
         read = PenDraft.read(store.date)
         measure()
         // Новый день — пером не пишут, пока не включат (P1337).
@@ -195,6 +222,7 @@ final class HandDesk: ObservableObject {
     /// поднимается лист: два хода разом дают скачки (P1280).
     func raise() {
         guard day != nil, !open, store?.canEditDiary == true else { return }
+        forgetIfRemoved()
         // Поднимается всегда на штатные три строки (P1358).
         extra = 0
         stretch = 0
@@ -210,13 +238,14 @@ final class HandDesk: ObservableObject {
     func close() {
         guard open else { return }
         withAnimation(.easeOut(duration: Motion.big)) { open = false }
-        flush()
+        settle()
     }
 
     /// Человек написал или стёр — положить черновик чуть погодя, не на
     /// каждый штрих.
     func changed(_ new: PKDrawing) {
         drawing = new
+        dirty = true
         saving?.cancel()
         saving = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -229,8 +258,71 @@ final class HandDesk: ObservableObject {
     func flush() {
         saving?.cancel()
         saving = nil
-        guard let day else { return }
+        guard dirty, let day else { return }
         PenDraft.save(drawing, for: day)
+    }
+
+    /// Положить рукопись в папку дня (P1363): пара файлов — картинка
+    /// страницы и штрихи — и плитка в ряду вложений. Своя нетронутая пара
+    /// переписывается; поправленная в другом месте — своя ложится рядом
+    /// (P182). Стёрли всё — плитка уходит, пара — в корзину на 30 дней.
+    func settle() {
+        flush()
+        guard let store, let day, let root = store.handRoot,
+              Calendar.current.isDate(day, inSameDayAs: store.date),
+              store.canEditStrip, dirty || PenDraft.has(day) else { return }
+        forgetIfRemoved()
+        if drawing.strokes.isEmpty {
+            if let pair, let at = store.photos.firstIndex(of: pair.link) {
+                _ = store.removeAttachment(at: at, delete: true)
+            }
+            pair = nil
+            dirty = false
+            PenDraft.drop(day)
+            return
+        }
+        guard let picture = Self.picture(drawing, width: width) else { return }
+        switch Handwriting.save(picture: picture, strokes: drawing.dataRepresentation(),
+                                over: pair, date: day, root: root) {
+        case .saved(let fresh):
+            // Прежнюю пару правили в другом месте — та остаётся на странице,
+            // своя встаёт рядом (P182).
+            pair = fresh
+            dirty = false
+            store.attachHand(fresh.link)
+            PenDraft.drop(day)
+        case .failed:
+            break   // черновик остался у приложения — ляжет в следующий раз
+        }
+    }
+
+    /// Плитку рукописи убрали со страницы (одним вопросом, как у вложений):
+    /// лист пера чистый, расшифрованное забыто (P1363).
+    private func forgetIfRemoved() {
+        guard let pair, let store, let day, !store.hasHand(pair.link) else { return }
+        self.pair = nil
+        drawing = PKDrawing()
+        dirty = false
+        read = []
+        PenDraft.keep(read: [], for: day)
+        PenDraft.drop(day)
+    }
+
+    /// Картинка страницы рукописи — белая бумага, чернила; во всю ширину
+    /// листа и до последней строки написанного.
+    private static func picture(_ drawing: PKDrawing, width: CGFloat) -> Data? {
+        let size = CGSize(width: max(width, drawing.bounds.maxX + 20),
+                          height: max(drawing.bounds.maxY + Pen.line / 2, Pen.line * CGFloat(Pen.empty)))
+        var data: Data?
+        UITraitCollection(userInterfaceStyle: .light).performAsCurrent {
+            let ink = drawing.image(from: CGRect(origin: .zero, size: size), scale: 2)
+            data = UIGraphicsImageRenderer(size: size).image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: size))
+                ink.draw(at: .zero)
+            }.pngData()
+        }
+        return data
     }
 
     /// Расшифровать ещё не читанное и дописать в конец записи дня.
@@ -288,9 +380,9 @@ final class HandDesk: ObservableObject {
     }
 }
 
-/// Черновик рукописи — у самого приложения, не в папке человека (P1346):
-/// это ещё не запись, а то, что станет текстом. Расшифрованное остаётся на
-/// листе (P1361); файла нет, когда штрихов не осталось.
+/// Черновик рукописи — у самого приложения, пока пишут (P1363): в папку
+/// дня рукопись ложится, когда лист убирают (`HandDesk.settle`); черновик
+/// тогда стирается. Расшифрованное остаётся на листе (P1361).
 enum PenDraft {
     private static func url(_ date: Date) -> URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
@@ -317,12 +409,20 @@ enum PenDraft {
         return try? PKDrawing(data: data)
     }
 
+    /// Есть черновик, ещё не положенный в папку дня.
+    static func has(_ date: Date) -> Bool {
+        url(date).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+    }
+
+    static func drop(_ date: Date) {
+        guard let url = url(date) else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    /// Черновик пишется и пустым: стёрли всё — плитка рукописи уйдёт со
+    /// страницы, когда лист уберут (P1363).
     static func save(_ drawing: PKDrawing, for date: Date) {
         guard let url = url(date) else { return }
-        if drawing.strokes.isEmpty {
-            try? FileManager.default.removeItem(at: url)
-            return
-        }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
                                                  withIntermediateDirectories: true)
         try? drawing.dataRepresentation().write(to: url, options: .atomic)

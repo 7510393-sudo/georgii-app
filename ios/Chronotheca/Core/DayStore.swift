@@ -64,7 +64,9 @@ final class DayStore: ObservableObject {
     var fileCount: Int {
         var links = photos
         for link in Self.attachmentLinks(in: diaryText) where !links.contains(link) { links.append(link) }
-        return links.filter { !Diary.isPoint($0) }.count
+        // Рукопись пером — не вложение бесплатной части: её пишут на самом
+        // листе пера (P1363).
+        return links.filter { !Diary.isPoint($0) && !Handwriting.isLink($0) }.count
     }
 
     /// Можно положить ещё одно вложение: в полной части — сколько угодно, в
@@ -728,6 +730,20 @@ final class DayStore: ObservableObject {
         else { return false }
         attach(link)
         return true
+    }
+
+    /// Корень папки записей — для рукописи пера (P1363).
+    var handRoot: URL? { vault.root }
+
+    /// Рукопись пера — в ряд вложений дня, раз (P1363).
+    func attachHand(_ link: String) {
+        guard canEditStrip, !photos.contains(link) else { return }
+        attach(link)
+    }
+
+    /// Рукопись пера ещё на странице: в ряду вложений или в тексте записи.
+    func hasHand(_ link: String) -> Bool {
+        photos.contains(link) || Self.attachmentLinks(in: diaryText).contains(link)
     }
 
     /// В ряд внизу страницы (P665) — в файле дневника, и в будущем дне тоже

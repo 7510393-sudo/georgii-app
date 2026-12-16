@@ -102,7 +102,10 @@ enum FileTrash {
             n += 1
         }
         try? fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        // Штрихи рукописи уходят вместе с её картинкой (P1363).
+        let strokes = Handwriting.companion(of: file)
         guard move(file, to: target) else { return .failed }
+        if let strokes { _ = move(strokes, to: Handwriting.strokes(of: target)) }
         var list = index(dayFolder)
         let kept = String(target.path.dropFirst(dayFolder.path.count + 1))
         list.append(Entry(path: rel, stored: kept, day: day, tab: tab, link: link,
@@ -168,7 +171,11 @@ enum FileTrash {
         let fm = FileManager.default
         guard fm.fileExists(atPath: from.path), !fm.fileExists(atPath: to.path) else { return false }
         try? fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let strokes = Handwriting.companion(of: from)
         guard move(from, to: to) else { return false }
+        if let strokes, !fm.fileExists(atPath: Handwriting.strokes(of: to).path) {
+            _ = move(strokes, to: Handwriting.strokes(of: to))
+        }
         drop(e, root: root)
         return true
     }
@@ -197,6 +204,7 @@ enum FileTrash {
     /// Стереть навсегда.
     static func purge(_ e: Entry, _ vault: Vault) {
         guard let root = vault.root, let file = url(of: e, vault) else { return }
+        if let strokes = Handwriting.companion(of: file) { remove(strokes) }
         remove(file)
         drop(e, root: root)
     }
