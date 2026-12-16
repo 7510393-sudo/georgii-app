@@ -78,8 +78,12 @@ struct DayPage: View {
     @State private var remembering = false
     /// Ширина листа, как он стоит (P1273): по ней — где «⋯» на корешке.
     @State private var sheetWidth: CGFloat = 0
-    /// Куда прокручен лист — для боков страницы (P737).
-    @StateObject private var scroll = PageScroll()
+    /// Куда прокручен лист — для боков страницы (P737). `@State`, а не
+    /// `@StateObject` (P1368): тот подписывал на сдвиг всю страницу, и при
+    /// каждом кадре прокрутки она пересчитывалась целиком — листание шло
+    /// рывками (видео автора по 453: ~18 кадров в секунду). Следят за
+    /// сдвигом только бока (`PageSides`).
+    @State private var scroll = PageScroll()
     /// Рукопись пером открытого дня (P1330, iPad).
     /// Лист пера — один на приложение, пишут в открытый день (P1348).
     private var hand: HandDesk { .shared }
