@@ -1,357 +1,41 @@
-    1817 Thread_89052   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 1817 start  (in dyld) + 6992  [0x1002544e4]
-    +   1817 start_sim  (in dyld_sim) + 20  [0x1004db0e4]
-    +     1817 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x10296db78]  ChronothecaApp.swift:0
-    +       1817 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10296dacc]  /<compiler-generated>:0
-    +         1817 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           1817 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             1817 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               1817 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 1817 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   1817 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     1817 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       1771 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                       ! 1771 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                       !   1771 mach_msg  (in libsystem_kernel.dylib) + 20  [0x10038cef0]
-    +                       !     1771 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x100394c44]
-    +                       !       1771 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x10039de84]
-    +                       !         1771 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x10038cb70]
-    +                       41 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
-    +                       ! 41 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
-    +                       !   41 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
-    +                       !     40 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
-    +                       !     : 40 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
-    +                       !     :   40 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                       !     :     40 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
-    +                       !     :       36 __104+[UIAccessibilityLoader _performInitialAccessibilityBundleLoad:monitorForFutureLoadEvents:trackingMode:]_block_invoke_3  (in UIAccessibility) + 168  [0x195264a5c]
-    +                       !     :       | 25 +[AXEventKitUIGlue accessibilityInitializeBundle]  (in EventKitUIFramework) + 92  [0x125789104]
-    +                       !     :       | + 25 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                       !     :       | +   25 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                       !     :       | +     25 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                       !     :       | +       25 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
-    +                       !     :       | +         25 __49+[AXEventKitUIGlue accessibilityInitializeBundle]_block_invoke_3  (in EventKitUIFramework) + 1044  [0x125789818]
-    +                       !     :       | +           25 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
-    +                       !     :       | +             25 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb40]
-    +                       !     :       | +               25 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x1939501a4]
-    +                       !     :       | +                 25 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.dylib) + 432  [0x19394feac]
-    +                       !     :       | +                   25 class_getInstanceMethod  (in libobjc.A.dylib) + 56  [0x18005326c]
-    +                       !     :       | +                     25 resolveMethod_locked(objc_object*, objc_selector*, objc_class*, int)  (in libobjc.A.dylib) + 272  [0x180053684]
-    +                       !     :       | +                       25 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                       !     :       | +                         25 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
-    +                       !     :       | +                           25 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
-    +                       !     :       | +                             25 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
-    +                       !     :       | +                               25 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
-    +                       !     :       | +                                 9 +[EKUIListViewTimedEventCell initialize]  (in EventKitUI) + 188  [0x198e5b088]
-    +                       !     :       | +                                 ! 9 +[UIImage _systemImageNamed:variableValue:withConfiguration:allowPrivate:]  (in UIKitCore) + 360  [0x185f9a1fc]
-    +                       !     :       | +                                 !   9 -[_UIAssetManager imageNamed:configuration:]  (in UIKitCore) + 224  [0x186921668]
-    +                       !     :       | +                                 !     9 -[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]  (in UIKitCore) + 312  [0x1869206a0]
-    +                       !     :       | +                                 !       9 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke  (in UIKitCore) + 788  [0x186920c2c]
-    +                       !     :       | +                                 !         9 -[_UIAssetManager _lookUpObjectForTraitCollection:objectAccessor:]  (in UIKitCore) + 32  [0x1869239b4]
-    +                       !     :       | +                                 !           9 -[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]  (in UIKitCore) + 196  [0x186923888]
-    +                       !     :       | +                                 !             9 -[UITraitCollection _enumerateThemeAppearanceNamesForLookup:]  (in UIKitCore) + 192  [0x186000798]
-    +                       !     :       | +                                 !               9 __88-[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]_block_invoke  (in UIKitCore) + 84  [0x18692394c]
-    +                       !     :       | +                                 !                 9 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke_2  (in UIKitCore) + 172  [0x186920ef8]
-    +                       !     :       | +                                 !                   6 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 908  [0x197a013bc]
-    +                       !     :       | +                                 !                   : 5 -[CUICatalog _private_resolvedRenditionKeyFromThemeRef:withBaseKey:scaleFactor:deviceIdiom:deviceSubtype:displayGamut:layoutDirection:sizeClassHorizontal:sizeClassVertical:memoryClass:graphicsClass:graphicsFallBackOrder:deviceSubtypeFallBackOrder:localizationIdentifier:adjustRenditionKeyWithBlock:]  (in CoreUI) + 1504  [0x197a28f88]
-    +                       !     :       | +                                 !                   : | 5 -[CUIStructuredThemeStore canGetRenditionWithKey:]  (in CoreUI) + 360  [0x1979d9e30]
-    +                       !     :       | +                                 !                   : |   5 -[CUIStructuredThemeStore assetExistsForKey:]  (in CoreUI) + 164  [0x1979d8a18]
-    +                       !     :       | +                                 !                   : |     5 -[CUICommonAssetStorage assetExistsForKeyData:length:]  (in CoreUI) + 72  [0x1979cc22c]
-    +                       !     :       | +                                 !                   : |       5 BOMTreeValueExists  (in CoreUI) + 88  [0x197a1e32c]
-    +                       !     :       | +                                 !                   : |         5 _findPagesForKey  (in CoreUI) + 212  [0x197a1fe58]
-    +                       !     :       | +                                 !                   : |           5 _findPage  (in CoreUI) + 224  [0x197a1eee8]
-    +                       !     :       | +                                 !                   : |             5 _ReadPage  (in CoreUI) + 440  [0x197a1f6ec]
-    +                       !     :       | +                                 !                   : |               5 madvise  (in libsystem_kernel.dylib) + 8  [0x10038f554]
-    +                       !     :       | +                                 !                   : 1 -[CUICatalog _private_resolvedRenditionKeyFromThemeRef:withBaseKey:scaleFactor:deviceIdiom:deviceSubtype:displayGamut:layoutDirection:sizeClassHorizontal:sizeClassVertical:memoryClass:graphicsClass:graphicsFallBackOrder:deviceSubtypeFallBackOrder:localizationIdentifier:adjustRenditionKeyWithBlock:]  (in CoreUI) + 1704  [0x197a29050]
-    +                       !     :       | +                                 !                   :   1 -[CUIStructuredThemeStore canGetRenditionWithKey:]  (in CoreUI) + 100  [0x1979d9d2c]
-    +                       !     :       | +                                 !                   :     1 -[CUICommonAssetStorage renditionInfoForIdentifier:]  (in CoreUI) + 112  [0x1979ccca0]
-    +                       !     :       | +                                 !                   :       1 objc_retain_x8  (in libobjc.A.dylib) + 56  [0x180039260]
-    +                       !     :       | +                                 !                   2 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 1248  [0x197a01510]
-    +                       !     :       | +                                 !                   : 2 -[CUINamedVectorGlyph initWithName:scaleFactor:deviceIdiom:pointSize:fromCatalog:usingRenditionKey:themeRef:locale:]  (in CoreUI) + 416  [0x197976100]
-    +                       !     :       | +                                 !                   :   2 -[CUINamedVectorGlyph _lookupCatalogImageForIdiom:locale:]  (in CoreUI) + 460  [0x197976844]
-    +                       !     :       | +                                 !                   :     2 -[CUICatalog imageWithName:scaleFactor:deviceIdiom:layoutDirection:locale:adjustRenditionKeyWithBlock:]  (in CoreUI) + 344  [0x1979fee30]
-    +                       !     :       | +                                 !                   :       2 -[CUICatalog _private_resolvedRenditionKeyFromThemeRef:withBaseKey:scaleFactor:deviceIdiom:deviceSubtype:displayGamut:layoutDirection:sizeClassHorizontal:sizeClassVertical:memoryClass:graphicsClass:graphicsFallBackOrder:deviceSubtypeFallBackOrder:localizationIdentifier:adjustRenditionKeyWithBlock:]  (in CoreUI) + 1504  [0x197a28f88]
-    +                       !     :       | +                                 !                   :         1 -[CUIStructuredThemeStore canGetRenditionWithKey:]  (in CoreUI) + 360  [0x1979d9e30]
-    +                       !     :       | +                                 !                   :         | 1 -[CUIStructuredThemeStore assetExistsForKey:]  (in CoreUI) + 164  [0x1979d8a18]
-    +                       !     :       | +                                 !                   :         |   1 -[CUICommonAssetStorage assetExistsForKeyData:length:]  (in CoreUI) + 72  [0x1979cc22c]
-    +                       !     :       | +                                 !                   :         |     1 BOMTreeValueExists  (in CoreUI) + 88  [0x197a1e32c]
-    +                       !     :       | +                                 !                   :         |       1 _findPagesForKey  (in CoreUI) + 212  [0x197a1fe58]
-    +                       !     :       | +                                 !                   :         |         1 _findPage  (in CoreUI) + 224  [0x197a1eee8]
-    +                       !     :       | +                                 !                   :         |           1 _ReadPage  (in CoreUI) + 440  [0x197a1f6ec]
-    +                       !     :       | +                                 !                   :         |             1 madvise  (in libsystem_kernel.dylib) + 8  [0x10038f554]
-    +                       !     :       | +                                 !                   :         1 -[CUIStructuredThemeStore canGetRenditionWithKey:]  (in CoreUI) + 368  [0x1979d9e38]
-    +                       !     :       | +                                 !                   :           1 _CFNonObjCRelease  (in CoreFoundation) + 0  [0x180424bf0]
-    +                       !     :       | +                                 !                   1 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 1180  [0x197a014cc]
-    +                       !     :       | +                                 !                     1 -[CUICatalog _storageRefForRendition:representsODRContent:]  (in CoreUI) + 76  [0x197a04fd4]
-    +                       !     :       | +                                 !                       1 -[CUIStructuredThemeStore renditionWithKey:usingKeySignature:]  (in CoreUI) + 152  [0x1979d9ae0]
-    +                       !     :       | +                                 !                         1 -[CUIStructuredThemeStore lookupAssetForKey:]  (in CoreUI) + 460  [0x1979d99d8]
-    +                       !     :       | +                                 7 +[EKUIListViewTimedEventCell initialize]  (in EventKitUI) + 108  [0x198e5b038]
-    +                       !     :       | +                                 ! 6 +[UIImage _systemImageNamed:variableValue:withConfiguration:allowPrivate:]  (in UIKitCore) + 360  [0x185f9a1fc]
-    +                       !     :       | +                                 ! : 6 -[_UIAssetManager imageNamed:configuration:]  (in UIKitCore) + 224  [0x186921668]
-    +                       !     :       | +                                 ! :   6 -[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]  (in UIKitCore) + 312  [0x1869206a0]
-    +                       !     :       | +                                 ! :     5 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke  (in UIKitCore) + 788  [0x186920c2c]
-    +                       !     :       | +                                 ! :     | 5 -[_UIAssetManager _lookUpObjectForTraitCollection:objectAccessor:]  (in UIKitCore) + 32  [0x1869239b4]
-    +                       !     :       | +                                 ! :     |   5 -[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]  (in UIKitCore) + 196  [0x186923888]
-    +                       !     :       | +                                 ! :     |     5 -[UITraitCollection _enumerateThemeAppearanceNamesForLookup:]  (in UIKitCore) + 192  [0x186000798]
-    +                       !     :       | +                                 ! :     |       5 __88-[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]_block_invoke  (in UIKitCore) + 84  [0x18692394c]
-    +                       !     :       | +                                 ! :     |         5 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke_2  (in UIKitCore) + 172  [0x186920ef8]
-    +                       !     :       | +                                 ! :     |           3 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 340  [0x197a01184]
-    +                       !     :       | +                                 ! :     |           + 3 -[CUICommonAssetStorage renditionInfoForIdentifier:]  (in CoreUI) + 184  [0x1979ccce8]
-    +                       !     :       | +                                 ! :     |           +   3 BOMTreeReadValue  (in CoreUI) + 80  [0x197a1e5a0]
-    +                       !     :       | +                                 ! :     |           +     3 _findPagesForKey  (in CoreUI) + 212  [0x197a1fe58]
-    +                       !     :       | +                                 ! :     |           +       3 _findPage  (in CoreUI) + 272  [0x197a1ef18]
-    +                       !     :       | +                                 ! :     |           +         3 _ReadPage  (in CoreUI) + 440  [0x197a1f6ec]
-    +                       !     :       | +                                 ! :     |           +           3 madvise  (in libsystem_kernel.dylib) + 8  [0x10038f554]
-    +                       !     :       | +                                 ! :     |           2 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 908  [0x197a013bc]
-    +                       !     :       | +                                 ! :     |             2 -[CUICatalog _private_resolvedRenditionKeyFromThemeRef:withBaseKey:scaleFactor:deviceIdiom:deviceSubtype:displayGamut:layoutDirection:sizeClassHorizontal:sizeClassVertical:memoryClass:graphicsClass:graphicsFallBackOrder:deviceSubtypeFallBackOrder:localizationIdentifier:adjustRenditionKeyWithBlock:]  (in CoreUI) + 1504  [0x197a28f88]
-    +                       !     :       | +                                 ! :     |               2 -[CUIStructuredThemeStore canGetRenditionWithKey:]  (in CoreUI) + 360  [0x1979d9e30]
-    +                       !     :       | +                                 ! :     |                 2 -[CUIStructuredThemeStore assetExistsForKey:]  (in CoreUI) + 164  [0x1979d8a18]
-    +                       !     :       | +                                 ! :     |                   2 -[CUICommonAssetStorage assetExistsForKeyData:length:]  (in CoreUI) + 72  [0x1979cc22c]
-    +                       !     :       | +                                 ! :     |                     2 BOMTreeValueExists  (in CoreUI) + 88  [0x197a1e32c]
-    +                       !     :       | +                                 ! :     |                       2 _findPagesForKey  (in CoreUI) + 212  [0x197a1fe58]
-    +                       !     :       | +                                 ! :     |                         2 _findPage  (in CoreUI) + 272  [0x197a1ef18]
-    +                       !     :       | +                                 ! :     |                           2 _ReadPage  (in CoreUI) + 440  [0x197a1f6ec]
-    +                       !     :       | +                                 ! :     |                             2 madvise  (in libsystem_kernel.dylib) + 8  [0x10038f554]
-    +                       !     :       | +                                 ! :     1 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke  (in UIKitCore) + 560  [0x186920b48]
-    +                       !     :       | +                                 ! :       1 +[SFSSymbolAssetInfo localeAgnosticInfo:allowsPrivate:]  (in SFSymbols) + 64  [0x22e200564]
-    +                       !     :       | +                                 ! :         1 -[NSConstantDictionary objectForKeyedSubscript:]  (in CoreFoundation) + 404  [0x180436e50]
-    +                       !     :       | +                                 ! :           1 bsearch  (in libsystem_c.dylib) + 64  [0x18015c810]
-    +                       !     :       | +                                 ! :             1 comparisonUsingOrderingForStringKeys  (in CoreFoundation) + 64  [0x180436f7c]
-    +                       !     :       | +                                 ! :               1 CFStringCompareWithOptionsAndLocale  (in CoreFoundation) + 84  [0x18044ef5c]
-    +                       !     :       | +                                 ! :                 1 CFStringGetLength  (in CoreFoundation) + 124  [0x18044c9ac]
-    +                       !     :       | +                                 ! :                   1 __CF_IS_OBJC  (in CoreFoundation) + 0  [0x180423bc0]
-    +                       !     :       | +                                 ! 1 WalkmanImage_Occurrences  (in EventKitUI) + 0  [0x198dda604]
-    +                       !     :       | +                                 4 +[EKUIListViewTimedEventCell initialize]  (in EventKitUI) + 228  [0x198e5b0b0]
-    +                       !     :       | +                                 ! 4 +[UIImage _systemImageNamed:variableValue:withConfiguration:allowPrivate:]  (in UIKitCore) + 360  [0x185f9a1fc]
-    +                       !     :       | +                                 !   4 -[_UIAssetManager imageNamed:configuration:]  (in UIKitCore) + 224  [0x186921668]
-    +                       !     :       | +                                 !     4 -[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]  (in UIKitCore) + 312  [0x1869206a0]
-    +                       !     :       | +                                 !       2 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke  (in UIKitCore) + 560  [0x186920b48]
-    +                       !     :       | +                                 !       : 2 +[SFSSymbolAssetInfo localeAgnosticInfo:allowsPrivate:]  (in SFSymbols) + 64  [0x22e200564]
-    +                       !     :       | +                                 !       :   1 -[NSConstantDictionary objectForKeyedSubscript:]  (in CoreFoundation) + 404  [0x180436e50]
-    +                       !     :       | +                                 !       :   | 1 bsearch  (in libsystem_c.dylib) + 64  [0x18015c810]
-    +                       !     :       | +                                 !       :   |   1 comparisonUsingOrderingForStringKeys  (in CoreFoundation) + 64  [0x180436f7c]
-    +                       !     :       | +                                 !       :   |     1 CFStringCompareWithOptionsAndLocale  (in CoreFoundation) + 84  [0x18044ef5c]
-    +                       !     :       | +                                 !       :   |       1 CFStringGetLength  (in CoreFoundation) + 124  [0x18044c9ac]
-    +                       !     :       | +                                 !       :   |         1 __CF_IS_OBJC  (in CoreFoundation) + 0  [0x180423bc0]
-    +                       !     :       | +                                 !       :   1 -[NSConstantDictionary objectForKeyedSubscript:]  (in CoreFoundation) + 412  [0x180436e58]
-    +                       !     :       | +                                 !       2 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke  (in UIKitCore) + 788  [0x186920c2c]
-    +                       !     :       | +                                 !         2 -[_UIAssetManager _lookUpObjectForTraitCollection:objectAccessor:]  (in UIKitCore) + 32  [0x1869239b4]
-    +                       !     :       | +                                 !           2 -[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]  (in UIKitCore) + 196  [0x186923888]
-    +                       !     :       | +                                 !             2 -[UITraitCollection _enumerateThemeAppearanceNamesForLookup:]  (in UIKitCore) + 192  [0x186000798]
-    +                       !     :       | +                                 !               2 __88-[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]_block_invoke  (in UIKitCore) + 84  [0x18692394c]
-    +                       !     :       | +                                 !                 2 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke_2  (in UIKitCore) + 172  [0x186920ef8]
-    +                       !     :       | +                                 !                   1 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 908  [0x197a013bc]
-    +                       !     :       | +                                 !                   | 1 -[CUICatalog _private_resolvedRenditionKeyFromThemeRef:withBaseKey:scaleFactor:deviceIdiom:deviceSubtype:displayGamut:layoutDirection:sizeClassHorizontal:sizeClassVertical:memoryClass:graphicsClass:graphicsFallBackOrder:deviceSubtypeFallBackOrder:localizationIdentifier:adjustRenditionKeyWithBlock:]  (in CoreUI) + 1504  [0x197a28f88]
-    +                       !     :       | +                                 !                   |   1 -[CUIStructuredThemeStore canGetRenditionWithKey:]  (in CoreUI) + 360  [0x1979d9e30]
-    +                       !     :       | +                                 !                   |     1 -[CUIStructuredThemeStore assetExistsForKey:]  (in CoreUI) + 164  [0x1979d8a18]
-    +                       !     :       | +                                 !                   |       1 -[CUICommonAssetStorage assetExistsForKeyData:length:]  (in CoreUI) + 72  [0x1979cc22c]
-    +                       !     :       | +                                 !                   |         1 BOMTreeValueExists  (in CoreUI) + 88  [0x197a1e32c]
-    +                       !     :       | +                                 !                   |           1 _findPagesForKey  (in CoreUI) + 212  [0x197a1fe58]
-    +                       !     :       | +                                 !                   |             1 _findPage  (in CoreUI) + 224  [0x197a1eee8]
-    +                       !     :       | +                                 !                   |               1 _ReadPage  (in CoreUI) + 440  [0x197a1f6ec]
-    +                       !     :       | +                                 !                   |                 1 madvise  (in libsystem_kernel.dylib) + 8  [0x10038f554]
-    +                       !     :       | +                                 !                   1 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 1180  [0x197a014cc]
-    +                       !     :       | +                                 !                     1 -[CUICatalog _storageRefForRendition:representsODRContent:]  (in CoreUI) + 76  [0x197a04fd4]
-    +                       !     :       | +                                 !                       1 -[CUIStructuredThemeStore renditionWithKey:usingKeySignature:]  (in CoreUI) + 152  [0x1979d9ae0]
-    +                       !     :       | +                                 !                         1 -[CUIStructuredThemeStore lookupAssetForKey:]  (in CoreUI) + 460  [0x1979d99d8]
-    +                       !     :       | +                                 3 +[EKUIListViewTimedEventCell initialize]  (in EventKitUI) + 72  [0x198e5b014]
-    +                       !     :       | +                                 ! 3 +[UIImage _systemImageNamed:variableValue:withConfiguration:allowPrivate:]  (in UIKitCore) + 440  [0x185f9a24c]
-    +                       !     :       | +                                 !   3 -[_UIAssetManager imageNamed:configuration:]  (in UIKitCore) + 224  [0x186921668]
-    +                       !     :       | +                                 !     3 -[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]  (in UIKitCore) + 312  [0x1869206a0]
-    +                       !     :       | +                                 !       3 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke  (in UIKitCore) + 788  [0x186920c2c]
-    +                       !     :       | +                                 !         3 -[_UIAssetManager _lookUpObjectForTraitCollection:objectAccessor:]  (in UIKitCore) + 32  [0x1869239b4]
-    +                       !     :       | +                                 !           3 -[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]  (in UIKitCore) + 196  [0x186923888]
-    +                       !     :       | +                                 !             3 -[UITraitCollection _enumerateThemeAppearanceNamesForLookup:]  (in UIKitCore) + 192  [0x186000798]
-    +                       !     :       | +                                 !               3 __88-[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]_block_invoke  (in UIKitCore) + 84  [0x18692394c]
-    +                       !     :       | +                                 !                 3 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke_2  (in UIKitCore) + 172  [0x186920ef8]
-    +                       !     :       | +                                 !                   2 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 1248  [0x197a01510]
-    +                       !     :       | +                                 !                   : 2 -[CUINamedVectorGlyph initWithName:scaleFactor:deviceIdiom:pointSize:fromCatalog:usingRenditionKey:themeRef:locale:]  (in CoreUI) + 416  [0x197976100]
-    +                       !     :       | +                                 !                   :   1 -[CUINamedVectorGlyph _lookupCatalogImageForIdiom:locale:]  (in CoreUI) + 460  [0x197976844]
-    +                       !     :       | +                                 !                   :   | 1 -[CUICatalog imageWithName:scaleFactor:deviceIdiom:layoutDirection:locale:adjustRenditionKeyWithBlock:]  (in CoreUI) + 344  [0x1979fee30]
-    +                       !     :       | +                                 !                   :   |   1 -[CUICatalog _private_resolvedRenditionKeyFromThemeRef:withBaseKey:scaleFactor:deviceIdiom:deviceSubtype:displayGamut:layoutDirection:sizeClassHorizontal:sizeClassVertical:memoryClass:graphicsClass:graphicsFallBackOrder:deviceSubtypeFallBackOrder:localizationIdentifier:adjustRenditionKeyWithBlock:]  (in CoreUI) + 1504  [0x197a28f88]
-    +                       !     :       | +                                 !                   :   |     1 -[CUIStructuredThemeStore canGetRenditionWithKey:]  (in CoreUI) + 360  [0x1979d9e30]
-    +                       !     :       | +                                 !                   :   |       1 -[CUIStructuredThemeStore assetExistsForKey:]  (in CoreUI) + 164  [0x1979d8a18]
-    +                       !     :       | +                                 !                   :   |         1 -[CUICommonAssetStorage assetExistsForKeyData:length:]  (in CoreUI) + 72  [0x1979cc22c]
-    +                       !     :       | +                                 !                   :   |           1 BOMTreeValueExists  (in CoreUI) + 88  [0x197a1e32c]
-    +                       !     :       | +                                 !                   :   |             1 _findPagesForKey  (in CoreUI) + 212  [0x197a1fe58]
-    +                       !     :       | +                                 !                   :   |               1 _findPage  (in CoreUI) + 272  [0x197a1ef18]
-    +                       !     :       | +                                 !                   :   |                 1 _ReadPage  (in CoreUI) + 440  [0x197a1f6ec]
-    +                       !     :       | +                                 !                   :   |                   1 madvise  (in libsystem_kernel.dylib) + 8  [0x10038f554]
-    +                       !     :       | +                                 !                   :   1 -[CUINamedVectorGlyph _lookupCatalogImageForIdiom:locale:]  (in CoreUI) + 468  [0x19797684c]
-    +                       !     :       | +                                 !                   :     1 -[CUIThemeRendition uncroppedImage]  (in CoreUI) + 80  [0x1979e088c]
-    +                       !     :       | +                                 !                   :       1 -[_CUIInternalLinkRendition unslicedImage]  (in CoreUI) + 64  [0x1979dde0c]
-    +                       !     :       | +                                 !                   :         1 -[CUIStructuredThemeStore renditionWithKey:usingKeySignature:]  (in CoreUI) + 152  [0x1979d9ae0]
-    +                       !     :       | +                                 !                   :           1 -[CUIStructuredThemeStore lookupAssetForKey:]  (in CoreUI) + 460  [0x1979d99d8]
-    +                       !     :       | +                                 !                   1 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 908  [0x197a013bc]
-    +                       !     :       | +                                 !                     1 -[CUICatalog _private_resolvedRenditionKeyFromThemeRef:withBaseKey:scaleFactor:deviceIdiom:deviceSubtype:displayGamut:layoutDirection:sizeClassHorizontal:sizeClassVertical:memoryClass:graphicsClass:graphicsFallBackOrder:deviceSubtypeFallBackOrder:localizationIdentifier:adjustRenditionKeyWithBlock:]  (in CoreUI) + 1504  [0x197a28f88]
-    +                       !     :       | +                                 !                       1 -[CUIStructuredThemeStore canGetRenditionWithKey:]  (in CoreUI) + 360  [0x1979d9e30]
-    +                       !     :       | +                                 !                         1 -[CUIStructuredThemeStore assetExistsForKey:]  (in CoreUI) + 164  [0x1979d8a18]
-    +                       !     :       | +                                 !                           1 -[CUICommonAssetStorage assetExistsForKeyData:length:]  (in CoreUI) + 72  [0x1979cc22c]
-    +                       !     :       | +                                 !                             1 BOMTreeValueExists  (in CoreUI) + 88  [0x197a1e32c]
-    +                       !     :       | +                                 !                               1 _findPagesForKey  (in CoreUI) + 212  [0x197a1fe58]
-    +                       !     :       | +                                 !                                 1 _findPage  (in CoreUI) + 272  [0x197a1ef18]
-    +                       !     :       | +                                 !                                   1 _ReadPage  (in CoreUI) + 440  [0x197a1f6ec]
-    +                       !     :       | +                                 !                                     1 madvise  (in libsystem_kernel.dylib) + 8  [0x10038f554]
-    +                       !     :       | +                                 2 +[EKUIListViewTimedEventCell initialize]  (in EventKitUI) + 100  [0x198e5b030]
-    +                       !     :       | +                                   2 objc_msgSend$setObject:forKeyedSubscript:  (in EventKitUI) + 0,4  [0x198fc2ee0,0x198fc2ee4]
-    +                       !     :       | 3 +[AXPhotoLibraryServicesGlue accessibilityInitializeBundle]  (in PhotoLibraryServices) + 68  [0x1202d4dc4]
-    +                       !     :       | + 3 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                       !     :       | +   3 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                       !     :       | +     3 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                       !     :       | +       3 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
-    +                       !     :       | +         3 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                       !     :       | +           3 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                       !     :       | +             3 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                       !     :       | +               3 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                       !     :       | +                 3 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 340  [0x180041e44]
-    +                       !     :       | +                   2 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                       !     :       | +                   ! 2 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                       !     :       | +                   1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 364  [0x180041e5c]
-    +                       !     :       | +                     1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                       !     :       | +                       1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                       !     :       | 3 +[AXTemplateKitGlue accessibilityInitializeBundle]  (in TemplateKit) + 32  [0x121878c90]
-    +                       !     :       | + 3 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                       !     :       | +   3 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                       !     :       | +     3 __50+[AXTemplateKitGlue accessibilityInitializeBundle]_block_invoke  (in TemplateKit) + 68  [0x121878cdc]
-    +                       !     :       | +       3 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                       !     :       | +         3 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                       !     :       | +           3 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                       !     :       | +             3 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
-    +                       !     :       | +               2 __50+[AXTemplateKitGlue accessibilityInitializeBundle]_block_invoke_4  (in TemplateKit) + 44  [0x121878d64]
-    +                       !     :       | +               ! 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                       !     :       | +               ! : 1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                       !     :       | +               ! :   1 look_up_class  (in libobjc.A.dylib) + 56  [0x180049004]
-    +                       !     :       | +               ! :     1 getClassExceptSomeSwift(char const*)  (in libobjc.A.dylib) + 20  [0x180041658]
-    +                       !     :       | +               ! :       1 getClass_impl(char const*)  (in libobjc.A.dylib) + 168  [0x1800417a8]
-    +                       !     :       | +               ! :         1 dyld4::APIs::_dyld_for_each_objc_class(char const*, dyld4::ReadOnlyCallback<void (void*, bool, bool*) block_pointer>)  (in dyld_sim) + 140  [0x1004d5ac4]
-    +                       !     :       | +               ! :           1 objc::ObjectHashTable::forEachObject(char const*, void (unsigned long long, unsigned short, bool&) block_pointer) const  (in dyld_sim) + 32  [0x1004d7f3c]
-    +                       !     :       | +               ! :             1 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 148  [0x1004d7ee4]
-    +                       !     :       | +               ! :               1 strcmp  (in dyld_sim) + 4  [0x100506f98]
-    +                       !     :       | +               ! 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
-    +                       !     :       | +               !   1 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb40]
-    +                       !     :       | +               !     1 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x1939501a4]
-    +                       !     :       | +               !       1 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.dylib) + 384  [0x19394fe7c]
-    +                       !     :       | +               1 __50+[AXTemplateKitGlue accessibilityInitializeBundle]_block_invoke_4  (in TemplateKit) + 244  [0x121878e2c]
-    +                       !     :       | +                 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
-    +                       !     :       | +                   1 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb40]
-    +                       !     :       | +                     1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                       !     :       | +                       1 lookUpImpOrForward  (in libobjc.A.dylib) + 400  [0x180053464]
-    +                       !     :       | +                         1 cache_t::insert(objc_selector*, void (*)(), objc_object*)  (in libobjc.A.dylib) + 420  [0x18003cf78]
-    +                       !     :       | +                           1 cache_t::collectNolock(bool)  (in libobjc.A.dylib) + 68  [0x18003d0d8]
-    +                       !     :       | +                             1 _collecting_in_critical()  (in libobjc.A.dylib) + 252  [0x18003d364]
-    +                       !     :       | +                               1 mach_port_deallocate  (in libsystem_kernel.dylib) + 24  [0x10038ddd0]
-    +                       !     :       | +                                 1 _kernelrpc_mach_port_deallocate_trap  (in libsystem_kernel.dylib) + 8  [0x10038ca20]
-    +                       !     :       | 2 +[AXRemoteUIGlue accessibilityInitializeBundle]  (in RemoteUIFramework) + 92  [0x1205f0d8c]
-    +                       !     :       | + 2 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                       !     :       | +   2 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                       !     :       | +     2 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                       !     :       | +       2 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
-    +                       !     :       | +         1 __47+[AXRemoteUIGlue accessibilityInitializeBundle]_block_invoke_3  (in RemoteUIFramework) + 64  [0x1205f0ef8]
-    +                       !     :       | +         ! 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                       !     :       | +         !   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                       !     :       | +         !     1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                       !     :       | +         !       1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                       !     :       | +         !         1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                       !     :       | +         !           1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                       !     :       | +         1 __47+[AXRemoteUIGlue accessibilityInitializeBundle]_block_invoke_3  (in RemoteUIFramework) + 84  [0x1205f0f0c]
-    +                       !     :       | +           1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
-    +                       !     :       | +             1 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb40]
-    +                       !     :       | +               1 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 284  [0x1939501fc]
-    +                       !     :       | +                 1 _xzm_free  (in libsystem_malloc.dylib) + 624  [0x1801ea680]
-    +                       !     :       | 2 +[AXStoreKitGlue accessibilityInitializeBundle]  (in StoreKitFramework) + 128  [0x1218a4ca8]
-    +                       !     :       | + 2 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                       !     :       | +   2 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                       !     :       | +     2 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                       !     :       | +       2 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
-    +                       !     :       | +         2 __47+[AXStoreKitGlue accessibilityInitializeBundle]_block_invoke_3  (in StoreKitFramework) + 44  [0x1218a4dbc]
-    +                       !     :       | +           2 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                       !     :       | +             2 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                       !     :       | +               2 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                       !     :       | +                 2 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                       !     :       | +                   2 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                       !     :       | +                     2 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                       !     :       | 1 +[AXShareSheetGlue accessibilityInitializeBundle]  (in ShareSheet) + 92  [0x1205c4d6c]
-    +                       !     :       |   1 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                       !     :       |     1 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                       !     :       |       1 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                       !     :       |         1 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
-    +                       !     :       |           1 __49+[AXShareSheetGlue accessibilityInitializeBundle]_block_invoke_3  (in ShareSheet) + 44  [0x1205c4e18]
-    +                       !     :       |             1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                       !     :       |               1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                       !     :       |                 1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                       !     :       |                   1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                       !     :       |                     1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                       !     :       |                       1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                       !     :       2 -[AXBinaryMonitor _handleLoadedImagePath:]  (in AXCoreUtilities) + 52  [0x192abf620]
-    +                       !     :       | 1 -[AXBinaryMonitor _loadImageIsFramework:]  (in AXCoreUtilities) + 16  [0x192abeda4]
-    +                       !     :       | + 1 objc_msgSend  (in libobjc.A.dylib) + 52  [0x18003ac34]
-    +                       !     :       | 1 -[AXBinaryMonitor _loadImageIsFramework:]  (in AXCoreUtilities) + 40  [0x192abedbc]
-    +                       !     :       |   1 -[NSString hasSuffix:]  (in Foundation) + 48  [0x18114439c]
-    +                       !     :       |     1 -[NSString rangeOfString:options:range:locale:]  (in Foundation) + 264  [0x181143ac0]
-    +                       !     :       |       1 CFStringFindWithOptionsAndLocale  (in CoreFoundation) + 3828  [0x180453cb8]
-    +                       !     :       |         1 u_isdigit  (in libicucore.A.dylib) + 0  [0x18241bbac]
-    +                       !     :       1 -[AXBinaryMonitor _handleLoadedImagePath:]  (in AXCoreUtilities) + 356  [0x192abf750]
-    +                       !     :       | 1 -[AXBinaryMonitor _applyHandlerBlocks:handlerMap:]  (in AXCoreUtilities) + 84  [0x192abf51c]
-    +                       !     :       |   1 objc_msgSend$objectForKey:  (in AXCoreUtilities) + 0  [0x192b86160]
-    +                       !     :       1 thunk for @escaping @callee_guaranteed () -> ()  (in Chronotheca.debug.dylib) + 48  [0x10287ab9c]  /<compiler-generated>:0
-    +                       !     :         1 closure #1 in closure #1 in static LagWatch.start()  (in Chronotheca.debug.dylib) + 188  [0x103068214]  Shell.swift:373
-    +                       !     :           1 _dispatch_semaphore_signal_slow  (in libdispatch.dylib) + 48  [0x1801882f4]
-    +                       !     :             1 _dispatch_sema4_signal  (in libdispatch.dylib) + 28  [0x180187d14]
-    +                       !     :               1 semaphore_signal_trap  (in libsystem_kernel.dylib) + 8  [0x10038cac8]
-    +                       !     1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1436  [0x180195e3c]
-    +                       !       1 _pthread_qos_override_end_direct  (in libsystem_pthread.dylib) + 28  [0x100479228]
-    +                       !         1 __bsdthread_ctl  (in libsystem_kernel.dylib) + 8  [0x10038e738]
-    +                       2 __CFRunLoopRun  (in CoreFoundation) + 1456  [0x180421ac0]
-    +                       ! 2 mach_port_extract_member  (in libsystem_kernel.dylib) + 32  [0x10038fed0]
-    +                       !   2 _kernelrpc_mach_port_extract_member_trap  (in libsystem_kernel.dylib) + 8  [0x10038ca5c]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
-    +                       ! 1 __CFRunLoopDoSources0  (in CoreFoundation) + 168  [0x180422600]
-    +                       !   1 CFSetApplyFunction  (in CoreFoundation) + 184  [0x18042ca6c]
-    +                       !     1 CFBasicHashApply  (in CoreFoundation) + 100  [0x1804f26a0]
-    +                       !       1 CFBasicHashGetBucket  (in CoreFoundation) + 40  [0x1804f2120]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 864  [0x180421870]
-    +                       ! 1 __CFRunLoopDoObservers  (in CoreFoundation) + 556  [0x180421430]
-    +                       !   1 __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__  (in CoreFoundation) + 32  [0x180421f4c]
-    +                       !     1 @objc closure #1 in static NSRunLoop.addObserver(_:)  (in SwiftUICore) + 0  [0x1d43658f0]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 944  [0x1804218c0]
-    +                         1 CFAbsoluteTimeGetCurrent  (in CoreFoundation) + 0  [0x1804bbe98]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        17046
-        mach_msg2_trap  (in libsystem_kernel.dylib)        3612
-        __semwait_signal  (in libsystem_kernel.dylib)        1786
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        1491
-        __getdirentries64  (in libsystem_kernel.dylib)        653
-        mach_msg2_trap  (in dyld)        554
-        __ulock_wait2  (in libsystem_kernel.dylib)        299
-        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        207
-        strcmp  (in dyld_sim)        140
-        <deduplicated_symbol>  (in dyld)        95
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib)        74
-        CFAllocatorDeallocate  (in CoreFoundation)        72
-        -[NSString rangeOfString:options:range:locale:]  (in Foundation)        67
-        mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim)        65
-        objc_msgSend  (in libobjc.A.dylib)        63
-        DYLD-STUB$$object_setClass  (in CoreFoundation)        55
-        <deduplicated_symbol>  (in dyld_sim)        54
-        lsl::Allocator::AllocationMetadata::pool(bool) const  (in dyld)        52
-        _CFRelease  (in CoreFoundation)        43
-        getContextDescriptor(swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        40
-        DYLD-STUB$$malloc_default_zone  (in CoreFoundation)        39
-        _swift_class_getSuperclass  (in libswiftCore.dylib)        33
-        read  (in libsystem_kernel.dylib)        29
-        getSuperclassForMaybeIncompleteMetadata(swift::TargetMetadata<swift::InProcess> const*, std::optional<swift::MetadataState>, bool)  (in libswiftCore.dylib)        28
-        semaphore_wait_trap  (in libsystem_kernel.dylib)        27
-        -[__NSCFString length]  (in CoreFoundation)        23
-        swift::equalContexts(swift::TargetContextDescriptor<swift::InProcess> const*, swift::TargetContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib)        23
-        _platform_strlen  (in libsystem_platform.dylib)        19
-        getMethodFromRelativeList(relative_list_list_t<method_list_t>*, objc_selector*)  (in libobjc.A.dylib)        19
-        DYLD-STUB$$os_unfair_recursive_lock_lock_with_options  (in libdyld.dylib)        17
-        _xzm_free  (in libsystem_malloc.dylib)        17
-        invocation function for block in dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld)        16
-        madvise  (in libsystem_kernel.dylib)        14
-        _kernelrpc_mach_vm_protect_trap  (in dyld)        13
-        -[__NSCFString release]  (in CoreFoundation)        12
-        __46-[AXBinaryMonitor _addHandler:withName:toMap:]_block_invoke_2  (in AXCoreUtilities)        12
-        getMethodNoSuper_nolock(objc_class*, objc_selector*)  (in libobjc.A.dylib)        12
-        objc_msgSend$stringWithUTF8String:  (in AXCoreUtilities)        12
-        performOnMetadataCache<swift::MetadataResponse, swift_checkMetadataState::CheckStateCallbacks>(swift::TargetMetadata<swift::InProcess> const*, swift_checkMetadataState::CheckStateCallbacks&&)  (in libswiftCore.dylib)        12
+        __workq_kernreturn  (in libsystem_kernel.dylib)        2508
+        mach_msg2_trap  (in libsystem_kernel.dylib)        1105
+        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        623
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        544
+        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        366
+        __semwait_signal  (in libsystem_kernel.dylib)        172
+        objc_msgSend  (in libobjc.A.dylib)        77
+        writev  (in libsystem_kernel.dylib)        20
+        pthread_setspecific  (in libsystem_pthread.dylib)        18
+        <deduplicated_symbol>  (in SwiftUICore)        13
+        ___CFBasicHashFindBucket_Linear  (in CoreFoundation)        12
+        pthread_getspecific  (in libsystem_pthread.dylib)        12
+        <deduplicated_symbol>  (in SwiftUI)        11
+        _CFRelease  (in CoreFoundation)        10
+        __CFStringAppendFormatCore  (in CoreFoundation)        8
+        _platform_memmove  (in libsystem_platform.dylib)        8
+        __CF_IS_OBJC  (in CoreFoundation)        7
+        _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib)        7
+        swift_release  (in libswiftCore.dylib)        7
+        __CFStringHash  (in CoreFoundation)        6
+        specialized find1<A>(_:key:filter:)  (in SwiftUICore)        6
+        swift_retain  (in libswiftCore.dylib)        6
+        objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>, DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>::LookupBucketFor<DisguisedPtr<objc_object>>(DisguisedPtr<objc_object> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::DenseMap<void const*, objc::ObjcAssociation, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>> const*&) const  (in libobjc.A.dylib)        5
+        swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::incrementSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)  (in libswiftCore.dylib)        5
+
+Binary Images:
+       0x100cbc000 -        0x100cbf507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/5EAC4337-8B2C-4D36-9D28-F0BAB0E9DACA/Chronotheca.app/Chronotheca
+       0x100cd0000 -        0x100d0aee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x100d50000 -        0x100d583d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x100e10000 -        0x100e5ee9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x100ecc000 -        0x100ed810b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x100f68000 -        0x10101b523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x1010c0000 -        0x10110365f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x101214000 -        0x1012ad2af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x101998000 -        0x10199adff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x1019b4000 -        0x1019bc03f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x101ac8000 -        0x101ac8b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x101ad8000 -        0x101ae339f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x101afc000 -        0x101affe5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
