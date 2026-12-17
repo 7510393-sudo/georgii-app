@@ -1,41 +1,441 @@
+    85 Thread_160899   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 85 start  (in dyld) + 6992  [0x1043a84e4]
+    +   85 start_sim  (in dyld_sim) + 20  [0x1042030e4]
+    +     85 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x106945bb4]  ChronothecaApp.swift:0
+    +       85 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x106945b08]  /<compiler-generated>:0
+    +         52 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    +         ! 52 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x106945ba0]  /<compiler-generated>:0
+    +         !   43 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x106941998]  ChronothecaApp.swift:33
+    +         !   : 43 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x107118d6c]  Vault.swift:0
+    +         !   :   43 Vault.init()  (in Chronotheca.debug.dylib) + 1516  [0x107119364]  Vault.swift:222
+    +         !   :     43 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x107119c54]  Vault.swift:255
+    +         !   :       36 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 7764  [0x10711de38]  Vault.swift:401
+    +         !   :       | 36 static SeedPictures.make()  (in Chronotheca.debug.dylib) + 240  [0x106d2d030]  Pictures.swift:196
+    +         !   :       |   36 Sequence.compactMap<A>(_:)  (in libswiftCore.dylib) + 12  [0x1983bc7f0]
+    +         !   :       |     36 Sequence._compactMap<A>(_:)  (in libswiftCore.dylib) + 700  [0x1983bcab4]
+    +         !   :       |       36 partial apply for closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 32  [0x106d2d354]  /<compiler-generated>:0
+    +         !   :       |         29 closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 352  [0x106d2d200]  Pictures.swift:197
+    +         !   :       |         + 29 -[UIGraphicsImageRenderer imageWithActions:]  (in UIKitCore) + 140  [0x185f8f484]
+    +         !   :       |         +   29 -[UIGraphicsRenderer runDrawingActions:completionActions:error:]  (in UIKitCore) + 88  [0x185f9617c]
+    +         !   :       |         +     23 -[UIGraphicsRenderer runDrawingActions:completionActions:format:error:]  (in UIKitCore) + 344  [0x185f962fc]
+    +         !   :       |         +     ! 23 __44-[UIGraphicsImageRenderer imageWithActions:]_block_invoke  (in UIKitCore) + 24  [0x185f8f51c]
+    +         !   :       |         +     !   23 -[UIGraphicsImageRendererContext currentImage]  (in UIKitCore) + 28  [0x185f8eb9c]
+    +         !   :       |         +     !     22 rip_auto_context_create_image  (in CoreGraphics) + 76  [0x18d1e2a74]
+    +         !   :       |         +     !     : 22 rip_auto_context_rasterization_loop  (in CoreGraphics) + 2160  [0x18d1e3338]
+    +         !   :       |         +     !     :   22 CGDisplayListDrawInContextDelegate  (in CoreGraphics) + 308  [0x18d47b770]
+    +         !   :       |         +     !     :     20 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 4944  [0x18d47a390]
+    +         !   :       |         +     !     :     | 20 ripc_DrawPath  (in CoreGraphics) + 484  [0x18d3ff9f0]
+    +         !   :       |         +     !     :     |   10 ripc_Render  (in CoreGraphics) + 504  [0x18d3fdc98]
+    +         !   :       |         +     !     :     |   + 10 RIPLayerBltShape  (in CoreGraphics) + 1052  [0x18d4cd958]
+    +         !   :       |         +     !     :     |   +   10 argb32_mark  (in CoreGraphics) + 812  [0x18d41c258]
+    +         !   :       |         +     !     :     |   +     4 argb32_mark_constmask  (in CoreGraphics) + 3848,3908,...  [0x18d42c620,0x18d42c65c,...]
+    +         !   :       |         +     !     :     |   +     3 argb32_mark_constmask  (in CoreGraphics) + 4004  [0x18d42c6bc]
+    +         !   :       |         +     !     :     |   +     ! 3 DplusDM.13824  (in CoreGraphics) + 120,28  [0x18d422a0c,0x18d4229b0]
+    +         !   :       |         +     !     :     |   +     2 argb32_mark_constmask  (in CoreGraphics) + 3808  [0x18d42c5f8]
+    +         !   :       |         +     !     :     |   +     ! 2 DplusDM.13824  (in CoreGraphics) + 120  [0x18d422a0c]
+    +         !   :       |         +     !     :     |   +     1 argb32_mark_constmask  (in CoreGraphics) + 3848  [0x18d42c620]
+    +         !   :       |         +     !     :     |   +       1 DplusDM.13824  (in CoreGraphics) + 120  [0x18d422a0c]
+    +         !   :       |         +     !     :     |   7 ripc_Render  (in CoreGraphics) + 116  [0x18d3fdb14]
+    +         !   :       |         +     !     :     |   + 7 RIPRenderCoverage  (in CoreGraphics) + 2072  [0x18d4b9e08]
+    +         !   :       |         +     !     :     |   +   5 aa_render  (in CoreGraphics) + 1288,1620,...  [0x18d463d1c,0x18d463e68,...]
+    +         !   :       |         +     !     :     |   +   1 aa_render  (in CoreGraphics) + 704  [0x18d463ad4]
+    +         !   :       |         +     !     :     |   +   ! 1 aa_distribute_edges  (in CoreGraphics) + 0  [0x18d464b7c]
+    +         !   :       |         +     !     :     |   +   1 aa_render  (in CoreGraphics) + 2596  [0x18d464238]
+    +         !   :       |         +     !     :     |   +     1 aa_ael_insert  (in CoreGraphics) + 752  [0x18d465074]
+    +         !   :       |         +     !     :     |   +       1 aa_ael_insert  (in CoreGraphics) + 752  [0x18d465074]
+    +         !   :       |         +     !     :     |   +         1 aa_intersection_event  (in CoreGraphics) + 112  [0x18d465108]
+    +         !   :       |         +     !     :     |   2 ripc_Render  (in CoreGraphics) + 180  [0x18d3fdb54]
+    +         !   :       |         +     !     :     |   + 2 ripc_GetColor  (in CoreGraphics) + 1240  [0x18d51c940]
+    +         !   :       |         +     !     :     |   +   1 CGColorTransformConvertColorComponents  (in CoreGraphics) + 644  [0x18d49e5c0]
+    +         !   :       |         +     !     :     |   +   ! 1 CGCMSConverterConvertColorComponents  (in CoreGraphics) + 584  [0x18d1dd3a0]
+    +         !   :       |         +     !     :     |   +   !   1 CGCMSConverterConvert  (in CoreGraphics) + 136  [0x18d1dc210]
+    +         !   :       |         +     !     :     |   +   !     1 convert_using_vImageConverter  (in CoreGraphics) + 228  [0x18d1dc664]
+    +         !   :       |         +     !     :     |   +   !       1 CGCMSConverterCreateCachedCGvImageConverter  (in CoreGraphics) + 548  [0x18d1db374]
+    +         !   :       |         +     !     :     |   +   !         1 cache_get_and_retain  (in libcache.dylib) + 444  [0x1cc2a5474]
+    +         !   :       |         +     !     :     |   +   !           1 _cache_enforce_limits  (in libcache.dylib) + 0  [0x1cc2a6a50]
+    +         !   :       |         +     !     :     |   +   1 RIPColorConvertColorComponents  (in CoreGraphics) + 80  [0x18d51e218]
+    +         !   :       |         +     !     :     |   +     1 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
+    +         !   :       |         +     !     :     |   +       1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
+    +         !   :       |         +     !     :     |   +         1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
+    +         !   :       |         +     !     :     |   +           1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
+    +         !   :       |         +     !     :     |   +             1 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
+    +         !   :       |         +     !     :     |   +               1 getTag  (in ColorSync) + 60  [0x1cd1daf54]
+    +         !   :       |         +     !     :     |   +                 1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 136  [0x18052f914]
+    +         !   :       |         +     !     :     |   1 ripc_Render  (in CoreGraphics) + 304  [0x18d3fdbd0]
+    +         !   :       |         +     !     :     |     1 ripr_Finish  (in CoreGraphics) + 148  [0x18d4b9f3c]
+    +         !   :       |         +     !     :     |       1 _xzm_xzone_chunk_free  (in libsystem_malloc.dylib) + 332  [0x1801f2a30]
+    +         !   :       |         +     !     :     |         1 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 12  [0x1801d9ea4]
+    +         !   :       |         +     !     :     |           1 madvise  (in libsystem_kernel.dylib) + 8  [0x1040bb554]
+    +         !   :       |         +     !     :     2 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 5224  [0x18d47a4a8]
+    +         !   :       |         +     !     :       2 ripc_Operation  (in CoreGraphics) + 600  [0x18d402a10]
+    +         !   :       |         +     !     :         2 RIPLayerBltShape  (in CoreGraphics) + 1052  [0x18d4cd958]
+    +         !   :       |         +     !     :           2 argb32_mark  (in CoreGraphics) + 11052  [0x18d41ea58]
+    +         !   :       |         +     !     :             2 CGBlt_fillBytes  (in CoreGraphics) + 240  [0x18d40d040]
+    +         !   :       |         +     !     :               2 _platform_memset_pattern16  (in libsystem_platform.dylib) + 84  [0x104139014]
+    +         !   :       |         +     !     1 rip_auto_context_create_image  (in CoreGraphics) + 84  [0x18d1e2a7c]
+    +         !   :       |         +     !       1 CGBitmapContextCreateImage  (in CoreGraphics) + 220  [0x18d5979a8]
+    +         !   :       |         +     !         1 CGDataProviderCreateWithCopyOfData  (in CoreGraphics) + 28  [0x18d318340]
+    +         !   :       |         +     !           1 CGDataProviderCreateWithCFData  (in CoreGraphics) + 0  [0x18d3181f8]
+    +         !   :       |         +     6 -[UIGraphicsRenderer runDrawingActions:completionActions:format:error:]  (in UIKitCore) + 312  [0x185f962dc]
+    +         !   :       |         +       6 thunk for @escaping @callee_guaranteed (@guaranteed UIGraphicsImageRendererContext) -> ()  (in Chronotheca.debug.dylib) + 64  [0x10694f6a0]  /<compiler-generated>:0
+    +         !   :       |         +         6 thunk for @callee_guaranteed (@guaranteed UIGraphicsImageRendererContext) -> ()  (in Chronotheca.debug.dylib) + 20  [0x10694f620]  /<compiler-generated>:0
+    +         !   :       |         +           6 closure #1 in closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 1228  [0x106d2d82c]  Pictures.swift:211
+    +         !   :       |         +             6 CGContextDrawPath  (in CoreGraphics) + 328  [0x18d410744]
+    +         !   :       |         +               4 rip_auto_context_draw_path  (in CoreGraphics) + 136  [0x18d1e1e68]
+    +         !   :       |         +               : 4 CG::DisplayListRecorder::DrawPath(CGRenderingState*, CGGState*, CGPathDrawingMode, CGPath const*, bool, CGRect const*)  (in CoreGraphics) + 416  [0x18d264a50]
+    +         !   :       |         +               :   4 CG::DisplayListRecorder::getPathColorResourcesAndUpdateFlags(CG::DisplayList*, CGGState*, CGPathDrawingMode, CG::DisplayListResourceColor const*&, CG::DisplayListResourceColor const*&, unsigned int&)  (in CoreGraphics) + 144  [0x18d264c54]
+    +         !   :       |         +               :     2 CG::DisplayList::colorResourceForColor(CGColor*)  (in CoreGraphics) + 104  [0x18d46eee0]
+    +         !   :       |         +               :     | 1 CGColorCompare  (in CoreGraphics) + 172  [0x18d1e72d0]
+    +         !   :       |         +               :     | + 1 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
+    +         !   :       |         +               :     | +   1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
+    +         !   :       |         +               :     | +     1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
+    +         !   :       |         +               :     | +       1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
+    +         !   :       |         +               :     | +         1 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
+    +         !   :       |         +               :     | +           1 getTag  (in ColorSync) + 60  [0x1cd1daf54]
+    +         !   :       |         +               :     | +             1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
+    +         !   :       |         +               :     | +               1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
+    +         !   :       |         +               :     | +                 1 __CFStringEqual  (in CoreFoundation) + 220  [0x180446a80]
+    +         !   :       |         +               :     | 1 CGColorCompare  (in CoreGraphics) + 212  [0x18d1e72f8]
+    +         !   :       |         +               :     |   1 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
+    +         !   :       |         +               :     |     1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
+    +         !   :       |         +               :     |       1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
+    +         !   :       |         +               :     |         1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
+    +         !   :       |         +               :     |           1 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
+    +         !   :       |         +               :     |             1 getTag  (in ColorSync) + 60  [0x1cd1daf54]
+    +         !   :       |         +               :     |               1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
+    +         !   :       |         +               :     |                 1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
+    +         !   :       |         +               :     |                   1 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
+    +         !   :       |         +               :     |                     1 _platform_memcmp  (in libsystem_platform.dylib) + 0  [0x104138db0]
+    +         !   :       |         +               :     1 CG::DisplayList::colorResourceForColor(CGColor*)  (in CoreGraphics) + 172  [0x18d46ef24]
+    +         !   :       |         +               :     | 1 CGColorCompare  (in CoreGraphics) + 184  [0x18d1e72dc]
+    +         !   :       |         +               :     |   1 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
+    +         !   :       |         +               :     |     1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
+    +         !   :       |         +               :     |       1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
+    +         !   :       |         +               :     |         1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
+    +         !   :       |         +               :     |           1 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
+    +         !   :       |         +               :     |             1 getTag  (in ColorSync) + 60  [0x1cd1daf54]
+    +         !   :       |         +               :     |               1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
+    +         !   :       |         +               :     |                 1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
+    +         !   :       |         +               :     |                   1 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
+    +         !   :       |         +               :     |                     1 DYLD-STUB$$memcmp  (in CoreFoundation) + 4  [0x180553ec4]
+    +         !   :       |         +               :     1 CG::DisplayList::colorResourceForColor(CGColor*)  (in CoreGraphics) + 512  [0x18d46f078]
+    +         !   :       |         +               :       1 std::__tree_node_base<void*>*& std::__tree<std::shared_ptr<CG::DisplayListResourceColor>, CG::CompareResourceColor>::__find_equal<std::shared_ptr<CG::DisplayListResourceColor>>(std::__tree_const_iterator<std::shared_ptr<CG::DisplayListResourceColor>, std::__tree_node<std::shared_ptr<CG::DisplayListResourceColor>, void*>*, long>, std::__tree_end_node<std::__tree_node_base<void*>*>*&, std::__tree_node_base<void*>*&, std::shared_ptr<CG::DisplayListResourceColor> const&)  (in CoreGraphics) + 244  [0x18d475cf4]
+    +         !   :       |         +               :         1 CGColorCompare  (in CoreGraphics) + 184  [0x18d1e72dc]
+    +         !   :       |         +               :           1 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
+    +         !   :       |         +               :             1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
+    +         !   :       |         +               :               1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
+    +         !   :       |         +               :                 1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
+    +         !   :       |         +               :                   1 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
+    +         !   :       |         +               :                     1 getTag  (in ColorSync) + 60  [0x1cd1daf54]
+    +         !   :       |         +               :                       1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
+    +         !   :       |         +               :                         1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
+    +         !   :       |         +               :                           1 __CFStringEqual  (in CoreFoundation) + 44  [0x1804469d0]
+    +         !   :       |         +               2 rip_auto_context_draw_path  (in CoreGraphics) + 84  [0x18d1e1e34]
+    +         !   :       |         +                 1 rip_auto_context_update_content_info_from_GState  (in CoreGraphics) + 120  [0x18d1e35b0]
+    +         !   :       |         +                 | 1 CGColorIsWideGamut  (in CoreGraphics) + 52  [0x18d1e76d4]
+    +         !   :       |         +                 |   1 CGColorTransformConvertColor  (in CoreGraphics) + 840  [0x18d49eb08]
+    +         !   :       |         +                 |     1 CGColorCreateWithContentHeadroom  (in CoreGraphics) + 128  [0x18d1e6814]
+    +         !   :       |         +                 |       1 create_color  (in CoreGraphics) + 196  [0x18d1e5964]
+    +         !   :       |         +                 |         1 adjusted_headroom  (in CoreGraphics) + 28  [0x18d1e59f8]
+    +         !   :       |         +                 |           1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
+    +         !   :       |         +                 |             1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
+    +         !   :       |         +                 |               1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
+    +         !   :       |         +                 |                 1 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
+    +         !   :       |         +                 |                   1 getTag  (in ColorSync) + 60  [0x1cd1daf54]
+    +         !   :       |         +                 |                     1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
+    +         !   :       |         +                 |                       1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
+    +         !   :       |         +                 |                         1 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
+    +         !   :       |         +                 |                           1 DYLD-STUB$$memcmp  (in CoreFoundation) + 4  [0x180553ec4]
+    +         !   :       |         +                 1 rip_auto_context_update_content_info_from_GState  (in CoreGraphics) + 136  [0x18d1e35c0]
+    +         !   :       |         +                   1 CGColorIsWideGamut  (in CoreGraphics) + 52  [0x18d1e76d4]
+    +         !   :       |         +                     1 CGColorTransformConvertColor  (in CoreGraphics) + 812  [0x18d49eaec]
+    +         !   :       |         +                       1 CGColorSpaceSupportsHDR  (in CoreGraphics) + 52  [0x18d5bbcec]
+    +         !   :       |         +                         1 CGColorSpaceGetModel  (in CoreGraphics) + 24  [0x18d5ba084]
+    +         !   :       |         +                           1 CFGetTypeID  (in CoreFoundation) + 176  [0x180424810]
+    +         !   :       |         7 closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 480  [0x106d2d280]  Pictures.swift:214
+    +         !   :       |           7 _UIImageJPEGRepresentation  (in UIKitCore) + 80  [0x185818d10]
+    +         !   :       |             7 _UIImageDataRepresentation  (in UIKitCore) + 448  [0x185818b6c]
+    +         !   :       |               7 CGImageDestinationFinalize  (in ImageIO) + 192  [0x181b671e0]
+    +         !   :       |                 7 IIOImageDestination::finalizeDestination(unsigned long long*)  (in ImageIO) + 784  [0x181b62e60]
+    +         !   :       |                   7 IIO_Writer_AppleJPEG::write(void*, void*)  (in ImageIO) + 132  [0x181b78d54]
+    +         !   :       |                     7 AppleJPEGWritePlugin::writeAll()  (in ImageIO) + 248  [0x181b78b08]
+    +         !   :       |                       6 AppleJPEGWritePlugin::writeOne(IIOImagePixelDataProvider*, IIODictionary*, IIODictionary*, unsigned int)  (in ImageIO) + 1312  [0x181b7873c]
+    +         !   :       |                       ! 5 applejpeg_encode_image_row  (in AppleJPEG) + 532  [0x1c402248c]
+    +         !   :       |                       ! : 5 aj_encode_row  (in AppleJPEG) + 180  [0x1c3fedd78]
+    +         !   :       |                       ! :   5 aj_encode_buffers_baseline  (in AppleJPEG) + 52  [0x1c3fed918]
+    +         !   :       |                       ! :     4 aj_mcu_dct  (in AppleJPEG) + 304  [0x1c40201cc]
+    +         !   :       |                       ! :     | 4 aj_block_encode_ac  (in AppleJPEG) + 200,224,...  [0x1c3ff7cbc,0x1c3ff7cd4,...]
+    +         !   :       |                       ! :     1 aj_mcu_dct  (in AppleJPEG) + 284  [0x1c40201b8]
+    +         !   :       |                       ! :       1 aj_block_dct  (in AppleJPEG) + 412  [0x1c3ffa0a4]
+    +         !   :       |                       ! 1 applejpeg_encode_image_row  (in AppleJPEG) + 716  [0x1c4022544]
+    +         !   :       |                       !   1 aj_write_jpeg_headers  (in AppleJPEG) + 232  [0x1c3ff7af4]
+    +         !   :       |                       !     1 aj_write_dqt  (in AppleJPEG) + 208  [0x1c3ff77a4]
+    +         !   :       |                       !       1 aj_ostream_write_bytes  (in AppleJPEG) + 88  [0x1c3fff2ac]
+    +         !   :       |                       1 AppleJPEGWritePlugin::writeOne(IIOImagePixelDataProvider*, IIODictionary*, IIODictionary*, unsigned int)  (in ImageIO) + 1252  [0x181b78700]
+    +         !   :       |                         1 IIOImagePixelDataProvider::getBytesDataProvider(void*, unsigned long)  (in ImageIO) + 216  [0x181c1c0cc]
+    +         !   :       |                           1 IIOImagePixelDataProvider::convertBytesWithRange(unsigned char*, unsigned char*, CGPoint, CGPoint, unsigned long)  (in ImageIO) + 336  [0x181c1b90c]
+    +         !   :       |                             1 IIOImagePixelDataProvider::convertBytes(vImage_Buffer*, vImage_Buffer*)  (in ImageIO) + 276  [0x181c1b6c8]
+    +         !   :       |                               1 iio_vImageConvert_AnyToAny(vImageConverter*, vImage_Buffer const*, vImage_Buffer const*, void*, unsigned int)  (in ImageIO) + 288  [0x181bdbecc]
+    +         !   :       |                                 1 vImageConvert_AnyToAny  (in vImage) + 700  [0x194a044d0]
+    +         !   :       |                                   1 vImageDebug_CheckSrcBuffer  (in vImage) + 144  [0x19494b624]
+    +         !   :       |                                     1 _ERROR_Buffer_Read__Too_Small_For_Arguments_To_vImage__CheckBacktrace  (in vImage) + 56  [0x19494b690]
+    +         !   :       5 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 9484  [0x10711e4f0]  Vault.swift:421
+    +         !   :       | 5 static Places.all(in:)  (in Chronotheca.debug.dylib) + 232  [0x106d36618]  Places.swift:265
+    +         !   :       |   5 static Places.read(_:)  (in Chronotheca.debug.dylib) + 800  [0x106d36a8c]  Places.swift:285
+    +         !   :       |     5 Sequence.compactMap<A>(_:)  (in libswiftCore.dylib) + 12  [0x1983bc7f0]
+    +         !   :       |       5 Sequence._compactMap<A>(_:)  (in libswiftCore.dylib) + 700  [0x1983bcab4]
+    +         !   :       |         5 partial apply for closure #3 in static Places.read(_:)  (in Chronotheca.debug.dylib) + 28  [0x106d37c94]  /<compiler-generated>:0
+    +         !   :       |           3 closure #3 in static Places.read(_:)  (in Chronotheca.debug.dylib) + 228  [0x106d36fc0]  Places.swift:286
+    +         !   :       |           + 3 static Vault.reading(at:coordinated:)  (in Chronotheca.debug.dylib) + 796  [0x10712eb84]  Vault.swift:1084
+    +         !   :       |           +   3 static Vault.text(of:)  (in Chronotheca.debug.dylib) + 128  [0x10712f610]  Vault.swift:1101
+    +         !   :       |           +     3 Data.init(contentsOf:options:)  (in Foundation) + 12  [0x180a98840]
+    +         !   :       |           +       3 specialized Data.init(contentsOf:options:)  (in Foundation) + 120  [0x180aabfd8]
+    +         !   :       |           +         3 readDataFromFile(path:reportProgress:maxLength:options:)  (in Foundation) + 72  [0x180ab294c]
+    +         !   :       |           +           2 readBytesFromFile(path:reportProgress:maxLength:options:attributesToRead:attributes:)  (in Foundation) + 580  [0x180ab4060]
+    +         !   :       |           +           ! 2 specialized closure #1 in String.withFileSystemRepresentation<A>(_:)  (in Foundation) + 84  [0x180e44d40]
+    +         !   :       |           +           !   2 _fcntl_overlay_open  (in libswiftDarwin.dylib) + 20  [0x1cc201af0]
+    +         !   :       |           +           !     2 open  (in libsystem_kernel.dylib) + 60  [0x1040c3984]
+    +         !   :       |           +           !       2 __open  (in libsystem_kernel.dylib) + 8  [0x1040b9588]
+    +         !   :       |           +           1 readBytesFromFile(path:reportProgress:maxLength:options:attributesToRead:attributes:)  (in Foundation) + 5764  [0x180ab54a0]
+    +         !   :       |           +             1 readBytesFromFileDescriptor(_:path:buffer:length:readUntilLength:reportProgress:)  (in Foundation) + 352  [0x180ab7538]
+    +         !   :       |           +               1 read  (in libsystem_kernel.dylib) + 8  [0x1040b96cc]
+    +         !   :       |           1 closure #3 in static Places.read(_:)  (in Chronotheca.debug.dylib) + 204  [0x106d36fa8]  Places.swift:286
+    +         !   :       |           + 1 URL.appendingPathComponent(_:)  (in Foundation) + 80  [0x180e74834]
+    +         !   :       |           +   1 specialized _SwiftURL.appending<A>(path:directoryHint:encodingSlashes:compatibility:)  (in Foundation) + 3040  [0x180ea9b18]
+    +         !   :       |           +     1 lstat  (in libsystem_kernel.dylib) + 8  [0x1040c3900]
+    +         !   :       |           1 closure #3 in static Places.read(_:)  (in Chronotheca.debug.dylib) + 592  [0x106d3712c]  Places.swift:289
+    +         !   :       |             1 Place.init(text:file:)  (in Chronotheca.debug.dylib) + 244  [0x106d301cc]  Places.swift:46
+    +         !   :       |               1 DayFile.init(text:)  (in Chronotheca.debug.dylib) + 2716  [0x1069601bc]  DayFile.swift:51
+    +         !   :       |                 1 Collection.subscript.getter  (in libswiftCore.dylib) + 196  [0x1982b759c]
+    +         !   :       |                   1 protocol witness for RangeExpression.relative<A>(to:) in conformance PartialRangeFrom<A>  (in libswiftCore.dylib) + 0  [0x1983a10f0]
+    +         !   :       1 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 7976  [0x10711df0c]  Vault.swift:402
+    +         !   :       | 1 lazy protocol witness table accessor for type [Int] and conformance [A]  (in Chronotheca.debug.dylib) + 76  [0x106a73170]  /<compiler-generated>:0
+    +         !   :       |   1 swift::_getWitnessTable(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib) + 1968  [0x1981a22b8]
+    +         !   :       1 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 8420  [0x10711e0c8]  Vault.swift:404
+    +         !   :         1 Vault.file(_:for:)  (in Chronotheca.debug.dylib) + 648  [0x10711f288]  Vault.swift:1026
+    +         !   :           1 URL.appendingPathComponent(_:)  (in Foundation) + 80  [0x180e74834]
+    +         !   :             1 specialized _SwiftURL.appending<A>(path:directoryHint:encodingSlashes:compatibility:)  (in Foundation) + 3040  [0x180ea9b18]
+    +         !   :               1 lstat  (in libsystem_kernel.dylib) + 8  [0x1040c3900]
+    +         !   6 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 908  [0x106941a08]  ChronothecaApp.swift:35
+    +         !   : 6 type metadata accessor for DayStore  (in Chronotheca.debug.dylib) + 64  [0x106a04d04]  /<compiler-generated>:0
+    +         !   :   6 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    +         !   :     6 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    +         !   :       5 type metadata completion function for DayStore  (in Chronotheca.debug.dylib) + 32  [0x106a0759c]  /<compiler-generated>:0
+    +         !   :       | 5 type metadata accessor for Published<Set<Vault.Folder>>  (in Chronotheca.debug.dylib) + 68  [0x106a07af8]  /<compiler-generated>:0
+    +         !   :       |   5 __swift_instantiateConcreteTypeFromMangledNameAbstractV2  (in Chronotheca.debug.dylib) + 96  [0x106846c80]  /<compiler-generated>:0
+    +         !   :       |     5 swift_getTypeByMangledNameInContextInMetadataStateImpl(unsigned long, char const*, unsigned long, swift::TargetContextDescriptor<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib) + 152  [0x1981b76c8]
+    +         !   :       |       5 swift_getTypeByMangledName  (in libswiftCore.dylib) + 272  [0x1981b7090]
+    +         !   :       |         5 swift_getTypeByMangledNameImpl(swift::MetadataRequest, __swift::__runtime::llvm::StringRef, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 1016  [0x1981bcd58]
+    +         !   :       |           5 swift_getTypeByMangledNode  (in libswiftCore.dylib) + 272  [0x1981b8ab0]
+    +         !   :       |             5 swift_getTypeByMangledNodeImpl(swift::MetadataRequest, swift::Demangle::__runtime::Demangler&, swift::Demangle::__runtime::Node*, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 576  [0x1981bc55c]
+    +         !   :       |               5 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 9492  [0x1981c2ba4]
+    +         !   :       |                 5 (anonymous namespace)::DecodedMetadataBuilder::createBoundGenericType(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::MetadataPackOrValue) const  (in libswiftCore.dylib) + 204  [0x1981c5fd8]
+    +         !   :       |                   5 _gatherGenericParameters(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::TargetMetadata<swift::InProcess> const*, __swift::__runtime::llvm::SmallVectorImpl<unsigned int>&, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, swift::Demangle::__runtime::Demangler&)  (in libswiftCore.dylib) + 1472  [0x1981ba2a8]
+    +         !   :       |                     5 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +         !   :       |                       5 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +         !   :       |                         5 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +         !   :       |                           3 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3292  [0x1981d3cbc]
+    +         !   :       |                           + 3 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 32,80  [0x1981d4e64,0x1981d4e94]
+    +         !   :       |                           1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3296  [0x1981d3cc0]
+    +         !   :       |                           1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 664  [0x1981d50dc]
+    +         !   :       1 type metadata completion function for DayStore  (in Chronotheca.debug.dylib) + 152  [0x106a07614]  /<compiler-generated>:0
+    +         !   :         1 type metadata accessor for Published<Set<DayTab>>  (in Chronotheca.debug.dylib) + 68  [0x106a07c38]  /<compiler-generated>:0
+    +         !   :           1 __swift_instantiateConcreteTypeFromMangledNameAbstractV2  (in Chronotheca.debug.dylib) + 96  [0x106846c80]  /<compiler-generated>:0
+    +         !   :             1 swift_getTypeByMangledNameInContextInMetadataStateImpl(unsigned long, char const*, unsigned long, swift::TargetContextDescriptor<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib) + 152  [0x1981b76c8]
+    +         !   :               1 swift_getTypeByMangledName  (in libswiftCore.dylib) + 272  [0x1981b7090]
+    +         !   :                 1 swift_getTypeByMangledNameImpl(swift::MetadataRequest, __swift::__runtime::llvm::StringRef, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 1016  [0x1981bcd58]
+    +         !   :                   1 swift_getTypeByMangledNode  (in libswiftCore.dylib) + 272  [0x1981b8ab0]
+    +         !   :                     1 swift_getTypeByMangledNodeImpl(swift::MetadataRequest, swift::Demangle::__runtime::Demangler&, swift::Demangle::__runtime::Node*, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 576  [0x1981bc55c]
+    +         !   :                       1 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 9492  [0x1981c2ba4]
+    +         !   :                         1 (anonymous namespace)::DecodedMetadataBuilder::createBoundGenericType(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::MetadataPackOrValue) const  (in libswiftCore.dylib) + 204  [0x1981c5fd8]
+    +         !   :                           1 _gatherGenericParameters(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::TargetMetadata<swift::InProcess> const*, __swift::__runtime::llvm::SmallVectorImpl<unsigned int>&, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, swift::Demangle::__runtime::Demangler&)  (in libswiftCore.dylib) + 1472  [0x1981ba2a8]
+    +         !   :                             1 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +         !   :                               1 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +         !   :                                 1 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +         !   :                                   1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3292  [0x1981d3cbc]
+    +         !   :                                     1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 80  [0x1981d4e94]
+    +         !   2 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 1268  [0x106941b70]  ChronothecaApp.swift:37
+    +         !   : 2 static LaunchClock.step(_:)  (in Chronotheca.debug.dylib) + 472  [0x1070e79b0]  Trace.swift:41
+    +         !   :   1 static LaunchClock.record(_:)  (in Chronotheca.debug.dylib) + 1192  [0x1070e7e70]  Trace.swift:59
+    +         !   :   | 1 type metadata accessor for NSFileHandle  (in Chronotheca.debug.dylib) + 0  [0x1068ab294]  /<compiler-generated>:0
+    +         !   :   1 static LaunchClock.record(_:)  (in Chronotheca.debug.dylib) + 1624  [0x1070e8020]  Trace.swift:64
+    +         !   :     1 StringProtocol.write(to:atomically:encoding:)  (in Foundation) + 264  [0x180e548cc]
+    +         !   :       1 extendedAttributeData(for:)  (in Foundation) + 0  [0x180e5391c]
+    +         !   1 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 1204  [0x106941b30]  ChronothecaApp.swift:37
+    +         !     1 T(_:_:)  (in Chronotheca.debug.dylib) + 76  [0x106bbcbd8]  Lang.swift:59
+    +         !       1 static Lang.code.getter  (in Chronotheca.debug.dylib) + 12  [0x106bbc588]  Lang.swift:37
+    +         !         1 static Lang.phone.getter  (in Chronotheca.debug.dylib) + 64  [0x106bbc5d0]  Lang.swift:41
+    +         !           1 static Locale.preferredLanguages.getter  (in Foundation) + 120  [0x180be6adc]
+    +         !             1 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 108  [0x18052b3dc]
+    +         !               1 -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation) + 128  [0x1805289f8]
+    +         !                 1 -[_CFXPreferences withSearchListForIdentifier:container:cloudConfigurationURL:perform:]  (in CoreFoundation) + 136  [0x18054bee4]
+    +         !                   1 normalizeQuintuplet  (in CoreFoundation) + 396  [0x1804ee91c]
+    +         !                     1 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 348  [0x1804ef088]
+    +         !                       1 __76-[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]_block_invoke  (in CoreFoundation) + 28  [0x180528a70]
+    +         !                         1 -[CFPrefsSource copyValueForKey:]  (in CoreFoundation) + 40  [0x18047a678]
+    +         !                           1 -[CFPrefsSearchListSource alreadylocked_copyValueForKey:]  (in CoreFoundation) + 144  [0x1804ec2e8]
+    +         !                             1 -[CFPrefsSearchListSource alreadylocked_getDictionary:]  (in CoreFoundation) + 384  [0x18054b7f8]
+    +         !                               1 -[CFPrefsSearchListSource alreadylocked_generationCountFromListOfSources:count:]  (in CoreFoundation) + 236  [0x18054bd14]
+    +         !                                 1 -[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]  (in CoreFoundation) + 268  [0x18054b324]
+    +         !                                   1 CFPREFERENCES_IS_WAITING_FOR_USER_CFPREFSD  (in CoreFoundation) + 92  [0x1804ed558]
+    +         !                                     1 __103-[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]_block_invoke  (in CoreFoundation) + 112  [0x1804ed66c]
+    +         !                                       1 -[_CFXPreferences withConnectionForRole:andUserIdentifier:performBlock:]  (in CoreFoundation) + 44  [0x18054fe64]
+    +         !                                         1 __103-[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]_block_invoke_2  (in CoreFoundation) + 40  [0x1804ed6bc]
+    +         !                                           1 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) + 252  [0x1800cf918]
+    +         !                                             1 dispatch_mach_send_with_result_and_wait_for_reply  (in libdispatch.dylib) + 56  [0x1801a2adc]
+    +         !                                               1 _dispatch_mach_send_and_wait_for_reply  (in libdispatch.dylib) + 564  [0x1801a2740]
+    +         !                                                 1 mach_msg  (in libsystem_kernel.dylib) + 20  [0x1040b8ef0]
+    +         !                                                   1 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1040c0c44]
+    +         !                                                     1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1040c9e84]
+    +         !                                                       1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1040b8b70]
+    +         33 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           30 runApp<A>(_:)  (in SwiftUI) + 144  [0x1d2ecdcf4]
+    +           : 30 static Update.dispatchImmediately<A>(reason:_:)  (in SwiftUICore) + 332  [0x1d3d0a8c4]
+    +           :   27 closure #1 in runApp<A>(_:)  (in SwiftUI) + 144  [0x1d2ecdeb4]
+    +           :   | 27 GraphHost.instantiate()  (in SwiftUICore) + 328  [0x1d3f365a4]
+    +           :   |   26 AppGraph.instantiateOutputs()  (in SwiftUI) + 228  [0x1d35f7400]
+    +           :   |   + 25 closure #1 in AppGraph.instantiateOutputs()  (in SwiftUI) + 672  [0x1d35f7818]
+    +           :   |   + ! 12 closure #1 in AppGraph.init<A>(app:)  (in SwiftUI) + 604  [0x1d35f72cc]
+    +           :   |   + ! : 12 static ModifiedContent<>._makeScene(scene:inputs:)  (in SwiftUI) + 320  [0x1d2c15aac]
+    +           :   |   + ! :   12 protocol witness for static _SceneModifier._makeScene(modifier:inputs:body:) in conformance _AppearanceActionModifier  (in SwiftUI) + 316  [0x1d2cdcc08]
+    +           :   |   + ! :     12 <deduplicated_symbol>  (in SwiftUI) + 204  [0x1d2c15bb0]
+    +           :   |   + ! :       12 static ModifiedContent<>._makeScene(scene:inputs:)  (in SwiftUI) + 320  [0x1d2c15aac]
+    +           :   |   + ! :         12 static _ValueActionModifier2._makeScene(modifier:inputs:body:)  (in SwiftUI) + 60  [0x1d2eb7714]
+    +           :   |   + ! :           11 static _ValueActionModifier._makeScene(modifier:inputs:body:)  (in SwiftUI) + 408  [0x1d2eb78d4]
+    +           :   |   + ! :           | 11 <deduplicated_symbol>  (in SwiftUI) + 204  [0x1d2c15bb0]
+    +           :   |   + ! :           |   10 static Scene._makeScene(scene:inputs:)  (in SwiftUI) + 272  [0x1d313506c]
+    +           :   |   + ! :           |   + 10 static DynamicPropertyCache.fields(of:)  (in SwiftUICore) + 276  [0x1d3d0524c]
+    +           :   |   + ! :           |   +   10 AGTypeApplyFields2  (in AttributeGraph) + 124  [0x1c42ce7f0]
+    +           :   |   + ! :           |   +     10 AG::swift::metadata::visit(AG::swift::metadata_visitor&) const  (in AttributeGraph) + 780  [0x1c42c8384]
+    +           :   |   + ! :           |   +       10 AGTypeApplyFields2::Visitor::visit_field(AG::swift::metadata const*, AG::swift::field_record const&, unsigned long, unsigned long)  (in AttributeGraph) + 116  [0x1c42ced14]
+    +           :   |   + ! :           |   +         10 closure #1 in static DynamicPropertyCache.fields(of:)  (in SwiftUICore) + 56  [0x1d3d06028]
+    +           :   |   + ! :           |   +           10 swift_conformsToProtocol2  (in libswiftCore.dylib) + 60  [0x1981d17c8]
+    +           :   |   + ! :           |   +             8 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3292  [0x1981d3cbc]
+    +           :   |   + ! :           |   +             ! 8 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 40,64,...  [0x1981d4e6c,0x1981d4e84,...]
+    +           :   |   + ! :           |   +             2 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3276,3292  [0x1981d3cac,0x1981d3cbc]
+    +           :   |   + ! :           |   1 static Scene._makeScene(scene:inputs:)  (in SwiftUI) + 388  [0x1d31350e0]
+    +           :   |   + ! :           |     1 static WindowSceneList._makeScene(scene:inputs:)  (in SwiftUI) + 376  [0x1d288ca5c]
+    +           :   |   + ! :           |       1 lazy protocol witness table accessor for type _SceneInputs.NamespaceInput and conformance _SceneInputs.NamespaceInput  (in SwiftUI) + 44  [0x1d288d3c0]
+    +           :   |   + ! :           |         1 swift::_getWitnessTable(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib) + 904  [0x1981a1e90]
+    +           :   |   + ! :           1 static _ValueActionModifier._makeScene(modifier:inputs:body:)  (in SwiftUI) + 160  [0x1d2eb77dc]
+    +           :   |   + ! :             1 swift::_getWitnessTable(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib) + 532  [0x1981a1d1c]
+    +           :   |   + ! 6 closure #1 in AppGraph.init<A>(app:)  (in SwiftUI) + 328  [0x1d35f71b8]
+    +           :   |   + ! : 6 static DynamicPropertyCache.fields(of:)  (in SwiftUICore) + 276  [0x1d3d0524c]
+    +           :   |   + ! :   6 AGTypeApplyFields2  (in AttributeGraph) + 124  [0x1c42ce7f0]
+    +           :   |   + ! :     6 AG::swift::metadata::visit(AG::swift::metadata_visitor&) const  (in AttributeGraph) + 780  [0x1c42c8384]
+    +           :   |   + ! :       5 AGTypeApplyFields2::Visitor::visit_field(AG::swift::metadata const*, AG::swift::field_record const&, unsigned long, unsigned long)  (in AttributeGraph) + 68  [0x1c42cece4]
+    +           :   |   + ! :       | 5 AG::swift::metadata::mangled_type_name_ref(char const*, bool, AG::swift::metadata::ref_kind*) const  (in AttributeGraph) + 152  [0x1c42c8484]
+    +           :   |   + ! :       |   5 swift_getTypeByMangledNameInContextImpl(char const*, unsigned long, swift::TargetContextDescriptor<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib) + 152  [0x1981b74bc]
+    +           :   |   + ! :       |     5 swift_getTypeByMangledName  (in libswiftCore.dylib) + 272  [0x1981b7090]
+    +           :   |   + ! :       |       5 swift_getTypeByMangledNameImpl(swift::MetadataRequest, __swift::__runtime::llvm::StringRef, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 1016  [0x1981bcd58]
+    +           :   |   + ! :       |         5 swift_getTypeByMangledNode  (in libswiftCore.dylib) + 272  [0x1981b8ab0]
+    +           :   |   + ! :       |           5 swift_getTypeByMangledNodeImpl(swift::MetadataRequest, swift::Demangle::__runtime::Demangler&, swift::Demangle::__runtime::Node*, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 576  [0x1981bc55c]
+    +           :   |   + ! :       |             5 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 9492  [0x1981c2ba4]
+    +           :   |   + ! :       |               5 (anonymous namespace)::DecodedMetadataBuilder::createBoundGenericType(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::MetadataPackOrValue) const  (in libswiftCore.dylib) + 204  [0x1981c5fd8]
+    +           :   |   + ! :       |                 5 _gatherGenericParameters(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::TargetMetadata<swift::InProcess> const*, __swift::__runtime::llvm::SmallVectorImpl<unsigned int>&, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, swift::Demangle::__runtime::Demangler&)  (in libswiftCore.dylib) + 1472  [0x1981ba2a8]
+    +           :   |   + ! :       |                   5 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +           :   |   + ! :       |                     5 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +           :   |   + ! :       |                       5 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +           :   |   + ! :       |                         3 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3292  [0x1981d3cbc]
+    +           :   |   + ! :       |                         + 3 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 20,32,...  [0x1981d4e58,0x1981d4e64,...]
+    +           :   |   + ! :       |                         1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 640  [0x1981d3260]
+    +           :   |   + ! :       |                         + 1 dyld4::APIs::_dyld_find_protocol_conformance_on_disk(void const*, void const*, void const*, unsigned int)  (in dyld_sim) + 0  [0x1041fe348]
+    +           :   |   + ! :       |                         1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 664  [0x1981d50dc]
+    +           :   |   + ! :       1 AGTypeApplyFields2::Visitor::visit_field(AG::swift::metadata const*, AG::swift::field_record const&, unsigned long, unsigned long)  (in AttributeGraph) + 116  [0x1c42ced14]
+    +           :   |   + ! :         1 closure #1 in static DynamicPropertyCache.fields(of:)  (in SwiftUICore) + 56  [0x1d3d06028]
+    +           :   |   + ! :           1 swift_conformsToProtocol2  (in libswiftCore.dylib) + 60  [0x1981d17c8]
+    +           :   |   + ! :             1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 540  [0x1981d31fc]
+    +           :   |   + ! :               1 dyld4::APIs::_dyld_find_protocol_conformance(void const*, void const*, void const*) const  (in dyld_sim) + 160  [0x1041fe07c]
+    +           :   |   + ! :                 1 <deduplicated_symbol>  (in dyld_sim) + 20  [0x1042019e4]
+    +           :   |   + ! :                   1 <deduplicated_symbol>  (in dyld_sim) + 148  [0x104201abc]
+    +           :   |   + ! :                     1 <deduplicated_symbol>  (in dyld_sim) + 0  [0x10422a624]
+    +           :   |   + ! 4 closure #1 in AppGraph.init<A>(app:)  (in SwiftUI) + 184  [0x1d35f7128]
+    +           :   |   + ! : 4 swift_getAssociatedTypeWitnessSlowImpl(swift::MetadataRequest, swift::TargetWitnessTable<swift::InProcess>*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolRequirement<swift::InProcess> const*, swift::TargetProtocolRequirement<swift::InProcess> const*)  (in libswiftCore.dylib) + 360  [0x1981a66f8]
+    +           :   |   + ! :   4 swift_getTypeByMangledName  (in libswiftCore.dylib) + 272  [0x1981b7090]
+    +           :   |   + ! :     4 swift_getTypeByMangledNameImpl(swift::MetadataRequest, __swift::__runtime::llvm::StringRef, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 1016  [0x1981bcd58]
+    +           :   |   + ! :       4 swift_getTypeByMangledNode  (in libswiftCore.dylib) + 272  [0x1981b8ab0]
+    +           :   |   + ! :         4 swift_getTypeByMangledNodeImpl(swift::MetadataRequest, swift::Demangle::__runtime::Demangler&, swift::Demangle::__runtime::Node*, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 576  [0x1981bc55c]
+    +           :   |   + ! :           3 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 16416  [0x1981c46b0]
+    +           :   |   + ! :           | 3 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 892  [0x1981c0a0c]
+    +           :   |   + ! :           |   3 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeGenericArgs(swift::Demangle::__runtime::Node*, unsigned int, __swift::__runtime::llvm::SmallVectorImpl<swift::MetadataPackOrValue>&)  (in libswiftCore.dylib) + 352  [0x1981c5e08]
+    +           :   |   + ! :           |     3 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 892  [0x1981c0a0c]
+    +           :   |   + ! :           |       3 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeGenericArgs(swift::Demangle::__runtime::Node*, unsigned int, __swift::__runtime::llvm::SmallVectorImpl<swift::MetadataPackOrValue>&)  (in libswiftCore.dylib) + 352  [0x1981c5e08]
+    +           :   |   + ! :           |         3 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 19752  [0x1981c53b8]
+    +           :   |   + ! :           |           3 (anonymous namespace)::DecodedMetadataBuilder::resolveOpaqueType(swift::Demangle::__runtime::Node*, __swift::__runtime::llvm::ArrayRef<__swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>>, unsigned int)  (in libswiftCore.dylib) + 576  [0x1981c9dc4]
+    +           :   |   + ! :           |             3 _gatherGenericParameters(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::TargetMetadata<swift::InProcess> const*, __swift::__runtime::llvm::SmallVectorImpl<unsigned int>&, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, swift::Demangle::__runtime::Demangler&)  (in libswiftCore.dylib) + 1472  [0x1981ba2a8]
+    +           :   |   + ! :           |               3 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +           :   |   + ! :           |                 3 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +           :   |   + ! :           |                   3 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +           :   |   + ! :           |                     2 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3052  [0x1981d3bcc]
+    +           :   |   + ! :           |                     + 2 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::ConformanceExecutionContext&) const  (in libswiftCore.dylib) + 464  [0x1981ce2c0]
+    +           :   |   + ! :           |                     +   2 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +           :   |   + ! :           |                     +     2 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +           :   |   + ! :           |                     +       2 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +           :   |   + ! :           |                     +         2 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3052  [0x1981d3bcc]
+    +           :   |   + ! :           |                     +           2 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::ConformanceExecutionContext&) const  (in libswiftCore.dylib) + 464  [0x1981ce2c0]
+    +           :   |   + ! :           |                     +             2 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +           :   |   + ! :           |                     +               2 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +           :   |   + ! :           |                     +                 2 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +           :   |   + ! :           |                     +                   2 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3052  [0x1981d3bcc]
+    +           :   |   + ! :           |                     +                     2 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::ConformanceExecutionContext&) const  (in libswiftCore.dylib) + 464  [0x1981ce2c0]
+    +           :   |   + ! :           |                     +                       2 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +           :   |   + ! :           |                     +                         2 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +           :   |   + ! :           |                     +                           2 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +           :   |   + ! :           |                     +                             2 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3052  [0x1981d3bcc]
+    +           :   |   + ! :           |                     +                               2 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::ConformanceExecutionContext&) const  (in libswiftCore.dylib) + 464  [0x1981ce2c0]
+    +           :   |   + ! :           |                     +                                 2 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +           :   |   + ! :           |                     +                                   2 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +           :   |   + ! :           |                     +                                     2 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +           :   |   + ! :           |                     +                                       2 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3052  [0x1981d3bcc]
+    +           :   |   + ! :           |                     +                                         2 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::ConformanceExecutionContext&) const  (in libswiftCore.dylib) + 464  [0x1981ce2c0]
+    +           :   |   + ! :           |                     +                                           2 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +           :   |   + ! :           |                     +                                             2 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +           :   |   + ! :           |                     +                                               2 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +           :   |   + ! :           |                     +                                                 2 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3052  [0x1981d3bcc]
+    +           :   |   + ! :           |                     +                                                   2 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::ConformanceExecutionContext&) const  (in libswiftCore.dylib) + 464  [0x1981ce2c0]
+    +           :   |   + ! :           |                     +                                                     2 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    +           :   |   + ! :           |                     +                                                       2 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +           :   |   + ! :           |                     +                                                         2 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +           :   |   + ! :           |                     +                                                           2 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3052  [0x1981d3bcc]
+    +           :   |   + ! :           |                     +                                                             2 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getWitnessTable(swift::TargetMetadata<swift::InProcess> const*, swift::ConformanceExecutionContext&) const  (in libswiftCore.dylib) + 464  [0x1981ce2c0]
 
 Sort by top of stack, same collapsed (when >= 5):
+        __workq_kernreturn  (in libsystem_kernel.dylib)        252
+        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        19
+        DplusDM.13824  (in CoreGraphics)        6
+        swift::_getWitnessTable(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib)        6
+        aa_render  (in CoreGraphics)        5
 
 Binary Images:
-       0x10477c000 -        0x10477f507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/F885CB3F-6A50-4B7F-961B-AA1D0EF377DD/Chronotheca.app/Chronotheca
-       0x104790000 -        0x1047caee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x104810000 -        0x1048183d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x1048d0000 -        0x10491ee9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x10498c000 -        0x10499810b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x1049dc000 -        0x104a8f523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x104b34000 -        0x104b7765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x104c88000 -        0x104d212af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x105458000 -        0x10545adff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x105474000 -        0x10547c03f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x105588000 -        0x105588b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x105598000 -        0x1055a339f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x1055bc000 -        0x1055bfe5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x1055dc000 -        0x1055e549f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x105600000 -        0x105606b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x105620000 -        0x1056272df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x105640000 -        0x1056446ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x105b5c000 -        0x105b5f1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x105b84000 -        0x105b89407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x105ba8000 -        0x105e03bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x106424000 -        0x10643d27f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x106554000 -        0x106576cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x1065ec000 -        0x106612f5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x106638000 -        0x10667215f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
-       0x106c3c000 -        0x106c8f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x106e98000 -        0x1078dff9f +Chronotheca.debug.dylib (0) <AF9F1498-AD8C-38CD-A179-5E6AAB9802BA> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/F885CB3F-6A50-4B7F-961B-AA1D0EF377DD/Chronotheca.app/Chronotheca.debug.dylib
-       0x108a0c000 -        0x108a7bcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
-       0x108bb0000 -        0x108bb143f  com.apple.IntentsUI.axbundle (1.0 - 1.0) <2CEAAC55-35DD-3814-93AD-6A5B4C7FA2DE> /Volumes/*/IntentsUI
-       0x10b7ec000 -        0x10b7ed41f  com.apple.SearchFoundation.axbundle (1.0 - 1.0) <9E05692B-6173-3F48-A416-8E3DDA1F97A5> /Volumes/*/SearchFoundation
-       0x10da08000 -        0x10da198bf  com.apple.MapKitFramework.axbundle (1.0 - 1.0) <E47E82F2-C0CB-3371-85B9-B78F40DB406A> /Volumes/*/MapKitFramework
-       0x10da50000 -        0x10da557df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
-       0x114620000 -        0x114813d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
-       0x114e8c000 -        0x114e8f6bf  com.apple.TemplateKit.axbundle (1.0 - 1.0) <C38F403D-BFC7-3536-8729-1AF2DF6907CF> /Volumes/*/TemplateKit
-       0x114eac000 -        0x114eaf9ff  com.apple.RemoteUIFramework.axbundle (1.0 - 1.0) <4A54E5B6-2B65-3313-92EA-30DB28351F4D> /Volumes/*/RemoteUIFramework
-       0x114ec4000 -        0x114ec8a5f  com.apple.Pegasus.axbundle (1.0 - 1.0) <0FBF63D2-9902-3A7B-B6B4-F29EB5638A1A> /Volumes/*/Pegasus
-       0x114ee4000 -        0x114ee8ebf  com.apple.OnBoardingKit.axbundle (1.0 - 1.0) <C6EBC480-0528-3736-AE26-E5CE87EE9E24> /Volumes/*/OnBoardingKit
-       0x114f04000 -        0x114f06cbf  com.apple.AVFoundation.axbundle (1.0 - 1.0) <6666E27C-1172-3F67-8C01-1D5581DDBC39> /Volumes/*/AVFoundation
+       0x1040a4000 -        0x1040a7507 +Chronotheca (3 - 0) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/1DC1B930-685F-49D5-8F0A-8C6A5FCA412B/Chronotheca.app/Chronotheca
+       0x1040b8000 -        0x1040f2ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x104138000 -        0x1041403d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x1041f8000 -        0x104246e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x1042b4000 -        0x1042c010b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x104388000 -        0x10443b523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x1044e0000 -        0x10452365f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x104634000 -        0x1046cd2af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x104d80000 -        0x104d80b99 +AXGuestPassServices (3191.35) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x104d94000 -        0x104d9c03f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x104ea8000 -        0x104eb339f +AXFrontBoardUtils (3191.35) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x104ecc000 -        0x104ecedff +SpeakTypingServices (3191.35) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x104eec000 -        0x104ef549f +AccessibilityUI (3191.35) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x104f10000 -        0x104f16b7f +AccessibilityUIShared (3191.35) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x104f30000 -        0x104f372df +AutomationMode (31) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x104f5c000 -        0x104f5fe5f +SpeakThisServices (3191.35) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x1051a4000 -        0x1051a71ff +iCloudDriveFileProviderOverride (4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x105484000 -        0x10549d27f +AccessibilitySettingsLoader (3191.35) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x1054d4000 -        0x1054d9407 +XCTestSupport (24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x1054f0000 -        0x1054f46ff +FileProviderOverride (4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x105554000 -        0x1057afbbf +_StoreKit_SwiftUI (1.0 - 815.5.6) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x105e40000 -        0x105e62cff +AccessibilityPlatformTranslation (545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x105ed8000 -        0x105efef5f +DTXConnectionServices (64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x105f24000 -        0x105f5e15f +AccessibilityAudit (187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x106844000 -        0x10728bf9f +Chronotheca.debug.dylib (0) <AF9F1498-AD8C-38CD-A179-5E6AAB9802BA> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/1DC1B930-685F-49D5-8F0A-8C6A5FCA412B/Chronotheca.app/Chronotheca.debug.dylib
+       0x10aa14000 -        0x10aa197df +LinkPresentation (3005.28) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
+       0x10aa94000 -        0x10aae77bf +XCTAutomationSupport (24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x113e40000 -        0x113eafcbf +UIUnderstanding (2.8) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x11462c000 -        0x11481fd3f +UIKit (3005.28) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x1151e0000 -        0x1151e141f +SearchFoundation (3005.28) <9E05692B-6173-3F48-A416-8E3DDA1F97A5> /Volumes/*/SearchFoundation
+       0x1159f8000 -        0x1159f9a7f +FrontBoard (3005.28) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
+       0x115a40000 -        0x115a518bf +MapKitFramework (3005.28) <E47E82F2-C0CB-3371-85B9-B78F40DB406A> /Volumes/*/MapKitFramework
