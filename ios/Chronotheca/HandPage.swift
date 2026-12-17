@@ -223,9 +223,6 @@ final class HandDesk: ObservableObject {
         }
     }
 
-    /// Доля строки сверх целых у высоты листа, пока его ведут.
-    var part: CGFloat { (min(tall, top) - min(tall, top).rounded(.down)) * cell }
-
     /// Строк внутри листа — с запасом, но не без конца.
     static let most = 60
 
@@ -1186,13 +1183,15 @@ struct PenLayer: View {
                         .background(OutsideHook(outside: outside))
                         .background(GeometryReader { g in
                             Color.clear
-                                // Место под записью — по целым строкам (P1357):
-                                // пока пальцы ведут лист, страница дня не
-                                // пересчитывается на каждом кадре.
-                                .onAppear { shell.penRoom = g.size.height - desk.part }
-                                .onChange(of: g.size.height - desk.part) { _, h in
-                                    if abs(shell.penRoom - h) > 1 { shell.penRoom = h }
-                                }
+                                // Место под записью — по листу, каким он
+                                // поднялся (три строки), и только (P1382,
+                                // автор: «поднимаю лист — нижний экран
+                                // подтягивается, вложения лезут над кромкой,
+                                // погода едет; это лишнее»): лист выше или
+                                // ниже страницу дня не трогает, он просто
+                                // её закрывает. Прежде место следовало за
+                                // листом по целым строкам (P1357).
+                                .onAppear { shell.penRoom = g.size.height }
                         })
                         .transition(.move(edge: .bottom))
                 }
