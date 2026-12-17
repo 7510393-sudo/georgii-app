@@ -398,9 +398,9 @@ struct SettingsSticker: View {
             // «скачал, ничего не изменилось»): пока словаря нет, читает Apple.
             NoteRow(title: T("Расшифровка рукописи Google", "Google handwriting recognition"),
                     detail: inkGoogle ? (inkReady
-                        ? T("Словарь скачан — читает Google", "Dictionary ready — Google reads")
-                        : T("Словарь ещё не скачан — пока читает Apple. Нужна сеть", "Dictionary not downloaded yet — Apple reads for now. Needs a network")) : nil,
-                    info: T("Google ML Kit читает рукопись по движениям пера и обычно точнее. Словарь языка (около 20 МБ) скачивается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Выключено — расшифровывает Apple.",
+                        ? T("Словарь скачан — расшифровывает Google", "Dictionary ready — Google reads")
+                        : T("Словарь ещё не скачан — пока расшифровывает Apple. Нужна сеть", "Dictionary not downloaded yet — Apple reads for now. Needs a network")) : nil,
+                    info: T("Google ML Kit расшифровывает рукопись по движениям пера и обычно точнее. Словарь языка (около 20 МБ) скачивается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Выключено — расшифровывает Apple.",
                               "Google ML Kit reads handwriting from the pen’s movements and is usually more accurate. The language dictionary (about 20 MB) downloads from Google’s servers once. Handwriting is recognised on your \(Device.word) and goes nowhere. When off, Apple recognises it.")) {
                 Lever(isOn: Binding(get: { inkGoogle }, set: { on in
                     if on { askingInk = true } else { inkGoogle = false }

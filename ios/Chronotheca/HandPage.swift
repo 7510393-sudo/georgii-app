@@ -97,6 +97,8 @@ final class HandDesk: ObservableObject {
     /// Мягкая подсказка о расшифровке Google (P1379): первые три
     /// расшифровки Apple на iPad у кнопки проступает и тает строка.
     @Published var googleHint = false
+    /// Раскрыт выбор пера под кнопкой (P1381).
+    @Published var picking = false
     private static let hintKey = "pen.googleHint"
     /// Рукопись во всю ширину листа в любом положении (P1360, автор: «не
     /// ухудшать горизонталь в угоду вертикали; на iPad mini — совсем узко»).
@@ -320,6 +322,7 @@ final class HandDesk: ObservableObject {
 
     func close() {
         guard open else { return }
+        picking = false
         withAnimation(.easeOut(duration: Motion.big)) { open = false }
         settle()
     }
@@ -452,6 +455,12 @@ final class HandDesk: ObservableObject {
                 self.offerGoogle()
             }
         }
+    }
+
+    /// Сложить выбор пера (P1381).
+    func fold() {
+        guard picking else { return }
+        withAnimation(.easeOut(duration: Motion.change)) { picking = false }
     }
 
     private func offerGoogle() {
@@ -605,8 +614,11 @@ enum PenSpots {
     }
 
     /// Кнопка под стилусом — с запасом в несколько точек.
+    /// Из нескольких — меньшая (P1381): кнопка выбора пера лежит поверх
+    /// места, касание которого выбор закрывает.
     static func hit(_ point: CGPoint) -> String? {
-        spots.first { $0.value.rect.insetBy(dx: -6, dy: -6).contains(point) }?.key
+        spots.filter { $0.value.rect.insetBy(dx: -6, dy: -6).contains(point) }
+            .min { $0.value.rect.width * $0.value.rect.height < $1.value.rect.width * $1.value.rect.height }?.key
     }
 }
 
@@ -754,54 +766,52 @@ private struct PenTools: View {
             // Ластик или линия — включено одно (P1348, автор: «две кнопки
             // могут быть нажаты одновременно, а так быть не может»).
             tool(desk.erasing ? "eraser.fill" : "eraser", on: desk.erasing,
-                 label: T("Ластик", "Eraser")) { desk.erasing.toggle() }
-            // Вид пера (P1371, P1376): перьевое → ручка → шариковая.
-            tool(kindIcon, on: false, label: kindName) { nextKind() }
-            // Линия — сама линия, толщиной как перо (P1345, P1371: три
-            // ступени). Нажали при ластике — снова пишет; ещё раз —
-            // следующая толщина.
+                 label: T("Ластик", "Eraser")) {
+                desk.picking = false
+                desk.erasing.toggle()
+            }
+            // Перо — одна кнопка (P1381, автор: «нажимаешь — раскрывается
+            // вниз: три пишущих прибора, три толщины линии»; вместо двух
+            // кнопок по кругу P1371): значок вида и линия толщины.
             Button {
                 Feel.tick()
-                PenSpots.fire("pen.width") { line() }
+                PenSpots.fire("pen.pick") { pick() }
             } label: {
-                Capsule()
-                    .fill(Look.ink)
-                    .frame(width: 20, height: [1.5, 3, 5.5][desk.nib])
-                    .rotationEffect(.degrees(-30))
-                    .frame(width: 36, height: 36)
-                    .background(PenRing(on: !desk.erasing))
-                    .contentShape(Rectangle())
+                VStack(spacing: 2) {
+                    Image(systemName: Self.icon(desk.kind))
+                        .font(.system(size: 13, weight: .regular))
+                    Capsule()
+                        .frame(width: 14, height: [1, 2, 3.5][desk.nib])
+                }
+                .foregroundStyle(desk.erasing ? Look.inkSoft : Look.ink)
+                .frame(width: 36, height: 36)
+                .background(PenRing(on: !desk.erasing || desk.picking))
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("Толщина линии", "Line width"))
-            .penSpot("pen.width") { line() }
+            .accessibilityLabel(Self.name(desk.kind))
+            .penSpot("pen.pick") { pick() }
             tool(paperIcon, on: false, label: T("Бумага", "Paper")) { nextPaper() }
         }
     }
 
-    /// Нажали линию при ластике — снова пишет; ещё раз — следующая
-    /// толщина: 2 → 3 → 5 → 2 (P1371).
-    private func line() {
-        if desk.erasing { desk.erasing = false } else { desk.nib = (desk.nib + 1) % HandDesk.nibs.count }
-    }
-
-    /// Следующий вид пера; при ластике — сразу снова пишет.
-    private func nextKind() {
+    /// Кнопка пера: при ластике — снова пишет; выбор раскрывается и
+    /// складывается (P1381).
+    private func pick() {
         desk.erasing = false
-        let all = HandDesk.Kind.allCases
-        desk.kind = all[((all.firstIndex(of: desk.kind) ?? 0) + 1) % all.count]
+        withAnimation(.easeOut(duration: Motion.change)) { desk.picking.toggle() }
     }
 
-    private var kindIcon: String {
-        switch desk.kind {
+    static func icon(_ kind: HandDesk.Kind) -> String {
+        switch kind {
         case .fountain: return "scribble.variable"
         case .pen: return "scribble"
         case .ballpoint: return "signature"
         }
     }
 
-    private var kindName: String {
-        switch desk.kind {
+    static func name(_ kind: HandDesk.Kind) -> String {
+        switch kind {
         case .fountain: return T("Перьевое перо", "Fountain pen")
         case .pen: return T("Ручка", "Pen")
         case .ballpoint: return T("Шариковая ручка", "Ballpoint pen")
@@ -880,6 +890,24 @@ struct PenSheet: View {
             // выше (P1349).
             HandCanvas(desk: desk)
                 .frame(height: desk.visible)
+                // Касание мимо выбора пера — выбор складывается (P1381).
+                .overlay {
+                    if desk.picking {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { desk.fold() }
+                            .penSpot("pen.pickOff") { desk.fold() }
+                    }
+                }
+        }
+        // Выбор пера — под кнопкой пера, поверх строк (P1381).
+        .overlay(alignment: .topLeading) {
+            if desk.picking {
+                PenPicker(desk: desk)
+                    .padding(.leading, 12 + 36 + 2 - 4)
+                    .padding(.top, Pen.line - 2)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
+            }
         }
         .padding(.bottom, Pen.homeInset)
         .overlay(alignment: .top) { PenGrip(desk: desk).offset(y: -PenGrip.height) }
@@ -905,6 +933,72 @@ struct PenSheet: View {
     }
 }
 
+/// Выбор пера (P1381, автор: «как в MyScript Notes»): три пишущих прибора
+/// и три толщины. Выбранное — сразу; складывается кнопкой пера, касанием
+/// мимо, ластиком, уходом листа.
+private struct PenPicker: View {
+    @ObservedObject var desk: HandDesk
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 4) {
+                ForEach(HandDesk.Kind.allCases, id: \.self) { kind in
+                    choice("pen.kind." + kind.rawValue, on: desk.kind == kind, label: PenTools.name(kind)) {
+                        desk.kind = kind
+                    } face: {
+                        VStack(spacing: 4) {
+                            Image(systemName: PenTools.icon(kind))
+                                .font(.system(size: 18, weight: .regular))
+                            Text(PenTools.name(kind))
+                                .font(Look.sans(11))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                    }
+                }
+            }
+            Rectangle().fill(Look.inkFaint.opacity(0.4)).frame(height: 0.5)
+            HStack(spacing: 4) {
+                ForEach(0..<HandDesk.nibs.count, id: \.self) { i in
+                    choice("pen.nib.\(i)", on: desk.nib == i, label: T("Толщина линии", "Line width")) {
+                        desk.nib = i
+                    } face: {
+                        Capsule()
+                            .frame(width: 30, height: [1.5, 3, 5.5][i])
+                            .rotationEffect(.degrees(-20))
+                    }
+                }
+            }
+        }
+        .padding(8)
+        .background {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Ru.tint(DayStore.today()))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Look.accent.opacity(0.35), lineWidth: 1))
+                .shadow(color: .black.opacity(0.14), radius: 8, y: 2)
+        }
+    }
+
+    private func choice<Face: View>(_ id: String, on: Bool, label: String,
+                                    act: @escaping @MainActor () -> Void,
+                                    @ViewBuilder face: () -> Face) -> some View {
+        Button {
+            Feel.tick()
+            PenSpots.fire(id, act)
+        } label: {
+            face()
+                .foregroundStyle(on ? Look.ink : Look.inkSoft)
+                .frame(width: 92, height: 50)
+                .background(RoundedRectangle(cornerRadius: 9).fill(Look.accent.opacity(on ? 0.14 : 0)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .penSpot(id, act)
+    }
+}
+
 /// Строка у «Расшифровать» (P1379, автор: «как человек догадается, что
 /// надо включать и скачивать словарь?»): касание — лист уходит, выезжает
 /// листок настроек и сам доезжает до «Дополнений». Тон мягкий (P482).
@@ -922,7 +1016,7 @@ private struct GoogleHint: View {
                 shell.overlays.pullOut()
             }
         } label: {
-            Text(T("Точнее читает расшифровка Google — её можно включить в настройках, «Дополнения» ›",
+            Text(T("Google расшифровывает точнее — включить можно в настройках, «Дополнения» ›",
                    "Google recognition reads more accurately — you can turn it on in Settings, Extras ›"))
                 .font(Look.sans(12.5))
                 .foregroundStyle(Look.inkSoft)
@@ -1526,7 +1620,9 @@ private struct HandCanvas: UIViewRepresentable {
         context.coordinator.desk = desk
         view.claim(desk.open)
         // Перо выключено — рукопись только видна (P1337).
-        view.isUserInteractionEnabled = desk.open
+        // Пока раскрыт выбор пера, холст не пишет (P1381): касание мимо
+        // выбора только закрывает его.
+        view.isUserInteractionEnabled = desk.open && !desk.picking
         let tool = Coordinator.tool(desk)
         if (view.tool is PKEraserTool) != desk.erasing
             || (view.tool as? PKInkingTool)?.width != (tool as? PKInkingTool)?.width
