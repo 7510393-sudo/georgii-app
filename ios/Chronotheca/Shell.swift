@@ -146,10 +146,11 @@ final class Shell: ObservableObject {
         d.set(Date().timeIntervalSince1970, forKey: "left.at")
     }
 
-    /// После скольких часов без приложения оно открывается на сегодняшнем
-    /// дне, даже если сутки не сменились (P1232): легли после полуночи на
-    /// вчерашней странице — утром «сегодня» то же, и открывалась вчерашняя.
-    static let awayHours: Double = 4
+    /// После скольких минут без приложения оно открывается на сегодняшнем
+    /// дне, даже если сутки не сменились (P1232; полчаса вместо 4 часов —
+    /// P1375, автор: «после получаса надо, чтобы открывалась сегодняшняя
+    /// страница»).
+    static let awayMinutes: Double = 30
 
     /// Сутки сменились и «День» уже сегодняшний: больше не новые (P711).
     func noteToday() {
@@ -158,7 +159,7 @@ final class Shell: ObservableObject {
     }
 
     /// Новые сутки с тех пор, как закрыли, — или приложения не было
-    /// дольше `awayHours` (P1232, автор: «открывает поутру — если была
+    /// дольше `awayMinutes` (P1232, автор: «открывает поутру — если была
     /// открыта страничка с предыдущим днём, должна быть с сегодняшним»).
     /// Нет сведений — нет.
     func newDaySinceLeft() -> Bool {
@@ -166,7 +167,7 @@ final class Shell: ObservableObject {
         guard let t = d.string(forKey: "left.today") else { return false }
         if t != Vault.stamp(DayStore.today()) { return true }
         let at = d.double(forKey: "left.at")
-        return at > 0 && Date().timeIntervalSince1970 - at >= Self.awayHours * 3600
+        return at > 0 && Date().timeIntervalSince1970 - at >= Self.awayMinutes * 60
     }
 
     /// Холодный запуск: встать там, где закрыли (P686).
