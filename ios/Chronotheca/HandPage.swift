@@ -85,15 +85,14 @@ final class HandDesk: ObservableObject {
         let raw = UserDefaults.standard.string(forKey: Prefs.penKind) ?? ""
         return Kind(rawValue: raw == "pencil" ? "ballpoint" : raw) ?? .fountain
     }
-    /// Строки, поднятые двумя пальцами сверх трёх (P1348). Сами строки не
-    /// прибавляются: лист, уезжающий из-под пера, раздражал. Три строки —
-    /// штатное место листа (P1358): с ним лист поднимается кнопкой и к нему
-    /// опускается двумя пальцами, написанное — внутри листа.
-    @Published var extra = 0
-    /// Пока лист ведут двумя пальцами (P1357): доля строки сверх целых —
-    /// лист идёт за пальцами плавно, а не скачками по строке; отпустили —
-    /// встаёт по ближайшей строке.
-    @Published var stretch: CGFloat = 0
+    /// Высота листа в строках (P1377). Три — штатное место (P1358): с ним
+    /// лист поднимается кнопкой; выше — до `top`. Сами строки не
+    /// прибавляются: лист, уезжающий из-под пера, раздражал (P1348). Пока
+    /// лист ведут, — с долей строки: идёт за пальцем плавно (P1357);
+    /// отпустили — встаёт по ближайшей строке.
+    @Published var tall = CGFloat(Pen.empty)
+    /// Строк, ушедших вверх внутри листа (P1349, P1377) — тоже с долей.
+    @Published var shift: CGFloat = 0
     @Published var dragging = false
     /// Рукопись во всю ширину листа в любом положении (P1360, автор: «не
     /// ухудшать горизонталь в угоду вертикали; на iPad mini — совсем узко»).
@@ -121,25 +120,17 @@ final class HandDesk: ObservableObject {
     /// а второй раз то же не расшифровывается (P1361).
     private var read: Set<UInt32> = []
 
-    /// Строк для письма — всего, и видных, и ушедших вверх внутри листа.
-    var lines: Int { Pen.empty + extra }
-
-    // Лист поднимается не выше `HandDesk.room`, дальше строки
-    // прибавляются внутри него и уходят вверх (P1349) — `visible`.
-
-    /// Высота строк для письма — всех и видных — с долей строки под
-    /// пальцами (P1357). Всех — не меньше написанного: лист опустили ниже
-    /// него — верх написанного внутри листа, видны последние строки (P1358).
-    private var asked: CGFloat { CGFloat(lines) * cell + stretch }
-    var total: CGFloat { max(asked, CGFloat(used) * cell) }
-    var visible: CGFloat { min(asked, max(CGFloat(Pen.empty), (Self.room / cell).rounded(.down)) * cell) }
-    /// Сколько строк ушло вверх внутри листа — с долей под пальцами.
-    var hidden: CGFloat { total - visible }
+    /// Лист поднимается не выше `HandDesk.room` — столько строк (P1349).
+    var top: CGFloat { max(CGFloat(Pen.empty), (Self.room / cell).rounded(.down)) }
+    /// Высота видных строк листа.
+    var visible: CGFloat { min(tall, top) * cell }
+    /// Сколько ушло вверх внутри листа — с долей под пальцами.
+    var hidden: CGFloat { shift * cell }
     /// Высота холста и линейки — по целым строкам, с запасом в строку
     /// (P1364): пока пальцы ведут лист, холст не пересчитывается на каждом
     /// кадре, а только на новой строке; сдвигаются холст и линейка одним
     /// и тем же смещением — написанное не отстаёт от строк.
-    var paper: CGFloat { ((total / cell).rounded(.up) + 1) * cell }
+    var paper: CGFloat { (max(min(tall, top) + shift, CGFloat(used)).rounded(.up) + 1) * cell }
 
     /// Ширина листа — от холста при каждой раскладке, при подъёме — окна.
     func measure(_ width: CGFloat? = nil) {
@@ -165,40 +156,69 @@ final class HandDesk: ObservableObject {
         return AppWindow.bounds.height - top - Pen.line - Pen.homeInset
     }
 
-    /// Лист ведут — двумя пальцами по листу или одним за корешок (P1362).
-    /// Вверх — сперва лист растёт до предела, дальше строки прибавляются
-    /// внутри него (P1349). Вниз — сперва убираются строки внутри, потом
-    /// лист опускается до штатных трёх строк, не ниже (P1358). Пальцы
-    /// ведут дробно (P1357): целые — строки, доля — лист идёт плавно.
-    private var liftFrom = 0
-    func liftBegan() {
-        liftFrom = extra
+    /// Лист ведут — одним пальцем за корешок (P1362) или двумя по листу
+    /// (P1348). У рамки и у листа в ней разный черёд (P1377, автор: «за
+    /// рамку вверх — сперва движется рамка, за ней лист; двумя пальцами —
+    /// сперва прокручивается лист до предела, потом с ним тянется рамка»):
+    /// - корешок: рамка растёт до `top` или опускается до трёх строк, лист
+    ///   идёт с её верхним краем; дальше — прокручивается лист внутри;
+    /// - два пальца: вверх — лист прокручивается, пока за написанным не
+    ///   покажется пустая строка, потом растёт рамка, потом снова лист;
+    ///   вниз — лист до начала, потом рамка до трёх строк.
+    /// Путь считается от начала хода: пальцы вернулись — всё вернулось.
+    private var from = (tall: CGFloat(0), shift: CGFloat(0))
+    private var byGrip = false
+    func liftBegan(grip: Bool) {
+        from = (min(tall, top), shift)
+        byGrip = grip
         dragging = true
     }
 
     /// `moved` — насколько пальцы ушли вверх от начала.
     func lifted(_ moved: CGFloat) {
-        let line = cell
-        let want = CGFloat(liftFrom) * line + moved
-        let held = min(CGFloat(Self.most) * line, max(0, want))
-        let whole = Int(held / line)
-        let part = held - CGFloat(whole) * line
-        if whole != extra {
-            extra = whole
-            Feel.tick()
+        var d = moved / cell
+        var t = from.tall
+        var s = from.shift
+        // Сдвинуть к пределу на сколько хватит хода; остаток — дальше.
+        func take(_ value: inout CGFloat, to limit: CGFloat) {
+            guard d != 0 else { return }
+            let next = d > 0 ? min(max(value, limit), value + d) : max(min(value, limit), value + d)
+            d -= next - value
+            value = next
         }
-        if abs(part - stretch) > 0.25 { stretch = part }
+        let low = CGFloat(Pen.empty)
+        let most = CGFloat(Self.most)
+        switch (byGrip, moved > 0) {
+        case (true, true):
+            take(&t, to: top); take(&s, to: most)
+        case (true, false):
+            take(&t, to: low); take(&s, to: 0)
+        case (false, true):
+            take(&s, to: max(0, CGFloat(used + 1) - t)); take(&t, to: top); take(&s, to: most)
+        case (false, false):
+            take(&s, to: 0); take(&t, to: low)
+        }
+        if Int(t) != Int(tall) || Int(s) != Int(shift) { Feel.tick() }
+        if abs(t - tall) * cell > 0.25 { tall = t }
+        if abs(s - shift) * cell > 0.25 { shift = s }
     }
 
     /// Отпустили: встаёт по ближайшей строке; смахнули вниз — на три.
     func liftEnded(flung: Bool) {
         dragging = false
-        let up = !flung && stretch > cell / 2 && extra < Self.most
         withAnimation(.easeOut(duration: Motion.change)) {
-            if flung { extra = 0 } else if up { extra += 1 }
-            stretch = 0
+            if flung {
+                tall = CGFloat(Pen.empty)
+                shift = 0
+            } else {
+                tall = min(tall.rounded(), top)
+                shift = shift.rounded()
+            }
         }
     }
+
+    /// Доля строки сверх целых у высоты листа, пока его ведут.
+    var part: CGFloat { (min(tall, top) - min(tall, top).rounded(.down)) * cell }
 
     /// Строк внутри листа — с запасом, но не без конца.
     static let most = 60
@@ -211,7 +231,8 @@ final class HandDesk: ObservableObject {
         settle()
         self.store = store
         day = store.date
-        extra = 0
+        tall = CGFloat(Pen.empty)
+        shift = 0
         pair = nil
         dirty = false
         drawing = PKDrawing()
@@ -242,10 +263,11 @@ final class HandDesk: ObservableObject {
         guard day != nil, !open, store?.canEditDiary == true else { return }
         forgetIfRemoved()
         HandInk.fetch()
-        // Поднимается всегда на штатные три строки (P1358).
-        extra = 0
-        stretch = 0
+        // Поднимается всегда на штатные три строки (P1358); написанное
+        // прокручено так, что под ним пустая строка (P1377).
         measure(AppWindow.bounds.width)
+        tall = CGFloat(Pen.empty)
+        shift = max(0, CGFloat(used + 1 - Pen.empty))
         let typing = UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                                      to: nil, from: nil, for: nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + (typing ? 0.35 : 0)) {
@@ -697,7 +719,10 @@ private struct ReadButton: View {
         .disabled(!ready || busy)
         .animation(.easeOut(duration: Motion.change), value: ready)
         .accessibilityLabel(T("Расшифровать рукопись", "Transcribe handwriting"))
-        .penSpot("pen.read") { if ready && !busy { desk.transcribe() } }
+        // Готовность — у самого листа в миг нажатия (P1378): здесь она
+        // запоминалась при показе кнопки, и стилус после первой
+        // расшифровки нажимал впустую.
+        .penSpot("pen.read") { desk.transcribe() }
     }
 }
 
@@ -712,7 +737,7 @@ private struct PenTools: View {
             // могут быть нажаты одновременно, а так быть не может»).
             tool(desk.erasing ? "eraser.fill" : "eraser", on: desk.erasing,
                  label: T("Ластик", "Eraser")) { desk.erasing.toggle() }
-            // Вид пера (P1371): перьевое → ручка → карандаш.
+            // Вид пера (P1371, P1376): перьевое → ручка → шариковая.
             tool(kindIcon, on: false, label: kindName) { nextKind() }
             // Линия — сама линия, толщиной как перо (P1345, P1371: три
             // ступени). Нажали при ластике — снова пишет; ещё раз —
@@ -809,15 +834,16 @@ struct PenSheet: View {
             HStack(spacing: 8) {
                 PenTools(desk: desk)
                 Spacer(minLength: 12)
-                ReadButton(desk: desk, ready: desk.hasNew, busy: desk.reading)
-                    .padding(.trailing, -6)
                 // Там же, где кнопка на странице, — слева от места «＋»
                 // (P1353): поднялся лист — она на его верхней строке.
                 PenButton(desk: desk, open: true, tag: "pen.off")
                     .penSpot("pen.off") { desk.close() }
+                // «Расшифровать» — между кнопкой пера и краем экрана, на
+                // месте «＋» (P1378).
+                ReadButton(desk: desk, ready: desk.hasNew, busy: desk.reading)
             }
             .padding(.leading, 12)
-            .padding(.trailing, 12 + 44 + 8)
+            .padding(.trailing, 12)
             .frame(height: Pen.line)
             // Линейка и холст — одной высоты и одним смещением (P1364, автор
             // по 451: «двигаю двумя пальцами — разлиновка уходит вверх, а
@@ -888,7 +914,7 @@ private struct PenGrip: View {
             .overlay(GripPan(desk: desk).padding(-10))
             .accessibilityLabel(T("Высота листа", "Sheet height"))
             .accessibilityAdjustableAction { dir in
-                desk.liftBegan()
+                desk.liftBegan(grip: true)
                 desk.lifted(dir == .increment ? desk.cell : -desk.cell)
                 desk.liftEnded(flung: false)
             }
@@ -925,7 +951,7 @@ private struct GripPan: UIViewRepresentable {
         @objc func moved(_ g: UIPanGestureRecognizer) {
             switch g.state {
             case .began:
-                desk.liftBegan()
+                desk.liftBegan(grip: true)
                 desk.lifted(-g.translation(in: nil).y)
             case .changed:
                 desk.lifted(-g.translation(in: nil).y)
@@ -1001,8 +1027,8 @@ struct PenLayer: View {
                                 // Место под записью — по целым строкам (P1357):
                                 // пока пальцы ведут лист, страница дня не
                                 // пересчитывается на каждом кадре.
-                                .onAppear { shell.penRoom = g.size.height - desk.stretch }
-                                .onChange(of: g.size.height - desk.stretch) { _, h in
+                                .onAppear { shell.penRoom = g.size.height - desk.part }
+                                .onChange(of: g.size.height - desk.part) { _, h in
                                     if abs(shell.penRoom - h) > 1 { shell.penRoom = h }
                                 }
                         })
@@ -1491,7 +1517,7 @@ private struct HandCanvas: UIViewRepresentable {
         @objc func lifted(_ g: UIPanGestureRecognizer) {
             switch g.state {
             case .began:
-                desk.liftBegan()
+                desk.liftBegan(grip: false)
             case .changed:
                 desk.lifted(-g.translation(in: g.view).y)
             case .ended, .cancelled, .failed:

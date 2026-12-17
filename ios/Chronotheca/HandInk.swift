@@ -87,6 +87,8 @@ enum HandInk {
                 if !clean.isEmpty { lines.append(clean) }
             }
         }
+        // Распознаватель жив до конца всех строк (P1378).
+        withExtendedLifetime(recognizer) {}
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 #else
