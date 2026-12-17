@@ -75,10 +75,15 @@ final class HandDesk: ObservableObject {
         didSet { UserDefaults.standard.set(nib, forKey: Prefs.penNib) }
     }
     /// Вид пера — соседняя кнопка (P1371): перьевое (P1365), ручка,
-    /// карандаш. Запоминается.
-    enum Kind: String, CaseIterable { case fountain, pen, pencil }
-    @Published var kind = Kind(rawValue: UserDefaults.standard.string(forKey: Prefs.penKind) ?? "") ?? .fountain {
+    /// шариковая ручка (P1376, вместо карандаша). Запоминается; прежний
+    /// выбор карандаша становится шариковой.
+    enum Kind: String, CaseIterable { case fountain, pen, ballpoint }
+    @Published var kind = HandDesk.storedKind {
         didSet { UserDefaults.standard.set(kind.rawValue, forKey: Prefs.penKind) }
+    }
+    private static var storedKind: Kind {
+        let raw = UserDefaults.standard.string(forKey: Prefs.penKind) ?? ""
+        return Kind(rawValue: raw == "pencil" ? "ballpoint" : raw) ?? .fountain
     }
     /// Строки, поднятые двумя пальцами сверх трёх (P1348). Сами строки не
     /// прибавляются: лист, уезжающий из-под пера, раздражал. Три строки —
@@ -748,7 +753,7 @@ private struct PenTools: View {
         switch desk.kind {
         case .fountain: return "scribble.variable"
         case .pen: return "scribble"
-        case .pencil: return "pencil"
+        case .ballpoint: return "signature"
         }
     }
 
@@ -756,7 +761,7 @@ private struct PenTools: View {
         switch desk.kind {
         case .fountain: return T("Перьевое перо", "Fountain pen")
         case .pen: return T("Ручка", "Pen")
-        case .pencil: return T("Карандаш", "Pencil")
+        case .ballpoint: return T("Шариковая ручка", "Ballpoint pen")
         }
     }
 
@@ -1461,7 +1466,8 @@ private struct HandCanvas: UIViewRepresentable {
             switch desk.kind {
             case .fountain: type = .fountainPen
             case .pen: type = .pen
-            case .pencil: type = .pencil
+            // Шариковая (P1376): линия ровная, без нажима и наклона.
+            case .ballpoint: type = .monoline
             }
             let range = type.validWidthRange
             let width = min(max(HandDesk.nibs[desk.nib], range.lowerBound), range.upperBound)
