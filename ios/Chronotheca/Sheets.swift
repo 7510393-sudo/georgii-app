@@ -64,6 +64,7 @@ struct SettingsSticker: View {
         Sticker(side: .trailing, title: T("Настройки", "Settings"),
                 width: Self.width, height: height, onDesk: true, close: close) {
           // Длинная бумажка прокручивается: разделов стало много (P249).
+          ScrollViewReader { proxy in
           ScrollView {
            // Ленивая стопка (P475): листок строился целиком — все девять
            // частей, с десятками переключателей, — ещё до того, как он
@@ -83,7 +84,7 @@ struct SettingsSticker: View {
             NoteCard { entriesPart }
             NoteCard { privacyPart }
             NoteCard { dayPart }
-            NoteCard { pagePart }
+            NoteCard { pagePart }.id(Overlays.extras)
             NoteCard { lookPart }
             NoteCard {
                 aboutPart
@@ -92,6 +93,16 @@ struct SettingsSticker: View {
             // Воздух под последней строкой («Версия», P585).
             Color.clear.frame(height: 16)
            }
+          }
+          // Открыли подсказкой с листа пера — к «Дополнениям» (P1379),
+          // когда листок уже выехал: два хода разом дают скачки (P1280).
+          .onAppear {
+              guard let at = shell.overlays.settingsAt else { return }
+              shell.overlays.settingsAt = nil
+              DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                  withAnimation(.easeOut(duration: Motion.big)) { proxy.scrollTo(at, anchor: .top) }
+              }
+          }
           }
           // Прокрутка — всё, что листку осталось под шапкой (P669).
           .frame(maxHeight: .infinity)
@@ -264,26 +275,6 @@ struct SettingsSticker: View {
                           "Keyboards from the App Store (such as Gboard or SwiftKey) can see everything you type if they have “Full Access”. When this is on, only the standard \(Device.word) keyboard works in RollingDays. You may need to restart the app.")) {
             Lever(isOn: $ownKeyboardOnly)
         }
-        // Расшифровка Google (P1366): включается только после предупреждения.
-        if Pen.here {
-            NoteRow(title: T("Расшифровка рукописи Google", "Google handwriting recognition"),
-                    info: T("Google ML Kit читает рукопись по движениям пера и обычно точнее. Словарь языка (около 20 МБ) скачивается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Выключено — расшифровывает Apple.",
-                              "Google ML Kit reads handwriting from the pen’s movements and is usually more accurate. The language dictionary (about 20 MB) downloads from Google’s servers once. Handwriting is recognised on your \(Device.word) and goes nowhere. When off, Apple recognises it.")) {
-                Lever(isOn: Binding(get: { inkGoogle }, set: { on in
-                    if on { askingInk = true } else { inkGoogle = false }
-                }))
-            }
-            .alert(T("Включить расшифровку Google?", "Turn on Google recognition?"), isPresented: $askingInk) {
-                Button(T("Включить", "Turn on")) {
-                    inkGoogle = true
-                    HandInk.fetch()
-                }
-                Button(T("Отмена", "Cancel"), role: .cancel) { }
-            } message: {
-                Text(T("Словарь языка (около 20 МБ) скачается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Google может получать общие сведения о работе библиотеки — без ваших записей.",
-                       "The language dictionary (about 20 MB) will download from Google’s servers once. Handwriting is recognised on your \(Device.word) and goes nowhere. Google may receive general information about how the library works — without your entries."))
-            }
-        }
     }
 
     @ViewBuilder private var dayPart: some View {
@@ -398,6 +389,27 @@ struct SettingsSticker: View {
             NoteRow(title: T("Праздники и дни рождения", "Holidays and birthdays")) {
                 // Один рычажок вместо двух кнопок (P914).
                 Lever(isOn: $calendarHolidays)
+            }
+        }
+        // Расшифровка Google (P1366): включается только после предупреждения.
+        // Здесь, в «Дополнениях» (P1379, автор; прежде — в «Защите»).
+        if Pen.here {
+            NoteRow(title: T("Расшифровка рукописи Google", "Google handwriting recognition"),
+                    info: T("Google ML Kit читает рукопись по движениям пера и обычно точнее. Словарь языка (около 20 МБ) скачивается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Выключено — расшифровывает Apple.",
+                              "Google ML Kit reads handwriting from the pen’s movements and is usually more accurate. The language dictionary (about 20 MB) downloads from Google’s servers once. Handwriting is recognised on your \(Device.word) and goes nowhere. When off, Apple recognises it.")) {
+                Lever(isOn: Binding(get: { inkGoogle }, set: { on in
+                    if on { askingInk = true } else { inkGoogle = false }
+                }))
+            }
+            .alert(T("Включить расшифровку Google?", "Turn on Google recognition?"), isPresented: $askingInk) {
+                Button(T("Включить", "Turn on")) {
+                    inkGoogle = true
+                    HandInk.fetch()
+                }
+                Button(T("Отмена", "Cancel"), role: .cancel) { }
+            } message: {
+                Text(T("Словарь языка (около 20 МБ) скачается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Google может получать общие сведения о работе библиотеки — без ваших записей.",
+                       "The language dictionary (about 20 MB) will download from Google’s servers once. Handwriting is recognised on your \(Device.word) and goes nowhere. Google may receive general information about how the library works — without your entries."))
             }
         }
     }

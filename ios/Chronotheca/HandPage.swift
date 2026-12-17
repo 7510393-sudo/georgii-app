@@ -94,6 +94,10 @@ final class HandDesk: ObservableObject {
     /// Строк, ушедших вверх внутри листа (P1349, P1377) — тоже с долей.
     @Published var shift: CGFloat = 0
     @Published var dragging = false
+    /// Мягкая подсказка о расшифровке Google (P1379): первые три
+    /// расшифровки Apple на iPad у кнопки проступает и тает строка.
+    @Published var googleHint = false
+    private static let hintKey = "pen.googleHint"
     /// Рукопись во всю ширину листа в любом положении (P1360, автор: «не
     /// ухудшать горизонталь в угоду вертикали; на iPad mini — совсем узко»).
     /// Написанное шире листа — после поворота — лист показывает уменьшенным,
@@ -443,7 +447,19 @@ final class HandDesk: ObservableObject {
                 PenDraft.keep(read: self.read, for: day)
                 Feel.light()
                 NotificationCenter.default.post(name: Pen.grew, object: nil)
+                self.offerGoogle()
             }
+        }
+    }
+
+    private func offerGoogle() {
+        guard !HandInk.on, Pen.here else { return }
+        let shown = UserDefaults.standard.integer(forKey: Self.hintKey)
+        guard shown < 3 else { return }
+        UserDefaults.standard.set(shown + 1, forKey: Self.hintKey)
+        withAnimation(.easeOut(duration: Motion.change)) { googleHint = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            withAnimation(.easeOut(duration: Motion.big)) { self?.googleHint = false }
         }
     }
 
@@ -845,6 +861,15 @@ struct PenSheet: View {
             .padding(.leading, 12)
             .padding(.trailing, 12)
             .frame(height: Pen.line)
+            // Подсказка — на самом листе, левее кнопок пера: касание по ней
+            // не «вне листа» (P1379).
+            .overlay(alignment: .trailing) {
+                if desk.googleHint {
+                    GoogleHint(desk: desk)
+                        .padding(.trailing, 12 + 44 + 8 + 44 + 8)
+                        .transition(.opacity)
+                }
+            }
             // Линейка и холст — одной высоты и одним смещением (P1364, автор
             // по 451: «двигаю двумя пальцами — разлиновка уходит вверх, а
             // буквы трогаются только через строку»): прежде линейку двигал
@@ -875,6 +900,47 @@ struct PenSheet: View {
         .onDisappear { Pen.sheetRect = .zero }
         // Пальцы ведут — лист за ними без хода; иначе — мягко (P1357).
         .animation(desk.dragging ? nil : .easeOut(duration: Motion.change), value: desk.visible)
+    }
+}
+
+/// Строка у «Расшифровать» (P1379, автор: «как человек догадается, что
+/// надо включать и скачивать словарь?»): касание — лист уходит, выезжает
+/// листок настроек и сам доезжает до «Дополнений». Тон мягкий (P482).
+private struct GoogleHint: View {
+    var desk: HandDesk
+    @EnvironmentObject private var shell: Shell
+
+    var body: some View {
+        Button {
+            desk.googleHint = false
+            desk.close()
+            // Одно движение за раз (P1280): сперва уходит лист.
+            DispatchQueue.main.asyncAfter(deadline: .now() + Motion.big + 0.05) {
+                shell.overlays.settingsAt = Overlays.extras
+                shell.overlays.pullOut()
+            }
+        } label: {
+            Text(T("Точнее читает расшифровка Google — её можно включить в настройках, «Дополнения» ›",
+                   "Google recognition reads more accurately — you can turn it on in Settings, Extras ›"))
+                .font(Look.sans(12.5))
+                .foregroundStyle(Look.inkSoft)
+                .lineLimit(2)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 300, alignment: .trailing)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(Ru.tint(DayStore.today())))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .penSpot("pen.google") {
+            desk.googleHint = false
+            desk.close()
+            DispatchQueue.main.asyncAfter(deadline: .now() + Motion.big + 0.05) {
+                shell.overlays.settingsAt = Overlays.extras
+                shell.overlays.pullOut()
+            }
+        }
     }
 }
 

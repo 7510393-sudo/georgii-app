@@ -36,6 +36,9 @@ final class Overlays: ObservableObject {
 
     /// Листок настроек вытянут за уголок.
     @Published var showingSettings = false
+    /// К какому разделу листок прокрутится, когда выедет (P1379).
+    var settingsAt: String?
+    static let extras = "settings.extras"
     /// Дело отвели вправо — листок «На другой день» (P383, P387).
     @Published var movingTask: MovingTask?
     /// Бумажку тянут за уголок: сколько её ещё за краем, 1 — вся, 0 — на
