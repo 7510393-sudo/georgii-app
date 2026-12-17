@@ -131,10 +131,13 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     // И ещё на высоту нижней строки (P1124): лист уходит под
                     // кальку и просвечивает сквозь неё, а в покое конец
                     // записи — над ней, как прежде.
-                    // Поднят лист пера — конец записи можно поднять над ним
-                    // (P1348), как над клавиатурой.
-                    .padding(.bottom, max(Self.stripRoom + tabRoom + below, penRoom + Self.stripRoom))
+                    .padding(.bottom, Self.stripRoom + tabRoom + below)
                     .frame(minHeight: outer.size.height + below, alignment: .top)
+                    // Поднят лист пера — конец записи можно поднять над ним
+                    // (P1348). Место — под страницей, после её высоты:
+                    // раскладка не меняется, погода и шаги на листе не
+                    // отзываются (P1396, автор: «никак не должны реагировать»).
+                    .padding(.bottom, max(0, penRoom - tabRoom - below))
                     // Страница не оттягивается пальцем за край (P445):
                     // клавиатуру смахивали вниз — короткая страница ехала за
                     // пальцем на пару сантиметров и, когда клавиатура уходила,
@@ -281,16 +284,40 @@ struct DaySheet<Plan: View, Diary: View>: View {
 
     /// Конец записи — над листом пера (P1348). Пока лист держат пальцами —
     /// не трогать.
+    /// Конец записи — над листом пера, на строку выше его верха (P1348).
+    /// Страница едет, только если последняя строка под листом, и ровно
+    /// настолько (P1396): прежде она уезжала до самого низа, и погода
+    /// с шагами поднимались вслед за листом.
     private func toPenEnd(after delay: Double) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            guard let view = scroller.view, !view.isTracking else { return }
+            guard let view = scroller.view, !view.isTracking, let window = view.window,
+                  let bottom = Self.textBottom(in: view, window: window) else { return }
+            let sheetTop = window.bounds.height - penRoom
+            let need = bottom + 12 - sheetTop
+            guard need > 0.5 else { return }
             let inset = view.adjustedContentInset
-            let end = max(-inset.top, view.contentSize.height - view.bounds.height + inset.bottom)
-            guard abs(view.contentOffset.y - end) > 0.5 else { return }
+            let most = max(-inset.top, view.contentSize.height - view.bounds.height + inset.bottom)
+            let end = min(view.contentOffset.y + need, most)
+            guard end - view.contentOffset.y > 0.5 else { return }
             UIView.animate(withDuration: Motion.big, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
                 view.contentOffset.y = end
             }
         }
+    }
+
+    /// Низ самого нижнего поля текста страницы — в точках окна.
+    private static func textBottom(in view: UIView, window: UIWindow) -> CGFloat? {
+        var best: CGFloat?
+        var stack: [UIView] = [view]
+        while let v = stack.popLast() {
+            if v is UITextView, !v.isHidden, v.alpha > 0.01 {
+                let y = v.convert(v.bounds, to: window).maxY
+                best = max(best ?? y, y)
+                continue
+            }
+            stack.append(contentsOf: v.subviews)
+        }
+        return best
     }
 
     /// Сколько страницы закрыто клавиатурой вместе с полоской вложений над
