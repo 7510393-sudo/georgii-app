@@ -1,41 +1,249 @@
+    893 Thread_72334   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 893 start  (in dyld) + 6992  [0x10314c4e4]
+    +   893 start_sim  (in dyld_sim) + 20  [0x1030630e4]
+    +     893 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1056e9bb4]  ChronothecaApp.swift:0
+    +       893 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x1056e9b08]  /<compiler-generated>:0
+    +         893 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           893 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             893 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               893 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 893 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   893 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     893 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       893 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
+    +                         893 __CFRunLoopDoSources0  (in CoreFoundation) + 220  [0x180422634]
+    +                           893 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
+    +                             893 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
+    +                               893 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
+    +                                 893 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
+    +                                   893 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
+    +                                     893 ???  (in UIKitCore)  load address 0x185289000 + 0x169788  [0x1853f2788]
+    +                                       893 ???  (in UIKitCore)  load address 0x185289000 + 0x169c88  [0x1853f2c88]
+    +                                         893 static ViewGraphHostUpdate.dispatchImmediately<A>(_:)  (in SwiftUICore) + 40  [0x1d3a49218]
+    +                                           893 static Update.dispatchImmediately<A>(reason:_:)  (in SwiftUICore) + 352  [0x1d3d0a8d8]
+    +                                             893 static Update.end()  (in SwiftUICore) + 120  [0x1d3d0a474]
+    +                                               893 static Update.dispatchActions()  (in SwiftUICore) + 1492  [0x1d3d0b3a0]
+    +                                                 893 closure #1 in FocusBridge.moveFocus(to:designatedPlatformResponder:)  (in SwiftUI) + 60  [0x1d2b25724]
+    +                                                   893 -[UITextField becomeFirstResponder]  (in UIKitCore) + 168  [0x18684f4e4]
+    +                                                     893 -[UIView(Hierarchy) becomeFirstResponder]  (in UIKitCore) + 104  [0x186a9e8b8]
+    +                                                       885 -[UIResponder becomeFirstResponder]  (in UIKitCore) + 944  [0x1864d289c]
+    +                                                       ! 885 -[UIResponder(UIResponderInputViewAdditions) _reloadInputViewsFromFirstResponder:]  (in UIKitCore) + 96  [0x1864d890c]
+    +                                                       !   885 -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:force:fromBecomeFirstResponder:]  (in UIKitCore) + 336  [0x185dd4df8]
+    +                                                       !     885 -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:force:fromBecomeFirstResponder:]  (in UIKitCore) + 1588  [0x185dd5988]
+    +                                                       !       883 -[UIKeyboardSceneDelegate _inputViewsForResponder:withAutomaticKeyboard:force:]  (in UIKitCore) + 1956  [0x185dd87ec]
+    +                                                       !       : 883 -[UISystemInputAssistantViewController setInputAssistantButtonItemsForResponder:]  (in UIKitCore) + 76  [0x185d33b04]
+    +                                                       !       :   883 _UIResponderFindInputAssistantItem  (in UIKitCore) + 44  [0x1864d896c]
+    +                                                       !       :     883 -[UITextField inputAssistantItem]  (in UIKitCore) + 68  [0x18685b684]
+    +                                                       !       :       883 -[UIResponder(UIResponderInputViewAdditions) inputAssistantItem]  (in UIKitCore) + 68  [0x1864d8a34]
+    +                                                       !       :         883 +[UIAssistantBarButtonItemProvider systemDefaultAssistantItem]  (in UIKitCore) + 48  [0x1867de1b0]
+    +                                                       !       :           883 +[UIAssistantBarButtonItemProvider defaultSystemLeadingBarButtonGroupsForItem:]  (in UIKitCore) + 100  [0x1867ddb2c]
+    +                                                       !       :             883 +[UIAssistantBarButtonItemProvider barButtonItemForAssistantItemStyle:target:forcePlainButton:]  (in UIKitCore) + 2796  [0x1867dc63c]
+    +                                                       !       :               883 +[UIAssistantBarButtonItemProvider configuredSymbolImageWithName:size:keyboardLanguageCode:]  (in UIKitCore) + 424  [0x1867dd7e0]
+    +                                                       !       :                 882 +[UIImage imageNamed:inBundle:variableValue:withConfiguration:]  (in UIKitCore) + 316  [0x185f99e04]
+    +                                                       !       :                 | 880 +[_UIAssetManager assetManagerForBundle:]  (in UIKitCore) + 64  [0x18691fc78]
+    +                                                       !       :                 | + 880 -[NSBundle bundlePath]  (in Foundation) + 60  [0x18103d92c]
+    +                                                       !       :                 | +   880 -[NSBundle _cfBundle]  (in Foundation) + 72  [0x18103b734]
+    +                                                       !       :                 | +     880 _CFBundleCreate  (in CoreFoundation) + 652  [0x1803afe88]
+    +                                                       !       :                 | +       880 CFBundleGetInfoDictionary  (in CoreFoundation) + 44  [0x180537d8c]
+    +                                                       !       :                 | +         880 _CFBundleRefreshInfoDictionaryAlreadyLocked  (in CoreFoundation) + 148  [0x180537e6c]
+    +                                                       !       :                 | +           880 _CFBundleCopyInfoDictionaryInDirectoryWithVersion  (in CoreFoundation) + 1528  [0x180537220]
+    +                                                       !       :                 | +             880 _CFDataCreateFromURL  (in CoreFoundation) + 80  [0x180491428]
+    +                                                       !       :                 | +               880 _CFReadBytesFromFile  (in CoreFoundation) + 360  [0x1803ddda4]
+    +                                                       !       :                 | +                 880 read  (in libsystem_kernel.dylib) + 8  [0x102f196cc]
+    +                                                       !       :                 | 2 +[_UIAssetManager assetManagerForBundle:]  (in UIKitCore) + 216  [0x18691fd10]
+    +                                                       !       :                 |   2 -[_UIAssetManager _initWithName:inBundle:idiom:lock:allowMissingCatalog:type:]  (in UIKitCore) + 468  [0x18691f0fc]
+    +                                                       !       :                 |     2 -[CUICatalog initWithName:fromBundle:error:]  (in CoreUI) + 128  [0x1979fe1e4]
+    +                                                       !       :                 |       2 +[CUIThemeFacet themeNamed:forBundleIdentifier:error:]  (in CoreUI) + 196  [0x1979c4b0c]
+    +                                                       !       :                 |         2 PerformBlockWithThemeRefCache  (in CoreUI) + 68  [0x1979c5048]
+    +                                                       !       :                 |           2 __RunTimeThemeRefForBundleIdentifierAndName_block_invoke  (in CoreUI) + 208  [0x1979c83dc]
+    +                                                       !       :                 |             2 -[CUIStructuredThemeStore initWithPath:]  (in CoreUI) + 76  [0x1979d8b38]
+    +                                                       !       :                 |               2 -[CUICommonAssetStorage initWithPath:forWriting:]  (in CoreUI) + 112  [0x1979cb034]
+    +                                                       !       :                 |                 1 -[CUICommonAssetStorage _commonInitWithStorage:forWritting:]  (in CoreUI) + 496  [0x1979cb55c]
+    +                                                       !       :                 |                 ! 1 _tocGet  (in CoreUI) + 488  [0x197a19ac0]
+    +                                                       !       :                 |                 !   1 madvise  (in libsystem_kernel.dylib) + 8  [0x102f1b554]
+    +                                                       !       :                 |                 1 -[CUICommonAssetStorage _commonInitWithStorage:forWritting:]  (in CoreUI) + 1692  [0x1979cba08]
+    +                                                       !       :                 |                   1 -[CUICommonAssetStorage renditionInfoForIdentifier:]  (in CoreUI) + 184  [0x1979ccce8]
+    +                                                       !       :                 |                     1 BOMTreeReadValue  (in CoreUI) + 112  [0x197a1e5c0]
+    +                                                       !       :                 |                       1 _findIndexForKey  (in CoreUI) + 692  [0x197a1ddfc]
+    +                                                       !       :                 1 +[UIImage imageNamed:inBundle:variableValue:withConfiguration:]  (in UIKitCore) + 384  [0x185f99e48]
+    +                                                       !       :                   1 -[_UIAssetManager imageNamed:configuration:]  (in UIKitCore) + 224  [0x186921668]
+    +                                                       !       :                     1 -[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]  (in UIKitCore) + 312  [0x1869206a0]
+    +                                                       !       :                       1 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke  (in UIKitCore) + 788  [0x186920c2c]
+    +                                                       !       :                         1 -[_UIAssetManager _lookUpObjectForTraitCollection:objectAccessor:]  (in UIKitCore) + 32  [0x1869239b4]
+    +                                                       !       :                           1 -[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]  (in UIKitCore) + 196  [0x186923888]
+    +                                                       !       :                             1 -[UITraitCollection _enumerateThemeAppearanceNamesForLookup:]  (in UIKitCore) + 192  [0x186000798]
+    +                                                       !       :                               1 __88-[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAccessor:]_block_invoke  (in UIKitCore) + 84  [0x18692394c]
+    +                                                       !       :                                 1 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_block_invoke_2  (in UIKitCore) + 172  [0x186920ef8]
+    +                                                       !       :                                   1 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirection:glyphContinuousSize:glyphContinuousWeight:glyphPointSize:appearanceName:locale:]  (in CoreUI) + 1180  [0x197a014cc]
+    +                                                       !       :                                     1 -[CUICatalog _storageRefForRendition:representsODRContent:]  (in CoreUI) + 76  [0x197a04fd4]
+    +                                                       !       :                                       1 -[CUIStructuredThemeStore renditionWithKey:usingKeySignature:]  (in CoreUI) + 152  [0x1979d9ae0]
+    +                                                       !       :                                         1 -[CUIStructuredThemeStore lookupAssetForKey:]  (in CoreUI) + 460  [0x1979d99d8]
+    +                                                       !       2 -[UIKeyboardSceneDelegate _inputViewsForResponder:withAutomaticKeyboard:force:]  (in UIKitCore) + 1880  [0x185dd87a0]
+    +                                                       !         1 -[UIKeyboardSceneDelegate systemInputAssistantViewControllerForResponder:]  (in UIKitCore) + 144  [0x185dd174c]
+    +                                                       !         | 1 -[UISystemInputAssistantViewController init]  (in UIKitCore) + 0  [0x185d2eee4]
+    +                                                       !         1 -[UIKeyboardSceneDelegate systemInputAssistantViewControllerForResponder:]  (in UIKitCore) + 164  [0x185dd1760]
+    +                                                       !           1 -[UIViewController view]  (in UIKitCore) + 20  [0x185c4a3b8]
+    +                                                       !             1 -[UIViewController loadViewIfRequired]  (in UIKitCore) + 148  [0x185c49dc4]
+    +                                                       !               1 -[UISystemInputAssistantViewController loadView]  (in UIKitCore) + 172  [0x185d3009c]
+    +                                                       !                 1 -[TUISystemInputAssistantView initWithFrame:]  (in TextInputUI) + 132  [0x1a2e57214]
+    +                                                       !                   1 -[TUISystemInputAssistantView setBackdropView:]  (in TextInputUI) + 0  [0x1a2e59a50]
+    +                                                       8 -[UIResponder becomeFirstResponder]  (in UIKitCore) + 832  [0x1864d282c]
+    +                                                         7 -[UITextField _becomeFirstResponder]  (in UIKitCore) + 192  [0x186850634]
+    +                                                         : 7 -[UITextField _updateSelectionGestures]  (in UIKitCore) + 180  [0x1868627cc]
+    +                                                         :   7 -[UITextInteractionAssistant(UITextInteractionAssistant_Internal) activateSelection]  (in UIKitCore) + 44  [0x1867edd9c]
+    +                                                         :     7 -[UITextSelectionDisplayInteraction setActivated:]  (in UIKitCore) + 32  [0x185ef6e2c]
+    +                                                         :       5 -[UITextSelectionDisplayInteraction _installManagedSubviewsIfNecessary]  (in UIKitCore) + 108  [0x185ef41e4]
+    +                                                         :       | 5 -[UITextSelectionDisplayInteraction _managedSubviewsBelowText]  (in UIKitCore) + 68  [0x185ef3f60]
+    +                                                         :       |   5 -[UITextSelectionDisplayInteraction _managedViewForType:]  (in UIKitCore) + 48  [0x185ef3dec]
+    +                                                         :       |     5 -[UITextSelectionDisplayInteraction(Dictation) _trailingGlowView]  (in UIKitCore) + 60  [0x185e80ec0]
+    +                                                         :       |       5 -[_UITextCursorTrailingGlowView initWithFrame:]  (in UIKitCore) + 156  [0x1866ae7c0]
+    +                                                         :       |         5 -[UIDictationGlowEffect initWithView:]  (in UIKitCore) + 140  [0x186660ce0]
+    +                                                         :       |           5 getTUIGlowEffectClass  (in UIKitCore) + 108  [0x186660f18]
+    +                                                         :       |             5 __getTUIGlowEffectClass_block_invoke  (in UIKitCore) + 92  [0x186661574]
+    +                                                         :       |               5 _sl_dlopen  (in SoftLinking) + 88  [0x23206b550]
+    +                                                         :       |                 5 dyld4::APIs::dlopen_from(char const*, int, void*)  (in dyld_sim) + 344  [0x10305bb1c]
+    +                                                         :       |                   3 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 1032  [0x1030606e0]
+    +                                                         :       |                   + 3 dyld4::RuntimeState::notifyLoad(std::span<dyld4::Loader const*, 18446744073709551615ul> const&)  (in dyld_sim) + 852  [0x10306dd6c]
+    +                                                         :       |                   +   3 map_images  (in libobjc.A.dylib) + 72  [0x1800492fc]
+    +                                                         :       |                   +     2 map_images_nolock  (in libobjc.A.dylib) + 5388  [0x18005c92c]
+    +                                                         :       |                   +     ! 2 load_categories_nolock(header_info*)  (in libobjc.A.dylib) + 224  [0x180049640]
+    +                                                         :       |                   +     !   2 load_categories_nolock(header_info*)::$_0::operator()(category_t* const*, bool) const  (in libobjc.A.dylib) + 404  [0x1800498b0]
+    +                                                         :       |                   +     !     2 attachCategories(objc_class*, locstamped_category_t const*, unsigned int, objc_class*, int)  (in libobjc.A.dylib) + 696  [0x1800440f0]
+    +                                                         :       |                   +     !       2 attachCategories(objc_class*, locstamped_category_t const*, unsigned int, objc_class*, int)::$_0::operator()(attachCategories(objc_class*, locstamped_category_t const*, unsigned int, objc_class*, int)::Lists*, bool) const  (in libobjc.A.dylib) + 200  [0x18004453c]
+    +                                                         :       |                   +     !         2 flushCaches(objc_class*, char const*, bool (objc_class*) block_pointer)  (in libobjc.A.dylib) + 148  [0x180044c48]
+    +                                                         :       |                   +     !           2 invocation function for block in flushCaches(objc_class*, char const*, bool (objc_class*) block_pointer)  (in libobjc.A.dylib) + 312  [0x180044ec8]
+    +                                                         :       |                   +     !             2 cache_t::collectNolock(bool)  (in libobjc.A.dylib) + 248  [0x18003d18c]
+    +                                                         :       |                   +     !               1 _xzm_free  (in libsystem_malloc.dylib) + 280  [0x1801ea528]
+    +                                                         :       |                   +     !               1 _xzm_free_outlined  (in libsystem_malloc.dylib) + 440  [0x1801f13d8]
+    +                                                         :       |                   +     1 map_images_nolock  (in libobjc.A.dylib) + 3488  [0x18005c1c0]
+    +                                                         :       |                   +       1 readClass(objc_class*, bool, bool)  (in libobjc.A.dylib) + 48  [0x1800486e4]
+    +                                                         :       |                   2 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 184  [0x103060390]
+    +                                                         :       |                     2 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 1884  [0x103061204]
+    +                                                         :       |                       2 dyld4::RuntimeState::notifyDebuggerLoad(std::span<dyld4::Loader const*, 18446744073709551615ul> const&)  (in dyld_sim) + 408  [0x10306d7b4]
+    +                                                         :       |                         2 dyld4::ExternallyViewableState::addImages(lsl::Allocator&, lsl::Allocator&, std::span<dyld4::ExternallyViewableState::ImageInfo, 18446744073709551615ul> const&)  (in dyld_sim) + 496  [0x103070154]
+    +                                                         :       |                           2 dyld4::ExternallyViewableState::triggerNotifications(dyld_image_mode, unsigned int, dyld_image_info const*)  (in dyld_sim) + 532  [0x10306fea0]
+    +                                                         :       |                             2 dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld) + 792  [0x10316636c]
+    +                                                         :       |                               2 invocation function for block in dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld) + 2852  [0x103169ef0]
+    +                                                         :       |                                 1 dyld4::ExternallyViewableState::triggerNotifications(dyld_image_mode, unsigned int, dyld_image_info const*)  (in dyld) + 296  [0x103167524]
+    +                                                         :       |                                 ! 1 dyld4::RemoteNotificationResponder::blockOnSynchronousEvent(unsigned int)  (in dyld) + 48  [0x1031adc90]
+    +                                                         :       |                                 !   1 dyld4::RemoteNotificationResponder::sendMessage(int, unsigned int, mach_msg_header_t*)  (in dyld) + 244  [0x1031ad904]
+    +                                                         :       |                                 !     1 mach_msg_overwrite  (in dyld) + 244  [0x1031c718c]
+    +                                                         :       |                                 !       1 mach_msg2_internal  (in dyld) + 76  [0x1031c6fe4]
+    +                                                         :       |                                 !         1 mach_msg2_trap  (in dyld) + 8  [0x10312d72c]
+    +                                                         :       |                                 1 dyld4::ExternallyViewableState::triggerNotifications(dyld_image_mode, unsigned int, dyld_image_info const*)  (in dyld) + 844  [0x103167748]
+    +                                                         :       |                                   1 dyld4::RemoteNotificationResponder::notifyMonitorOfImageListChanges(bool, unsigned int, mach_header const**, char const**, unsigned long long)  (in dyld) + 484  [0x1031adba4]
+    +                                                         :       |                                     1 dyld4::RemoteNotificationResponder::sendMessage(int, unsigned int, mach_msg_header_t*)  (in dyld) + 244  [0x1031ad904]
+    +                                                         :       |                                       1 mach_msg_overwrite  (in dyld) + 244  [0x1031c718c]
+    +                                                         :       |                                         1 mach_msg2_internal  (in dyld) + 76  [0x1031c6fe4]
+    +                                                         :       |                                           1 mach_msg2_trap  (in dyld) + 8  [0x10312d72c]
+    +                                                         :       1 -[UITextSelectionDisplayInteraction _installManagedSubviewsIfNecessary]  (in UIKitCore) + 316  [0x185ef42b4]
+    +                                                         :       | 1 -[UITextSelectionDisplayInteraction _managedSubviewsAboveText]  (in UIKitCore) + 68  [0x185ef3ecc]
+    +                                                         :       |   1 -[UITextSelectionDisplayInteraction _managedViewForType:]  (in UIKitCore) + 104  [0x185ef3e24]
+    +                                                         :       |     1 -[UIViewController view]  (in UIKitCore) + 20  [0x185c4a3b8]
+    +                                                         :       |       1 -[UIViewController loadViewIfRequired]  (in UIKitCore) + 148  [0x185c49dc4]
+    +                                                         :       |         1 -[UIViewController setView:]  (in UIKitCore) + 384  [0x185c4a5d8]
+    +                                                         :       |           1 -[UIView __setViewDelegate:]  (in UIKitCore) + 172  [0x186aab6dc]
+    +                                                         :       |             1 -[UIView _updateAutogeneratedNameForLayerIfNeeded]  (in UIKitCore) + 456  [0x186a80928]
+    +                                                         :       |               1 -[NSString stringByAppendingFormat:]  (in Foundation) + 84  [0x1811451c4]
+    +                                                         :       |                 1 _NSNewStringByAppendingStrings  (in Foundation) + 464  [0x1810e1a30]
+    +                                                         :       |                   1 objc_msgSend  (in libobjc.A.dylib) + 0  [0x18003ac00]
+    +                                                         :       1 -[UITextSelectionDisplayInteraction _installManagedSubviewsIfNecessary]  (in UIKitCore) + 404  [0x185ef430c]
+    +                                                         :         1 -[UIView(Internal) _addSubview:positioned:relativeTo:]  (in UIKitCore) + 2336  [0x186aac20c]
+    +                                                         :           1 -[UIView _postMovedFromSuperview:]  (in UIKitCore) + 448  [0x186a9eb7c]
+    +                                                         :             1 __45-[UIView(Hierarchy) _postMovedFromSuperview:]_block_invoke  (in UIKitCore) + 128  [0x186a9ec6c]
+    +                                                         :               1 -[UIView(Internal) _didMoveFromWindow:toWindow:]  (in UIKitCore) + 712  [0x186aa9854]
+    +                                                         :                 1 -[UIView(Internal) _didMoveFromWindow:toWindow:]  (in UIKitCore) + 156  [0x186aa9628]
+    +                                                         :                   1 -[UIView _updateTraitsIfNeededWithBehavior:]  (in UIKitCore) + 152  [0x186a7e9b8]
+    +                                                         :                     1 -[UIView _updateTraitCollectionAndProcessChangesWithBehavior:previousCollection:]  (in UIKitCore) + 76  [0x186a8d84c]
+    +                                                         :                       1 -[UIView _updateCachedTraitCollectionIfNeeded]  (in UIKitCore) + 220  [0x186a8a1bc]
+    +                                                         :                         1 -[UITraitCollection _traitCollectionByModifyingTraitsCopyOnWrite:]  (in UIKitCore) + 172  [0x185ff0700]
+    +                                                         :                           1 __46-[UIView _updateCachedTraitCollectionIfNeeded]_block_invoke  (in UIKitCore) + 436  [0x186a8a474]
+    +                                                         :                             1 -[_UITraitOverrides _applyOverridesUsingTraitCollectionProvider:mutableTraitCollectionProvider:]  (in UIKitCore) + 60  [0x1865bce24]
+    +                                                         :                               1 -[_UITraitOverrides _applyAllOverridesUsingTraitCollectionProvider:mutableTraitCollectionProvider:overrides:defaultValueOverrides:]  (in UIKitCore) + 108  [0x1865bcd90]
+    +                                                         :                                 1 +[UITraitCollection _applyOverrides:defaultValueOverrides:usingTraitCollectionProvider:mutableTraitCollectionProvider:]  (in UIKitCore) + 268  [0x185ff815c]
+    +                                                         :                                   1 _UITraitTokenSetEnumerate  (in UIKitCore) + 192  [0x1868115fc]
+    +                                                         :                                     1 __119+[UITraitCollection _applyOverrides:defaultValueOverrides:usingTraitCollectionProvider:mutableTraitCollectionProvider:]_block_invoke_2  (in UIKitCore) + 108  [0x185ff85d4]
+    +                                                         :                                       1 __66-[UITraitCollection _traitCollectionByModifyingTraitsCopyOnWrite:]_block_invoke_2  (in UIKitCore) + 56  [0x185ff3ba0]
+    +                                                         :                                         1 _objc_rootAllocWithZone  (in libobjc.A.dylib) + 48  [0x180057114]
+    +                                                         :                                           1 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 688  [0x1801ee600]
+    +                                                         1 -[UITextField _becomeFirstResponder]  (in UIKitCore) + 200  [0x18685063c]
+    +                                                           1 -[UITextField _notifyDidBeginEditing]  (in UIKitCore) + 100  [0x18685092c]
+    +                                                             1 @objc PlatformTextFieldCoordinator.textFieldDidBeginEditing(_:)  (in SwiftUI) + 68  [0x1d2ca99a0]
+    +                                                               1 specialized PlatformTextFieldCoordinator.textFieldDidBeginEditing(_:)  (in SwiftUI) + 424  [0x1d2cae33c]
+    +                                                                 1 static Update.dispatchImmediately<A>(reason:_:)  (in SwiftUICore) + 332  [0x1d3d0a8c4]
+    +                                                                   1 <deduplicated_symbol>  (in SwiftUI) + 20  [0x1d29a2b70]
+    +                                                                     1 closure #1 in PlatformTextFieldCoordinator.didBeginEditing()  (in SwiftUI) + 208  [0x1d2ca76e8]
+    +                                                                       1 StateOrBinding.wrappedValue.modify  (in SwiftUICore) + 116  [0x1d3ee4348]
+    +                                                                         1 StateOrBinding.wrappedValue.getter  (in SwiftUICore) + 244  [0x1d3ee4504]
+    +                                                                           1 Binding.readValue()  (in SwiftUICore) + 168  [0x1d3f58994]
+    +                                                                             1 LocationBox.get()  (in SwiftUICore) + 136  [0x1d3e858e8]
+    +                                                                               1 ProjectedLocation.get()  (in SwiftUICore) + 132  [0x1d3e86258]
+    +                                                                                 1 protocol witness for Location.get() in conformance LocationBox<A>  (in SwiftUICore) + 20  [0x1d3e86140]
+    +                                                                                   1 LocationBox.get()  (in SwiftUICore) + 136  [0x1d3e858e8]
+    +                                                                                     1 ZipLocation.get()  (in SwiftUICore) + 44  [0x1d3e86a08]
+    +                                                                                       1 LocationBox.get()  (in SwiftUICore) + 136  [0x1d3e858e8]
+    +                                                                                         1 Binding.ScopedLocation.get()  (in SwiftUICore) + 28  [0x1d3f5a03c]
+    +                                                                                           1 LocationBox.get()  (in SwiftUICore) + 136  [0x1d3e858e8]
+    +                                                                                             1 Binding.ScopedLocation.get()  (in SwiftUICore) + 28  [0x1d3f5a03c]
+    +                                                                                               1 LocationBox.get()  (in SwiftUICore) + 136  [0x1d3e858e8]
+    +                                                                                                 1 ObjectLocation.get()  (in SwiftUICore) + 68  [0x1d436685c]
+    +                                                                                                   1 swift_readAtKeyPath  (in libswiftCore.dylib) + 72  [0x1981904f0]
+    +                                                                                                     1 swift_getAtKeyPath  (in libswiftCore.dylib) + 20  [0x19836d830]
+    +                                                                                                       1 KeyPath._projectReadOnly(from:)  (in libswiftCore.dylib) + 344  [0x19836a28c]
+    +                                                                                                         1 key path getter for SearchState.query : SearchState  (in Chronotheca.debug.dylib) + 40  [0x105cf3300]  /<compiler-generated>:0
+    +                                                                                                           1 SearchState.query.getter  (in Chronotheca.debug.dylib) + 100  [0x105cf32a8]  SearchState.swift:0
+    +                                                                                                             1 static Published.subscript.getter  (in Combine) + 172  [0x1c3288ba8]
+    +                                                                                                               1 specialized static Published.access<A>(_:keyPath:storage:)  (in Combine) + 140  [0x1c3289610]
+    +                                                                                                                 1 swift_dynamicCast  (in libswiftCore.dylib) + 92  [0x19818405c]
+    +                                                                                                                   1 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 796  [0x1981845fc]
+    +                                                                                                                     1 tryCastToConstrainedOpaqueExistential(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 56  [0x198185874]
+    +                                                                                                                       1 _conformsToProtocols(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetExistentialTypeMetadata<swift::InProcess> const*, swift::TargetWitnessTable<swift::InProcess> const**, bool)  (in libswiftCore.dylib) + 172  [0x198186838]
+    +                                                                                                                         1 swift::_conformsToProtocolInContext(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, bool)  (in libswiftCore.dylib) + 36  [0x19817f2b0]
+    +                                                                                                                           1 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    +                                                                                                                             1 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
+    +                                                                                                                               1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3292  [0x1981d3cbc]
+    +                                                                                                                                 1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 132  [0x1981d4ec8]
+    +                                                                                                                                   1 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getCanonicalTypeMetadata() const  (in libswiftCore.dylib) + 92  [0x1981ce07c]
+    +                                                                                                                                     1 look_up_class  (in libobjc.A.dylib) + 48  [0x180048ffc]
+    +                                                                                                                                       1 os_unfair_lock_lock_with_options  (in libsystem_platform.dylib) + 0  [0x102f987c0]
 
 Sort by top of stack, same collapsed (when >= 5):
-
-Binary Images:
-       0x102f60000 -        0x102f63507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/1DC1B930-685F-49D5-8F0A-8C6A5FCA412B/Chronotheca.app/Chronotheca
-       0x102f74000 -        0x102faeee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x102ff4000 -        0x102ffc3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x1030b4000 -        0x103102e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x103170000 -        0x10317c10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x103210000 -        0x1032c3523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x103368000 -        0x1033ab65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x1034bc000 -        0x1035552af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x103c40000 -        0x103c42dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x103c5c000 -        0x103c6403f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x103d70000 -        0x103d70b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x103d80000 -        0x103d8b39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x103da4000 -        0x103da7e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x103dc4000 -        0x103dcd49f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x103de8000 -        0x103deeb7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x103e34000 -        0x103e386ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x103f4c000 -        0x103f532df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x103f6c000 -        0x103f71407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x1042ac000 -        0x1042c527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x1043dc000 -        0x104637bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x104c58000 -        0x104c7acff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x104cb0000 -        0x104cb31ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x104cf0000 -        0x104d16f5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x104d3c000 -        0x104d7615f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
-       0x104f0c000 -        0x104f5f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x105584000 -        0x1055f3cbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
-       0x1056cc000 -        0x106113f9f +Chronotheca.debug.dylib (0) <AF9F1498-AD8C-38CD-A179-5E6AAB9802BA> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/1DC1B930-685F-49D5-8F0A-8C6A5FCA412B/Chronotheca.app/Chronotheca.debug.dylib
-       0x10c268000 -        0x10c26d7df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
-       0x10c290000 -        0x10c2a441f  com.apple.AVKit.axbundle (1.0 - 1.0) <C5AC1369-B745-33DD-9237-CBAAD541CBE3> /Volumes/*/AVKit
-       0x113244000 -        0x11324985f  com.apple.TelephonyUIFramework.axbundle (1.0 - 1.0) <3B6B5DA7-09A6-3441-8C4B-A04351314E29> /Volumes/*/TelephonyUIFramework
-       0x113268000 -        0x11326929f  com.apple.DocumentManager.axbundle (1.0 - 1.0) <58EF3BA3-E06C-3BD1-ACBE-35B08C6967F7> /Volumes/*/DocumentManager
-       0x11327c000 -        0x11327e33f  com.apple.ProxCardKit.axbundle (1.0 - 1.0) <DF7682D0-F89F-3EE7-99D4-43C15939E707> /Volumes/*/ProxCardKit
-       0x1132a0000 -        0x1132a1a7f  com.apple.HelpKit.axbundle (1.0 - 1.0) <3F1536BC-DF40-3D0F-8E19-B92C404586C7> /Volumes/*/HelpKit
-       0x1132b8000 -        0x1132be29f  com.apple.SpringBoardFoundation.axbundle (1.0 - 1.0) <52B4D5A8-2690-3BC9-8673-D7A62836A1A3> /Volumes/*/SpringBoardFoundation
-       0x1132d8000 -        0x1132d9e9f  com.apple.SafariSharedUI.axbundle (1.0 - 1.0) <C7D2CBA1-9CE4-3871-B70E-AE820A7E5016> /Volumes/*/SafariSharedUI
-       0x1132f0000 -        0x1132fe53f  com.apple.MessageUIFramework.axbundle (1.0 - 1.0) <162F15AD-997D-3118-9693-16117C01F217> /Volumes/*/MessageUIFramework
-       0x113c00000 -        0x113c01e7f  com.apple.BaseBoardUI.axbundle (1.0 - 1.0) <D6F22E82-711E-320C-885E-212BA2C1CCD1> /Volumes/*/BaseBoardUI
+        __workq_kernreturn  (in libsystem_kernel.dylib)        1791
+        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        901
+        mach_msg2_trap  (in libsystem_kernel.dylib)        893
+        read  (in libsystem_kernel.dylib)        883
+        __getdirentries64  (in libsystem_kernel.dylib)        878
+        at #1 (_:_:) in static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        63
+        pthread_getspecific  (in libsystem_pthread.dylib)        60
+        static PageTexture.edgeDistance(_:width:height:)  (in Chronotheca.debug.dylib)        45
+        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        43
+        generationCountFromListOfSources  (in CoreFoundation)        35
+        swift_beginAccess  (in libswiftCore.dylib)        32
+        Array.subscript.getter  (in libswiftCore.dylib)        29
+        swift_endAccess  (in libswiftCore.dylib)        26
+        StrideThroughIterator.next()  (in libswiftCore.dylib)        25
+        Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib)        23
+        objc_msgSend  (in libobjc.A.dylib)        21
+        swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)  (in libswiftCore.dylib)        19
+        DYLD-STUB$$pthread_getspecific  (in libswiftCore.dylib)        17
+        specialized Array.init(repeating:count:)  (in libswiftCore.dylib)        16
+        swift::LockingConcurrentMap<(anonymous namespace)::TupleCacheEntry, (anonymous namespace)::TupleCacheStorage>::getOrInsert<(anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&>((anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&)  (in libswiftCore.dylib)        16
+        swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned int, 4ul, 4ul, 4ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        16
+        min<A>(_:_:)  (in libswiftCore.dylib)        15
+        swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned char, 1ul, 1ul, 1ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        14
+        <deduplicated_symbol>  (in libswiftCore.dylib)        13
+        swift::runtime::SwiftTLSContext::get()  (in libswiftCore.dylib)        13
+        DYLD-STUB$$min<A>(_:_:)  (in Chronotheca.debug.dylib)        12
+        __CF_IS_OBJC  (in CoreFoundation)        11
+        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        10
+        os_log_type_enabled  (in libsystem_trace.dylib)        9
+        swift_getAssociatedConformanceWitness  (in libswiftCore.dylib)        9
+        _CFStringGetCStringPtrInternal  (in CoreFoundation)        8
+        __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation)        8
+        _platform_memmove  (in libsystem_platform.dylib)        8
+        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        8
+        -[_CFXPreferencesHandle copyPrefs]  (in CoreFoundation)        6
+        Array._checkSubscript_mutating(_:)  (in libswiftCore.dylib)        6
+        DYLD-STUB$$swift_beginAccess  (in Chronotheca.debug.dylib)        6
+        _Block_object_dispose  (in libsystem_blocks.dylib)        6
+        os_unfair_lock_unlock  (in libsystem_platform.dylib)        6
