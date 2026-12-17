@@ -65,9 +65,21 @@ final class HandDesk: ObservableObject {
     @Published var open = false
     /// Идёт расшифровка — кнопка ждёт.
     @Published var reading = false
-    /// Набор письма (P1338): ластик вместо пера, толстая линия.
+    /// Набор письма (P1338): ластик вместо пера.
     @Published var erasing = false
-    @Published var thick = false
+    /// Толщина пера — три ступени на одной кнопке (P1371, автор: «перо
+    /// слишком широкое; сделать 3 ширины: 2, 3 и 5, нажатие меняет»;
+    /// вместо тонкого 4 / широкого 9, P1365). Запоминается.
+    static let nibs: [CGFloat] = [2, 3, 5]
+    @Published var nib = min(max(UserDefaults.standard.object(forKey: Prefs.penNib) as? Int ?? 1, 0), 2) {
+        didSet { UserDefaults.standard.set(nib, forKey: Prefs.penNib) }
+    }
+    /// Вид пера — соседняя кнопка (P1371): перьевое (P1365), ручка,
+    /// карандаш. Запоминается.
+    enum Kind: String, CaseIterable { case fountain, pen, pencil }
+    @Published var kind = Kind(rawValue: UserDefaults.standard.string(forKey: Prefs.penKind) ?? "") ?? .fountain {
+        didSet { UserDefaults.standard.set(kind.rawValue, forKey: Prefs.penKind) }
+    }
     /// Строки, поднятые двумя пальцами сверх трёх (P1348). Сами строки не
     /// прибавляются: лист, уезжающий из-под пера, раздражал. Три строки —
     /// штатное место листа (P1358): с ним лист поднимается кнопкой и к нему
@@ -664,15 +676,18 @@ private struct PenTools: View {
             // могут быть нажаты одновременно, а так быть не может»).
             tool(desk.erasing ? "eraser.fill" : "eraser", on: desk.erasing,
                  label: T("Ластик", "Eraser")) { desk.erasing.toggle() }
-            // Линия — сама линия, тонкая или толстая (P1345). Нажали при
-            // ластике — снова пишет; ещё раз — другая толщина.
+            // Вид пера (P1371): перьевое → ручка → карандаш.
+            tool(kindIcon, on: false, label: kindName) { nextKind() }
+            // Линия — сама линия, толщиной как перо (P1345, P1371: три
+            // ступени). Нажали при ластике — снова пишет; ещё раз —
+            // следующая толщина.
             Button {
                 Feel.tick()
                 PenSpots.fire("pen.width") { line() }
             } label: {
                 Capsule()
                     .fill(Look.ink)
-                    .frame(width: 20, height: desk.thick ? 6 : 2)
+                    .frame(width: 20, height: [1.5, 3, 5.5][desk.nib])
                     .rotationEffect(.degrees(-30))
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(Look.accent.opacity(desk.erasing ? 0 : 0.16)).frame(width: 30, height: 30))
@@ -688,9 +703,33 @@ private struct PenTools: View {
         .background(Capsule().fill(Look.inkFaint.opacity(0.14)))
     }
 
-    /// Нажали линию при ластике — снова пишет; ещё раз — другая толщина.
+    /// Нажали линию при ластике — снова пишет; ещё раз — следующая
+    /// толщина: 2 → 3 → 5 → 2 (P1371).
     private func line() {
-        if desk.erasing { desk.erasing = false } else { desk.thick.toggle() }
+        if desk.erasing { desk.erasing = false } else { desk.nib = (desk.nib + 1) % HandDesk.nibs.count }
+    }
+
+    /// Следующий вид пера; при ластике — сразу снова пишет.
+    private func nextKind() {
+        desk.erasing = false
+        let all = HandDesk.Kind.allCases
+        desk.kind = all[((all.firstIndex(of: desk.kind) ?? 0) + 1) % all.count]
+    }
+
+    private var kindIcon: String {
+        switch desk.kind {
+        case .fountain: return "scribble.variable"
+        case .pen: return "scribble"
+        case .pencil: return "pencil"
+        }
+    }
+
+    private var kindName: String {
+        switch desk.kind {
+        case .fountain: return T("Перьевое перо", "Fountain pen")
+        case .pen: return T("Ручка", "Pen")
+        case .pencil: return T("Карандаш", "Pencil")
+        }
     }
 
     private var paperIcon: String {
@@ -1339,7 +1378,8 @@ private struct HandCanvas: UIViewRepresentable {
         view.isUserInteractionEnabled = desk.open
         let tool = Coordinator.tool(desk)
         if (view.tool is PKEraserTool) != desk.erasing
-            || (view.tool as? PKInkingTool)?.width != (tool as? PKInkingTool)?.width {
+            || (view.tool as? PKInkingTool)?.width != (tool as? PKInkingTool)?.width
+            || (view.tool as? PKInkingTool)?.inkType != (tool as? PKInkingTool)?.inkType {
             view.tool = tool
         }
         if view.drawing != desk.drawing {
@@ -1362,12 +1402,18 @@ private struct HandCanvas: UIViewRepresentable {
         /// Перьевое перо (P1365, автор: «как в Nebo: вниз — одной толщины,
         /// вбок — тоньше; эффект hand-made, приятно для процесса»): у пера
         /// Apple линия зависит от направления и нажима, как у скошенного
-        /// кончика. Кнопка толщины — тонкое перо или широкое.
+        /// кончика. Вид пера и одна из трёх толщин — кнопками листа (P1371).
         static func tool(_ desk: HandDesk) -> PKTool {
             if desk.erasing { return PKEraserTool(.vector) }
-            let range = PKInkingTool.InkType.fountainPen.validWidthRange
-            let width = min(max(desk.thick ? 9 : 4, range.lowerBound), range.upperBound)
-            return PKInkingTool(.fountainPen, color: ink, width: width)
+            let type: PKInkingTool.InkType
+            switch desk.kind {
+            case .fountain: type = .fountainPen
+            case .pen: type = .pen
+            case .pencil: type = .pencil
+            }
+            let range = type.validWidthRange
+            let width = min(max(HandDesk.nibs[desk.nib], range.lowerBound), range.upperBound)
+            return PKInkingTool(type, color: ink, width: width)
         }
         var desk: HandDesk
         var quiet = false

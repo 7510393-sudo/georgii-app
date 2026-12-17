@@ -20,6 +20,9 @@ enum Prefs {
     static let penPaper = "prefs.penPaper"
     /// true — рукопись расшифровывает Google ML Kit (P1366).
     static let inkGoogle = "prefs.inkGoogle"
+    /// Толщина пера — ступень 0…2 (2, 3, 5) и вид пера (P1371).
+    static let penNib = "prefs.penNib"
+    static let penKind = "prefs.penKind"
     static let stackHintAt = "prefs.stackHintAt"  // когда сама пришла подсказка раскрыть стопку пустых дней (P989)
 
     static var weatherOn: Bool { !UserDefaults.standard.bool(forKey: noWeather) }
