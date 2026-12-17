@@ -162,13 +162,13 @@ final class HandDesk: ObservableObject {
         return AppWindow.bounds.height - top - Pen.line - Pen.homeInset
     }
 
-    /// Лист ведут — одним пальцем за корешок (P1362) или двумя по листу
-    /// (P1348). У рамки и у листа в ней разный черёд (P1377, автор: «за
+    /// Лист ведут — за середину верхней строки (край рамки, P1385) или
+    /// пальцем по самому листу (P1385; прежде двумя, P1348). У рамки и у листа в ней разный черёд (P1377, автор: «за
     /// рамку вверх — сперва движется рамка, за ней лист; двумя пальцами —
     /// сперва прокручивается лист до предела, потом с ним тянется рамка»):
-    /// - корешок: рамка растёт до `top` или опускается до трёх строк, лист
+    /// - край рамки: рамка растёт до `top` или опускается до трёх строк, лист
     ///   идёт с её верхним краем; дальше — прокручивается лист внутри;
-    /// - два пальца: вверх — лист прокручивается, пока за написанным не
+    /// - палец по листу: вверх — лист прокручивается, пока за написанным не
     ///   покажется пустая строка, потом растёт рамка, потом снова лист;
     ///   вниз — лист до начала, потом рамка до трёх строк.
     /// Путь считается от начала хода: пальцы вернулись — всё вернулось.
@@ -849,8 +849,8 @@ private struct PenTools: View {
 /// Лист пера (P1348): поднимается снизу, как клавиатура, во всю ширину
 /// экрана — закрывает нижнюю строку и маленькие части. Первая строка —
 /// кнопки (автор): перо (убрать лист), набор письма, «Расшифровать» у
-/// правого края. Ниже — строки; двумя пальцами лист поднимают выше, не
-/// выше экрана. Сам он не растёт.
+/// правого края. Ниже — строки; пальцем по листу его листают, за середину
+/// верхней строки — поднимают выше, не выше экрана. Сам он не растёт.
 struct PenSheet: View {
     @ObservedObject var desk: HandDesk
 
@@ -858,7 +858,27 @@ struct PenSheet: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 PenTools(desk: desk)
-                Spacer(minLength: 12)
+                // Середина верхней строки — край рамки (P1385, автор:
+                // «корешок со стрелочками не нужен, сделай чувствительной
+                // середину строки»; вместо корешка P1362): потянули —
+                // движется рамка, за ней лист (P1377). Чёрточка посередине —
+                // знак, что за край можно взять.
+                GripPan(desk: desk)
+                    .frame(minWidth: 12, maxWidth: .infinity)
+                    .frame(height: Pen.line)
+                    .overlay {
+                        Capsule()
+                            .fill(Look.inkFaint.opacity(0.55))
+                            .frame(width: 36, height: 4)
+                            .allowsHitTesting(false)
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel(T("Высота листа", "Sheet height"))
+                    .accessibilityAdjustableAction { dir in
+                        desk.liftBegan(grip: true)
+                        desk.lifted(dir == .increment ? desk.cell : -desk.cell)
+                        desk.liftEnded(flung: false)
+                    }
                 // Там же, где кнопка на странице, — слева от места «＋»
                 // (P1353): поднялся лист — она на его верхней строке.
                 PenButton(desk: desk, open: true, tag: "pen.off")
@@ -907,7 +927,6 @@ struct PenSheet: View {
             }
         }
         .padding(.bottom, Pen.homeInset)
-        .overlay(alignment: .top) { PenGrip(desk: desk).offset(y: -PenGrip.height) }
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14)
                 .fill(Ru.tint(DayStore.today()))
@@ -921,8 +940,8 @@ struct PenSheet: View {
         .background(GeometryReader { g in
             Color.clear
                 // С корешком (P1362): касание корешка — не «вне листа».
-                .onAppear { Pen.sheetRect = PenGrip.with(g.frame(in: .global)) }
-                .onChange(of: g.frame(in: .global)) { _, f in Pen.sheetRect = PenGrip.with(f) }
+                .onAppear { Pen.sheetRect = g.frame(in: .global) }
+                .onChange(of: g.frame(in: .global)) { _, f in Pen.sheetRect = f }
         })
         .onDisappear { Pen.sheetRect = .zero }
         // Пальцы ведут — лист за ними без хода; иначе — мягко (P1357).
@@ -1037,51 +1056,9 @@ private struct GoogleHint: View {
     }
 }
 
-/// Корешок посередине верха листа пера (P1362, автор по 449: «маленький
-/// корешок, чтобы одним пальцем за него вытягивать страницу на нужную
-/// высоту; как корешок, который убирает в сторону карту, только
-/// посередине верхней части листа; на нём две стрелочки вверх и вниз»).
-/// Ведёт лист так же, как два пальца по листу.
-private struct PenGrip: View {
-    @ObservedObject var desk: HandDesk
-    static let height: CGFloat = 22
-    static let width: CGFloat = 116
-
-    static func with(_ sheet: CGRect) -> CGRect {
-        CGRect(x: sheet.minX, y: sheet.minY - height, width: sheet.width, height: sheet.height + height)
-    }
-
-    var body: some View {
-        // Цвета листа (P1364, автор по 451: «корешок покрасить в цвет
-        // страницы, не белым»): та же бумага, тот же край.
-        GripOutline()
-            .fill(Ru.tint(DayStore.today()))
-            .overlay(GripOutline().stroke(Look.accent.opacity(0.35), lineWidth: 1))
-            .overlay(
-                HStack(spacing: 10) {
-                    Image(systemName: "chevron.up")
-                    Image(systemName: "chevron.down")
-                }
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Look.inkSoft)
-                .offset(y: 1))
-            .frame(width: Self.width, height: Self.height)
-            // Ведёт лист тот же ход, что и два пальца по листу (P1364, автор
-            // по 451: «за корешок страница идёт так, словно процессор не
-            // успевает — дёргается, догоняет и прыгает»): прежний ход SwiftUI
-            // спорил с листанием дней; этот забирает касание себе.
-            .overlay(GripPan(desk: desk).padding(-10))
-            .accessibilityLabel(T("Высота листа", "Sheet height"))
-            .accessibilityAdjustableAction { dir in
-                desk.liftBegan(grip: true)
-                desk.lifted(dir == .increment ? desk.cell : -desk.cell)
-                desk.liftEnded(flung: false)
-            }
-    }
-}
-
-/// Ход за корешок (P1364): одним пальцем, прочие жесты ждут, пока он не
-/// окажется не ходом.
+/// Ход за край рамки — середину верхней строки листа (P1364, P1385):
+/// одним пальцем или стилусом, прочие жесты ждут, пока он не окажется
+/// не ходом.
 private struct GripPan: UIViewRepresentable {
     var desk: HandDesk
 
@@ -1126,24 +1103,6 @@ private struct GripPan: UIViewRepresentable {
         override func shouldBeRequiredToFail(by other: UIGestureRecognizer) -> Bool {
             !(other is PenSpotWatch) && !(other is OutsideWatch)
         }
-    }
-}
-
-/// Трапеция на верхнем крае листа: у листа шире, кверху скошена — как
-/// корешок у края карты (P855), повёрнутый.
-private struct GripOutline: Shape {
-    func path(in r: CGRect) -> Path {
-        let bevel: CGFloat = 12
-        var p = Path()
-        p.move(to: CGPoint(x: r.minX, y: r.maxY + 1))
-        p.addLine(to: CGPoint(x: r.minX + bevel, y: r.minY + 3))
-        p.addQuadCurve(to: CGPoint(x: r.minX + bevel + 4, y: r.minY),
-                       control: CGPoint(x: r.minX + bevel + 0.5, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX - bevel - 4, y: r.minY))
-        p.addQuadCurve(to: CGPoint(x: r.maxX - bevel, y: r.minY + 3),
-                       control: CGPoint(x: r.maxX - bevel - 0.5, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY + 1))
-        return p
     }
 }
 
@@ -1574,7 +1533,20 @@ private final class FirstCanvas: PKCanvasView {
     }
 }
 
-/// Холст PencilKit: пишет только карандаш, палец листает страницу.
+/// Ход пальца по листу (P1385): жесты страницы под листом — листание
+/// дней, тяга к картотеке — ждут, пока он не окажется не ходом; свои
+/// жесты холста (письмо стилусом) не ждут.
+private final class LiftRecognizer: UIPanGestureRecognizer {
+    var holds = true
+
+    override func shouldBeRequiredToFail(by other: UIGestureRecognizer) -> Bool {
+        guard holds, let mine = view, let theirs = other.view else { return false }
+        if other is PenSpotWatch || other is OutsideWatch || other is PencilWatch { return false }
+        return !theirs.isDescendant(of: mine)
+    }
+}
+
+/// Холст PencilKit: пишет только карандаш, палец листает лист.
 private struct HandCanvas: UIViewRepresentable {
     @ObservedObject var desk: HandDesk
     @AppStorage(Prefs.penPaper) private var paper = "lines"
@@ -1592,15 +1564,21 @@ private struct HandCanvas: UIViewRepresentable {
         view.drawing = desk.drawing
         view.delegate = context.coordinator
         // Холст длиннее видного (P1349): строки выше уходят внутрь листа —
-        // лист сдвигает весь холст (P1364). Пальцем его не листают — его
-        // ведут двумя пальцами (ниже).
+        // лист сдвигает весь холст (P1364). Сам он пальцем не
+        // прокручивается — лист ведёт ход пальца (ниже).
         view.isScrollEnabled = true
         view.panGestureRecognizer.isEnabled = false
         view.alwaysBounceVertical = false
         view.showsVerticalScrollIndicator = false
-        // Двумя пальцами лист поднимают выше или опускают (P1348).
-        let lift = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.lifted(_:)))
-        lift.minimumNumberOfTouches = 2
+        // Лист листают одним пальцем (P1385, автор: «листающимся от одного
+        // пальца; движение двумя пальцами убрать»; вместо двух пальцев
+        // P1348): пальцем по листу не пишут — пишет только стилус. Пока
+        // палец на листе, дни не листаются. На Mac мышь пишет — там, как
+        // прежде, двумя пальцами по трекпаду.
+        let mac = ProcessInfo.processInfo.isiOSAppOnMac
+        let lift = LiftRecognizer(target: context.coordinator, action: #selector(Coordinator.lifted(_:)))
+        lift.holds = !mac
+        lift.minimumNumberOfTouches = mac ? 2 : 1
         lift.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
         view.addGestureRecognizer(lift)
         // Двойное касание карандаша — ластик и обратно.
@@ -1681,7 +1659,7 @@ private struct HandCanvas: UIViewRepresentable {
         func canvasViewDidBeginUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
         func canvasViewDidEndUsingTool(_ view: PKCanvasView) { Pen.pencilAt = Date() }
 
-        /// Двумя пальцами — лист выше или ниже (P1348, P1358).
+        /// Палец по листу — лист прокручивается, потом рамка (P1385, P1377).
         @objc func lifted(_ g: UIPanGestureRecognizer) {
             switch g.state {
             case .began:
