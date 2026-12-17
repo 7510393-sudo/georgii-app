@@ -1141,23 +1141,8 @@ struct PenLayer: View {
     var body: some View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // Карандаш на открытом дне — лист поднимается (P1353): только
-            // «День», лист открыт целиком, выше нижней строки.
-            .background {
-                if Pen.here {
-                    // Не поверх листков — настроек, переноса дня, снимка
-                    // (P1374, автор: «лист выскакивает, когда провожу
-                    // стилусом по листу настроек»).
-                    PencilHook { [shell] at in
-                        shell.screen == .today && shell.deck == .day
-                            && (shell.barTop <= 0 || at.y < shell.barTop)
-                            && !shell.overlays.showingSettings
-                            && shell.overlays.movingTask == nil
-                            && shell.overlays.openedPhoto == nil
-                            && shell.overlays.roller == nil
-                    }
-                }
-            }
+            // Лист поднимается только кнопкой (P1394; стилус по дню его
+            // больше не поднимает — отменяет «В» P1353 и P1374).
             .overlay(alignment: .bottom) {
                 if desk.open {
                     PenSheet(desk: desk)
@@ -1314,92 +1299,6 @@ private final class OutsideWatch: UIGestureRecognizer {
     }
 }
 
-/// Карандаш коснулся открытого дня (P1353, «В»): лист пера поднимается.
-/// Касание карандаша забирается — оно не ставит курсор и не зовёт
-/// клавиатуру; пальцы и всё прочее идут как шли.
-final class PencilWatch: UIGestureRecognizer {
-    /// Можно ли поднимать лист — по месту касания в окне.
-    var allowed: (@MainActor (CGPoint) -> Bool)?
-
-    override init(target: Any?, action: Selector?) {
-        super.init(target: target, action: action)
-        cancelsTouchesInView = true
-        delaysTouchesBegan = false
-        delaysTouchesEnded = false
-        allowedTouchTypes = [NSNumber(value: UITouch.TouchType.pencil.rawValue)]
-    }
-
-    convenience init() { self.init(target: nil, action: nil) }
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard let touch = touches.first, touch.type == .pencil, let allowed,
-              MainActor.assumeIsolated({ !HandDesk.shared.open && allowed(touch.location(in: nil)) }),
-              !Self.onText(touch, event)
-        else { state = .failed; return }
-        state = .began
-    }
-
-    /// Стилус в поле для печатных букв — это письмо от руки прямо в текст
-    /// (Scribble у Apple), не лист пера (P1374, автор: «касание стилусом
-    /// поля дневника перехватывается рукописным листом»).
-    private static func onText(_ touch: UITouch, _ event: UIEvent) -> Bool {
-        guard let window = touch.window else { return false }
-        var view = window.hitTest(touch.location(in: window), with: event)
-        while let v = view {
-            if v is UITextView || v is UITextField { return true }
-            view = v.superview
-        }
-        return false
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
-        if state == .began || state == .changed { state = .changed }
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard state == .began || state == .changed else { state = .failed; return }
-        state = .ended
-        Task { @MainActor in
-            Pen.pencilAt = Date()
-            HandDesk.shared.raise()
-        }
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
-        state = .cancelled
-    }
-}
-
-/// Вешает «карандаш на странице» на окно приложения (P1353).
-private struct PencilHook: UIViewRepresentable {
-    let allowed: @MainActor (CGPoint) -> Bool
-
-    func makeUIView(context: Context) -> Hook {
-        let view = Hook()
-        view.watch.allowed = allowed
-        view.isUserInteractionEnabled = false
-        return view
-    }
-
-    func updateUIView(_ view: Hook, context: Context) {
-        view.watch.allowed = allowed
-    }
-
-    static func dismantleUIView(_ view: Hook, coordinator: ()) {
-        view.watch.view?.removeGestureRecognizer(view.watch)
-    }
-
-    final class Hook: UIView {
-        let watch = PencilWatch()
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            guard let window, watch.view !== window else { return }
-            watch.view?.removeGestureRecognizer(watch)
-            window.addGestureRecognizer(watch)
-        }
-    }
-}
-
 /// Строки полосы — тонкие линии, чтобы писать ровно (P1336: линейка,
 /// клетка, как в плане, или чистая — в настройках). Рисуются в одной
 /// рамке с холстом и сдвигаются вместе с ним (P1364).
@@ -1548,7 +1447,7 @@ private final class FirstCanvas: PKCanvasView {
             // Свои наблюдатели на окне карандаш видят (P1357): касание
             // карандашом вне листа его убирает.
             for g in view.gestureRecognizers ?? [] where !mine.contains(ObjectIdentifier(g))
-                && !(g is OutsideWatch) && !(g is PencilWatch) && !(g is PenSpotWatch) {
+                && !(g is OutsideWatch) && !(g is PenSpotWatch) {
                 guard !muted.contains(where: { $0.g === g }), g.allowedTouchTypes.contains(pencil) else { continue }
                 muted.append((g, g.allowedTouchTypes))
                 g.allowedTouchTypes = g.allowedTouchTypes.filter { $0 != pencil }
@@ -1566,7 +1465,7 @@ private final class LiftRecognizer: UIPanGestureRecognizer {
 
     override func shouldBeRequiredToFail(by other: UIGestureRecognizer) -> Bool {
         guard holds, let mine = view, let theirs = other.view else { return false }
-        if other is PenSpotWatch || other is OutsideWatch || other is PencilWatch { return false }
+        if other is PenSpotWatch || other is OutsideWatch { return false }
         return !theirs.isDescendant(of: mine)
     }
 }
