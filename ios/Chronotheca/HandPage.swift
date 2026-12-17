@@ -971,9 +971,16 @@ struct PenLayer: View {
             // «День», лист открыт целиком, выше нижней строки.
             .background {
                 if Pen.here {
+                    // Не поверх листков — настроек, переноса дня, снимка
+                    // (P1374, автор: «лист выскакивает, когда провожу
+                    // стилусом по листу настроек»).
                     PencilHook { [shell] at in
                         shell.screen == .today && shell.deck == .day
                             && (shell.barTop <= 0 || at.y < shell.barTop)
+                            && !shell.overlays.showingSettings
+                            && shell.overlays.movingTask == nil
+                            && shell.overlays.openedPhoto == nil
+                            && shell.overlays.roller == nil
                     }
                 }
             }
@@ -1150,9 +1157,23 @@ final class PencilWatch: UIGestureRecognizer {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         guard let touch = touches.first, touch.type == .pencil, let allowed,
-              MainActor.assumeIsolated({ !HandDesk.shared.open && allowed(touch.location(in: nil)) })
+              MainActor.assumeIsolated({ !HandDesk.shared.open && allowed(touch.location(in: nil)) }),
+              !Self.onText(touch, event)
         else { state = .failed; return }
         state = .began
+    }
+
+    /// Стилус в поле для печатных букв — это письмо от руки прямо в текст
+    /// (Scribble у Apple), не лист пера (P1374, автор: «касание стилусом
+    /// поля дневника перехватывается рукописным листом»).
+    private static func onText(_ touch: UITouch, _ event: UIEvent) -> Bool {
+        guard let window = touch.window else { return false }
+        var view = window.hitTest(touch.location(in: window), with: event)
+        while let v = view {
+            if v is UITextView || v is UITextField { return true }
+            view = v.superview
+        }
+        return false
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
