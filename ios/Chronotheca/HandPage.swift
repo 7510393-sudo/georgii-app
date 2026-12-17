@@ -819,7 +819,8 @@ private struct PenTools: View {
 
     static func name(_ kind: HandDesk.Kind) -> String {
         switch kind {
-        case .fountain: return T("Перьевое перо", "Fountain pen")
+        // «Перо», не «Перьевое перо» (P1388, автор).
+        case .fountain: return T("Перо", "Fountain pen")
         case .pen: return T("Ручка", "Pen")
         case .ballpoint: return T("Шариковая ручка", "Ballpoint pen")
         }
@@ -931,6 +932,7 @@ struct PenSheet: View {
         .overlay(alignment: .topLeading) {
             if desk.picking {
                 PenPicker(desk: desk)
+                    .fixedSize()
                     .padding(.leading, 12 + 36 + 2 - 4)
                     .padding(.top, Pen.line - 2)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
@@ -964,6 +966,7 @@ struct PenSheet: View {
 /// мимо, ластиком, уходом листа.
 private struct PenPicker: View {
     @ObservedObject var desk: HandDesk
+    static let cell: CGFloat = 92
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -983,7 +986,10 @@ private struct PenPicker: View {
                     }
                 }
             }
-            Rectangle().fill(Look.inkFaint.opacity(0.4)).frame(height: 0.5)
+            // Плашка — по своим кнопкам, не во всю ширину листа (P1388):
+            // черта задаёт ширину сама, иначе тянулась бы до края.
+            Rectangle().fill(Look.inkFaint.opacity(0.4))
+                .frame(width: PenPicker.cell * 3 + 4 * 2, height: 0.5)
             HStack(spacing: 4) {
                 ForEach(0..<HandDesk.nibs.count, id: \.self) { i in
                     choice("pen.nib.\(i)", on: desk.nib == i, label: T("Толщина линии", "Line width")) {
@@ -1014,7 +1020,7 @@ private struct PenPicker: View {
         } label: {
             face()
                 .foregroundStyle(on ? Look.ink : Look.inkSoft)
-                .frame(width: 92, height: 50)
+                .frame(width: Self.cell, height: 50)
                 .background(RoundedRectangle(cornerRadius: 9).fill(Look.accent.opacity(on ? 0.14 : 0)))
                 .contentShape(Rectangle())
         }
