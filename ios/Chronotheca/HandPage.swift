@@ -853,7 +853,18 @@ private struct PenTools: View {
             Feel.tick()
             PenSpots.fire(label, act)
         } label: {
-            Image(systemName: icon)
+            Group {
+                // Линейка — строки в той же рамке, что клетка и чистая
+                // (P1395, автор: «во всех трёх положениях есть рамка»).
+                if icon == "line.3.horizontal" {
+                    ZStack {
+                        Image(systemName: "square")
+                        Image(systemName: icon).font(.system(size: 8, weight: .regular))
+                    }
+                } else {
+                    Image(systemName: icon)
+                }
+            }
                 .font(.system(size: 15, weight: .regular))
                 .foregroundStyle(on ? Look.ink : Look.inkSoft)
                 .frame(width: 36, height: 36)
