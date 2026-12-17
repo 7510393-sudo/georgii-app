@@ -1,0 +1,138 @@
+From 6e3788c03e41c0ff643f151c20ebfcff795967c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 02:18:41 +0000
+Subject: [PATCH 3/4] =?UTF-8?q?=D0=9F=D0=BE=D0=B2=D0=BE=D1=80=D0=BE=D1=82?=
+ =?UTF-8?q?=20iPad:=20=D0=BB=D0=B8=D1=81=D1=82=20=D0=BF=D0=B5=D1=80=D0=B0?=
+ =?UTF-8?q?=20=D0=BF=D1=80=D1=8F=D1=87=D0=B5=D1=82=D1=81=D1=8F=20=D0=BD?=
+ =?UTF-8?q?=D0=B0=20=D0=BF=D0=BE=D0=B2=D0=BE=D1=80=D0=BE=D1=82=20=D0=B8=20?=
+ =?UTF-8?q?=D0=BD=D0=B5=20=D0=B7=D0=B0=D0=BA=D1=80=D1=8B=D0=B2=D0=B0=D0=B5?=
+ =?UTF-8?q?=D1=82=D1=81=D1=8F=20(P1373)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01G5u9Ha4eqgZtqrU8zSvQwa
+---
+ docs/04-decisions.md            |  1 +
+ ios/Chronotheca/AppWindow.swift |  6 ++++-
+ ios/Chronotheca/DayPager.swift  | 10 ++++++--
+ ios/Chronotheca/HandPage.swift  | 41 +++++++++++++++++++++++++++++++++
+ 4 files changed, 55 insertions(+), 3 deletions(-)
+
+diff --git a/docs/04-decisions.md b/docs/04-decisions.md
+index 1bd79c1..542f7af 100644
+--- a/docs/04-decisions.md
++++ b/docs/04-decisions.md
+@@ -2331,3 +2331,4 @@ _Решения P1262–P1264 написаны параллельной бесе
+ **P1371** (17.12, беседа на Opus; автор по 454: «перо слишком широкое, у перьевого слишком крайняя разница между широкой и тонкой линией; сделать 3 ширины — 2, 3 и 5 — на одной кнопке, нажатие меняет, толщину показывать в самой кнопке; вид пера — на соседней кнопке»; меняет P1365: тонкое 4 / широкое 9). Кнопка линии листа пера — три ступени 2 → 3 → 5 → 2 (`HandDesk.nibs`, `nib`), в кнопке — линия этой толщины. Рядом — кнопка вида пера: перьевое (P1365) → ручка → карандаш (`HandDesk.Kind`), значок вида. Обе запоминаются (`Prefs.penNib`, `Prefs.penKind`); по умолчанию — перьевое, 3. Нажатие при ластике — снова пишет. Разницу толщин у перьевого Apple настроить нельзя — она меньше на глаз у тонкого пера. На iPad не видел.
+ 
+ **P1372** (17.12, беседа на Opus; автор по 454: «убрать кнопку „Шаг назад“ — одна без шага вперёд странно; „Расшифровать“ — сбоку от кнопки вызова листа, без названия; кнопки сделать менее броскими, обвести тонким контуром»). Лист пера: «Шаг назад» убран вместе с `HandDesk.undo` и ссылкой на холст (отменяет его часть в P1338; шаг назад у PencilKit остаётся жестами системы — тремя пальцами). «Расшифровать» — значок без надписи, вплотную слева от кнопки пера. Все кнопки листа — значок в тонком круге (`PenRing`, 0,75 точки), включённая — чуть залита; общая плашка под ними убрана. Кнопка пера на поднятом листе — не залита, тонкий круг акцента. Надпись «Transcribe» больше не нужна — убрана из переводов. На iPad не видел.
++**P1373** (17.12, беседа на Opus; автор по 454, видео iPad: «плохо ведёт себя поворот, надо починить» — лист пера поднят, iPad повернули: лист в повороте растягивался, страница перестраивалась под ним рывками, затем проступали три части, а лист пропадал). Одно движение за раз (P1280): на смену размера окна (`WindowWatch`) лист пера прячется без хода (`HandDesk.turning`, касания не ловит) и через 0,7 с, когда части встали, проступает на новом месте с новой шириной. Страница дня при повороте уходит на миг и возвращается — лист закрывался в её `onDisappear`; теперь закрытие откладывается на 0,3 с (`leave`) и отменяется, если тот же день вернулся (`stay`); на другой день — закрывается, как прежде. На iPad не видел.
+diff --git a/ios/Chronotheca/AppWindow.swift b/ios/Chronotheca/AppWindow.swift
+index 065e393..4cdd33d 100644
+--- a/ios/Chronotheca/AppWindow.swift
++++ b/ios/Chronotheca/AppWindow.swift
+@@ -69,7 +69,11 @@ struct WindowWatch: ViewModifier {
+             GeometryReader { g in
+                 Color.clear
+                     .onAppear { AppWindow.note(g.size) }
+-                    .onChange(of: g.size) { _, now in AppWindow.note(now) }
++                    .onChange(of: g.size) { _, now in
++                        AppWindow.note(now)
++                        // Лист пера — прячется на поворот (P1373).
++                        if Pen.here { HandDesk.shared.turned() }
++                    }
+             }
+             .ignoresSafeArea()
+         }
+diff --git a/ios/Chronotheca/DayPager.swift b/ios/Chronotheca/DayPager.swift
+index d0036c3..7e9060e 100644
+--- a/ios/Chronotheca/DayPager.swift
++++ b/ios/Chronotheca/DayPager.swift
+@@ -542,7 +542,12 @@ struct DayPage: View {
+             .environment(\.pageScroll, scroll)
+             .environment(\.penRoom, shell.penWriting ? shell.penRoom : 0)
+             // Черновик пера открытого дня (P1346).
+-            .onAppear { if Pen.here { hand.load(store) } }
++            .onAppear {
++                if Pen.here {
++                    hand.stay(store.date)
++                    hand.load(store)
++                }
++            }
+             .onChange(of: store.date) { _, _ in if Pen.here { hand.load(store) } }
+             // Пишут пером (P1333, P1346) — пока полоса пера открыта у открытого дня.
+             .onReceive(hand.$open) { open in
+@@ -550,7 +555,8 @@ struct DayPage: View {
+                 if shell.penWriting != now { shell.penWriting = now }
+             }
+             .onDisappear {
+-                if Pen.here { hand.close() }
++                // Не сразу (P1373): при повороте страница уходит на миг.
++                if Pen.here { hand.leave() }
+                 if shell.penWriting { shell.penWriting = false }
+             }
+         } else {
+diff --git a/ios/Chronotheca/HandPage.swift b/ios/Chronotheca/HandPage.swift
+index 26b97ea..59c944b 100644
+--- a/ios/Chronotheca/HandPage.swift
++++ b/ios/Chronotheca/HandPage.swift
+@@ -249,6 +249,44 @@ final class HandDesk: ObservableObject {
+     }
+ 
+     /// Убрать лист — кнопкой или касанием вне его (P1348).
++    /// Поворот iPad (P1373, видео автора по 454: лист в повороте
++    /// растягивался, проступал поверх полупрозрачного экрана и пропадал).
++    /// Одно движение за раз (P1280): пока поворачивается экран, лист
++    /// прячется без хода; когда части встали, проступает на новом месте.
++    @Published private(set) var turning = false
++    private var turnEnd: DispatchWorkItem?
++    func turned() {
++        guard open else { return }
++        turnEnd?.cancel()
++        var still = Transaction()
++        still.disablesAnimations = true
++        withTransaction(still) { if !turning { turning = true } }
++        let item = DispatchWorkItem { [weak self] in
++            guard let self else { return }
++            self.measure(AppWindow.bounds.width)
++            withAnimation(.easeOut(duration: Motion.big)) { self.turning = false }
++        }
++        turnEnd = item
++        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7, execute: item)
++    }
++
++    /// Страница дня ушла с экрана (P1373): при повороте её на миг
++    /// собирают заново — лист не закрывается, если тот же день сразу
++    /// вернулся (`stay`).
++    private var leaving: DispatchWorkItem?
++    func leave() {
++        leaving?.cancel()
++        let item = DispatchWorkItem { [weak self] in self?.close() }
++        leaving = item
++        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: item)
++    }
++
++    func stay(_ date: Date) {
++        guard let day, Calendar.current.isDate(day, inSameDayAs: date) else { return }
++        leaving?.cancel()
++        leaving = nil
++    }
++
+     func close() {
+         guard open else { return }
+         withAnimation(.easeOut(duration: Motion.big)) { open = false }
+@@ -942,6 +980,9 @@ struct PenLayer: View {
+             .overlay(alignment: .bottom) {
+                 if desk.open {
+                     PenSheet(desk: desk)
++                        // В повороте — спрятан, проступает после (P1373).
++                        .opacity(desk.turning ? 0 : 1)
++                        .allowsHitTesting(!desk.turning)
+                         .background(OutsideHook(outside: outside))
+                         .background(GeometryReader { g in
+                             Color.clear
+-- 
+2.43.0
+
