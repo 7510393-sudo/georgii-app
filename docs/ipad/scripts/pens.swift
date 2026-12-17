@@ -11,17 +11,17 @@ let kinds: [(String, String, PKInkingTool.InkType)] = [
     ("Ручка", "pen", .pen),
     ("Шариковая", "monoline", .monoline),
 ]
-// Наши ступени: 2 / 3 / 5, у перьевого ×1,25 (P1371, P1383).
-let steps: [CGFloat] = [2, 3, 5]
+// Наши ступени — свои у каждого пера (P1389, как `HandDesk.nibs`).
+let table: [String: [CGFloat]] = ["fountainPen": [1.5, 2.5, 4], "pen": [2, 4.5, 9], "monoline": [0.75, 1.25, 2]]
+func steps(_ code: String) -> [CGFloat] { table[code] ?? [2, 3, 5] }
 
 print("## Что допускает каждый вид пера\n")
-print("| Перо | Тип Apple | Допустимо | По умолчанию | Наши 2 / 3 / 5 после поправки Apple |")
+print("| Перо | Тип Apple | Допустимо | По умолчанию | Наши три ступени после поправки Apple |")
 print("|---|---|---|---|---|")
 for (name, code, type) in kinds {
     let r = type.validWidthRange
-    let ours = steps.map { s -> String in
-        let w = s * (type == .fountainPen ? 1.25 : 1)
-        return String(format: "%.2f", PKInkingTool(type, color: .black, width: w).width)
+    let ours = steps(code).map { s -> String in
+        String(format: "%.2f", PKInkingTool(type, color: .black, width: s).width)
     }.joined(separator: " / ")
     print("| \(name) | \(code) | \(String(format: "%.2f", r.lowerBound))…\(String(format: "%.2f", r.upperBound)) | \(String(format: "%.2f", type.defaultWidth)) | \(ours) |")
 }
@@ -61,9 +61,9 @@ print("| Перо | Точка | Вниз | Вбок | Вбок : вниз |")
 print("|---|---|---|---|---|")
 var all: [PKStroke] = []
 var row: CGFloat = 0
-for (name, _, type) in kinds {
-    for s in steps {
-        let size = s * (type == .fountainPen ? 1.25 : 1)
+for (name, code, type) in kinds {
+    for (i, s) in steps(code).enumerated() {
+        let size = s
         let down = stroke(type, size, from: CGPoint(x: 50, y: 10), to: CGPoint(x: 50, y: 90))
         let side = stroke(type, size, from: CGPoint(x: 10, y: 50), to: CGPoint(x: 90, y: 50))
         let rect = CGRect(x: 0, y: 0, width: 100, height: 100)
@@ -79,7 +79,7 @@ for (name, _, type) in kinds {
         let hz = measure(side, vertical: false)
         print("| \(name) | \(String(format: "%.2f", size)) | \(String(format: "%.1f", v)) | \(String(format: "%.1f", hz)) | 1 : \(String(format: "%.2f", v / max(hz, 0.01))) |")
         // Для картинки: три ступени в ряд, перо — строкой.
-        let x0 = 20 + CGFloat(steps.firstIndex(of: s)!) * 140
+        let x0 = 20 + CGFloat(i) * 140
         all.append(stroke(type, size, from: CGPoint(x: x0, y: row + 20), to: CGPoint(x: x0, y: row + 100)))
         all.append(stroke(type, size, from: CGPoint(x: x0 + 20, y: row + 60), to: CGPoint(x: x0 + 110, y: row + 60)))
     }
@@ -89,6 +89,6 @@ let sheet = PKDrawing(strokes: all).image(from: CGRect(x: 0, y: 0, width: 440, h
 if let tiff = sheet.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
    let png = rep.representation(using: .png, properties: [:]) {
     try? png.write(to: URL(fileURLWithPath: out).appendingPathComponent("перья.png"))
-    print("\nКартинка: строки — перьевое, ручка, шариковая; столбцы — 2, 3, 5.")
+    print("\nКартинка: строки — перьевое, ручка, шариковая; столбцы — три ступени.")
 }
 print("\nОговорка: нажим, наклон и скорость стилуса здесь заданы ровными; на iPad толщину точки из толщины пера и нажима считает сам PencilKit.")

@@ -67,10 +67,21 @@ final class HandDesk: ObservableObject {
     @Published var reading = false
     /// Набор письма (P1338): ластик вместо пера.
     @Published var erasing = false
-    /// Толщина пера — три ступени на одной кнопке (P1371, автор: «перо
-    /// слишком широкое; сделать 3 ширины: 2, 3 и 5, нажатие меняет»;
-    /// вместо тонкого 4 / широкого 9, P1365). Запоминается.
-    static let nibs: [CGFloat] = [2, 3, 5]
+    /// Толщина пера — три ступени (P1371; вместо тонкого 4 / широкого 9,
+    /// P1365). Запоминается. У каждого вида пера свои три числа (P1389,
+    /// автор по 458: «перьевое и шариковая сильно толстеют, ручка не
+    /// меняется практически совсем»): перо Apple понимает толщину
+    /// по-своему. По снимку автора с iPad (ширина линии в точках при
+    /// 2 / 3 / 5): перьевое (×1,25) — 3 / 5 / 7, ручка — 2 / 2 / 2,3,
+    /// шариковая (5 Apple урезает до 4) — 4 / 6 / 8. Цель — тонкая около
+    /// 1,5, средняя 2,5, толстая 4; ручка подобрана на глаз — перемерить
+    /// по новому снимку.
+    static let nibs: [Kind: [CGFloat]] = [
+        .fountain: [1.5, 2.5, 4],
+        .pen: [2, 4.5, 9],
+        .ballpoint: [0.75, 1.25, 2],
+    ]
+    static let steps = 3
     @Published var nib = min(max(UserDefaults.standard.object(forKey: Prefs.penNib) as? Int ?? 1, 0), 2) {
         didSet { UserDefaults.standard.set(nib, forKey: Prefs.penNib) }
     }
@@ -991,7 +1002,7 @@ private struct PenPicker: View {
             Rectangle().fill(Look.inkFaint.opacity(0.4))
                 .frame(width: PenPicker.cell * 3 + 4 * 2, height: 0.5)
             HStack(spacing: 4) {
-                ForEach(0..<HandDesk.nibs.count, id: \.self) { i in
+                ForEach(0..<HandDesk.steps, id: \.self) { i in
                     choice("pen.nib.\(i)", on: desk.nib == i, label: T("Толщина линии", "Line width")) {
                         desk.nib = i
                     } face: {
@@ -1653,11 +1664,8 @@ private struct HandCanvas: UIViewRepresentable {
             case .ballpoint: type = .monoline
             }
             let range = type.validWidthRange
-            // Перьевое — чуть шире (P1383, автор: «подстрой наше перо»,
-            // ориентир — перо MyScript): у пера Apple штрих вбок много уже
-            // штриха вниз, и на тонких ступенях он выходил волосяным, рваным.
-            // Вниз — почти как прежде, вбок — читается.
-            let nib = HandDesk.nibs[desk.nib] * (desk.kind == .fountain ? 1.25 : 1)
+            // Свои ступени у каждого пера (P1389; заменяет перьевое ×1,25, P1383).
+            let nib = HandDesk.nibs[desk.kind]?[desk.nib] ?? 2
             let width = min(max(nib, range.lowerBound), range.upperBound)
             return PKInkingTool(type, color: ink, width: width)
         }
