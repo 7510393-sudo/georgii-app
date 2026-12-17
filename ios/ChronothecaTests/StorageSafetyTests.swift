@@ -220,6 +220,17 @@ final class StorageSafetyTests: XCTestCase {
         XCTAssertTrue(contents(diaryURL())?.contains("Последние слова") == true)
     }
 
+    func testНабранноеБезОповещенияЛожитсяВФайл() {
+        // Набор в поле не будит весь экран (P1370), но текст и запись —
+        // сразу последние: смахнули день — легла последняя буква.
+        let день = DayStore(vault: vault, date: today)
+        день.typeDiary("Набрано пальцами")
+        день.typeDiary("Набрано пальцами, до последней буквы.")
+        XCTAssertEqual(день.diaryText, "Набрано пальцами, до последней буквы.")
+        день.save()
+        XCTAssertTrue(contents(diaryURL())?.contains("до последней буквы.") == true)
+    }
+
     // MARK: - Беда 4: запись не дошла до папки (P900)
 
     func testНезаписанноеВидноИЛежитВСтраховке() {

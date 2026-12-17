@@ -32,7 +32,8 @@ struct DiaryView: View {
             isFuture: store.isFuture,
             setAnswer: { store.answers[$0] = $1 },
             title: $store.diaryTitle,
-            text: $store.diaryText,
+            // Набор — мимо всего экрана (P1370): `typeDiary`.
+            text: Binding(get: { store.diaryText }, set: { store.typeDiary($0) }),
             editable: store.canEditDiary,
             // Будущий день: текста дневника ещё нет, а нижняя строка живёт —
             // вложения с неё несут в план (P994).

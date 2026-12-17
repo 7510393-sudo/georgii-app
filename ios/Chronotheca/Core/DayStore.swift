@@ -221,8 +221,39 @@ final class DayStore: ObservableObject {
     }
 
     @Published var diaryTitle: String = ""
-    @Published var diaryText: String = "" {
+    /// Текст записи. Не `@Published` (P1370): на этот предмет подписаны
+    /// около 30 видов — календарь, карта, лента разделов, — и каждая буква
+    /// при наборе пересчитывала их все. Перемена извне (загрузка дня, шаг
+    /// назад, расшифровка, вложение) сообщается сразу; набор в поле
+    /// (`typeDiary`) — сразу, только если запись стала пустой или
+    /// непустой, а остальное — одним сообщением, когда пальцы замерли.
+    /// Сам текст всегда свежий: сохранение и все, кто его читают, видят
+    /// последнюю букву.
+    var diaryText: String = "" {
+        willSet { if !typingDiary { objectWillChange.send() } }
         didSet { noteDiaryChange(from: DiarySnap(text: oldValue, answers: answers)) }
+    }
+    private var typingDiary = false
+    private var diaryCatchUp: DispatchWorkItem?
+
+    /// Набор в поле записи (P1370): поле уже показывает этот текст, и
+    /// пересчитывать ради него весь экран не нужно.
+    func typeDiary(_ text: String) {
+        guard text != diaryText else { return }
+        let wasEmpty = diaryText.isEmpty
+        typingDiary = true
+        diaryText = text
+        typingDiary = false
+        settlePhotos()
+        scheduleSave()
+        diaryCatchUp?.cancel()
+        if wasEmpty != text.isEmpty {
+            objectWillChange.send()
+            return
+        }
+        let item = DispatchWorkItem { [weak self] in self?.objectWillChange.send() }
+        diaryCatchUp = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: item)
     }
 
     // MARK: Шаг назад и вперёд в дневнике (P312)
