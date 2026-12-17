@@ -69,7 +69,11 @@ struct WindowWatch: ViewModifier {
             GeometryReader { g in
                 Color.clear
                     .onAppear { AppWindow.note(g.size) }
-                    .onChange(of: g.size) { _, now in AppWindow.note(now) }
+                    .onChange(of: g.size) { _, now in
+                        AppWindow.note(now)
+                        // Лист пера — прячется на поворот (P1373).
+                        if Pen.here { HandDesk.shared.turned() }
+                    }
             }
             .ignoresSafeArea()
         }

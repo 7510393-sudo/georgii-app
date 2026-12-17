@@ -542,7 +542,12 @@ struct DayPage: View {
             .environment(\.pageScroll, scroll)
             .environment(\.penRoom, shell.penWriting ? shell.penRoom : 0)
             // Черновик пера открытого дня (P1346).
-            .onAppear { if Pen.here { hand.load(store) } }
+            .onAppear {
+                if Pen.here {
+                    hand.stay(store.date)
+                    hand.load(store)
+                }
+            }
             .onChange(of: store.date) { _, _ in if Pen.here { hand.load(store) } }
             // Пишут пером (P1333, P1346) — пока полоса пера открыта у открытого дня.
             .onReceive(hand.$open) { open in
@@ -550,7 +555,8 @@ struct DayPage: View {
                 if shell.penWriting != now { shell.penWriting = now }
             }
             .onDisappear {
-                if Pen.here { hand.close() }
+                // Не сразу (P1373): при повороте страница уходит на миг.
+                if Pen.here { hand.leave() }
                 if shell.penWriting { shell.penWriting = false }
             }
         } else {

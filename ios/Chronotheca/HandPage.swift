@@ -249,6 +249,44 @@ final class HandDesk: ObservableObject {
     }
 
     /// Убрать лист — кнопкой или касанием вне его (P1348).
+    /// Поворот iPad (P1373, видео автора по 454: лист в повороте
+    /// растягивался, проступал поверх полупрозрачного экрана и пропадал).
+    /// Одно движение за раз (P1280): пока поворачивается экран, лист
+    /// прячется без хода; когда части встали, проступает на новом месте.
+    @Published private(set) var turning = false
+    private var turnEnd: DispatchWorkItem?
+    func turned() {
+        guard open else { return }
+        turnEnd?.cancel()
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { if !turning { turning = true } }
+        let item = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.measure(AppWindow.bounds.width)
+            withAnimation(.easeOut(duration: Motion.big)) { self.turning = false }
+        }
+        turnEnd = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7, execute: item)
+    }
+
+    /// Страница дня ушла с экрана (P1373): при повороте её на миг
+    /// собирают заново — лист не закрывается, если тот же день сразу
+    /// вернулся (`stay`).
+    private var leaving: DispatchWorkItem?
+    func leave() {
+        leaving?.cancel()
+        let item = DispatchWorkItem { [weak self] in self?.close() }
+        leaving = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: item)
+    }
+
+    func stay(_ date: Date) {
+        guard let day, Calendar.current.isDate(day, inSameDayAs: date) else { return }
+        leaving?.cancel()
+        leaving = nil
+    }
+
     func close() {
         guard open else { return }
         withAnimation(.easeOut(duration: Motion.big)) { open = false }
@@ -942,6 +980,9 @@ struct PenLayer: View {
             .overlay(alignment: .bottom) {
                 if desk.open {
                     PenSheet(desk: desk)
+                        // В повороте — спрятан, проступает после (P1373).
+                        .opacity(desk.turning ? 0 : 1)
+                        .allowsHitTesting(!desk.turning)
                         .background(OutsideHook(outside: outside))
                         .background(GeometryReader { g in
                             Color.clear
