@@ -99,8 +99,16 @@ struct SettingsSticker: View {
           .onAppear {
               guard let at = shell.overlays.settingsAt else { return }
               shell.overlays.settingsAt = nil
+              // Строка внутри ленивой стопки — сперва её раздел, потом она
+              // сама, посередине листка (P1383).
+              let card = at == Overlays.ink ? Overlays.extras : at
               DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                  withAnimation(.easeOut(duration: Motion.big)) { proxy.scrollTo(at, anchor: .top) }
+                  withAnimation(.easeOut(duration: Motion.big)) { proxy.scrollTo(card, anchor: .top) }
+              }
+              if card != at {
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.6 + Motion.big + 0.05) {
+                      withAnimation(.easeOut(duration: Motion.change)) { proxy.scrollTo(at, anchor: .center) }
+                  }
               }
           }
           }
@@ -406,7 +414,8 @@ struct SettingsSticker: View {
                     if on { askingInk = true } else { inkGoogle = false }
                 }))
             }
-            .task(id: inkGoogle) {
+.id(Overlays.ink)
+                        .task(id: inkGoogle) {
                 // Словарь качается в фоне — проверять, пока листок открыт.
                 if inkGoogle { HandInk.fetch() }
                 while inkGoogle && !Task.isCancelled {

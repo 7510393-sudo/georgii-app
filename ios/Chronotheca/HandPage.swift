@@ -1009,12 +1009,12 @@ private struct GoogleHint: View {
             desk.close()
             // Одно движение за раз (P1280): сперва уходит лист.
             DispatchQueue.main.asyncAfter(deadline: .now() + Motion.big + 0.05) {
-                shell.overlays.settingsAt = Overlays.extras
+                shell.overlays.settingsAt = Overlays.ink
                 shell.overlays.pullOut()
             }
         } label: {
-            Text(T("Google расшифровывает точнее — включить можно в настройках, «Дополнения» ›",
-                   "Google recognition reads more accurately — you can turn it on in Settings, Extras ›"))
+            Text(T("Google расшифровывает точнее — попробовать ›",
+                   "Google transcribes more accurately — try it ›"))
                 .font(Look.sans(12.5))
                 .foregroundStyle(Look.inkSoft)
                 .lineLimit(2)
@@ -1030,7 +1030,7 @@ private struct GoogleHint: View {
             desk.googleHint = false
             desk.close()
             DispatchQueue.main.asyncAfter(deadline: .now() + Motion.big + 0.05) {
-                shell.overlays.settingsAt = Overlays.extras
+                shell.overlays.settingsAt = Overlays.ink
                 shell.overlays.pullOut()
             }
         }
@@ -1659,7 +1659,12 @@ private struct HandCanvas: UIViewRepresentable {
             case .ballpoint: type = .monoline
             }
             let range = type.validWidthRange
-            let width = min(max(HandDesk.nibs[desk.nib], range.lowerBound), range.upperBound)
+            // Перьевое — чуть шире (P1383, автор: «подстрой наше перо»,
+            // ориентир — перо MyScript): у пера Apple штрих вбок много уже
+            // штриха вниз, и на тонких ступенях он выходил волосяным, рваным.
+            // Вниз — почти как прежде, вбок — читается.
+            let nib = HandDesk.nibs[desk.nib] * (desk.kind == .fountain ? 1.25 : 1)
+            let width = min(max(nib, range.lowerBound), range.upperBound)
             return PKInkingTool(type, color: ink, width: width)
         }
         var desk: HandDesk

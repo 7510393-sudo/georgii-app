@@ -39,6 +39,8 @@ final class Overlays: ObservableObject {
     /// К какому разделу листок прокрутится, когда выедет (P1379).
     var settingsAt: String?
     static let extras = "settings.extras"
+    /// Строка «Расшифровка рукописи Google» (P1383).
+    static let ink = "settings.ink"
     /// Дело отвели вправо — листок «На другой день» (P383, P387).
     @Published var movingTask: MovingTask?
     /// Бумажку тянут за уголок: сколько её ещё за краем, 1 — вся, 0 — на
