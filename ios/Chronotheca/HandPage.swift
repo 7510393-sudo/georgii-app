@@ -828,10 +828,10 @@ private struct PenTools: View {
 
     static func name(_ kind: HandDesk.Kind) -> String {
         switch kind {
-        // «Перо», не «Перьевое перо» (P1388, автор).
-        case .fountain: return T("Перо", "Fountain pen")
-        // Английский ключ — «Ballpoint pen»: «Pen» занят кнопкой «Перо».
-        case .pen: return T("Ручка", "Ballpoint pen")
+        // P1391, автор: «ручка перьевая и ручка шариковая» (вместо «Перо»
+        // и «Ручка», P1388, P1390).
+        case .fountain: return T("Перьевая ручка", "Fountain pen")
+        case .pen: return T("Шариковая ручка", "Ballpoint pen")
         }
     }
 
