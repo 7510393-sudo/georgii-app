@@ -72,29 +72,28 @@ final class HandDesk: ObservableObject {
     /// автор по 458: «перьевое и шариковая сильно толстеют, ручка не
     /// меняется практически совсем»): перо Apple понимает толщину
     /// по-своему. По снимку автора с iPad (ширина линии в точках при
-    /// 2 / 3 / 5): перьевое (×1,25) — 3 / 5 / 7, ручка — 2 / 2 / 2,3,
-    /// шариковая (5 Apple урезает до 4) — 4 / 6 / 8. Цель — тонкая около
-    /// 1,5, средняя 2,5, толстая 4; ручка подобрана на глаз — перемерить
-    /// по новому снимку.
+    /// 2 / 3 / 5): перьевое (×1,25) — 3 / 5 / 7, ровная ручка (5 Apple
+    /// урезает до 4) — 4 / 6 / 8. Цель — тонкая около 1,5, средняя 2,5,
+    /// толстая 4.
     static let nibs: [Kind: [CGFloat]] = [
         .fountain: [1.5, 2.5, 4],
-        .pen: [2, 4.5, 9],
-        .ballpoint: [0.75, 1.25, 2],
+        .pen: [0.75, 1.25, 2],
     ]
     static let steps = 3
     @Published var nib = min(max(UserDefaults.standard.object(forKey: Prefs.penNib) as? Int ?? 1, 0), 2) {
         didSet { UserDefaults.standard.set(nib, forKey: Prefs.penNib) }
     }
-    /// Вид пера — соседняя кнопка (P1371): перьевое (P1365), ручка,
-    /// шариковая ручка (P1376, вместо карандаша). Запоминается; прежний
-    /// выбор карандаша становится шариковой.
-    enum Kind: String, CaseIterable { case fountain, pen, ballpoint }
+    /// Вид пера (P1371): два — перо (P1365) и ручка с ровной линией
+    /// (P1390, автор: «два пера»; вместо ручки Apple, шариковой P1376 и
+    /// карандаша). Запоминается; всякий прежний выбор, кроме пера, —
+    /// ручка.
+    enum Kind: String, CaseIterable { case fountain, pen }
     @Published var kind = HandDesk.storedKind {
         didSet { UserDefaults.standard.set(kind.rawValue, forKey: Prefs.penKind) }
     }
     private static var storedKind: Kind {
         let raw = UserDefaults.standard.string(forKey: Prefs.penKind) ?? ""
-        return Kind(rawValue: raw == "pencil" ? "ballpoint" : raw) ?? .fountain
+        return raw.isEmpty || raw == "fountain" ? .fountain : .pen
     }
     /// Высота листа в строках (P1377). Три — штатное место (P1358): с ним
     /// лист поднимается кнопкой; выше — до `top`. Сами строки не
@@ -823,8 +822,7 @@ private struct PenTools: View {
     static func icon(_ kind: HandDesk.Kind) -> String {
         switch kind {
         case .fountain: return "scribble.variable"
-        case .pen: return "scribble"
-        case .ballpoint: return "signature"
+        case .pen: return "signature"
         }
     }
 
@@ -832,8 +830,8 @@ private struct PenTools: View {
         switch kind {
         // «Перо», не «Перьевое перо» (P1388, автор).
         case .fountain: return T("Перо", "Fountain pen")
-        case .pen: return T("Ручка", "Pen")
-        case .ballpoint: return T("Шариковая ручка", "Ballpoint pen")
+        // Английский ключ — «Ballpoint pen»: «Pen» занят кнопкой «Перо».
+        case .pen: return T("Ручка", "Ballpoint pen")
         }
     }
 
@@ -1659,9 +1657,8 @@ private struct HandCanvas: UIViewRepresentable {
             let type: PKInkingTool.InkType
             switch desk.kind {
             case .fountain: type = .fountainPen
-            case .pen: type = .pen
-            // Шариковая (P1376): линия ровная, без нажима и наклона.
-            case .ballpoint: type = .monoline
+            // Ручка (P1390, P1376): линия ровная, без нажима и наклона.
+            case .pen: type = .monoline
             }
             let range = type.validWidthRange
             // Свои ступени у каждого пера (P1389; заменяет перьевое ×1,25, P1383).

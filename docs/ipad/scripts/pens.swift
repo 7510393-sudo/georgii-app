@@ -8,11 +8,10 @@ import PencilKit
 let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "."
 let kinds: [(String, String, PKInkingTool.InkType)] = [
     ("Перьевое перо", "fountainPen", .fountainPen),
-    ("Ручка", "pen", .pen),
-    ("Шариковая", "monoline", .monoline),
+    ("Ручка", "monoline", .monoline),
 ]
 // Наши ступени — свои у каждого пера (P1389, как `HandDesk.nibs`).
-let table: [String: [CGFloat]] = ["fountainPen": [1.5, 2.5, 4], "pen": [2, 4.5, 9], "monoline": [0.75, 1.25, 2]]
+let table: [String: [CGFloat]] = ["fountainPen": [1.5, 2.5, 4], "monoline": [0.75, 1.25, 2]]
 func steps(_ code: String) -> [CGFloat] { table[code] ?? [2, 3, 5] }
 
 print("## Что допускает каждый вид пера\n")
@@ -89,6 +88,6 @@ let sheet = PKDrawing(strokes: all).image(from: CGRect(x: 0, y: 0, width: 440, h
 if let tiff = sheet.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
    let png = rep.representation(using: .png, properties: [:]) {
     try? png.write(to: URL(fileURLWithPath: out).appendingPathComponent("перья.png"))
-    print("\nКартинка: строки — перьевое, ручка, шариковая; столбцы — три ступени.")
+    print("\nКартинка: строки — перо, ручка; столбцы — три ступени.")
 }
 print("\nОговорка: нажим, наклон и скорость стилуса здесь заданы ровными; на iPad толщину точки из толщины пера и нажима считает сам PencilKit.")
