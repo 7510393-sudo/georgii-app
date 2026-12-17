@@ -803,7 +803,14 @@ struct RootView: View {
                         .overlay(alignment: big(.map) ? .leading : .trailing) {
                             if trio { PaneRule(vertical: true) }
                         }
-                        .modifier(ClipIf(on: trio && !big(.map)))
+                        // Растёт на большое место — в своих краях до конца
+                        // хода (P1397, видео автора: «маленькая карта скачком
+                        // вырастает вниз, потом перемещается на большой
+                        // экран»): большая карта рисуется и ниже своей рамки,
+                        // под нижнюю строку, и без обрезки в первом кадре
+                        // этот низ, сжатый вместе с ней, торчал под маленьким
+                        // окном.
+                        .modifier(ClipIf(on: trio && (!big(.map) || growScreen == .map)))
                         .opacity(arriving(.map))
                         .overlay { smallCover(.map) }
                         .modifier(grow(.map, to: slots.map))
