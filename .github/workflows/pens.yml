@@ -1,0 +1,63 @@
+# Замер перьев PencilKit (P1387): допустимая толщина и ширина линии у
+# каждого вида пера — итог в docs/ipad/перья.md и docs/ipad/перья.png.
+# Сборки не касается.
+name: Перья
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'docs/ipad/scripts/pens.swift'
+      - '.github/workflows/pens.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Взять самый новый Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$latest/Contents/Developer"
+          xcodebuild -version
+          sw_vers
+
+      - name: Замерить
+        run: |
+          out=docs/ipad/перья.md
+          {
+            echo "# Перья PencilKit — $(date -u '+%Y-%m-%d %H:%M') UTC, коммит ${GITHUB_SHA:0:7}"
+            echo
+            echo "macOS $(sw_vers -productVersion); на iPad тот же PencilKit."
+            echo
+          } > "$out"
+          swift docs/ipad/scripts/pens.swift docs/ipad >> "$out" 2>&1 || echo "(замер не собрался или упал)" >> "$out"
+          cat "$out"
+
+      - name: Положить итог в репозиторий
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp docs/ipad/перья.md "$RUNNER_TEMP/p.md" 2>/dev/null || exit 0
+          [ -f docs/ipad/перья.png ] && cp docs/ipad/перья.png "$RUNNER_TEMP/p.png"
+          for try in 1 2 3 4; do
+            git add docs/ipad/перья.md docs/ipad/перья.png 2>/dev/null || git add docs/ipad/перья.md
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "docs: замер перьев [skip ci]"
+            if git push; then exit 0; fi
+            sleep $((try * 5))
+            git fetch origin "$GITHUB_REF_NAME" || exit 1
+            git reset --hard "origin/$GITHUB_REF_NAME" || exit 1
+            cp "$RUNNER_TEMP/p.md" docs/ipad/перья.md
+            [ -f "$RUNNER_TEMP/p.png" ] && cp "$RUNNER_TEMP/p.png" docs/ipad/перья.png
+          done
+          exit 1
