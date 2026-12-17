@@ -394,12 +394,26 @@ struct SettingsSticker: View {
         // Расшифровка Google (P1366): включается только после предупреждения.
         // Здесь, в «Дополнениях» (P1379, автор; прежде — в «Защите»).
         if Pen.here {
+            // Читает ли уже Google — строкой под выключателем (P1380, автор:
+            // «скачал, ничего не изменилось»): пока словаря нет, читает Apple.
             NoteRow(title: T("Расшифровка рукописи Google", "Google handwriting recognition"),
+                    detail: inkGoogle ? (inkReady
+                        ? T("Словарь скачан — читает Google", "Dictionary ready — Google reads")
+                        : T("Словарь ещё не скачан — пока читает Apple. Нужна сеть", "Dictionary not downloaded yet — Apple reads for now. Needs a network")) : nil,
                     info: T("Google ML Kit читает рукопись по движениям пера и обычно точнее. Словарь языка (около 20 МБ) скачивается с серверов Google один раз. Рукопись распознаётся на \(Device.word) и никуда не уходит. Выключено — расшифровывает Apple.",
                               "Google ML Kit reads handwriting from the pen’s movements and is usually more accurate. The language dictionary (about 20 MB) downloads from Google’s servers once. Handwriting is recognised on your \(Device.word) and goes nowhere. When off, Apple recognises it.")) {
                 Lever(isOn: Binding(get: { inkGoogle }, set: { on in
                     if on { askingInk = true } else { inkGoogle = false }
                 }))
+            }
+            .task(id: inkGoogle) {
+                // Словарь качается в фоне — проверять, пока листок открыт.
+                if inkGoogle { HandInk.fetch() }
+                while inkGoogle && !Task.isCancelled {
+                    inkReady = HandInk.ready
+                    if inkReady { break }
+                    try? await Task.sleep(for: .seconds(2))
+                }
             }
             .alert(T("Включить расшифровку Google?", "Turn on Google recognition?"), isPresented: $askingInk) {
                 Button(T("Включить", "Turn on")) {
@@ -524,6 +538,7 @@ struct SettingsSticker: View {
     @AppStorage(Prefs.ownKeyboardOnly) private var ownKeyboardOnly = false
     @AppStorage(Prefs.inkGoogle) private var inkGoogle = false
     @State private var askingInk = false
+    @State private var inkReady = false
     @AppStorage(Prefs.theme) private var theme = "system"
     @AppStorage(Prefs.font) private var fontKey = "newyork"
     @AppStorage(Prefs.noWeather) private var noWeather = false

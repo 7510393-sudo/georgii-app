@@ -430,10 +430,12 @@ final class HandDesk: ObservableObject {
         guard let image else { return }
         // По штрихам — ML Kit, если включён (P1366); иначе по картинке.
         let rows = HandInk.on ? HandInk.rows(fresh) : []
+        let wide = width / max(scale, 0.01)
+        let before = store.diaryText.trimmingCharacters(in: .whitespacesAndNewlines)
         reading = true
         Task.detached(priority: .userInitiated) {
             var text = ""
-            if !rows.isEmpty, let ink = await HandInk.read(rows) { text = ink }
+            if !rows.isEmpty, let ink = await HandInk.read(rows, width: wide, before: before) { text = ink }
             if text.isEmpty { text = await Self.recognize(image) }
             await MainActor.run {
                 self.reading = false

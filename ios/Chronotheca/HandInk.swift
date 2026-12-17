@@ -33,7 +33,9 @@ enum HandInk {
     }
 
     /// Штрихи — по строкам листа (по середине штриха), сверху вниз: ML Kit
-    /// читает одну строку за раз.
+    /// читает одну строку за раз. Высота — от верха своей строки (P1380):
+    /// с размером строки (`WritingArea`) ML Kit отличает большие буквы от
+    /// маленьких.
     static func rows(_ strokes: [PKStroke]) -> [Row] {
         var rows: [Int: Row] = [:]
         for stroke in strokes {
@@ -41,7 +43,7 @@ enum HandInk {
             let start = stroke.path.creationDate.timeIntervalSince1970
             let dots = stroke.path.interpolatedPoints(by: .distance(3)).map { point -> Dot in
                 let at = point.location.applying(stroke.transform)
-                return Dot(x: Float(at.x), y: Float(at.y),
+                return Dot(x: Float(at.x), y: Float(at.y - CGFloat(row) * Pen.line),
                            t: Int((start + point.timeOffset) * 1000))
             }
             if !dots.isEmpty { rows[row, default: []].append(dots) }
@@ -66,19 +68,31 @@ enum HandInk {
                                                 allowsBackgroundDownloading: true))
     }
 
+    /// Словарь скачан — читает Google (P1380: видно в настройках).
+    @MainActor static var ready: Bool {
+        guard let model else { return false }
+        return ModelManager.modelManager().isModelDownloaded(model)
+    }
+
     /// Текст по строкам; nil — выключено, словаря нет или ничего не прочлось.
-    @MainActor static func read(_ rows: [Row]) async -> String? {
+    /// `width` — ширина листа, `before` — запись дневника перед рукописью:
+    /// конец уже написанного помогает угадать строку, как подсказки
+    /// клавиатуры (P1380, по описанию ML Kit — до 20 знаков).
+    @MainActor static func read(_ rows: [Row], width: CGFloat, before: String) async -> String? {
         guard on, !rows.isEmpty, let model,
               ModelManager.modelManager().isModelDownloaded(model) else { return nil }
         let recognizer = DigitalInkRecognizer.digitalInkRecognizer(
             options: DigitalInkRecognizerOptions(model: model))
         var lines: [String] = []
+        let area = WritingArea(width: Float(max(width, 100)), height: Float(Pen.line))
         for row in rows {
             let ink = Ink(strokes: row.map { dots in
                 Stroke(points: dots.map { StrokePoint(x: $0.x, y: $0.y, t: $0.t) })
             })
+            let said = ([before] + lines).joined(separator: " ")
+            let context = DigitalInkRecognitionContext(preContext: String(said.suffix(20)), writingArea: area)
             let text: String? = await withCheckedContinuation { done in
-                recognizer.recognize(ink: ink) { result, _ in
+                recognizer.recognize(ink: ink, context: context) { result, _ in
                     done.resume(returning: result?.candidates.first?.text)
                 }
             }
@@ -93,6 +107,7 @@ enum HandInk {
     }
 #else
     static func fetch() {}
-    @MainActor static func read(_ rows: [Row]) async -> String? { nil }
+    @MainActor static var ready: Bool { false }
+    @MainActor static func read(_ rows: [Row], width: CGFloat, before: String) async -> String? { nil }
 #endif
 }
