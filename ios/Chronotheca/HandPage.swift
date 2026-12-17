@@ -301,20 +301,30 @@ final class HandDesk: ObservableObject {
     }
 
     /// Страница дня ушла с экрана (P1373): при повороте её на миг
-    /// собирают заново — лист не закрывается, если тот же день сразу
-    /// вернулся (`stay`).
+    /// собирают заново — лист не закрывается, если страница сразу
+    /// вернулась. Считаются показы (P1386, автор: «при повороте
+    /// рукописный лист пропадает»): новая страница может появиться раньше,
+    /// чем ушла прежняя, — тогда отмена ухода приходила до самого ухода, и
+    /// лист закрывался.
     private var leaving: DispatchWorkItem?
-    func leave() {
-        leaving?.cancel()
-        let item = DispatchWorkItem { [weak self] in self?.close() }
-        leaving = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: item)
-    }
+    private var shown = 0
+    var isShown: Bool { shown > 0 }
 
-    func stay(_ date: Date) {
-        guard let day, Calendar.current.isDate(day, inSameDayAs: date) else { return }
+    func appeared() {
+        shown += 1
         leaving?.cancel()
         leaving = nil
+    }
+
+    func leave() {
+        shown = max(0, shown - 1)
+        leaving?.cancel()
+        let item = DispatchWorkItem { [weak self] in
+            guard let self, self.shown == 0 else { return }
+            self.close()
+        }
+        leaving = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: item)
     }
 
     func close() {

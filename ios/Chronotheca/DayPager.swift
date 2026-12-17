@@ -544,7 +544,7 @@ struct DayPage: View {
             // Черновик пера открытого дня (P1346).
             .onAppear {
                 if Pen.here {
-                    hand.stay(store.date)
+                    hand.appeared()
                     hand.load(store)
                 }
             }
@@ -555,9 +555,16 @@ struct DayPage: View {
                 if shell.penWriting != now { shell.penWriting = now }
             }
             .onDisappear {
-                // Не сразу (P1373): при повороте страница уходит на миг.
-                if Pen.here { hand.leave() }
-                if shell.penWriting { shell.penWriting = false }
+                // Не сразу (P1373, P1386): при повороте страница уходит на
+                // миг, и новая может появиться раньше, чем ушла прежняя.
+                if Pen.here {
+                    hand.leave()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        if !hand.isShown && shell.penWriting { shell.penWriting = false }
+                    }
+                } else if shell.penWriting {
+                    shell.penWriting = false
+                }
             }
         } else {
             SideDay(date: date)
