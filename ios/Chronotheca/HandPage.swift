@@ -100,8 +100,6 @@ final class HandDesk: ObservableObject {
     private var width: CGFloat = 0
     /// Строка на экране — с уменьшением.
     var cell: CGFloat { Pen.line * scale }
-    /// Холст — для «шага назад».
-    weak var canvas: PKCanvasView?
 
     private weak var store: DayStore?
     private var day: Date?
@@ -111,10 +109,6 @@ final class HandDesk: ObservableObject {
     private var pair: Handwriting.Read?
     /// Писали или стирали с тех пор, как рукопись легла в папку.
     private var dirty = false
-
-    func undo() {
-        canvas?.undoManager?.undo()
-    }
 
     /// Есть нерасшифрованное: штрихи, которых ещё не читали (P1361).
     var hasNew: Bool { drawing.strokes.contains { !read.contains($0.randomSeed) } }
@@ -616,11 +610,13 @@ struct PenButton: View {
             // Заметнее прочих (P1345): круг цвета акцента; включено —
             // залит, перо белое.
             ZStack {
-                Circle().fill(open ? Look.accent : Look.accent.opacity(0.12))
-                Circle().stroke(Look.accent.opacity(open ? 0 : 0.7), lineWidth: 1.5)
+                // Лист поднят — та же кнопка, не залитая (P1372, автор:
+                // «кнопки — менее броскими, тонким контуром»).
+                Circle().fill(Look.accent.opacity(open ? 0.16 : 0.12))
+                Circle().stroke(Look.accent.opacity(0.7), lineWidth: open ? 1 : 1.5)
                 Image(systemName: "pencil.tip")
                     .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(open ? Color.white : Look.accent)
+                    .foregroundStyle(Look.accent)
             }
             .frame(width: 38, height: 38)
             .frame(width: 44, height: 44)
@@ -640,21 +636,18 @@ private struct ReadButton: View {
 
     var body: some View {
         Button { PenSpots.fire("pen.read") { desk.transcribe() } } label: {
-            HStack(spacing: 6) {
-                ZStack {
-                    Image(systemName: "text.viewfinder")
-                        .font(.system(size: 18, weight: .regular))
-                        .opacity(busy ? 0 : 1)
-                    if busy { ProgressView().controlSize(.small) }
-                }
-                Text(T("Расшифровать", "Transcribe"))
-                    .font(Look.sans(14))
+            // Без надписи, рядом с кнопкой пера (P1372): значок в тонком
+            // круге, как прочие кнопки листа.
+            ZStack {
+                Image(systemName: "text.viewfinder")
+                    .font(.system(size: 16, weight: .regular))
+                    .opacity(busy ? 0 : 1)
+                if busy { ProgressView().controlSize(.small) }
             }
             .foregroundStyle(ready ? Look.ink : Look.inkFaint)
-            .padding(.horizontal, 12)
-            .frame(height: 36)
-            .background(Capsule().fill(Look.inkFaint.opacity(0.14)))
-            .frame(height: 44)
+            .frame(width: 36, height: 36)
+            .background(PenRing(on: false))
+            .frame(width: 44, height: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -690,17 +683,14 @@ private struct PenTools: View {
                     .frame(width: 20, height: [1.5, 3, 5.5][desk.nib])
                     .rotationEffect(.degrees(-30))
                     .frame(width: 36, height: 36)
-                    .background(Circle().fill(Look.accent.opacity(desk.erasing ? 0 : 0.16)).frame(width: 30, height: 30))
+                    .background(PenRing(on: !desk.erasing))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("Толщина линии", "Line width"))
             .penSpot("pen.width") { line() }
-            tool("arrow.uturn.backward", on: false, label: T("Шаг назад", "Undo")) { desk.undo() }
             tool(paperIcon, on: false, label: T("Бумага", "Paper")) { nextPaper() }
         }
-        .padding(.horizontal, 4)
-        .background(Capsule().fill(Look.inkFaint.opacity(0.14)))
     }
 
     /// Нажали линию при ластике — снова пишет; ещё раз — следующая
@@ -751,10 +741,10 @@ private struct PenTools: View {
             PenSpots.fire(label, act)
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: on ? .semibold : .regular))
+                .font(.system(size: 15, weight: .regular))
                 .foregroundStyle(on ? Look.ink : Look.inkSoft)
                 .frame(width: 36, height: 36)
-                .background(Circle().fill(Look.accent.opacity(on ? 0.16 : 0)).frame(width: 30, height: 30))
+                .background(PenRing(on: on))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -777,6 +767,7 @@ struct PenSheet: View {
                 PenTools(desk: desk)
                 Spacer(minLength: 12)
                 ReadButton(desk: desk, ready: desk.hasNew, busy: desk.reading)
+                    .padding(.trailing, -6)
                 // Там же, где кнопка на странице, — слева от места «＋»
                 // (P1353): поднялся лист — она на его верхней строке.
                 PenButton(desk: desk, open: true, tag: "pen.off")
@@ -1345,7 +1336,6 @@ private struct HandCanvas: UIViewRepresentable {
         view.isScrollEnabled = false
         view.tool = Coordinator.tool(desk)
         view.drawing = desk.drawing
-        desk.canvas = view
         view.delegate = context.coordinator
         // Холст длиннее видного (P1349): строки выше уходят внутрь листа —
         // лист сдвигает весь холст (P1364). Пальцем его не листают — его
@@ -1446,5 +1436,18 @@ private struct HandCanvas: UIViewRepresentable {
         func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
             desk.erasing.toggle()
         }
+    }
+}
+
+/// Кнопка листа пера — тонкий круг (P1372, автор: «кнопки менее
+/// броские, обвести тонким контуром»); включённая — чуть залита.
+private struct PenRing: View {
+    var on: Bool
+    var body: some View {
+        ZStack {
+            Circle().fill(Look.accent.opacity(on ? 0.12 : 0))
+            Circle().stroke(Look.inkFaint.opacity(0.7), lineWidth: 0.75)
+        }
+        .frame(width: 30, height: 30)
     }
 }
