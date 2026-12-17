@@ -244,8 +244,9 @@ enum PlaceActions {
         else { return appleMaps() }
         let sheet = UIAlertController(title: T("Построить маршрут в", "Directions in"),
                                       message: nil, preferredStyle: .actionSheet)
-        sheet.addAction(UIAlertAction(title: T("Карты Apple", "Apple Maps"), style: .default) { _ in appleMaps() })
+        // Google — сверху, Apple — под ним (P1384, автор).
         sheet.addAction(UIAlertAction(title: "Google", style: .default) { _ in UIApplication.shared.open(google) })
+        sheet.addAction(UIAlertAction(title: T("Карты Apple", "Apple Maps"), style: .default) { _ in appleMaps() })
         sheet.addAction(UIAlertAction(title: T("Отмена", "Cancel"), style: .cancel))
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
