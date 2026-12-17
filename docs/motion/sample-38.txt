@@ -1,146 +1,67 @@
-    2330 Thread_196558   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 2330 start  (in dyld) + 6992  [0x1026484e4]
-    +   2330 start_sim  (in dyld_sim) + 20  [0x1028cf0e4]
-    +     2330 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104de5bb4]  ChronothecaApp.swift:0
-    +       2330 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104de5b08]  /<compiler-generated>:0
-    +         2330 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           2330 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             2330 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               2330 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 2330 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   2330 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     2330 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       2312 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                       ! 2312 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                       !   2312 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102594ef0]
-    +                       !     2312 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x10259cc44]
-    +                       !       2312 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1025a5e84]
-    +                       !         2312 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102594b70]
-    +                       12 __CFRunLoopRun  (in CoreFoundation) + 1756  [0x180421bec]
-    +                       ! 12 __CFRunLoopDoTimers  (in CoreFoundation) + 276  [0x1804229d4]
-    +                       !   12 __CFRunLoopDoTimer  (in CoreFoundation) + 916  [0x1804232f8]
-    +                       !     12 __CFRUNLOOP_IS_CALLING_OUT_TO_A_TIMER_CALLBACK_FUNCTION__  (in CoreFoundation) + 28  [0x1804235e8]
-    +                       !       12 __NSFireTimer  (in Foundation) + 56  [0x181156a2c]
-    +                       !         12 -[UIAccessibilityInformationLoader _loadAccessibilityInformationOnMainThread:]  (in UIAccessibility) + 180  [0x1952adf74]
-    +                       !           12 -[UIApplicationAccessibility _accessibilityLoadAccessibilityInformation]  (in UIKit) + 264  [0x112266ca8]
-    +                       !             12 -[UIWindowSceneAccessibility _accessibilityLoadAccessibilityInformation]  (in UIKit) + 68  [0x112243260]
-    +                       !               12 -[UIWindowSceneAccessibility _axCreateLeadingRemoteElementsIfNecessary]  (in UIKit) + 56  [0x1122432bc]
-    +                       !                 12 AXDeviceIsPad  (in AXCoreUtilities) + 48  [0x192ab2f08]
-    +                       !                   12 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                       !                     12 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                       !                       12 __AXDeviceGetType_block_invoke  (in AXCoreUtilities) + 108  [0x192ab2fe4]
-    +                       !                         12 __getMGGetSInt32AnswerSymbolLoc_block_invoke  (in AXCoreUtilities) + 116  [0x192ab3148]
-    +                       !                           12 _sl_dlopen  (in SoftLinking) + 88  [0x23206b550]
-    +                       !                             12 dyld4::APIs::dlopen_from(char const*, int, void*)  (in dyld_sim) + 176  [0x1028c7a74]
-    +                       !                               12 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x102781258]
-    +                       !                                 12 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x1025a1b04]
-    +                       6 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
-    +                         6 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
-    +                           6 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
-    +                             6 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
-    +                               6 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
-    +                                 6 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                                   6 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
-    +                                     6 __104+[UIAccessibilityLoader _performInitialAccessibilityBundleLoad:monitorForFutureLoadEvents:trackingMode:]_block_invoke_3  (in UIAccessibility) + 168  [0x195264a5c]
-    +                                       6 +[AXPhotosUICoreGlue accessibilityInitializeBundle]  (in PhotosUICore) + 32  [0x1269d4e20]
-    +                                         6 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                                           6 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                                             6 __51+[AXPhotosUICoreGlue accessibilityInitializeBundle]_block_invoke  (in PhotosUICore) + 68  [0x1269d4e6c]
-    +                                               6 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                                                 6 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                                                   6 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                                                     6 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 612  [0x192ac0cc4]
-    +                                                       1 __51+[AXPhotosUICoreGlue accessibilityInitializeBundle]_block_invoke_4  (in PhotosUICore) + 604  [0x1269d5180]
-    +                                                       : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
-    +                                                       :   1 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb40]
-    +                                                       :     1 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x1939501a4]
-    +                                                       :       1 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.dylib) + 432  [0x19394feac]
-    +                                                       :         1 class_getInstanceMethod  (in libobjc.A.dylib) + 56  [0x18005326c]
-    +                                                       :           1 resolveMethod_locked(objc_object*, objc_selector*, objc_class*, int)  (in libobjc.A.dylib) + 272  [0x180053684]
-    +                                                       :             1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                                                       :               1 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
-    +                                                       :                 1 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
-    +                                                       :                   1 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
-    +                                                       :                     1 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
-    +                                                       :                       1 +[UIView initialize]  (in UIKitCore) + 116  [0x186a80e7c]
-    +                                                       :                         1 class_getMethodImplementation  (in libobjc.A.dylib) + 152  [0x18003d8d4]
-    +                                                       :                           1 lookUpImpOrForward  (in libobjc.A.dylib) + 312  [0x18005340c]
-    +                                                       :                             1 method_t* getMethodFromListArray<method_list_t**>(method_list_t**, unsigned int, objc_selector*)  (in libobjc.A.dylib) + 252  [0x1800479fc]
-    +                                                       1 __51+[AXPhotosUICoreGlue accessibilityInitializeBundle]_block_invoke_4  (in PhotosUICore) + 644  [0x1269d51a8]
-    +                                                       : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                                                       :   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                                                       :     1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                                                       :       1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                                                       :         1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                                                       :           1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                                                       1 __51+[AXPhotosUICoreGlue accessibilityInitializeBundle]_block_invoke_4  (in PhotosUICore) + 684  [0x1269d51d0]
-    +                                                       : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                                                       :   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                                                       :     1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                                                       :       1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                                                       :         1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 340  [0x180041e44]
-    +                                                       :           1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1828  [0x180042414]
-    +                                                       :             1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                                                       1 __51+[AXPhotosUICoreGlue accessibilityInitializeBundle]_block_invoke_4  (in PhotosUICore) + 744  [0x1269d520c]
-    +                                                       : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                                                       :   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                                                       :     1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                                                       :       1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                                                       :         1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                                                       :           1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                                                       1 __51+[AXPhotosUICoreGlue accessibilityInitializeBundle]_block_invoke_4  (in PhotosUICore) + 784  [0x1269d5234]
-    +                                                       : 1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                                                       :   1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                                                       :     1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                                                       :       1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 56  [0x180040f00]
-    +                                                       :         1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 364  [0x180041e5c]
-    +                                                       :           1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                                                       :             1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
-    +                                                       1 __51+[AXPhotosUICoreGlue accessibilityInitializeBundle]_block_invoke_4  (in PhotosUICore) + 1144  [0x1269d539c]
-    +                                                         1 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 164  [0x192ac4f88]
-    +                                                           1 NSClassFromString  (in Foundation) + 152  [0x1810eef20]
-    +                                                             1 look_up_class  (in libobjc.A.dylib) + 100  [0x180049030]
-    +                                                               1 realizeClassMaybeSwiftMaybeRelock(objc_class*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 204  [0x180040f94]
-    +                                                                 1 realizeClassWithoutSwift(objc_class*, objc_class*)  (in libobjc.A.dylib) + 1448  [0x180042298]
-    +                                                                   1 prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib) + 76  [0x180043338]
+    961 Thread_198892   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 961 start  (in dyld) + 6992  [0x102cb84e4]
+    +   961 start_sim  (in dyld_sim) + 20  [0x102bb30e4]
+    +     961 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x10541dbb4]  ChronothecaApp.swift:0
+    +       961 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10541db08]  /<compiler-generated>:0
+    +         961 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           961 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             961 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               961 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 961 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   961 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     961 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       959 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                       ! 959 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                       !   959 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102df0ef0]
+    +                       !     959 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102df8c44]
+    +                       !       959 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102e01e84]
+    +                       !         959 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102df0b70]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1828  [0x180421c34]
+    +                       ! 1 _CFSetTSD  (in CoreFoundation) + 96  [0x18040e534]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 2444  [0x180421e9c]
+    +                         1 __CFRunLoopModeIsEmpty  (in CoreFoundation) + 296  [0x18041c6e8]
+    +                           1 CFSetContainsValue  (in CoreFoundation) + 76  [0x18042c82c]
+    +                             1 CFBasicHashGetCountOfKey  (in CoreFoundation) + 180  [0x1804f244c]
+    +                               1 ___CFBasicHashFindBucket_Linear  (in CoreFoundation) + 104  [0x1804f60a8]
+    +                                 1 __CFStringHash  (in CoreFoundation) + 184  [0x1804477b0]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        19140
-        mach_msg2_trap  (in libsystem_kernel.dylib)        4642
-        __ulock_wait2  (in libsystem_kernel.dylib)        2362
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        1876
-        mach_msg2_trap  (in dyld)        467
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib)        137
-        <deduplicated_symbol>  (in dyld_sim)        74
-        getContextDescriptor(swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        48
-        getSuperclassForMaybeIncompleteMetadata(swift::TargetMetadata<swift::InProcess> const*, std::optional<swift::MetadataState>, bool)  (in libswiftCore.dylib)        39
-        _swift_class_getSuperclass  (in libswiftCore.dylib)        34
-        swift::equalContexts(swift::TargetContextDescriptor<swift::InProcess> const*, swift::TargetContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib)        24
-        prepareMethodLists(objc_class*, method_list_t**, int, bool, bool, char const*)  (in libobjc.A.dylib)        20
-        strcmp  (in dyld_sim)        12
-        performOnMetadataCache<swift::MetadataResponse, swift_checkMetadataState::CheckStateCallbacks>(swift::TargetMetadata<swift::InProcess> const*, swift_checkMetadataState::CheckStateCallbacks&&)  (in libswiftCore.dylib)        11
+        __workq_kernreturn  (in libsystem_kernel.dylib)        2124
+        mach_msg2_trap  (in libsystem_kernel.dylib)        1923
+        __semwait_signal  (in libsystem_kernel.dylib)        948
 
 Binary Images:
-       0x102580000 -        0x102583507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/0BECC438-3B7B-4432-8EE2-0C2FB185ED51/Chronotheca.app/Chronotheca
-       0x102594000 -        0x1025ceee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x102628000 -        0x1026db523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x102780000 -        0x1027883d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x102828000 -        0x10283410b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x1028c4000 -        0x102912e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x102980000 -        0x1029c365f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x102ad4000 -        0x102b6d2af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x10325c000 -        0x10325cb99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x103274000 -        0x10327c03f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x103388000 -        0x10339339f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x1033ac000 -        0x1033aedff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x1033cc000 -        0x1033d549f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x1033f0000 -        0x1033f6b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x103410000 -        0x1034172df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x10343c000 -        0x10343fe5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x1037fc000 -        0x1037ff1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x10394c000 -        0x10396527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x10399c000 -        0x1039a1407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x1039b8000 -        0x1039bc6ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x1039f4000 -        0x103c4fbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x104318000 -        0x10436b7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x104c00000 -        0x104c22cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x102b98000 -        0x102b9b507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/350323F8-4322-4B1E-BEEF-98CF554D79B1/Chronotheca.app/Chronotheca
+       0x102ba8000 -        0x102bf6e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x102c68000 -        0x102c703d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x102c98000 -        0x102d4b523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x102df0000 -        0x102e2aee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x102e80000 -        0x102ec365f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x103050000 -        0x10305c10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x10310c000 -        0x1031a52af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x10387c000 -        0x10387edff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x103898000 -        0x1038a003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x1039ac000 -        0x1039acb99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x1039bc000 -        0x1039c739f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x1039e0000 -        0x1039e3e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x103a00000 -        0x103a0949f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x103a24000 -        0x103a2ab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x103a44000 -        0x103a4b2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x103a64000 -        0x103a686ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x103d58000 -        0x103d5b1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x103f78000 -        0x103f9127f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x103fc8000 -        0x103fcd407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x10402c000 -        0x104287bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x104950000 -        0x104972cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x1049e8000 -        0x104a0ef5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x104a34000 -        0x104a6e15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x105000000 -        0x1050537bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x1050b4000 -        0x1050b529f  com.apple.DocumentManager.axbundle (1.0 - 1.0) <58EF3BA3-E06C-3BD1-ACBE-35B08C6967F7> /Volumes/*/DocumentManager
+       0x105238000 -        0x1052a7cbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x10531c000 -        0x105d63cc7 +Chronotheca.debug.dylib (0) <564B6B67-E8C4-3B67-A282-2DB10131C98F> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/350323F8-4322-4B1E-BEEF-98CF554D79B1/Chronotheca.app/Chronotheca.debug.dylib
+       0x10a400000 -        0x10a401e9f  com.apple.SafariSharedUI.axbundle (1.0 - 1.0) <C7D2CBA1-9CE4-3871-B70E-AE820A7E5016> /Volumes/*/SafariSharedUI
+       0x10bdfc000 -        0x10be017df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
+       0x10be18000 -        0x10be19a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
+       0x112a20000 -        0x112c13d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x1133c4000 -        0x1133c5a7f  com.apple.HelpKit.axbundle (1.0 - 1.0) <3F1536BC-DF40-3D0F-8E19-B92C404586C7> /Volumes/*/HelpKit
+       0x1139d8000 -        0x1139e833f  com.apple.PDFKit.axbundle (1.0 - 1) <28C3836E-26BF-33E8-B314-C410734F7B1A> /Volumes/*/PDFKit
