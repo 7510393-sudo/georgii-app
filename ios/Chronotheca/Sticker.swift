@@ -12,7 +12,6 @@ enum StickerSide { case leading, trailing }
 
 struct Sticker<Content: View>: View {
 
-    @EnvironmentObject private var overlays: Overlays
     /// «Ретро» выключено (P737): прежний белый листок.
     @AppStorage(Prefs.plainPast) private var plainPast = false
 
@@ -41,11 +40,6 @@ struct Sticker<Content: View>: View {
         }
         // Появление и уход — не переходом, а тем, насколько листок вытянут
         // (P237): им управляет уголок.
-    }
-
-    /// Насколько листок ещё за краем: 1 — торчит один угол, 0 — весь виден.
-    private var amount: CGFloat {
-        overlays.settingsPull ?? 0
     }
 
     private var sheet: some View {
@@ -87,13 +81,7 @@ struct Sticker<Content: View>: View {
         }
         // Спрятанный листок стоит так, что его нижний угол — ровно уголок
         // над экраном; вытягивают его за этот угол (P237).
-        .visualEffect { [amount, side] content, geo in
-            let cornerW = Corner.size * 0.86
-            let cornerH = Corner.size * 0.80
-            let x = side == .leading ? cornerW - geo.size.width : geo.size.width - cornerW
-            let y = cornerH - Corner.lift - geo.size.height
-            return content.offset(x: x * amount, y: y * amount)
-        }
+        .modifier(StickerPull(side: side))
         .padding(side == .trailing ? .leading : .trailing, 24)
     }
 
@@ -222,5 +210,23 @@ struct OldSheet: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Сдвиг листка за уголок (P1369): на каждом кадре тяги пересчитывается
+/// только он, а не листок с содержимым и не экран.
+private struct StickerPull: ViewModifier {
+    let side: StickerSide
+    @ObservedObject private var pull = SettingsPull.shared
+
+    func body(content: Content) -> some View {
+        let amount = pull.amount ?? 0
+        return content.visualEffect { [amount, side] content, geo in
+            let cornerW = Corner.size * 0.86
+            let cornerH = Corner.size * 0.80
+            let x = side == .leading ? cornerW - geo.size.width : geo.size.width - cornerW
+            let y = cornerH - Corner.lift - geo.size.height
+            return content.offset(x: x * amount, y: y * amount)
+        }
     }
 }

@@ -40,7 +40,16 @@ final class Overlays: ObservableObject {
     @Published var movingTask: MovingTask?
     /// Бумажку тянут за уголок: сколько её ещё за краем, 1 — вся, 0 — на
     /// месте. Пусто — никто не тянет (P233).
-    @Published var settingsPull: CGFloat?
+    /// Сам сдвиг живёт в `SettingsPull` (P1369): он меняется на каждом
+    /// кадре, пока тянут, а этот предмет смотрит весь экран — экран
+    /// пересчитывался целиком. Здесь — только «тянут или нет».
+    var settingsPull: CGFloat? {
+        get { SettingsPull.shared.amount }
+        set {
+            if (newValue == nil) != (SettingsPull.shared.amount == nil) { objectWillChange.send() }
+            SettingsPull.shared.amount = newValue
+        }
+    }
 
     /// Вытянуть листок за уголок до конца: он стоит за краем экрана так,
     /// что наружу торчит только его угол, и съезжает вниз целиком (P237).
@@ -103,4 +112,12 @@ final class Overlays: ObservableObject {
 
     /// Просьба убрать открытый день в корзину — спрашивает оболочка (P295).
     @Published var trashAsk = false
+}
+
+/// Насколько листок настроек за краем, пока его тянут (P1369): 1 — торчит
+/// угол, 0 — весь виден, пусто — не тянут. Смотрит один сдвиг листка
+/// (`StickerPull`), а не весь экран.
+final class SettingsPull: ObservableObject {
+    static let shared = SettingsPull()
+    @Published var amount: CGFloat?
 }
