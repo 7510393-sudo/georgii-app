@@ -697,10 +697,17 @@ struct CalendarView: View {
             // той же высоте, только у сегодня и будущего: у прошлого их нет.
             ZStack(alignment: .bottomTrailing) {
                 if !past {
-                    dots(count: entries(stamp, date).count, light: isToday)
-                        .padding(.leading, 6)
-                        .padding(.bottom, 8)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    // Точки — по размеру клетки (P1403, автор: «на телефоне
+                    // достаточно большие, а на iPad остались маленькими —
+                    // непропорционально»): на телефоне клетка около 56
+                    // точек и точка 3,5, на большой клетке iPad — крупнее.
+                    GeometryReader { geo in
+                        dots(count: entries(stamp, date).count, light: isToday,
+                             size: max(3.5, geo.size.width * 3.5 / 56))
+                            .padding(.leading, 6)
+                            .padding(.bottom, 8)
+                            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
+                    }
                 }
                 Text("\(cal.component(.day, from: date))")
                     // Цифры плотнее, сегодняшняя — крупнее и жирнее всех
@@ -803,15 +810,15 @@ struct CalendarView: View {
     /// по ним видно, насколько день занят, не открывая его. Цвет — `inkSoft`
     /// (P1252, автор: «точки на будущем практически не видно»; прежде
     /// `inkFaint`).
-    private func dots(count: Int, light: Bool) -> some View {
-        HStack(spacing: 1.5) {
+    private func dots(count: Int, light: Bool, size: CGFloat) -> some View {
+        HStack(spacing: size * 0.43) {
             ForEach(0..<min(count, 5), id: \.self) { _ in
                 Circle()
                     .fill(light ? Look.planBg : Look.inkSoft)
-                    .frame(width: 3.5, height: 3.5)
+                    .frame(width: size, height: size)
             }
         }
-        .frame(height: 3.5)
+        .frame(height: size)
     }
 
     private func dateOfWeekday(_ i: Int) -> Date {
