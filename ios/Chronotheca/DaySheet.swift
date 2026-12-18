@@ -670,6 +670,14 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
                     if !armed { Feel.light() }
                     go = dir
                 }
+                // След отпускания (P1404): почему лист закрылся или вернулся.
+                Trace.note(String(format: "тяга: отпустили %@ — прошли %.0f, долетит %.0f, порог %.0f — %@",
+                                  dir > 0 ? "вниз" : "вверх", reach, lands, Self.threshold,
+                                  go != 0 ? "закрыть" : "назад"))
+            } else if !typingAtStart {
+                Trace.note(String(format: "тяга: отпустили без тяги — край %@, сдвиг %.0f",
+                                  view.contentOffset.y <= -view.adjustedContentInset.top + 0.5 ? "верх" : "не верх",
+                                  t.y))
             }
             if go != 0 {
                 reset(quiet: true)
@@ -678,6 +686,7 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
                 reset()
             }
         default:
+            if anchor != nil { Trace.note("тяга: касание прервано (\(pan.state.rawValue)) — лист назад") }
             reset()
         }
     }

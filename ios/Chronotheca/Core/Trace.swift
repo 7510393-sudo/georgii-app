@@ -7,8 +7,16 @@ import Foundation
 /// или порог ленты отказали, а не гадать.
 enum Trace {
     private static var last = ""
+    /// Последние строки следа — в «Замерах скорости» у человека (P1404,
+    /// автор: «добавь подробную запись в „Замеры“» — зависание листания на
+    /// «Сегодня»: тянешь, проглядывают карточки, всё закрывается обратно;
+    /// без следа причину не найти). Подряд идущие строки одного вида
+    /// («лента: день 120 стена 80…») сливаются в последнюю: ход пальца не
+    /// вытесняет то, что было до него.
+    private(set) static var lines: [String] = []
 
     static func note(_ line: String) {
+        keep(line)
         guard Vault.isUITest,
               let path = ProcessInfo.processInfo.environment["CHRONOTHECA_TRACE"], !path.isEmpty,
               line != last
@@ -23,6 +31,24 @@ enum Trace {
         } else {
             try? text.write(to: url, atomically: true, encoding: .utf8)
         }
+    }
+
+    private static var keptKind = ""
+    private static var keptAt = Date.distantPast
+
+    private static func keep(_ line: String) {
+        let now = Date()
+        let kind = String(line.prefix(while: { !$0.isNumber }))
+        let stamped = String(format: "%.2f ", now.timeIntervalSince(LaunchClock.start)) + line
+        // Сливаются только строки хода — того же вида, чаще трёх в секунду.
+        if !lines.isEmpty, kind == keptKind, kind.count < line.count, now.timeIntervalSince(keptAt) < 0.3 {
+            lines[lines.count - 1] = stamped
+        } else {
+            lines.append(stamped)
+            if lines.count > 150 { lines.removeFirst(lines.count - 150) }
+        }
+        keptKind = kind
+        keptAt = now
     }
 }
 

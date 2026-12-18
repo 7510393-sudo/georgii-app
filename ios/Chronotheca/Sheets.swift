@@ -1329,6 +1329,11 @@ private struct SpeedSheet: View {
         // След поля дневника и диктовки (P967): что поле сделало перед тем,
         // как диктовка выключилась. Записывался, но с 309 сюда не выводился
         // (P987) — снимок автора после обрыва был без него.
+        // След листа и ленты (P1404): тяги, пороги, решения.
+        if !Trace.lines.isEmpty {
+            out += "\n\n" + T("Лист и лента:", "Sheet and ribbon:") + "\n"
+                + Trace.lines.joined(separator: "\n")
+        }
         if !StampTrace.lines.isEmpty {
             out += "\n\n" + T("Поле дневника:", "Diary field:") + "\n"
                 + StampTrace.lines.joined(separator: "\n")
