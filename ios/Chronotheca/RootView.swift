@@ -845,7 +845,12 @@ struct RootView: View {
                         .overlay(alignment: .top) { if trio && !big(.today) { PaneRule(vertical: false) } }
                         // Маленькая часть — в своих краях; во весь экран карточки
                         // ленты заходят под нижнюю строку (P744).
-                        .modifier(ClipIf(on: trio && !big(.today)))
+                        // Растёт на большое место — в своих краях до конца
+                        // хода, как карта (P1401, P1397; видео автора:
+                        // «маленький кадр увеличивается вниз на 10%»):
+                        // большой «День» рисуется и под нижней строкой, и этот
+                        // низ, сжатый вместе с ним, торчал под маленьким окном.
+                        .modifier(ClipIf(on: trio && (!big(.today) || growScreen == .today)))
                         .opacity(arriving(.today))
                         .overlay { smallCover(.today) }
                         .modifier(grow(.today, to: slots.day))
@@ -865,7 +870,7 @@ struct RootView: View {
                             if trio { PaneRule(vertical: true) }
                         }
                         .overlay(alignment: .top) { if trio && !big(.calendar) { PaneRule(vertical: false) } }
-                        .modifier(ClipIf(on: trio && !big(.calendar)))
+                        .modifier(ClipIf(on: trio && (!big(.calendar) || growScreen == .calendar)))
                         .opacity(arriving(.calendar))
                         .overlay { smallCover(.calendar) }
                         .modifier(grow(.calendar, to: slots.calendar))
@@ -964,8 +969,15 @@ struct RootView: View {
                 // Снимок большой части, как она есть сейчас (P1283): лежит на
                 // большом месте под растущей, пока та его не закроет.
                 let origin = geo.frame(in: .global).origin
+                // Вместе с полосой под нижней строкой (P1401, видео автора:
+                // «на большом экране внизу неправильная полоса, мелькает и
+                // пропадает изображение»): большая часть рисуется и под
+                // строкой, а снимок кончался над ней — под строкой на время
+                // хода проглядывало уже новое: стол, низ колонки.
+                var whole = before.rect(old)
+                whole.size.height += barBelowHere
                 let frozen = AppWindow.current?.resizableSnapshotView(
-                    from: before.rect(old).offsetBy(dx: origin.x, dy: origin.y),
+                    from: whole.offsetBy(dx: origin.x, dy: origin.y),
                     afterScreenUpdates: false, withCapInsets: .zero)
                 let small = AppWindow.current?.resizableSnapshotView(
                     from: before.rect(now).offsetBy(dx: origin.x, dy: origin.y),
@@ -983,6 +995,7 @@ struct RootView: View {
                     growT = 0
                     leftover = frozen
                     leftoverRect = after.rect(now)
+                    leftoverRect.size.height += barBelowHere
                     smallShot = small
                     smallT = 1
                     // Ушедшая — сразу в своём маленьком окне, проступает
