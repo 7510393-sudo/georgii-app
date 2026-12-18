@@ -240,6 +240,10 @@ struct CalendarView: View {
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
                     .padding(.bottom, -below)
+                    // Листок — вплотную под последней неделей (P1407, автор:
+                    // «сразу видеть две области»): полоса держит шесть недель,
+                    // у месяца в пять — лист встаёт на место пустой недели.
+                    .padding(.top, -lift(width: gridWidth))
                     .animation(.easeOut(duration: Motion.change), value: period(shown))
                 }
             }
@@ -306,6 +310,16 @@ struct CalendarView: View {
     /// Ширина колонки «Года» лёжа: четыре плашки по семь чисел и поля.
     private static func yearWidth(cell: CGFloat) -> CGFloat {
         4 * (7 * cell + 6 * 2 + 12) + 3 * 10 + 28
+    }
+
+    /// Насколько поднять дела под сеткой (P1407): пустые недели полосы и
+    /// запас под строкой дней недели сверх её самой.
+    private func lift(width: CGFloat) -> CGFloat {
+        let cell = (width - 6 - 6) / 7
+        let count = MonthGrid.cells(of: shown, calendar: cal, firstWeekday: cal.firstWeekday).count
+        let rows = (count + 6) / 7
+        let spare = max(0, 70 * Look.grow - 30 * Look.grow)
+        return CGFloat(max(0, 6 - rows)) * (cell + 1) + spare
     }
 
     /// Высота полосы «Месяца»: шесть недель квадратных клеток, строка дней
@@ -536,7 +550,7 @@ struct CalendarView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // Прошедший месяц — на бумаге прошлого с рельефом (P684).
                     .background {
-                        if monthIsPast(year: year, month: m) || Scheme.current.swapped {
+                        if monthIsPast(year: year, month: m) {
                             // Кромка — у целого листа под рваным (P728).
                             ZStack {
                                 OldPaper(seed: m, base: Ru.pastTint)
@@ -544,6 +558,9 @@ struct CalendarView: View {
                                     .strokeBorder(Scheme.current.rim, lineWidth: 1)
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        } else {
+                            // Будущее — ровным краем (P1406).
+                            FreshPaper(base: Ru.pastTint, corner: 10)
                         }
                     }
                 }
@@ -732,8 +749,10 @@ struct CalendarView: View {
             // Прошедший день — на бумаге с рельефом, как его страница (P684),
             // со своим износом и травмами края (P723).
             .background {
-                // В абрикосе старой бумагой и будущее (P1178).
-                if past || (!isToday && Ru.aged(date)) {
+                // Износ края — только у прошлого (P1406, автор: «будущие
+                // так же состарены, это сбивает»; отменяет износ будущего
+                // в абрикосе, P1178): будущее — та же бумага с ровным краем.
+                if past {
                     // Износ — по числу месяца, один набор на все месяцы и годы (P798):
                     // готовая бумага берётся из запаса, а не рисуется на ходу.
                     OldPaper(seed: cal.component(.day, from: date), base: tint(date))
@@ -742,8 +761,10 @@ struct CalendarView: View {
                             else if let paper { CalendarFace(face: paper, seed: cal.component(.day, from: date)) }
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 8))
+                } else if isToday {
+                    RoundedRectangle(cornerRadius: 8).fill(Look.accent)
                 } else {
-                    RoundedRectangle(cornerRadius: 8).fill(isToday ? Look.accent : tint(date))
+                    FreshPaper(base: tint(date), corner: 8)
                 }
             }
             // Выбранный день — заметной рамкой (P1100, автор: «рамка очень
@@ -1333,8 +1354,8 @@ struct CalendarDayList: View {
         .padding(.horizontal, compact ? 10 : 16)
         .padding(.vertical, compact ? 8 : 14)
         .background {
-            OldPaper(band: compact ? 5 : 9, seed: Calendar.current.component(.day, from: date),
-                     base: Ru.tint(date))
+            // Дела — у сегодня и будущего: ровным краем, как их клетки (P1406).
+            FreshPaper(base: Ru.tint(date), corner: compact ? 6 : 10)
         }
         .clipShape(RoundedRectangle(cornerRadius: compact ? 6 : 10))
         .shadow(color: .black.opacity(0.14), radius: 4, y: 1)

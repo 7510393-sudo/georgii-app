@@ -139,6 +139,38 @@ extension PageTexture {
     }
 }
 
+/// Бумага будущего в календаре (P1406, автор: «фактуру оставить, а износ
+/// краёв — только на старых квадратиках, на новых края ровные»): при
+/// «Старой бумаге» — та же бумага и цвет, что у прошлого, без рваного края;
+/// в ровных гаммах («Абрикос», «без цвета») — светлый пустой листок в
+/// тонкой рамке: прошлое залито, будущее ещё чистое.
+struct FreshPaper: View {
+    @Environment(\.colorScheme) private var scheme
+    var base: Color
+    var corner: CGFloat = 8
+    @AppStorage(Prefs.plainPast) private var plainPast = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
+        if plainPast {
+            shape.fill(Scheme.current.planBg)
+                .overlay(shape.strokeBorder(Scheme.current.rim, lineWidth: 1))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } else {
+            base
+                .overlay {
+                    Image(uiImage: PageTexture.paper)
+                        .resizable(resizingMode: .tile)
+                        .opacity(scheme == .dark ? 0.15 : 0.25)
+                }
+                .clipShape(shape)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 /// Затёртые бока страницы дня (P735): одной полосой на всю страницу — от
 /// верха шапки до низа, без шва под шапкой. Едут вместе с листом (P737:
 /// «страница и текст — единое целое»; в P735 они стояли на месте) — сдвиг
