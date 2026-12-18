@@ -32,23 +32,65 @@ enum HandInk {
         return langs.first ?? "en"
     }
 
-    /// Штрихи — по строкам листа (по середине штриха), сверху вниз: ML Kit
-    /// читает одну строку за раз. Высота — от верха своей строки (P1380):
-    /// с размером строки (`WritingArea`) ML Kit отличает большие буквы от
-    /// маленьких.
+    /// Штрихи — по строкам самой рукописи, сверху вниз: ML Kit читает одну
+    /// строку за раз. Строки ищутся по тому, как написано, а не по клетке
+    /// листа (P1399; вместо деления по клетке P1366): рукописная строка
+    /// ложится на границу клеток, и высокая буква («б», «в», заглавная)
+    /// уходила в клетку выше — слог из середины слова читался отдельной
+    /// строкой в начале текста. Высота точек — от верха своей строки
+    /// (P1380): с размером строки (`WritingArea`) ML Kit отличает большие
+    /// буквы от маленьких.
     static func rows(_ strokes: [PKStroke]) -> [Row] {
-        var rows: [Int: Row] = [:]
-        for stroke in strokes {
-            let row = Int((stroke.renderBounds.midY / Pen.line).rounded(.down))
+        let mids = strokes.map(\.renderBounds.midY)
+        let (of, centers) = lines(mids)
+        var rows = Array(repeating: Row(), count: centers.count)
+        for (i, stroke) in strokes.enumerated() {
+            let top = centers[of[i]] - Pen.line / 2
             let start = stroke.path.creationDate.timeIntervalSince1970
             let dots = stroke.path.interpolatedPoints(by: .distance(3)).map { point -> Dot in
                 let at = point.location.applying(stroke.transform)
-                return Dot(x: Float(at.x), y: Float(at.y - CGFloat(row) * Pen.line),
+                return Dot(x: Float(at.x), y: Float(at.y - top),
                            t: Int((start + point.timeOffset) * 1000))
             }
-            if !dots.isEmpty { rows[row, default: []].append(dots) }
+            if !dots.isEmpty { rows[of[i]].append(dots) }
         }
-        return rows.keys.sorted().compactMap { rows[$0] }
+        return rows.filter { !$0.isEmpty }
+    }
+
+    /// Строки рукописи по серединам штрихов (P1399): номер строки у каждого
+    /// штриха и середины строк сверху вниз. Середины по высоте — подряд;
+    /// разрыв больше трети клетки строки — новая строка. Кучка, чья
+    /// середина ближе 0,6 клетки к соседней (точки над «ё», хвост «у»,
+    /// высокая «б»), — не строка, а часть соседней. Затем каждый штрих — к
+    /// ближайшей середине.
+    static func lines(_ mids: [CGFloat]) -> (of: [Int], centers: [CGFloat]) {
+        guard !mids.isEmpty else { return ([], []) }
+        let order = mids.indices.sorted { mids[$0] < mids[$1] }
+        var groups: [[CGFloat]] = [[mids[order[0]]]]
+        for k in order.dropFirst() {
+            if mids[k] - groups[groups.count - 1].last! > Pen.line / 3 {
+                groups.append([mids[k]])
+            } else {
+                groups[groups.count - 1].append(mids[k])
+            }
+        }
+        func middle(_ g: [CGFloat]) -> CGFloat { g[g.count / 2] }
+        // Сливать, пока есть кучки ближе 0,6 клетки: меньшая — к большей.
+        var merged = true
+        while merged && groups.count > 1 {
+            merged = false
+            for j in 1..<groups.count where middle(groups[j]) - middle(groups[j - 1]) < Pen.line * 0.6 {
+                groups[j - 1] = (groups[j - 1] + groups[j]).sorted()
+                groups.remove(at: j)
+                merged = true
+                break
+            }
+        }
+        let centers = groups.map(middle)
+        let of = mids.map { m in
+            centers.indices.min { abs(centers[$0] - m) < abs(centers[$1] - m) } ?? 0
+        }
+        return (of, centers)
     }
 
 #if !targetEnvironment(simulator)
