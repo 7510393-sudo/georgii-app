@@ -227,7 +227,8 @@ struct CalendarView: View {
                     .frame(maxHeight: .infinity, alignment: .top)
                 }
                 if kind == .month && !side && !small {
-                    Rectangle().fill(Look.rule).frame(height: 1).padding(.vertical, 8)
+                    // Без черты над делами (P1402): границу держит листок.
+                    Color.clear.frame(height: 8)
                     // Дела дня — своей прокруткой в остатке экрана (P792).
                     // До низа экрана, под кальку (P1130): в покое конец
                     // списка — над ней, при прокрутке он уходит под неё.
@@ -1276,54 +1277,63 @@ struct CalendarDayList: View {
     var body: some View {
         // Прошедший день — без надписей (P1276, автор по 418: «надписи
         // внизу календаря касаются только будущих дел»).
-        if let stamp, let date = Vault.date(from: stamp), Ru.isPast(date) {
-            Color.clear.frame(height: 1)
-        } else if let stamp, let date = Vault.date(from: stamp) {
-            VStack(alignment: .leading, spacing: compact ? 4 : 8) {
-                if !compact {
-                HStack {
-                    // Без даты (P1277, автор: «не надо дублировать дату, и так
-                    // понятно»): выбранный день виден в сетке.
-                    Spacer()
-                    Button(T("Открыть день →", "Open day →")) { open(date) }
-                        .font(Look.sans(13))
-                        .foregroundStyle(Look.accent)
-                }
-                }
-                let tasks = CalendarDayList.entries(stamp, date, archive)
-                if tasks.isEmpty {
-                    Text(T("На этот день дел нет — он свободен.", "No tasks on this day — it’s free."))
-                        .font(Look.sans(13))
-                        .foregroundStyle(Look.inkFaint)
-                        .lineLimit(compact ? 1 : nil)
-                        .minimumScaleFactor(compact ? 0.8 : 1)
-                } else {
-                    ForEach(tasks) { task in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            // Без времени — пусто, а не «--:--» (P1151, как в
-                            // плане, P1141); место держится — названия ровно.
-                            Text(task.time.map(Clock.show) ?? "--:--")
-                                .font(Look.mono(12))
-                                .foregroundStyle(Look.inkFaint)
-                                .opacity(task.time == nil ? 0 : 1)
-                            Text(task.text)
-                                .font(Look.sans(13))
-                                .foregroundStyle(Look.ink)
-                                .opacity(task.done ? 0.45 : 1)
-                                .lineLimit(compact ? 1 : nil)
-                                .truncationMode(.tail)
-                        }
-                    }
-                }
+        if let stamp, let date = Vault.date(from: stamp), !Ru.isPast(date) {
+            let tasks = CalendarDayList.entries(stamp, date, archive)
+            if tasks.isEmpty {
+                // Свободный день — пусто (P1402, автор: «надпись „на этот
+                // день дел нет“ ничего не несёт»; вместо неё P1214).
+                Color.clear.frame(height: 1)
+            } else {
+                sheet(tasks, date)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, compact ? 10 : 20)
+        } else if stamp != nil {
+            Color.clear.frame(height: 1)
         } else {
             Text(T("Нажмите дату, чтобы увидеть дела этого дня.", "Tap a date to see its tasks."))
                 .font(Look.sans(13))
                 .foregroundStyle(Look.inkFaint)
                 .padding(.horizontal, 20)
         }
+    }
+
+    /// Дела — на своём листке (P1402, автор: «чтобы не шарить глазами по
+    /// всей странице, а сразу видеть две области: календарь и список»):
+    /// бумага цвета дня, как клетки сетки, с тенью. Касание листка
+    /// открывает день (вместо кнопки «Открыть день →», P1277).
+    private func sheet(_ tasks: [PlanRow], _ date: Date) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 4 : 8) {
+            ForEach(tasks) { task in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    // Без времени — пусто, а не «--:--» (P1151, как в
+                    // плане, P1141); место держится — названия ровно.
+                    Text(task.time.map(Clock.show) ?? "--:--")
+                        .font(Look.mono(12))
+                        .foregroundStyle(Look.inkFaint)
+                        .opacity(task.time == nil ? 0 : 1)
+                    Text(task.text)
+                        .font(Look.sans(13))
+                        .foregroundStyle(Look.ink)
+                        .opacity(task.done ? 0.45 : 1)
+                        .lineLimit(compact ? 1 : nil)
+                        .truncationMode(.tail)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, compact ? 10 : 16)
+        .padding(.vertical, compact ? 8 : 14)
+        .background {
+            OldPaper(band: compact ? 5 : 9, seed: Calendar.current.component(.day, from: date),
+                     base: Ru.tint(date))
+        }
+        .clipShape(RoundedRectangle(cornerRadius: compact ? 6 : 10))
+        .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
+        .contentShape(Rectangle())
+        .onTapGesture { open(date) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(T("Открыть день", "Open day"))
+        .padding(.horizontal, compact ? 8 : 16)
     }
 
 }
