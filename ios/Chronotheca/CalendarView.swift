@@ -696,19 +696,6 @@ struct CalendarView: View {
             // Число — в правом нижнем углу (P1058); точки дел — слева на
             // той же высоте, только у сегодня и будущего: у прошлого их нет.
             ZStack(alignment: .bottomTrailing) {
-                if !past {
-                    // Точки — по размеру клетки (P1403, автор: «на телефоне
-                    // достаточно большие, а на iPad остались маленькими —
-                    // непропорционально»): на телефоне клетка около 56
-                    // точек и точка 3,5, на большой клетке iPad — крупнее.
-                    GeometryReader { geo in
-                        dots(count: entries(stamp, date).count, light: isToday,
-                             size: max(3.5, geo.size.width * 3.5 / 56))
-                            .padding(.leading, 6)
-                            .padding(.bottom, 8)
-                            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
-                    }
-                }
                 Text("\(cal.component(.day, from: date))")
                     // Цифры плотнее, сегодняшняя — крупнее и жирнее всех
                     // (P247), белая; синим залита вся клетка, а не кружок
@@ -724,6 +711,22 @@ struct CalendarView: View {
             // число вставало посередине.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             .aspectRatio(1, contentMode: .fit)
+            // Точки — по размеру клетки (P1403, автор: «на телефоне
+            // достаточно большие, а на iPad остались маленькими —
+            // непропорционально»): на телефоне клетка около 56 точек и
+            // точка 3,5, на большой клетке iPad — крупнее. Поверх готовой
+            // клетки: мерка размера клетку не раздвигает.
+            .overlay {
+                if !past {
+                    GeometryReader { geo in
+                        dots(count: entries(stamp, date).count, light: isToday,
+                             size: max(3.5, geo.size.width * 3.5 / 56))
+                            .padding(.leading, 6)
+                            .padding(.bottom, 8)
+                            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
+                    }
+                }
+            }
             // Клетка — того же цвета, что страница этого дня: сегодня
             // абрикосовое, прошлое голубеет, будущее зеленеет (P245).
             // Прошедший день — на бумаге с рельефом, как его страница (P684),
