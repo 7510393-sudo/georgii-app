@@ -207,8 +207,6 @@ final class Shell: ObservableObject {
     /// Широкий iPad (P1212, P1214): приложение — колонкой, а дела дня
     /// календаря — справа от неё.
     @Published var spread = false
-    /// День, выбранный в календаре: его дела — справа на широком iPad.
-    @Published var calendarPick: String?
     /// Ширина колонки календаря на широком iPad (P1228): сетка месяца или
     /// года с переключателем; дела дня справа — всё остальное окно.
     @Published var calendarColumn: CGFloat = 0

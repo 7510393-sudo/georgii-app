@@ -92,13 +92,6 @@ struct RootView: View {
     /// Размер всего окна (P1212): по нему — колонка на широком iPad.
     @State private var windowSize: CGSize = .zero
 
-    /// Календарь на широком iPad: справа дела дня (P1214). Пока поверх
-    /// открыты настройки, снимок или окно переноса — дел не видно: они
-    /// лежат над приложением и закрыли бы листок.
-    private var calendarAside: Bool {
-        shell.spread && bigPane == .calendar && !overlays.showingSettings
-            && overlays.openedPhoto == nil && overlays.movingTask == nil
-    }
 
     // Настройки (P249): замок, скрытие страницы, тема.
     @Environment(\.scenePhase) private var phase
@@ -224,32 +217,12 @@ struct RootView: View {
         Group {
             if vault.root == nil { WelcomeView() } else {
                 // Широкий iPad (P1212): тот же один экран во всё окно
-                // (P1219, вместо колонки посередине). На календаре справа —
-                // дела выбранного дня, около четверти окна (P1214); место
-                // под них оставляет сам календарь.
-                // В трёх частях (P1254) календарь — в большой части справа:
-                // дела — у её правого края, по её ширине.
-                let aside = Spread.wide(windowSize)
-                    ? Spread.aside(windowSize.width - Self.trioSide(windowSize.width) - Self.gap, column: shell.calendarColumn) : nil
+                // (P1219, вместо колонки посередине). Дела дня календаря —
+                // под сеткой, как стоя (P1409, вместо дел справа P1214).
                 app
                     // Размер части со страницей (iPad, P1197): рамка — для
                     // всех мерок, номер — для пересборки.
                     .modifier(WindowWatch())
-                    .overlay(alignment: .topTrailing) {
-                        if let aside {
-                            // Сверху — под уголком настроек, снизу — над
-                            // нижней строкой: их кнопки остаются под пальцем.
-                            CalendarAside(width: aside)
-                                .padding(.top, 64)
-                                .padding(.bottom, 96)
-                                .opacity(calendarAside ? 1 : 0)
-                                .allowsHitTesting(calendarAside)
-                        }
-                    }
-                    .animation(.easeInOut(duration: Motion.big), value: calendarAside)
-                    // «Год» и «Месяц» — колонки разной ширины (P1228): дела
-                    // справа расходятся и сходятся плавно (P893).
-                    .animation(.easeInOut(duration: Motion.big), value: shell.calendarColumn)
             }
         }
         .modifier(WideWatch(size: $windowSize))
@@ -860,8 +833,7 @@ struct RootView: View {
                     // Уходящий с большого места — большим до конца хода
                     // (P1273, видео автора по 418: «скачет экран» — календарь
                     // на большом месте разом перестраивался в маленький).
-                    CalendarView(pane: slots.calendar.width,
-                                 mode: !trio ? .plain : big(.calendar) ? .wide : .small)
+                    CalendarView(mode: !trio ? .plain : big(.calendar) ? .wide : .small)
                         .frame(width: slots.calendar.width, height: slots.calendar.height)
                         .environment(\.barBelow, trio && !big(.calendar) ? 0 : barBelowHere)
                         .background(Desk())

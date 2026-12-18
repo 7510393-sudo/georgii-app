@@ -8,12 +8,11 @@ import UIKit
 struct CalendarView: View {
 
     /// Где стоит календарь (P1254): во весь экран (телефон, iPad стоя);
-    /// большой частью трёх частей iPad — сетка слева, дела справа (P1214);
-    /// маленькой частью слева внизу — только месяц, касание открывает день.
+    /// большой частью трёх частей iPad — сетка по центру, дела под ней
+    /// (P1409, вместо дел справа P1214); маленькой частью слева внизу —
+    /// месяц и дела выбранного дня строками.
     enum Mode { case plain, wide, small }
 
-    /// Ширина его части окна (P1254).
-    var pane: CGFloat = 0
     var mode: Mode = .plain
 
     enum Kind: String, CaseIterable, Identifiable {
@@ -111,9 +110,6 @@ struct CalendarView: View {
                     .environmentObject(shell)
             }
         }
-        // iPad лёжа (P1219): правая четверть — под дела выбранного дня,
-        // их рисует корень поверх (P1214).
-        .padding(.trailing, mode == .wide ? Spread.aside(pane, column: shell.calendarColumn) : 0)
         .onAppear {
             DayEvents.forgetCache()
             if top == nil { top = period(shown) }
@@ -142,8 +138,6 @@ struct CalendarView: View {
                 }
             }
         }
-        // Выбранный день — и для списка справа на широком iPad (P1214).
-        .onChange(of: selected, initial: true) { _, now in shell.calendarPick = now }
         // Просьба из меню календаря: та же дорога домой, что у кнопки вида.
         .onChange(of: shell.calendarHome) { _, want in
             guard want else { return }
@@ -168,15 +162,6 @@ struct CalendarView: View {
             // сначала въезжала пустота, а сетка нового месяца появлялась
             // наверху в самом конце хода. Список дел выбранного дня — ниже
             // полосы, на месте. «Год» — по-прежнему страницей на экран.
-            // Широкий iPad (P1214): дела дня — справа от колонки, а сетка
-            // месяца — по высоте экрана, чтобы влезла целиком (прежде её
-            // низ и строка дня уходили под нижнюю строку).
-            let side = mode == .wide && kind == .month
-            // Сколько окна может занять календарь: справа не меньше 240
-            // точек под дела дня (P1228).
-            // Большой частью трёх частей (P1257, по снимку 414: дела справа
-            // — узкой полоской) — сетка не шире 60% части, дела — остальное.
-            let room = max(280, min(pane - 264, pane * 0.6))
             // Лёжа сетка на десятую меньше, чем влезает по высоте (P1221,
             // автор по 406: «слишком большой отсек для месяца»).
             // Лёжа — чуть крупнее, почти по высоте (P1252, автор по 412:
@@ -185,13 +170,17 @@ struct CalendarView: View {
             // что лёжа: полоса месяца чуть больше половины высоты, сетка по
             // ней, по середине (P1252: «в вертикальном календарь слишком
             // большой, как детская игрушка»). Телефон — во всю ширину.
-            let upright = Self.pad && mode == .plain && kind == .month
+            // Большой частью трёх частей iPad лёжа — так же, как стоя: сетка
+            // по центру, дела под ней (P1409, автор по 465: «календарь по
+            // центру, а плашку — внизу, как было раньше»; вместо дел справа
+            // P1214).
+            let upright = Self.pad && mode != .small && kind == .month
             // Маленькой частью (P1254) — месяц целиком по высоте части.
             let small = mode == .small && kind == .month
-            let gridWidth = side ? min(room, widthFitting(height: geo.size.height - 8) * 0.97)
+            let gridWidth = upright
                 // Стоя — крупнее (P1276, автор по 418: «можно позволить себе
                 // сделать его чуть больше»; прежде 0,56 высоты).
-                : upright ? min(geo.size.width, widthFitting(height: geo.size.height * 0.64))
+                ? min(geo.size.width, widthFitting(height: geo.size.height * 0.64))
                 : small ? min(geo.size.width, smallWidth(height: geo.size.height - 4 - Self.smallList))
                 : geo.size.width
             // Маленький — полоса ровно по сетке, под ней дела (P1266).
@@ -200,19 +189,18 @@ struct CalendarView: View {
             // «Год» лёжа (P1228, автор: «слишком большие плашки месяцев и
             // слишком маленькие цифры»): четыре месяца в ряд, три ряда, и
             // цифры — такие, чтобы год влез по высоте; плашки — по цифрам.
-            let cell = mode == .wide ? yearCell(height: geo.size.height - below, width: room) : 14
+            let cell = mode == .wide ? yearCell(height: geo.size.height - below, width: geo.size.width) : 14
             let yearWidth = mode == .wide ? Self.yearWidth(cell: cell) : geo.size.width
-            // Колонка календаря — слева; дела дня — во всё остальное окно.
+            // Колонка календаря — по центру: по ней шапка и переключатель.
             let wideColumn = mode == .wide ? (kind == .month ? gridWidth + 24 : yearWidth) : 0
             VStack(spacing: 0) {
                 if kind == .month {
                     monthPager(height: strip)
                         .frame(width: gridWidth)
-                        .padding(.leading, side ? 12 : 0)
-                        .frame(maxWidth: .infinity, alignment: side ? .leading : .center)
+                        .frame(maxWidth: .infinity, alignment: .center)
                 } else {
                     years.frame(width: yearWidth, height: strip)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .center)
                 }
                 // Маленький календарь (P1266, автор по 416: «надо, чтобы туда
                 // помещались дела, по одной строке на каждое дело»): дела
@@ -226,7 +214,7 @@ struct CalendarView: View {
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
                 }
-                if kind == .month && !side && !small {
+                if kind == .month && !small {
                     // Без черты над делами (P1402): границу держит листок.
                     Color.clear.frame(height: 8)
                     // Дела дня — своей прокруткой в остатке экрана (P792).
@@ -1380,7 +1368,7 @@ private struct CalendarColumn: ViewModifier {
         if let width {
             content
                 .frame(width: width)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
         } else {
             content
         }
