@@ -80,6 +80,9 @@ final class HandDesk: ObservableObject {
     static let nibs: [Kind: [CGFloat]] = [
         .fountain: [1.5, 2, 2.75],
         .pen: [0.75, 1.25, 2],
+        // Карандаш (P1400): у Apple тоньше 2,4 не бывает; на глаз,
+        // проверить снимком автора.
+        .pencil: [2.4, 3.5, 5],
     ]
     static let steps = 3
     @Published var nib = min(max(UserDefaults.standard.object(forKey: Prefs.penNib) as? Int ?? 1, 0), 2) {
@@ -89,13 +92,36 @@ final class HandDesk: ObservableObject {
     /// (P1390, автор: «два пера»; вместо ручки Apple, шариковой P1376 и
     /// карандаша). Запоминается; всякий прежний выбор, кроме пера, —
     /// ручка.
-    enum Kind: String, CaseIterable { case fountain, pen }
+    /// Третий прибор — карандаш (P1400, по P1393).
+    enum Kind: String, CaseIterable { case fountain, pen, pencil }
     @Published var kind = HandDesk.storedKind {
         didSet { UserDefaults.standard.set(kind.rawValue, forKey: Prefs.penKind) }
     }
     private static var storedKind: Kind {
         let raw = UserDefaults.standard.string(forKey: Prefs.penKind) ?? ""
-        return raw.isEmpty || raw == "fountain" ? .fountain : .pen
+        if let kind = Kind(rawValue: raw) { return kind }
+        return raw.isEmpty ? .fountain : .pen
+    }
+    /// Цвет чернил (P1400, по P1392): три, без палитры. Запоминается.
+    enum Ink: Int, CaseIterable {
+        case black, blue, red
+        var color: UIColor {
+            switch self {
+            case .black: return UIColor(red: 0x1C / 255, green: 0x21 / 255, blue: 0x28 / 255, alpha: 1)
+            case .blue: return UIColor(red: 0x1F / 255, green: 0x3A / 255, blue: 0x7A / 255, alpha: 1)
+            case .red: return UIColor(red: 0x8B / 255, green: 0x1E / 255, blue: 0x2D / 255, alpha: 1)
+            }
+        }
+        var name: String {
+            switch self {
+            case .black: return T("Чёрные чернила", "Black ink")
+            case .blue: return T("Синие чернила", "Blue ink")
+            case .red: return T("Красные чернила", "Red ink")
+            }
+        }
+    }
+    @Published var ink = Ink(rawValue: UserDefaults.standard.integer(forKey: Prefs.penInk)) ?? .black {
+        didSet { UserDefaults.standard.set(ink.rawValue, forKey: Prefs.penInk) }
     }
     /// Высота листа в строках (P1377). Три — штатное место (P1358): с ним
     /// лист поднимается кнопкой; выше — до `top`. Сами строки не
@@ -800,6 +826,7 @@ private struct PenTools: View {
                     Image(systemName: Self.icon(desk.kind))
                         .font(.system(size: 13, weight: .regular))
                     Capsule()
+                        .fill(desk.erasing ? Look.inkSoft : Color(desk.ink.color))
                         .frame(width: 14, height: [1, 2, 3.5][desk.nib])
                 }
                 .foregroundStyle(desk.erasing ? Look.inkSoft : Look.ink)
@@ -825,6 +852,7 @@ private struct PenTools: View {
         switch kind {
         case .fountain: return "scribble.variable"
         case .pen: return "signature"
+        case .pencil: return "pencil"
         }
     }
 
@@ -834,6 +862,7 @@ private struct PenTools: View {
         // и «Ручка», P1388, P1390).
         case .fountain: return T("Перьевая ручка", "Fountain pen")
         case .pen: return T("Шариковая ручка", "Ballpoint pen")
+        case .pencil: return T("Карандаш", "Pencil")
         }
     }
 
@@ -983,8 +1012,8 @@ struct PenSheet: View {
     }
 }
 
-/// Выбор пера (P1381, автор: «как в MyScript Notes»): три пишущих прибора
-/// и три толщины. Выбранное — сразу; складывается кнопкой пера, касанием
+/// Выбор пера (P1381, автор: «как в MyScript Notes»): три пишущих прибора,
+/// три толщины и три цвета чернил (P1400). Выбранное — сразу; складывается кнопкой пера, касанием
 /// мимо, ластиком, уходом листа.
 private struct PenPicker: View {
     @ObservedObject var desk: HandDesk
@@ -1020,6 +1049,20 @@ private struct PenPicker: View {
                         Capsule()
                             .frame(width: 30, height: [1.5, 3, 5.5][i])
                             .rotationEffect(.degrees(-20))
+                    }
+                }
+            }
+            Rectangle().fill(Look.inkFaint.opacity(0.4))
+                .frame(width: PenPicker.cell * 3 + 4 * 2, height: 0.5)
+            // Цвет чернил (P1400): третий ряд.
+            HStack(spacing: 4) {
+                ForEach(HandDesk.Ink.allCases, id: \.self) { ink in
+                    choice("pen.ink.\(ink.rawValue)", on: desk.ink == ink, label: ink.name) {
+                        desk.ink = ink
+                    } face: {
+                        Circle()
+                            .fill(Color(ink.color))
+                            .frame(width: 20, height: 20)
                     }
                 }
             }
@@ -1540,8 +1583,10 @@ private struct HandCanvas: UIViewRepresentable {
         let tool = Coordinator.tool(desk)
         if (view.tool is PKEraserTool) != desk.erasing
             || (view.tool as? PKInkingTool)?.width != (tool as? PKInkingTool)?.width
-            || (view.tool as? PKInkingTool)?.inkType != (tool as? PKInkingTool)?.inkType {
+            || (view.tool as? PKInkingTool)?.inkType != (tool as? PKInkingTool)?.inkType
+            || context.coordinator.ink != desk.ink {
             view.tool = tool
+            context.coordinator.ink = desk.ink
         }
         if view.drawing != desk.drawing {
             context.coordinator.quiet = true
@@ -1559,7 +1604,6 @@ private struct HandCanvas: UIViewRepresentable {
         /// Чернила — тёмные; в тёмном виде PencilKit сам показывает их
         /// светлыми на тёмном листе (P1338), в картинке рукописи — тёмные
         /// на белом.
-        static let ink = UIColor(red: 0x1C / 255, green: 0x21 / 255, blue: 0x28 / 255, alpha: 1)
         /// Перьевое перо (P1365, автор: «как в Nebo: вниз — одной толщины,
         /// вбок — тоньше; эффект hand-made, приятно для процесса»): у пера
         /// Apple линия зависит от направления и нажима, как у скошенного
@@ -1571,15 +1615,20 @@ private struct HandCanvas: UIViewRepresentable {
             case .fountain: type = .fountainPen
             // Ручка (P1390, P1376): линия ровная, без нажима и наклона.
             case .pen: type = .monoline
+            // Карандаш (P1400): зерно и нажим — сам PencilKit.
+            case .pencil: type = .pencil
             }
             let range = type.validWidthRange
             // Свои ступени у каждого пера (P1389; заменяет перьевое ×1,25, P1383).
             let nib = HandDesk.nibs[desk.kind]?[desk.nib] ?? 2
             let width = min(max(nib, range.lowerBound), range.upperBound)
-            return PKInkingTool(type, color: ink, width: width)
+            return PKInkingTool(type, color: desk.ink.color, width: width)
         }
         var desk: HandDesk
         var quiet = false
+        /// Цвет, с которым поставлено перо (P1400): цвет у PencilKit
+        /// сравнивать нельзя — он отдаёт его пересчитанным.
+        var ink: HandDesk.Ink?
 
         init(desk: HandDesk) { self.desk = desk }
 

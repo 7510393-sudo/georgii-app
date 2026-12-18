@@ -23,6 +23,8 @@ enum Prefs {
     /// Толщина пера — ступень 0…2 (2, 3, 5) и вид пера (P1371).
     static let penNib = "prefs.penNib"
     static let penKind = "prefs.penKind"
+    /// Цвет чернил: 0 — чёрные, 1 — синие, 2 — красные (P1400).
+    static let penInk = "prefs.penInk"
     static let stackHintAt = "prefs.stackHintAt"  // когда сама пришла подсказка раскрыть стопку пустых дней (P989)
 
     static var weatherOn: Bool { !UserDefaults.standard.bool(forKey: noWeather) }

@@ -9,9 +9,10 @@ let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "."
 let kinds: [(String, String, PKInkingTool.InkType)] = [
     ("Перьевое перо", "fountainPen", .fountainPen),
     ("Ручка", "monoline", .monoline),
+    ("Карандаш", "pencil", .pencil),
 ]
 // Наши ступени — свои у каждого пера (P1389, как `HandDesk.nibs`).
-let table: [String: [CGFloat]] = ["fountainPen": [1.5, 2.5, 4], "monoline": [0.75, 1.25, 2]]
+let table: [String: [CGFloat]] = ["fountainPen": [1.5, 2, 2.75], "monoline": [0.75, 1.25, 2], "pencil": [2.4, 3.5, 5]]
 func steps(_ code: String) -> [CGFloat] { table[code] ?? [2, 3, 5] }
 
 print("## Что допускает каждый вид пера\n")
