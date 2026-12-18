@@ -78,6 +78,15 @@ struct ChronothecaApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: BellDelegate.evening)) { _ in
                     openToday(diary: true)
                 }
+                // Простой полчаса при открытом приложении — на сегодня (P1408):
+                // уход в фон это решает ниже, а iPad на подставке не гаснет.
+                .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
+                    IdleWatch.install()
+                    guard phase == .active, IdleWatch.due(minutes: Shell.awayMinutes) else { return }
+                    IdleWatch.settled = true
+                    shell.startOver(store)
+                    shell.noteToday()
+                }
         }
         .onChange(of: phase) { old, now in
             switch now {
@@ -108,6 +117,9 @@ struct ChronothecaApp: App {
             // запись могли поправить на Mac или на другом устройстве, и
             // старая копия не должна лечь поверх новой (P183).
             case .active:
+                // Отсчёт простоя — заново с возвращения (P1408).
+                IdleWatch.install()
+                IdleWatch.touched()
                 let newDay = shell.newDaySinceLeft()
                 store.comeBack(newDay: newDay)
                 // Вернулись на сегодня — больше не «новый день»: иначе каждый

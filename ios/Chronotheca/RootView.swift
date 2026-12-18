@@ -1063,6 +1063,25 @@ struct RootView: View {
                     shownMain = current
                 }
             }
+            // После паузы и в новых сутках — большим «Сегодня» (P1408, автор
+            // по 465: «после получасовой паузы должен открываться экран
+            // сегодня, даже если закрыт был на другом экране»): сразу, без
+            // обмена частей — на экран ещё не смотрят.
+            .onChange(of: shell.homeAsk) { _, _ in
+                guard trio, bigPane != .today || shownMain != .today else { return }
+                var quiet = Transaction()
+                quiet.disablesAnimations = true
+                withTransaction(quiet) {
+                    swapID &+= 1
+                    growScreen = nil
+                    leftover = nil
+                    smallShot = nil
+                    arriveScreen = nil
+                    arriveT = 1
+                    shownMain = .today
+                    bigPane = .today
+                }
+            }
             // Снимки для CI открывают раздел сами, без нижней строки.
             .onChange(of: current) { _, now in
                 if Vault.isPreview || !trio { bigPane = now }
