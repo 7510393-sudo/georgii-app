@@ -1,441 +1,59 @@
-    592 Thread_144323   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 592 start  (in dyld) + 6992  [0x100ad04e4]
-    +   592 start_sim  (in dyld_sim) + 20  [0x1009970e4]
-    +     592 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x103248b84]  ChronothecaApp.swift:0
-    +       592 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x103248ad8]  /<compiler-generated>:0
-    +         490 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
-    +         ! 490 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x103248b70]  /<compiler-generated>:0
-    +         !   485 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x103244968]  ChronothecaApp.swift:33
-    +         !   : 485 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x103a1f068]  Vault.swift:0
-    +         !   :   485 Vault.init()  (in Chronotheca.debug.dylib) + 1516  [0x103a1f660]  Vault.swift:222
-    +         !   :     485 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x103a1ff50]  Vault.swift:255
-    +         !   :       452 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 7764  [0x103a24134]  Vault.swift:401
-    +         !   :       | 452 static SeedPictures.make()  (in Chronotheca.debug.dylib) + 240  [0x103631c74]  Pictures.swift:196
-    +         !   :       |   452 Sequence.compactMap<A>(_:)  (in libswiftCore.dylib) + 12  [0x1983bc7f0]
-    +         !   :       |     452 Sequence._compactMap<A>(_:)  (in libswiftCore.dylib) + 700  [0x1983bcab4]
-    +         !   :       |       452 partial apply for closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 32  [0x103631f98]  /<compiler-generated>:0
-    +         !   :       |         404 closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 352  [0x103631e44]  Pictures.swift:197
-    +         !   :       |         + 404 -[UIGraphicsImageRenderer imageWithActions:]  (in UIKitCore) + 140  [0x185f8f484]
-    +         !   :       |         +   404 -[UIGraphicsRenderer runDrawingActions:completionActions:error:]  (in UIKitCore) + 88  [0x185f9617c]
-    +         !   :       |         +     244 -[UIGraphicsRenderer runDrawingActions:completionActions:format:error:]  (in UIKitCore) + 344  [0x185f962fc]
-    +         !   :       |         +     ! 244 __44-[UIGraphicsImageRenderer imageWithActions:]_block_invoke  (in UIKitCore) + 24  [0x185f8f51c]
-    +         !   :       |         +     !   244 -[UIGraphicsImageRendererContext currentImage]  (in UIKitCore) + 28  [0x185f8eb9c]
-    +         !   :       |         +     !     244 rip_auto_context_create_image  (in CoreGraphics) + 76  [0x18d1e2a74]
-    +         !   :       |         +     !       244 rip_auto_context_rasterization_loop  (in CoreGraphics) + 2160  [0x18d1e3338]
-    +         !   :       |         +     !         244 CGDisplayListDrawInContextDelegate  (in CoreGraphics) + 308  [0x18d47b770]
-    +         !   :       |         +     !           237 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 4944  [0x18d47a390]
-    +         !   :       |         +     !           : 203 ripc_DrawPath  (in CoreGraphics) + 484  [0x18d3ff9f0]
-    +         !   :       |         +     !           : | 113 ripc_Render  (in CoreGraphics) + 504  [0x18d3fdc98]
-    +         !   :       |         +     !           : | + 113 RIPLayerBltShape  (in CoreGraphics) + 1052  [0x18d4cd958]
-    +         !   :       |         +     !           : | +   113 argb32_mark  (in CoreGraphics) + 812  [0x18d41c258]
-    +         !   :       |         +     !           : | +     45 argb32_mark_constmask  (in CoreGraphics) + 4024,3972,...  [0x18d42c6d0,0x18d42c69c,...]
-    +         !   :       |         +     !           : | +     15 argb32_mark_constmask  (in CoreGraphics) + 3828  [0x18d42c60c]
-    +         !   :       |         +     !           : | +     ! 15 DplusDM.13824  (in CoreGraphics) + 120,28,...  [0x18d422a0c,0x18d4229b0,...]
-    +         !   :       |         +     !           : | +     13 argb32_mark_constmask  (in CoreGraphics) + 4004  [0x18d42c6bc]
-    +         !   :       |         +     !           : | +     ! 13 DplusDM.13824  (in CoreGraphics) + 120,112,...  [0x18d422a0c,0x18d422a04,...]
-    +         !   :       |         +     !           : | +     11 argb32_mark_constmask  (in CoreGraphics) + 3808  [0x18d42c5f8]
-    +         !   :       |         +     !           : | +     ! 11 DplusDM.13824  (in CoreGraphics) + 120,56  [0x18d422a0c,0x18d4229cc]
-    +         !   :       |         +     !           : | +     11 argb32_mark_constmask  (in CoreGraphics) + 3848  [0x18d42c620]
-    +         !   :       |         +     !           : | +     ! 11 DplusDM.13824  (in CoreGraphics) + 120,84  [0x18d422a0c,0x18d4229e8]
-    +         !   :       |         +     !           : | +     10 argb32_mark_constmask  (in CoreGraphics) + 376  [0x18d42b890]
-    +         !   :       |         +     !           : | +     ! 10 PDM.13822  (in CoreGraphics) + 120,124,...  [0x18d4228dc,0x18d4228e0,...]
-    +         !   :       |         +     !           : | +     3 argb32_mark_constmask  (in CoreGraphics) + 3936  [0x18d42c678]
-    +         !   :       |         +     !           : | +     ! 3 DplusDM.13824  (in CoreGraphics) + 28,96,...  [0x18d4229b0,0x18d4229f4,...]
-    +         !   :       |         +     !           : | +     3 argb32_mark_constmask  (in CoreGraphics) + 3972  [0x18d42c69c]
-    +         !   :       |         +     !           : | +     ! 3 DplusDM.13824  (in CoreGraphics) + 120,28  [0x18d422a0c,0x18d4229b0]
-    +         !   :       |         +     !           : | +     2 argb32_mark_constmask  (in CoreGraphics) + 3900  [0x18d42c654]
-    +         !   :       |         +     !           : | +       2 DplusDM.13824  (in CoreGraphics) + 120  [0x18d422a0c]
-    +         !   :       |         +     !           : | 32 ripc_Render  (in CoreGraphics) + 180  [0x18d3fdb54]
-    +         !   :       |         +     !           : | + 31 ripc_GetColor  (in CoreGraphics) + 1240  [0x18d51c940]
-    +         !   :       |         +     !           : | + ! 16 CGColorTransformConvertColorComponents  (in CoreGraphics) + 644  [0x18d49e5c0]
-    +         !   :       |         +     !           : | + ! : 15 CGCMSConverterConvertColorComponents  (in CoreGraphics) + 584  [0x18d1dd3a0]
-    +         !   :       |         +     !           : | + ! : | 15 CGCMSConverterConvert  (in CoreGraphics) + 136  [0x18d1dc210]
-    +         !   :       |         +     !           : | + ! : |   8 convert_using_vImageConverter  (in CoreGraphics) + 228  [0x18d1dc664]
-    +         !   :       |         +     !           : | + ! : |   + 6 CGCMSConverterCreateCachedCGvImageConverter  (in CoreGraphics) + 208  [0x18d1db220]
-    +         !   :       |         +     !           : | + ! : |   + ! 3 CGCFDictionaryGetMD5Digest  (in CoreGraphics) + 116  [0x18d17f370]
-    +         !   :       |         +     !           : | + ! : |   + ! : 1 md5_creator  (in CoreGraphics) + 40  [0x18d17f3f8]
-    +         !   :       |         +     !           : | + ! : |   + ! : | 1 object_md5_creator  (in CoreGraphics) + 376  [0x18d17f584]
-    +         !   :       |         +     !           : | + ! : |   + ! : |   1 _CFStringGetCStringPtrInternal  (in CoreFoundation) + 260  [0x18044e3c4]
-    +         !   :       |         +     !           : | + ! : |   + ! : 1 object_md5_creator  (in CoreGraphics) + 60  [0x18d17f448]
-    +         !   :       |         +     !           : | + ! : |   + ! : | 1 objc_msgSend  (in libobjc.A.dylib) + 52  [0x18003ac34]
-    +         !   :       |         +     !           : | + ! : |   + ! : 1 object_md5_creator  (in CoreGraphics) + 344  [0x18d17f564]
-    +         !   :       |         +     !           : | + ! : |   + ! :   1 CFGetTypeID  (in CoreFoundation) + 0  [0x180424760]
-    +         !   :       |         +     !           : | + ! : |   + ! 2 CGCFDictionaryGetMD5Digest  (in CoreGraphics) + 132  [0x18d17f380]
-    +         !   :       |         +     !           : | + ! : |   + ! : 2 CC_MD5_Final  (in libcommonCrypto.dylib) + 176  [0x1cc2ae944]
-    +         !   :       |         +     !           : | + ! : |   + ! :   1 ccdigest_final_64le  (in libcorecrypto.dylib) + 276  [0x180279178]
-    +         !   :       |         +     !           : | + ! : |   + ! :   1 md5_compress  (in libcorecrypto.dylib) + 1144  [0x18021f504]
-    +         !   :       |         +     !           : | + ! : |   + ! 1 CGCFDictionaryGetMD5Digest  (in CoreGraphics) + 72  [0x18d17f344]
-    +         !   :       |         +     !           : | + ! : |   + !   1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 68  [0x1801e9c24]
-    +         !   :       |         +     !           : | + ! : |   + !     1 pthread_getspecific  (in libsystem_pthread.dylib) + 0  [0x100e69aa4]
-    +         !   :       |         +     !           : | + ! : |   + 1 CGCMSConverterCreateCachedCGvImageConverter  (in CoreGraphics) + 184  [0x18d1db208]
-    +         !   :       |         +     !           : | + ! : |   + ! 1 vImage_FormatFromConversionFormat  (in CoreGraphics) + 76  [0x18d381f3c]
-    +         !   :       |         +     !           : | + ! : |   + !   1 _platform_memmove  (in libsystem_platform.dylib) + 224  [0x100a4f190]
-    +         !   :       |         +     !           : | + ! : |   + 1 CGCMSConverterCreateCachedCGvImageConverter  (in CoreGraphics) + 548  [0x18d1db374]
-    +         !   :       |         +     !           : | + ! : |   +   1 cache_get_and_retain  (in libcache.dylib) + 124  [0x1cc2a5334]
-    +         !   :       |         +     !           : | + ! : |   +     1 _entry_get_optionally_checking_collisions  (in libcache.dylib) + 52  [0x1cc2a6c04]
-    +         !   :       |         +     !           : | + ! : |   +       1 CGvImage_converter_data_key_hash  (in CoreGraphics) + 76  [0x18d4c11a4]
-    +         !   :       |         +     !           : | + ! : |   +         1 _platform_memset  (in libsystem_platform.dylib) + 196  [0x100a4ee84]
-    +         !   :       |         +     !           : | + ! : |   4 convert_using_vImageConverter  (in CoreGraphics) + 292  [0x18d1dc6a4]
-    +         !   :       |         +     !           : | + ! : |   + 3 vImageConverterConvert  (in CoreGraphics) + 304  [0x18d3823e4]
-    +         !   :       |         +     !           : | + ! : |   + ! 3 vImageConverter_convert_internal  (in CoreGraphics) + 24  [0x18d3824d8]
-    +         !   :       |         +     !           : | + ! : |   + !   2 vImageConvert_AnyToAny  (in vImage) + 2416  [0x194a04b84]
-    +         !   :       |         +     !           : | + ! : |   + !   : 1 AnyToAnyBlockInternal  (in vImage) + 1876  [0x194a19160]
-    +         !   :       |         +     !           : | + ! : |   + !   : | 1 vImageConvert_RGBFFFtoPlanarF  (in vImage) + 240  [0x1949ef054]
-    +         !   :       |         +     !           : | + ! : |   + !   : |   1 numWorkItemsForGCD  (in vImage) + 0  [0x1948501ac]
-    +         !   :       |         +     !           : | + ! : |   + !   : 1 AnyToAnyBlockInternal  (in vImage) + 964  [0x194a18dd0]
-    +         !   :       |         +     !           : | + ! : |   + !   1 vImageConvert_AnyToAny  (in vImage) + 576  [0x194a04454]
-    +         !   :       |         +     !           : | + ! : |   + !     1 __bzero  (in libsystem_platform.dylib) + 0  [0x100a4ed50]
-    +         !   :       |         +     !           : | + ! : |   + 1 vImageConverterConvert  (in CoreGraphics) + 232  [0x18d38239c]
-    +         !   :       |         +     !           : | + ! : |   +   1 vImageConvert_AnyToAny  (in vImage) + 48  [0x194a04244]
-    +         !   :       |         +     !           : | + ! : |   1 convert_using_vImageConverter  (in CoreGraphics) + 88  [0x18d1dc5d8]
-    +         !   :       |         +     !           : | + ! : |   + 1 converter_does_tone_mapping  (in CoreGraphics) + 36  [0x18d1dc2a8]
-    +         !   :       |         +     !           : | + ! : |   +   1 CFDictionaryContainsKey  (in CoreFoundation) + 52  [0x1803d6d54]
-    +         !   :       |         +     !           : | + ! : |   +     1 -[NSDictionary containsKey:]  (in CoreFoundation) + 52  [0x1804bec9c]
-    +         !   :       |         +     !           : | + ! : |   +       1 -[__NSSingleEntryDictionaryI objectForKey:]  (in CoreFoundation) + 40  [0x1803dfe74]
-    +         !   :       |         +     !           : | + ! : |   +         1 objc_msgSend  (in libobjc.A.dylib) + 60  [0x18003ac3c]
-    +         !   :       |         +     !           : | + ! : |   1 convert_using_vImageConverter  (in CoreGraphics) + 112  [0x18d1dc5f0]
-    +         !   :       |         +     !           : | + ! : |   + 1 CFEqual  (in CoreFoundation) + 288  [0x180425830]
-    +         !   :       |         +     !           : | + ! : |   +   1 __CF_IS_OBJC  (in CoreFoundation) + 108  [0x180423c2c]
-    +         !   :       |         +     !           : | + ! : |   1 convert_using_vImageConverter  (in CoreGraphics) + 256  [0x18d1dc680]
-    +         !   :       |         +     !           : | + ! : |     1 _platform_memmove  (in libsystem_platform.dylib) + 240  [0x100a4f1a0]
-    +         !   :       |         +     !           : | + ! : 1 CGCMSConverterConvertColorComponents  (in CoreGraphics) + 332  [0x18d1dd2a4]
-    +         !   :       |         +     !           : | + ! 10 RIPColorConvertColorComponents  (in CoreGraphics) + 80  [0x18d51e218]
-    +         !   :       |         +     !           : | + ! : 10 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !           : | + ! :   8 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !           : | + ! :   | 6 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !           : | + ! :   | + 5 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !           : | + ! :   | + ! 5 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !           : | + ! :   | + !   5 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !           : | + ! :   | + !     2 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !           : | + ! :   | + !     : 1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !           : | + ! :   | + !     : | 1 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
-    +         !   :       |         +     !           : | + ! :   | + !     : |   1 _platform_memcmp  (in libsystem_platform.dylib) + 0  [0x100a4cdb0]
-    +         !   :       |         +     !           : | + ! :   | + !     : 1 objc_msgSend  (in libobjc.A.dylib) + 60  [0x18003ac3c]
-    +         !   :       |         +     !           : | + ! :   | + !     1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 104  [0x18052f8f4]
-    +         !   :       |         +     !           : | + ! :   | + !     : 1 -[__NSCFString hash]  (in CoreFoundation) + 0  [0x1803f2600]
-    +         !   :       |         +     !           : | + ! :   | + !     1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 136  [0x18052f914]
-    +         !   :       |         +     !           : | + ! :   | + !     1 CFDictionaryGetValue  (in CoreFoundation) + 72  [0x1803d6dc0]
-    +         !   :       |         +     !           : | + ! :   | + 1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 0  [0x1cd1e0670]
-    +         !   :       |         +     !           : | + ! :   | 1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 16  [0x18d2d1138]
-    +         !   :       |         +     !           : | + ! :   | + 1 CFRetain  (in CoreFoundation) + 36  [0x180424290]
-    +         !   :       |         +     !           : | + ! :   | 1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 60  [0x18d2d1164]
-    +         !   :       |         +     !           : | + ! :   2 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 0  [0x18d2d12b8]
-    +         !   :       |         +     !           : | + ! 2 CGColorTransformConvertColorComponents  (in CoreGraphics) + 952  [0x18d49e6f4]
-    +         !   :       |         +     !           : | + ! : 2 x_list_remove  (in CoreGraphics) + 56,68  [0x18d513a90,0x18d513a9c]
-    +         !   :       |         +     !           : | + ! 2 CGColorTransformConvertColorComponents  (in CoreGraphics) + 300,932  [0x18d49e468,0x18d49e6e0]
-    +         !   :       |         +     !           : | + ! 1 CGColorTransformConvertColorComponents  (in CoreGraphics) + 1096  [0x18d49e784]
-    +         !   :       |         +     !           : | + !   1 CGColorSpaceRelease  (in CoreGraphics) + 24  [0x18d5b9314]
-    +         !   :       |         +     !           : | + !     1 DYLD-STUB$$CFGetTypeID  (in CoreGraphics) + 0  [0x18d5c6ba4]
-    +         !   :       |         +     !           : | + 1 ripc_GetColor  (in CoreGraphics) + 504  [0x18d51c660]
-    +         !   :       |         +     !           : | +   1 CGColorTransformGetCache  (in CoreGraphics) + 0  [0x18d49d804]
-    +         !   :       |         +     !           : | 30 ripc_Render  (in CoreGraphics) + 304  [0x18d3fdbd0]
-    +         !   :       |         +     !           : | + 23 ripr_Finish  (in CoreGraphics) + 112  [0x18d4b9f18]
-    +         !   :       |         +     !           : | + ! 23 _xzm_free  (in libsystem_malloc.dylib) + 1340  [0x1801ea94c]
-    +         !   :       |         +     !           : | + !   23 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 12  [0x1801d9ea4]
-    +         !   :       |         +     !           : | + !     23 madvise  (in libsystem_kernel.dylib) + 8  [0x100c0b554]
-    +         !   :       |         +     !           : | + 2 ripr_Finish  (in CoreGraphics) + 80  [0x18d4b9ef8]
-    +         !   :       |         +     !           : | + ! 2 aal_free_edges  (in CoreGraphics) + 48  [0x18d4e7904]
-    +         !   :       |         +     !           : | + 1 ripr_Finish  (in CoreGraphics) + 56  [0x18d4b9ee0]
-    +         !   :       |         +     !           : | + ! 1 aa_free_edges  (in CoreGraphics) + 40  [0x18d46215c]
-    +         !   :       |         +     !           : | + !   1 _xzm_xzone_free_block_to_small_chunk  (in libsystem_malloc.dylib) + 184  [0x1801f1cac]
-    +         !   :       |         +     !           : | + !     1 _xzm_xzone_free_to_chunk  (in libsystem_malloc.dylib) + 128  [0x1801f2730]
-    +         !   :       |         +     !           : | + 1 ripr_Finish  (in CoreGraphics) + 100  [0x18d4b9f0c]
-    +         !   :       |         +     !           : | + ! 1 _xzm_free_outlined  (in libsystem_malloc.dylib) + 152  [0x1801f12b8]
-    +         !   :       |         +     !           : | + 1 ripr_Finish  (in CoreGraphics) + 132  [0x18d4b9f2c]
-    +         !   :       |         +     !           : | + ! 1 ripl_release  (in CoreGraphics) + 204  [0x18d4ced58]
-    +         !   :       |         +     !           : | + !   1 RIPGetDepthForLayerFormat  (in CoreGraphics) + 108  [0x18d1d2fd4]
-    +         !   :       |         +     !           : | + 1 ripr_Finish  (in CoreGraphics) + 148  [0x18d4b9f3c]
-    +         !   :       |         +     !           : | + ! 1 _xzm_free  (in libsystem_malloc.dylib) + 1340  [0x1801ea94c]
-    +         !   :       |         +     !           : | + !   1 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 12  [0x1801d9ea4]
-    +         !   :       |         +     !           : | + !     1 madvise  (in libsystem_kernel.dylib) + 8  [0x100c0b554]
-    +         !   :       |         +     !           : | + 1 ripr_Finish  (in CoreGraphics) + 156  [0x18d4b9f44]
-    +         !   :       |         +     !           : | +   1 _xzm_free  (in libsystem_malloc.dylib) + 984  [0x1801ea7e8]
-    +         !   :       |         +     !           : | 28 ripc_Render  (in CoreGraphics) + 116  [0x18d3fdb14]
-    +         !   :       |         +     !           : |   28 RIPRenderCoverage  (in CoreGraphics) + 2072  [0x18d4b9e08]
-    +         !   :       |         +     !           : |     24 aa_render  (in CoreGraphics) + 1416,2064,...  [0x18d463d9c,0x18d464024,...]
-    +         !   :       |         +     !           : |     3 aa_render  (in CoreGraphics) + 704  [0x18d463ad4]
-    +         !   :       |         +     !           : |     ! 3 aa_distribute_edges  (in CoreGraphics) + 0,204,...  [0x18d464b7c,0x18d464c48,...]
-    +         !   :       |         +     !           : |     1 aa_render  (in CoreGraphics) + 2596  [0x18d464238]
-    +         !   :       |         +     !           : |       1 aa_ael_insert  (in CoreGraphics) + 752  [0x18d465074]
-    +         !   :       |         +     !           : |         1 aa_intersection_event  (in CoreGraphics) + 4  [0x18d46509c]
-    +         !   :       |         +     !           : 33 ripc_DrawPath  (in CoreGraphics) + 356  [0x18d3ff970]
-    +         !   :       |         +     !           : | 17 RIPRenderPath  (in CoreGraphics) + 200  [0x18d4baeac]
-    +         !   :       |         +     !           : | + 17 CGPathApply  (in CoreGraphics) + 152  [0x18d4bbed8]
-    +         !   :       |         +     !           : | +   15 CG::Path::apply(void (CGPathElementType, CGPoint const*, bool*) block_pointer) const  (in CoreGraphics) + 768  [0x18d3f3408]
-    +         !   :       |         +     !           : | +   ! 15 CG::Path::apply(void (CGPathElementType, CGPoint const*, bool*) block_pointer) const  (in CoreGraphics) + 180  [0x18d3f31bc]
-    +         !   :       |         +     !           : | +   !   15 __CGPathApply_block_invoke  (in CoreGraphics) + 52  [0x18d4bbf20]
-    +         !   :       |         +     !           : | +   !     11 aa_cubeto  (in CoreGraphics) + 1020  [0x18d4634a4]
-    +         !   :       |         +     !           : | +   !     : 5 aa_add_edges  (in CoreGraphics) + 36,120,...  [0x18d462740,0x18d462794,...]
-    +         !   :       |         +     !           : | +   !     : 4 aa_cubeto  (in CoreGraphics) + 616,688,...  [0x18d463310,0x18d463358,...]
-    +         !   :       |         +     !           : | +   !     : 1 aa_add_edges  (in CoreGraphics) + 324  [0x18d462860]
-    +         !   :       |         +     !           : | +   !     : | 1 aa_new_edge  (in CoreGraphics) + 72  [0x18d462988]
-    +         !   :       |         +     !           : | +   !     : |   1 _xzm_xzone_malloc_small  (in libsystem_malloc.dylib) + 0  [0x1801eeb60]
-    +         !   :       |         +     !           : | +   !     : 1 aa_new_edge  (in CoreGraphics) + 136  [0x18d4629c8]
-    +         !   :       |         +     !           : | +   !     3 __CGPathApply_block_invoke  (in CoreGraphics) + 52  [0x18d4bbf20]
-    +         !   :       |         +     !           : | +   !     : 3 aa_cubeto  (in CoreGraphics) + 204,364,...  [0x18d463174,0x18d463214,...]
-    +         !   :       |         +     !           : | +   !     1 aa_add_edges  (in CoreGraphics) + 536  [0x18d462934]
-    +         !   :       |         +     !           : | +   2 CG::Path::apply(void (CGPathElementType, CGPoint const*, bool*) block_pointer) const  (in CoreGraphics) + 776  [0x18d3f3410]
-    +         !   :       |         +     !           : | +     1 CG::Path::apply(void (CGPathElementType, CGPoint const*, bool*) block_pointer) const  (in CoreGraphics) + 776  [0x18d3f3410]
-    +         !   :       |         +     !           : | +     1 CG::Path::~Path()  (in CoreGraphics) + 60  [0x18d3ef9ac]
-    +         !   :       |         +     !           : | +       1 _free  (in libsystem_malloc.dylib) + 44  [0x1801f9dd4]
-    +         !   :       |         +     !           : | 16 RIPRenderPath  (in CoreGraphics) + 56  [0x18d4bae1c]
-    +         !   :       |         +     !           : |   13 ripr_Acquire  (in CoreGraphics) + 148  [0x18d4b9fec]
-    +         !   :       |         +     !           : |   ! 13 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 188  [0x1801ee40c]
-    +         !   :       |         +     !           : |   !   13 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 748  [0x1801efb54]
-    +         !   :       |         +     !           : |   2 ripr_Acquire  (in CoreGraphics) + 368  [0x18d4ba0c8]
-    +         !   :       |         +     !           : |   ! 2 RIPLayerInitialize  (in CoreGraphics) + 0  [0x18d4d0fec]
-    +         !   :       |         +     !           : |   1 ripr_Acquire  (in CoreGraphics) + 100  [0x18d4b9fbc]
-    +         !   :       |         +     !           : |     1 _xzm_xzone_malloc  (in libsystem_malloc.dylib) + 396  [0x1801e9d6c]
-    +         !   :       |         +     !           : 1 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 568  [0x18d479278]
-    +         !   :       |         +     !           5 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 5224  [0x18d47a4a8]
-    +         !   :       |         +     !           : 5 ripc_Operation  (in CoreGraphics) + 600  [0x18d402a10]
-    +         !   :       |         +     !           :   5 RIPLayerBltShape  (in CoreGraphics) + 1052  [0x18d4cd958]
-    +         !   :       |         +     !           :     5 argb32_mark  (in CoreGraphics) + 11052  [0x18d41ea58]
-    +         !   :       |         +     !           :       5 CGBlt_fillBytes  (in CoreGraphics) + 240  [0x18d40d040]
-    +         !   :       |         +     !           :         5 _platform_memset_pattern16  (in libsystem_platform.dylib) + 84  [0x100a4d014]
-    +         !   :       |         +     !           1 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 2916  [0x18d479ba4]
-    +         !   :       |         +     !           : 1 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 2916  [0x18d479ba4]
-    +         !   :       |         +     !           :   1 CG::DisplayListExecutor::applyEntryDrawingState(CG::DisplayListEntryStateDrawing const*, CGAffineTransform const&, CGGState*)  (in CoreGraphics) + 68  [0x18d1766b8]
-    +         !   :       |         +     !           1 CG::DisplayList::executeEntries(std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, std::__wrap_iter<std::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)  (in CoreGraphics) + 3120  [0x18d479c70]
-    +         !   :       |         +     !             1 CGGStateSetFillColor  (in CoreGraphics) + 64  [0x18d513ebc]
-    +         !   :       |         +     !               1 _CFRetain  (in CoreFoundation) + 120  [0x180424adc]
-    +         !   :       |         +     158 -[UIGraphicsRenderer runDrawingActions:completionActions:format:error:]  (in UIKitCore) + 312  [0x185f962dc]
-    +         !   :       |         +     ! 158 thunk for @escaping @callee_guaranteed (@guaranteed UIGraphicsImageRendererContext) -> ()  (in Chronotheca.debug.dylib) + 64  [0x103252670]  /<compiler-generated>:0
-    +         !   :       |         +     !   158 thunk for @callee_guaranteed (@guaranteed UIGraphicsImageRendererContext) -> ()  (in Chronotheca.debug.dylib) + 20  [0x1032525f0]  /<compiler-generated>:0
-    +         !   :       |         +     !     142 closure #1 in closure #1 in static SeedPictures.make()  (in Chronotheca.debug.dylib) + 1228  [0x103632470]  Pictures.swift:211
-    +         !   :       |         +     !     : 139 CGContextDrawPath  (in CoreGraphics) + 328  [0x18d410744]
-    +         !   :       |         +     !     : | 118 rip_auto_context_draw_path  (in CoreGraphics) + 136  [0x18d1e1e68]
-    +         !   :       |         +     !     : | + 111 CG::DisplayListRecorder::DrawPath(CGRenderingState*, CGGState*, CGPathDrawingMode, CGPath const*, bool, CGRect const*)  (in CoreGraphics) + 416  [0x18d264a50]
-    +         !   :       |         +     !     : | + ! 111 CG::DisplayListRecorder::getPathColorResourcesAndUpdateFlags(CG::DisplayList*, CGGState*, CGPathDrawingMode, CG::DisplayListResourceColor const*&, CG::DisplayListResourceColor const*&, unsigned int&)  (in CoreGraphics) + 144  [0x18d264c54]
-    +         !   :       |         +     !     : | + !   77 CG::DisplayList::colorResourceForColor(CGColor*)  (in CoreGraphics) + 104  [0x18d46eee0]
-    +         !   :       |         +     !     : | + !   : 22 CGColorCompare  (in CoreGraphics) + 200  [0x18d1e72ec]
-    +         !   :       |         +     !     : | + !   : | 22 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : |   21 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : |   + 19 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : |   + ! 18 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : |   + ! : 17 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : |   + ! : | 17 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   15 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + 9 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + ! 7 __CFStringEqual  (in CoreFoundation) + 320,1284,...  [0x180446ae4,0x180446ea8,...]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + ! 2 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + !   2 _platform_memcmp  (in libsystem_platform.dylib) + 140,236  [0x100a4ce3c,0x100a4ce9c]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + 4 -[__NSCFString isEqual:]  (in CoreFoundation) + 0,156  [0x1803f2cb8,0x1803f2d54]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + 2 objc_msgSend  (in libobjc.A.dylib) + 60  [0x18003ac3c]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   1 -[__NSCFString isEqual:]  (in CoreFoundation) + 424  [0x1803f2e60]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 212  [0x18052f960]
-    +         !   :       |         +     !     : | + !   : |   + ! : 1 ColorSyncProfileGetTag  (in ColorSync) + 32  [0x1cd1dae70]
-    +         !   :       |         +     !     : | + !   : |   + ! :   1 CFGetTypeID  (in CoreFoundation) + 176  [0x180424810]
-    +         !   :       |         +     !     : | + !   : |   + ! :     1 __CF_IS_OBJC  (in CoreFoundation) + 156  [0x180423c5c]
-    +         !   :       |         +     !     : | + !   : |   + ! 1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 60  [0x1cd1e06ac]
-    +         !   :       |         +     !     : | + !   : |   + !   1 CFGetTypeID  (in CoreFoundation) + 164  [0x180424804]
-    +         !   :       |         +     !     : | + !   : |   + 1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 16  [0x18d2d1138]
-    +         !   :       |         +     !     : | + !   : |   + ! 1 CGColorSpaceCopyColorSyncProfile  (in CoreGraphics) + 28  [0x18d5ba18c]
-    +         !   :       |         +     !     : | + !   : |   + !   1 CFGetTypeID  (in CoreFoundation) + 176  [0x180424810]
-    +         !   :       |         +     !     : | + !   : |   + !     1 __CF_IS_OBJC  (in CoreFoundation) + 108  [0x180423c2c]
-    +         !   :       |         +     !     : | + !   : |   + 1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 128  [0x18d2d11a8]
-    +         !   :       |         +     !     : | + !   : |   +   1 CFRelease  (in CoreFoundation) + 156  [0x1804251d0]
-    +         !   :       |         +     !     : | + !   : |   1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 24  [0x18d2d12d0]
-    +         !   :       |         +     !     : | + !   : |     1 CFGetTypeID  (in CoreFoundation) + 176  [0x180424810]
-    +         !   :       |         +     !     : | + !   : |       1 __CF_IS_OBJC  (in CoreFoundation) + 156  [0x180423c5c]
-    +         !   :       |         +     !     : | + !   : 21 CGColorCompare  (in CoreGraphics) + 172  [0x18d1e72d0]
-    +         !   :       |         +     !     : | + !   : | 21 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : |   21 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : |     17 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : |     + 17 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : |     +   16 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : |     +   ! 16 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : |     +   !   13 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : |     +   !   : 9 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   : |     +   !   : | 7 __CFStringEqual  (in CoreFoundation) + 220,60,...  [0x180446a80,0x1804469e0,...]
-    +         !   :       |         +     !     : | + !   : |     +   !   : | 2 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
-    +         !   :       |         +     !     : | + !   : |     +   !   : |   2 _platform_memcmp  (in libsystem_platform.dylib) + 0,140  [0x100a4cdb0,0x100a4ce3c]
-    +         !   :       |         +     !     : | + !   : |     +   !   : 2 objc_msgSend  (in libobjc.A.dylib) + 40,60  [0x18003ac28,0x18003ac3c]
-    +         !   :       |         +     !     : | + !   : |     +   !   : 1 __CFStringEqual  (in CoreFoundation) + 1324  [0x180446ed0]
-    +         !   :       |         +     !     : | + !   : |     +   !   : 1 objc_msgSend$isEqual:  (in CoreFoundation) + 12  [0x1807bd46c]
-    +         !   :       |         +     !     : | + !   : |     +   !   3 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 144,164,...  [0x18052f91c,0x18052f930,...]
-    +         !   :       |         +     !     : | + !   : |     +   1 getTag  (in ColorSync) + 176  [0x1cd1dafc8]
-    +         !   :       |         +     !     : | + !   : |     4 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 16  [0x18d2d1138]
-    +         !   :       |         +     !     : | + !   : |       1 CGColorSpaceCopyColorSyncProfile  (in CoreGraphics) + 28  [0x18d5ba18c]
-    +         !   :       |         +     !     : | + !   : |       1 _CFRetain  (in CoreFoundation) + 260  [0x180424b68]
-    +         !   :       |         +     !     : | + !   : |       ! 1 colorSyncProfileRetainCount  (in ColorSync) + 4  [0x1cd1d8454]
-    +         !   :       |         +     !     : | + !   : |       1 _CFRetain  (in CoreFoundation) + 248  [0x180424b5c]
-    +         !   :       |         +     !     : | + !   : |       1 colorSyncProfileRetainCount  (in ColorSync) + 152  [0x1cd1d84e8]
-    +         !   :       |         +     !     : | + !   : 19 CGColorCompare  (in CoreGraphics) + 212  [0x18d1e72f8]
-    +         !   :       |         +     !     : | + !   : | 19 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : |   18 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : |   + 17 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : |   + ! 16 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : |   + ! : 15 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : |   + ! : | 15 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   13 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + 11 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + ! 7 __CFStringEqual  (in CoreFoundation) + 220,0,...  [0x180446a80,0x1804469a4,...]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + ! 4 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + !   3 _platform_memcmp  (in libsystem_platform.dylib) + 0,180,...  [0x100a4cdb0,0x100a4ce64,...]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + !   1 DYLD-STUB$$memcmp  (in CoreFoundation) + 4  [0x180553ec4]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + 2 objc_msgSend  (in libobjc.A.dylib) + 60,64  [0x18003ac3c,0x18003ac40]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 104  [0x18052f8f4]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   + 1 __CFStringHash  (in CoreFoundation) + 120  [0x180447770]
-    +         !   :       |         +     !     : | + !   : |   + ! : |   1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 176  [0x18052f93c]
-    +         !   :       |         +     !     : | + !   : |   + ! : 1 ColorSyncProfileGetTag  (in ColorSync) + 32  [0x1cd1dae70]
-    +         !   :       |         +     !     : | + !   : |   + ! :   1 CFGetTypeID  (in CoreFoundation) + 176  [0x180424810]
-    +         !   :       |         +     !     : | + !   : |   + ! :     1 __CF_IS_OBJC  (in CoreFoundation) + 72  [0x180423c08]
-    +         !   :       |         +     !     : | + !   : |   + ! 1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 60  [0x1cd1e06ac]
-    +         !   :       |         +     !     : | + !   : |   + !   1 CFGetTypeID  (in CoreFoundation) + 0  [0x180424760]
-    +         !   :       |         +     !     : | + !   : |   + 1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 16  [0x18d2d1138]
-    +         !   :       |         +     !     : | + !   : |   +   1 DYLD-STUB$$CFRetain  (in CoreGraphics) + 4  [0x18d5c6d7c]
-    +         !   :       |         +     !     : | + !   : |   1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 24  [0x18d2d12d0]
-    +         !   :       |         +     !     : | + !   : |     1 CFGetTypeID  (in CoreFoundation) + 176  [0x180424810]
-    +         !   :       |         +     !     : | + !   : |       1 __CF_IS_OBJC  (in CoreFoundation) + 0  [0x180423bc0]
-    +         !   :       |         +     !     : | + !   : 12 CGColorCompare  (in CoreGraphics) + 184  [0x18d1e72dc]
-    +         !   :       |         +     !     : | + !   : | 12 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : |   11 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : |   + 10 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : |   + ! 10 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : |   + !   10 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : |   + !     10 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : |   + !       8 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : |   + !       : 7 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   : |   + !       : | 6 __CFStringEqual  (in CoreFoundation) + 220,228,...  [0x180446a80,0x180446a88,...]
-    +         !   :       |         +     !     : | + !   : |   + !       : | 1 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
-    +         !   :       |         +     !     : | + !   : |   + !       : |   1 DYLD-STUB$$memcmp  (in CoreFoundation) + 0  [0x180553ec0]
-    +         !   :       |         +     !     : | + !   : |   + !       : 1 objc_msgSend  (in libobjc.A.dylib) + 40  [0x18003ac28]
-    +         !   :       |         +     !     : | + !   : |   + !       1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 104  [0x18052f8f4]
-    +         !   :       |         +     !     : | + !   : |   + !       : 1 __CFStringHash  (in CoreFoundation) + 144  [0x180447788]
-    +         !   :       |         +     !     : | + !   : |   + !       1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 176  [0x18052f93c]
-    +         !   :       |         +     !     : | + !   : |   + 1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 16  [0x18d2d1138]
-    +         !   :       |         +     !     : | + !   : |   +   1 CFRetain  (in CoreFoundation) + 132  [0x1804242f0]
-    +         !   :       |         +     !     : | + !   : |   1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 136  [0x18d2d11b0]
-    +         !   :       |         +     !     : | + !   : 3 CGColorCompare  (in CoreGraphics) + 340,184  [0x18d1e7378,0x18d1e72dc]
-    +         !   :       |         +     !     : | + !   16 CG::DisplayList::colorResourceForColor(CGColor*)  (in CoreGraphics) + 512  [0x18d46f078]
-    +         !   :       |         +     !     : | + !   : 11 std::__tree_node_base<void*>*& std::__tree<std::shared_ptr<CG::DisplayListResourceColor>, CG::CompareResourceColor>::__find_equal<std::shared_ptr<CG::DisplayListResourceColor>>(std::__tree_const_iterator<std::shared_ptr<CG::DisplayListResourceColor>, std::__tree_node<std::shared_ptr<CG::DisplayListResourceColor>, void*>*, long>, std::__tree_end_node<std::__tree_node_base<void*>*>*&, std::__tree_node_base<void*>*&, std::shared_ptr<CG::DisplayListResourceColor> const&)  (in CoreGraphics) + 76  [0x18d475c4c]
-    +         !   :       |         +     !     : | + !   : | 3 CGColorCompare  (in CoreGraphics) + 172  [0x18d1e72d0]
-    +         !   :       |         +     !     : | + !   : | + 3 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : | +   3 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : | +     3 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : | +       3 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : | +         3 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : | +           3 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : | +             3 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : | +               1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   : | +               ! 1 __CFStringEqual  (in CoreFoundation) + 220  [0x180446a80]
-    +         !   :       |         +     !     : | + !   : | +               1 objc_msgSend  (in libobjc.A.dylib) + 64  [0x18003ac40]
-    +         !   :       |         +     !     : | + !   : | +               1 objc_msgSend$isEqual:  (in CoreFoundation) + 12  [0x1807bd46c]
-    +         !   :       |         +     !     : | + !   : | 3 CGColorCompare  (in CoreGraphics) + 184  [0x18d1e72dc]
-    +         !   :       |         +     !     : | + !   : | + 3 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : | +   3 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : | +     3 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : | +       3 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : | +         3 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : | +           3 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : | +             2 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : | +             ! 1 -[__NSCFString isEqual:]  (in CoreFoundation) + 156  [0x1803f2d54]
-    +         !   :       |         +     !     : | + !   : | +             ! 1 objc_msgSend  (in libobjc.A.dylib) + 60  [0x18003ac3c]
-    +         !   :       |         +     !     : | + !   : | +             1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 144  [0x18052f91c]
-    +         !   :       |         +     !     : | + !   : | 3 CGColorCompare  (in CoreGraphics) + 212  [0x18d1e72f8]
-    +         !   :       |         +     !     : | + !   : | + 3 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : | +   3 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : | +     3 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : | +       3 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : | +         3 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : | +           3 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : | +             2 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : | +             ! 2 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   : | +             !   1 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
-    +         !   :       |         +     !     : | + !   : | +             !   : 1 _platform_memcmp  (in libsystem_platform.dylib) + 0  [0x100a4cdb0]
-    +         !   :       |         +     !     : | + !   : | +             !   1 __CFStringEqual  (in CoreFoundation) + 228  [0x180446a88]
-    +         !   :       |         +     !     : | + !   : | +             1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 136  [0x18052f914]
-    +         !   :       |         +     !     : | + !   : | 2 CGColorCompare  (in CoreGraphics) + 200  [0x18d1e72ec]
-    +         !   :       |         +     !     : | + !   : |   2 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : |     2 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : |       2 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : |         2 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : |           2 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : |             2 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : |               1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 104  [0x18052f8f4]
-    +         !   :       |         +     !     : | + !   : |               ! 1 __CFStringHash  (in CoreFoundation) + 144  [0x180447788]
-    +         !   :       |         +     !     : | + !   : |               1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : |                 1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   : |                   1 __CFStringEqual  (in CoreFoundation) + 348  [0x180446b00]
-    +         !   :       |         +     !     : | + !   : |                     1 _platform_memcmp  (in libsystem_platform.dylib) + 180  [0x100a4ce64]
-    +         !   :       |         +     !     : | + !   : 5 std::__tree_node_base<void*>*& std::__tree<std::shared_ptr<CG::DisplayListResourceColor>, CG::CompareResourceColor>::__find_equal<std::shared_ptr<CG::DisplayListResourceColor>>(std::__tree_const_iterator<std::shared_ptr<CG::DisplayListResourceColor>, std::__tree_node<std::shared_ptr<CG::DisplayListResourceColor>, void*>*, long>, std::__tree_end_node<std::__tree_node_base<void*>*>*&, std::__tree_node_base<void*>*&, std::shared_ptr<CG::DisplayListResourceColor> const&)  (in CoreGraphics) + 244  [0x18d475cf4]
-    +         !   :       |         +     !     : | + !   :   2 CGColorCompare  (in CoreGraphics) + 172  [0x18d1e72d0]
-    +         !   :       |         +     !     : | + !   :   + 2 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   :   +   2 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   :   +     2 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   :   +       2 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   :   +         2 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   :   +           2 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   :   +             2 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   :   +               2 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   :   +                 2 __CFStringEqual  (in CoreFoundation) + 220,332  [0x180446a80,0x180446af0]
-    +         !   :       |         +     !     : | + !   :   2 CGColorCompare  (in CoreGraphics) + 212  [0x18d1e72f8]
-    +         !   :       |         +     !     : | + !   :   + 2 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   :   +   2 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   :   +     1 CFGetTypeID  (in CoreFoundation) + 296  [0x180424888]
-    +         !   :       |         +     !     : | + !   :   +     1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   :   +       1 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   :   +         1 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   :   +           1 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   :   +             1 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   :   +               1 -[__NSCFString isEqual:]  (in CoreFoundation) + 168  [0x1803f2d60]
-    +         !   :       |         +     !     : | + !   :   +                 1 __CFStringEqual  (in CoreFoundation) + 220  [0x180446a80]
-    +         !   :       |         +     !     : | + !   :   1 CGColorCompare  (in CoreGraphics) + 184  [0x18d1e72dc]
-    +         !   :       |         +     !     : | + !   :     1 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   :       1 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   :         1 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 128  [0x18d2d11a8]
-    +         !   :       |         +     !     : | + !   :           1 CFRelease  (in CoreFoundation) + 0  [0x180425134]
-    +         !   :       |         +     !     : | + !   9 CG::DisplayList::colorResourceForColor(CGColor*)  (in CoreGraphics) + 172  [0x18d46ef24]
-    +         !   :       |         +     !     : | + !   : 3 CGColorCompare  (in CoreGraphics) + 172  [0x18d1e72d0]
-    +         !   :       |         +     !     : | + !   : | 3 CGColorGetContentHeadroom  (in CoreGraphics) + 40  [0x18d1e6894]
-    +         !   :       |         +     !     : | + !   : |   3 CGColorSpaceContainsFlexGTCInfo  (in CoreGraphics) + 92  [0x18d2d1314]
-    +         !   :       |         +     !     : | + !   : |     3 CGColorSpaceCopyFlexGTCInfo  (in CoreGraphics) + 100  [0x18d2d118c]
-    +         !   :       |         +     !     : | + !   : |       3 ColorSyncProfileCopyFlexGTCInfo  (in ColorSync) + 112  [0x1cd1e06e0]
-    +         !   :       |         +     !     : | + !   : |         3 ColorSyncProfileGetTag  (in ColorSync) + 80  [0x1cd1daea0]
-    +         !   :       |         +     !     : | + !   : |           3 getTag  (in ColorSync) + 60  [0x1cd1daf54]
-    +         !   :       |         +     !     : | + !   : |             2 -[__NSDictionaryM objectForKey:]  (in CoreFoundation) + 160  [0x18052f92c]
-    +         !   :       |         +     !     : | + !   : |             + 1 -[__NSCFString isEqual:]  (in CoreFoundation) + 24  [0x1803f2cd0]
-    +         !   :       |         +     !     : | + !   : |             + 1 objc_msgSend  (in libobjc.A.dylib) + 60  [0x18003ac3c]
-    +         !   :       |         +     !     : | + !   : |             1 CFDictionaryGetValue  (in CoreFoundation) + 56  [0x1803d6db0]
+    952 Thread_132846   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 952 start  (in dyld) + 6992  [0x100a184e4]
+    +   952 start_sim  (in dyld_sim) + 20  [0x1008730e4]
+    +     952 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x102fd57d4]  ChronothecaApp.swift:0
+    +       952 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x102fd5728]  /<compiler-generated>:0
+    +         952 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           952 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             952 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               952 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 952 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   952 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     952 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       952 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                         952 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                           952 mach_msg  (in libsystem_kernel.dylib) + 20  [0x100728ef0]
+    +                             952 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x100730c44]
+    +                               952 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x100739e84]
+    +                                 952 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x100728b70]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        1622
-        __ulock_wait2  (in libsystem_kernel.dylib)        1303
-        mach_msg2_trap  (in libsystem_kernel.dylib)        103
-        mach_msg2_trap  (in dyld)        66
-        DplusDM.13824  (in CoreGraphics)        58
-        __CFStringEqual  (in CoreFoundation)        46
-        argb32_mark_constmask  (in CoreGraphics)        45
-        read  (in libsystem_kernel.dylib)        40
-        madvise  (in libsystem_kernel.dylib)        31
-        aa_render  (in CoreGraphics)        24
-        objc_msgSend  (in libobjc.A.dylib)        18
-        aj_block_encode_ac  (in AppleJPEG)        17
-        _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib)        15
-        _platform_memcmp  (in libsystem_platform.dylib)        12
-        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        10
-        <deduplicated_symbol>  (in dyld)        10
-        PDM.13822  (in CoreGraphics)        10
-        __CF_IS_OBJC  (in CoreFoundation)        10
-        -[__NSCFString isEqual:]  (in CoreFoundation)        9
-        __getdirentries64  (in libsystem_kernel.dylib)        9
-        mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim)        8
-        aa_cubeto  (in CoreGraphics)        7
-        strcmp  (in dyld_sim)        7
-        aa_add_edges  (in CoreGraphics)        6
-        aj_RGBA8888_YUV420  (in AppleJPEG)        6
-        _platform_memmove  (in libsystem_platform.dylib)        5
-        _platform_memset_pattern16  (in libsystem_platform.dylib)        5
-        aj_block_dct  (in AppleJPEG)        5
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        5
-
-Binary Images:
-       0x10097c000 -        0x10097f507 +Chronotheca (3 - 0) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/F1D3F175-4533-4620-8B0B-D9F7B038CFE3/Chronotheca.app/Chronotheca
-       0x10098c000 -        0x1009dae9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x100a4c000 -        0x100a543d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x100ab0000 -        0x100b63523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x100c08000 -        0x100c42ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x100c98000 -        0x100cdb65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x100e68000 -        0x100e7410b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x100f10000 -        0x100f1803f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+        __workq_kernreturn  (in libsystem_kernel.dylib)        2856
+        mach_msg2_trap  (in libsystem_kernel.dylib)        1904
+        generationCountFromListOfSources  (in CoreFoundation)        57
+        static PageTexture.smooth(_:_:_:_:_:)  (in Chronotheca.debug.dylib)        44
+        objc_msgSend  (in libobjc.A.dylib)        38
+        pthread_getspecific  (in libsystem_pthread.dylib)        31
+        __CF_IS_OBJC  (in CoreFoundation)        27
+        _CFStringGetCStringPtrInternal  (in CoreFoundation)        25
+        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        24
+        static PageTexture.makeAged(size:band:seed:openBottom:light:)  (in Chronotheca.debug.dylib)        21
+        isEqualToString  (in CoreFoundation)        19
+        _swift_isClassOrObjCExistentialType  (in libswiftCore.dylib)        17
+        CFStringFindWithOptionsAndLocale  (in CoreFoundation)        16
+        pthread_setspecific  (in libsystem_pthread.dylib)        16
+        Array.subscript.getter  (in libswiftCore.dylib)        14
+        os_unfair_lock_lock  (in libsystem_platform.dylib)        14
+        -[__NSCFString isEqual:]  (in CoreFoundation)        13
+        static PageTexture.grey.getter  (in Chronotheca.debug.dylib)        12
+        -[_CFXPreferencesHandle copyPrefs]  (in CoreFoundation)        11
+        __CFStringHash  (in CoreFoundation)        11
+        max<A>(_:_:)  (in libswiftCore.dylib)        11
+        objc_retainAutoreleasedReturnValue  (in libobjc.A.dylib)        11
+        os_log_type_enabled  (in libsystem_trace.dylib)        11
+        os_unfair_lock_unlock  (in libsystem_platform.dylib)        11
+        -[__NSArrayM getObjects:range:]  (in CoreFoundation)        10
+        String._bridgeToObjectiveCImpl()  (in libswiftCore.dylib)        10
+        swift::LockingConcurrentMap<(anonymous namespace)::TupleCacheEntry, (anonymous namespace)::TupleCacheStorage>::getOrInsert<(anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&>((anonymous namespace)::TupleCacheEntry::Key, swift::MetadataRequest&, swift::TargetValueWitnessTable<swift::InProcess> const*&)  (in libswiftCore.dylib)        10
+        swift_bridgeObjectRelease  (in libswiftCore.dylib)        10
+        Array._checkSubscript(_:wasNativeTypeChecked:)  (in libswiftCore.dylib)        9
+        CFStringHashCString  (in CoreFoundation)        9
+        objc_retain_x8  (in libobjc.A.dylib)        9
+        CFDictionaryGetValue  (in CoreFoundation)        8
+        String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)  (in libswiftCore.dylib)        8
+        objc_release  (in libobjc.A.dylib)        8
+        swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<unsigned long long, 8ul, 8ul, 8ul>>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        8
+        swift_beginAccess  (in libswiftCore.dylib)        8
+        -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation)        7
+        <deduplicated_symbol>  (in libswiftCore.dylib)        7
+        DYLD-STUB$$min<A>(_:_:)  (in Chronotheca.debug.dylib)        7

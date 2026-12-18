@@ -1,40 +1,102 @@
-    70 Thread_62855   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 70 start  (in dyld) + 6992  [0x1028e84e4]
-    +   70 start_sim  (in dyld_sim) + 20  [0x102a2b0e4]
-    +     70 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104f38b84]  ChronothecaApp.swift:0
-    +       70 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104f38ad8]  /<compiler-generated>:0
-    +         70 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           70 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             70 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               70 UIApplicationMain  (in UIKitCore) + 100  [0x186b9f8fc]
-    +                 69 _UIApplicationMainPreparations  (in UIKitCore) + 1204  [0x1864a9cd4]
-    +                 ! 68 +[UIKeyboardSceneDelegate automaticKeyboardArbiterClient]  (in UIKitCore) + 60  [0x185dd2910]
-    +                 ! : 68 +[UIKeyboard supportsAutoFillPanel]  (in UIKitCore) + 56  [0x1862412c4]
-    +                 ! :   68 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                 ! :     68 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                 ! :       68 __35+[UIKeyboard supportsAutoFillPanel]_block_invoke  (in UIKitCore) + 68  [0x186241310]
-    +                 ! :         68 _os_feature_enabled_SLOWPATH  (in libsystem_featureflags.dylib) + 1088  [0x1cc2c1ed8]
-    +                 ! :           68 _os_feature_enabled_load  (in libsystem_featureflags.dylib) + 248  [0x1cc2c2380]
-    +                 ! :             68 pread  (in libsystem_kernel.dylib) + 8  [0x1026e234c]
-    +                 ! 1 +[UIKeyboardSceneDelegate automaticKeyboardArbiterClient]  (in UIKitCore) + 88  [0x185dd292c]
-    +                 !   1 +[_UIRemoteKeyboards sharedRemoteKeyboards]  (in UIKitCore) + 24  [0x1862b5d5c]
-    +                 !     1 +[_UIRemoteKeyboards enabled]  (in UIKitCore) + 140  [0x1862b5d04]
-    +                 !       1 _UIApplicationIsWidgetServer  (in UIKitCore) + 56  [0x1864a4700]
-    +                 !         1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                 !           1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                 !             1 ___UIApplicationIsWidgetServer_block_invoke  (in UIKitCore) + 32  [0x1864a4728]
-    +                 1 _UIApplicationMainPreparations  (in UIKitCore) + 1368  [0x1864a9d78]
-    +                   1 @objc AppDelegate.init()  (in SwiftUI) + 20  [0x1d292da44]
-    +                     1 AppDelegate.init()  (in SwiftUI) + 348  [0x1d292da2c]
-    +                       1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                         1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                           1 one-time initialization function for shared  (in SwiftUI) + 0  [0x1d3201f50]
+    2 Thread_54098   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 2 start  (in dyld) + 6992  [0x100b144e4]
+    +   2 start_sim  (in dyld_sim) + 20  [0x1009e70e4]
+    +     2 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1030d17d4]  ChronothecaApp.swift:0
+    +       2 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x1030d1728]  /<compiler-generated>:0
+    +         2 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           2 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             2 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               2 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 2 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   2 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     2 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       2 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
+    +                         2 __CFRunLoopDoSources0  (in CoreFoundation) + 312  [0x180422690]
+    +                           2 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
+    +                             2 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
+    +                               2 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
+    +                                 2 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
+    +                                   2 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
+    +                                     2 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 372  [0x1863b5c0c]
+    +                                       2 _UIApplicationFlushCATransaction  (in UIKitCore) + 68  [0x1864a3b64]
+    +                                         2 _cleanUpAfterCAFlushAndRunDeferredBlocks  (in UIKitCore) + 76  [0x1864a3a94]
+    +                                           2 _runAfterCACommitDeferredBlocks  (in UIKitCore) + 256  [0x1864b23dc]
+    +                                             2 -[_UIAfterCACommitQueue flush]  (in UIKitCore) + 156  [0x186a4b028]
+    +                                               2 -[_UIAfterCACommitBlock run]  (in UIKitCore) + 64  [0x186a4ac04]
+    +                                                 2 -[UIApplication _immediatelyUpdateSerializableKeyCommands]  (in UIKitCore) + 228  [0x1864c2910]
+    +                                                   2 -[UIResponder _enumerateKeyboardShortcutsInChainWithOptions:usingBlock:]  (in UIKitCore) + 532  [0x1864d4c28]
+    +                                                     2 -[UIMainMenuSystem _keyCommands]  (in UIKitCore) + 24  [0x1857ca1c0]
+    +                                                       2 -[UIMainMenuSystem _automaticallyRebuildIfNeeded]  (in UIKitCore) + 160  [0x1857ca184]
+    +                                                         2 -[UIMenuSystem _newBuilderFromResponderChain:atLocation:inCoordinateSpace:]  (in UIKitCore) + 212  [0x186a52f8c]
+    +                                                           2 -[UIMainMenuSystem _buildMenuWithBuilder:fromResponderChain:atLocation:inCoordinateSpace:]  (in UIKitCore) + 184  [0x1857ca9d8]
+    +                                                             2 -[UIMenuSystem _buildMenuWithBuilder:fromResponderChain:atLocation:inCoordinateSpace:]  (in UIKitCore) + 80  [0x186a53040]
+    +                                                               2 @objc AppDelegate.buildMenu(with:)  (in SwiftUI) + 56  [0x1d292e07c]
+    +                                                                 2 AppDelegate.buildMenu(with:)  (in SwiftUI) + 408  [0x1d292dfd0]
+    +                                                                   2 UIKitMainMenuController.buildMenu(with:)  (in SwiftUI) + 1704  [0x1d2ffded8]
+    +                                                                     2 ViewGraphRootValueUpdater.invalidateProperties(_:mayDeferUpdate:)  (in SwiftUICore) + 176  [0x1d43bec98]
+    +                                                                       2 closure #1 in ViewGraphRootValueUpdater.invalidateProperties(_:mayDeferUpdate:)  (in SwiftUICore) + 176  [0x1d43bf8cc]
+    +                                                                         2 ViewRendererHost.updateViewGraph<A>(body:)  (in SwiftUICore) + 100  [0x1d43bf4e8]
+    +                                                                           2 closure #1 in MainMenuItemHost.requestUpdate(after:)  (in SwiftUI) + 52  [0x1d2cbc55c]
+    +                                                                             2 MainMenuItemCoordinator.updateIfNeeded()  (in SwiftUI) + 564  [0x1d2fff020]
+    +                                                                               2 ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 460  [0x1d43be2c0]
+    +                                                                                 2 closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 712  [0x1d43bfbc0]
+    +                                                                                   2 ViewGraph.updateOutputs(at:)  (in SwiftUICore) + 156  [0x1d43c5ac0]
+    +                                                                                     2 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 68  [0x1d3f37bfc]
+    +                                                                                       2 GraphHost.instantiateIfNeeded()  (in SwiftUICore) + 168  [0x1d3f31a04]
+    +                                                                                         2 GraphHost.instantiate()  (in SwiftUICore) + 328  [0x1d3f365a4]
+    +                                                                                           2 ViewGraph.instantiateOutputs()  (in SwiftUICore) + 124  [0x1d43c9880]
+    +                                                                                             2 closure #1 in ViewGraph.instantiateOutputs()  (in SwiftUICore) + 648  [0x1d43c9d40]
+    +                                                                                               2 closure #1 in ViewGraph.init<A>(rootViewType:requestedOutputs:)  (in SwiftUICore) + 692  [0x1d43c9180]
+    +                                                                                                 2 specialized closure #1 in closure #1 in ViewGraph.init<A>(rootViewType:requestedOutputs:)  (in SwiftUICore) + 404  [0x1d43c938c]
+    +                                                                                                   2 static View._makeView(view:inputs:)  (in SwiftUICore) + 28  [0x1d3bdef74]
+    +                                                                                                     2 static View.makeView(view:inputs:)  (in SwiftUICore) + 116  [0x1d3be0550]
+    +                                                                                                       2 static DynamicPropertyCache.fields(of:)  (in SwiftUICore) + 276  [0x1d3d0524c]
+    +                                                                                                         2 AGTypeApplyFields2  (in AttributeGraph) + 124  [0x1c42ce7f0]
+    +                                                                                                           2 AG::swift::metadata::visit(AG::swift::metadata_visitor&) const  (in AttributeGraph) + 780  [0x1c42c8384]
+    +                                                                                                             2 AGTypeApplyFields2::Visitor::visit_field(AG::swift::metadata const*, AG::swift::field_record const&, unsigned long, unsigned long)  (in AttributeGraph) + 116  [0x1c42ced14]
+    +                                                                                                               2 closure #1 in static DynamicPropertyCache.fields(of:)  (in SwiftUICore) + 56  [0x1d3d06028]
+    +                                                                                                                 2 swift_conformsToProtocol2  (in libswiftCore.dylib) + 60  [0x1981d17c8]
+    +                                                                                                                   1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3292  [0x1981d3cbc]
+    +                                                                                                                   ! 1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 32  [0x1981d4e64]
+    +                                                                                                                   1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 664  [0x1981d50dc]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        210
-        mach_msg2_trap  (in libsystem_kernel.dylib)        70
-        read  (in libsystem_kernel.dylib)        69
-        pread  (in libsystem_kernel.dylib)        68
 
-Binary images description not available
-
+Binary Images:
+       0x100888000 -        0x10088b507 +Chronotheca (3 - 0) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/62117B46-9703-4D34-A8A4-B3350156A524/Chronotheca.app/Chronotheca
+       0x10089c000 -        0x1008d6ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x10091c000 -        0x1009243d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x1009dc000 -        0x100a2ae9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x100a98000 -        0x100aa410b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x100af4000 -        0x100ba7523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x100c4c000 -        0x100c8f65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x100da0000 -        0x100e392af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x101564000 -        0x101566dff +SpeakTypingServices (1.0 - 3191.35) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x101580000 -        0x10158803f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x101694000 -        0x101694b99 +AXGuestPassServices (1.0 - 3191.35) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x1016a4000 -        0x1016af39f +AXFrontBoardUtils (1.0 - 3191.35) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x1016c8000 -        0x1016cbe5f +SpeakThisServices (1.0 - 3191.35) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x1016e8000 -        0x1016f149f +AccessibilityUI (1.0 - 3191.35) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x10170c000 -        0x101712b7f +AccessibilityUIShared (1.0 - 3191.35) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x101754000 -        0x1017586ff +FileProviderOverride (4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x101b64000 -        0x101b6b2df +AutomationMode (1.0 - 31) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x101b84000 -        0x101b89407 +XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x101bbc000 -        0x101bd527f +AccessibilitySettingsLoader (1.0 - 3191.35) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x101c30000 -        0x101c331ff +iCloudDriveFileProviderOverride (4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x101cc0000 -        0x101f1bbbf +_StoreKit_SwiftUI (1.0 - 815.5.6) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x102574000 -        0x102596cff +AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x10260c000 -        0x102632f5f +DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x102658000 -        0x10269215f +AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x102c3c000 -        0x102c8f7bf +XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x102e74000 -        0x102ee3cbf +UIUnderstanding (1.0 - 2.8) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x102fd0000 -        0x103a1f267 +Chronotheca.debug.dylib (0) <B7867266-FBA7-342A-8016-3BEF0A1A311C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/62117B46-9703-4D34-A8A4-B3350156A524/Chronotheca.app/Chronotheca.debug.dylib
+       0x104bcc000 -        0x104bd17df +LinkPresentation (3005.28) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
+       0x10775c000 -        0x10775da7f +FrontBoard (3005.28) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
+       0x1077ec000 -        0x1077ee5df +BannerKit (3005.28) <D218B31F-3012-30CD-8DDA-3D6931C32056> /Volumes/*/BannerKit
+       0x108008000 -        0x10800979f +WebUI (3005.28) <9D4AC2BF-64B7-34C3-A76A-3E5EEC8B435B> /Volumes/*/WebUI
+       0x110620000 -        0x110813d3f +UIKit (1.0.0 - 3005.28) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x110f84000 -        0x110f9841f +AVKit (3005.28) <C5AC1369-B745-33DD-9237-CBAAD541CBE3> /Volumes/*/AVKit
+       0x111800000 -        0x11180171f +LocalAuthenticationPrivateUI (3005.28) <5E156F45-ACF6-3F6F-A5DA-94EB3D8D8D75> /Volumes/*/LocalAuthenticationPrivateUI
+       0x11183c000 -        0x111842a5f +CameraEditKitFramework (3005.28) <C3928354-A6E7-3A5B-8A3F-244277D3A975> /Volumes/*/CameraEditKitFramework
+       0x111880000 -        0x111881a5f  com.apple.SocialLayer.axbundle (1.0 - 1.0) <EB01467F-2509-3BC8-8E1E-81AA88421FF8> /Volumes/*/SocialLayer
+       0x1118d4000 -        0x1118d579f +SharedWithYouFramework (3005.28) <A373B76E-810F-3771-9AD4-DA77B8C503B6> /Volumes/*/SharedWithYouFramework

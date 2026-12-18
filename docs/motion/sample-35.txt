@@ -1,301 +1,41 @@
-    679 Thread_192634   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 679 start  (in dyld) + 6992  [0x1022e44e4]
-    +   679 start_sim  (in dyld_sim) + 20  [0x10256b0e4]
-    +     679 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104a94b84]  ChronothecaApp.swift:0
-    +       679 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104a94ad8]  /<compiler-generated>:0
-    +         679 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           679 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             679 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               679 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 679 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   679 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     679 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       679 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
-    +                         679 __CFRunLoopDoSources0  (in CoreFoundation) + 312  [0x180422690]
-    +                           679 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
-    +                             679 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
-    +                               679 BSServiceMainRunLoopSourceHandler  (in BoardServices) + 180  [0x188242210]
-    +                                 679 __BSSERVICEMAINRUNLOOPQUEUE_IS_CALLING_OUT_TO_A_BLOCK__  (in BoardServices) + 44  [0x188243258]
-    +                                   679 _dispatch_block_invoke_direct  (in libdispatch.dylib) + 376  [0x18018b5fc]
-    +                                     679 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                                       679 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:]  (in FrontBoardServices) + 168  [0x1887fb2b0]
-    +                                         679 __92-[FBSWorkspaceScenesClient createSceneWithIdentity:parameters:transitionContext:completion:]_block_invoke_2  (in FrontBoardServices) + 192  [0x18881bc0c]
-    +                                           679 -[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:]  (in FrontBoardServices) + 380  [0x18881a4c8]
-    +                                             679 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:]  (in FrontBoardServices) + 168  [0x1887fb2b0]
-    +                                               679 __93-[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:]_block_invoke.281  (in FrontBoardServices) + 220  [0x1888590a4]
-    +                                                 679 -[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:]  (in FrontBoardServices) + 404  [0x1887ed6f4]
-    +                                                   679 -[FBSScene _callOutQueue_maybeCoalesceClientSettingsUpdates:]  (in FrontBoardServices) + 120  [0x1887edd30]
-    +                                                     679 __95-[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:]_block_invoke  (in FrontBoardServices) + 304  [0x1887ed8a0]
-    +                                                       679 -[UIApplicationSceneClientAgent scene:didInitializeWithEvent:completion:]  (in UIKitCore) + 276  [0x185ebbbd8]
-    +                                                         679 -[UIApplication workspace:didCreateScene:withTransitionContext:completion:]  (in UIKitCore) + 324  [0x1864a726c]
-    +                                                           679 -[UIApplication _connectUISceneFromFBSScene:transitionContext:]  (in UIKitCore) + 1160  [0x1864a6e90]
-    +                                                             679 +[UIScene _sceneForFBSScene:create:withSession:connectionOptions:]  (in UIKitCore) + 952  [0x1857bc640]
-    +                                                               679 @objc AppSceneDelegate.scene(_:willConnectTo:options:)  (in SwiftUI) + 92  [0x1d2932f30]
-    +                                                                 673 AppSceneDelegate.scene(_:willConnectTo:options:)  (in SwiftUI) + 8468  [0x1d2931e1c]
-    +                                                                 ! 673 -[UIWindowAccessibility makeKeyAndVisible]  (in UIKit) + 56  [0x108f3c734]
-    +                                                                 !   673 -[UIWindow _mainQueue_makeKeyAndVisible]  (in UIKitCore) + 36  [0x1864ef410]
-    +                                                                 !     673 -[UIWindowAccessibility _orderFrontWithoutMakingKey]  (in UIKit) + 148  [0x108f3b614]
-    +                                                                 !       673 -[UIWindow _setHidden:forced:]  (in UIKitCore) + 232  [0x1864df678]
-    +                                                                 !         670 -[UIWindow _updateLayerOrderingAndSetLayerHidden:actionBlock:]  (in UIKitCore) + 172  [0x1864de75c]
-    +                                                                 !         : 670 -[UIWindow addRootViewControllerViewIfPossible]  (in UIKitCore) + 380  [0x1864dee78]
-    +                                                                 !         :   669 -[UIPresentationController _presentWithAnimationController:inWindow:interactionController:animated:handoffData:]  (in UIKitCore) + 604  [0x185b4b7a0]
-    +                                                                 !         :   | 669 -[UIPresentationController runTransitionForCurrentStateAnimated:handoffData:]  (in UIKitCore) + 2008  [0x185b4df8c]
-    +                                                                 !         :   |   669 +[UIPresentationController _scheduleTransition:]  (in UIKitCore) + 72  [0x185b53f34]
-    +                                                                 !         :   |     669 __77-[UIPresentationController runTransitionForCurrentStateAnimated:handoffData:]_block_invoke_3  (in UIKitCore) + 320  [0x185b4e2b0]
-    +                                                                 !         :   |       668 __80-[UIPresentationController _initViewHierarchyForPresentationSuperview:inWindow:]_block_invoke  (in UIKitCore) + 2020  [0x185b50288]
-    +                                                                 !         :   |       + 668 -[UIPresentationController _presentationTransitionWillBegin]  (in UIKitCore) + 28  [0x185b50e98]
-    +                                                                 !         :   |       +   668 -[UISheetPresentationController presentationTransitionWillBegin]  (in UIKitCore) + 1380  [0x186793258]
-    +                                                                 !         :   |       +     668 -[UIView(Hierarchy) layoutBelowIfNeeded]  (in UIKitCore) + 328  [0x186aa0114]
-    +                                                                 !         :   |       +       668 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore) + 600  [0x18cfa6d94]
-    +                                                                 !         :   |       +         668 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReason, CA::Transaction*)  (in QuartzCore) + 456  [0x18cfa7548]
-    +                                                                 !         :   |       +           668 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 2648  [0x186ab0548]
-    +                                                                 !         :   |       +             668 ???  (in UIKitCore)  load address 0x185289000 + 0x3c511c  [0x18564e11c]
-    +                                                                 !         :   |       +               668 ???  (in UIKitCore)  load address 0x185289000 + 0x3c4d74  [0x18564dd74]
-    +                                                                 !         :   |       +                 668 -[UITransitionView layoutSubviews]  (in UIKitCore) + 72  [0x186a73d20]
-    +                                                                 !         :   |       +                   668 -[UISheetPresentationControllerAccessibility _containerViewLayoutSubviews]  (in UIKit) + 56  [0x108df008c]
-    +                                                                 !         :   |       +                     667 -[UISheetPresentationController _containerViewLayoutSubviews]  (in UIKitCore) + 664  [0x1867952cc]
-    +                                                                 !         :   |       +                     ! 667 ???  (in UIKitCore)  load address 0x185289000 + 0x395fd8  [0x18561efd8]
-    +                                                                 !         :   |       +                     !   667 ???  (in UIKitCore)  load address 0x185289000 + 0x3960a0  [0x18561f0a0]
-    +                                                                 !         :   |       +                     !     667 ???  (in UIKitCore)  load address 0x185289000 + 0x38ead0  [0x185617ad0]
-    +                                                                 !         :   |       +                     !       667 ???  (in UIKitCore)  load address 0x185289000 + 0x38e62c  [0x18561762c]
-    +                                                                 !         :   |       +                     !         667 -[UIView(UIViewBoundingPathSupport) _rectTuckedAgainstBoundingPathEdge:withSize:cornerRadii:minimumPadding:]  (in UIKitCore) + 176  [0x186ab4d48]
-    +                                                                 !         :   |       +                     !           667 -[UIView(UIViewBoundingPathSupportInternal) _effectiveBoundingPathAndBoundingPathView:]  (in UIKitCore) + 184  [0x186ab5b4c]
-    +                                                                 !         :   |       +                     !             667 -[UIWindow _boundingPath]  (in UIKitCore) + 180  [0x1864ee220]
-    +                                                                 !         :   |       +                     !               667 -[UIScreen _boundingPathUtilities]  (in UIKitCore) + 40  [0x185fe5cb8]
-    +                                                                 !         :   |       +                     !                 667 +[_UIScreenBoundingPathUtilities boundingPathUtilitiesForScreen:]  (in UIKitCore) + 80  [0x185fd9ef0]
-    +                                                                 !         :   |       +                     !                   667 -[_UIScreenComplexBoundingPathUtilities initWithScreen:]  (in UIKitCore) + 128  [0x185fc5160]
-    +                                                                 !         :   |       +                     !                     667 -[_UIScreenComplexBoundingPathUtilities _loadBitmapForScreen:type:]  (in UIKitCore) + 284  [0x185fc64ec]
-    +                                                                 !         :   |       +                     !                       667 __UIKitSharedBoundingPathDataManager  (in UIKitCore) + 76  [0x186920474]
-    +                                                                 !         :   |       +                     !                         667 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                                                                 !         :   |       +                     !                           667 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                                                                 !         :   |       +                     !                             667 ____UIKitSharedBoundingPathDataManager_block_invoke  (in UIKitCore) + 148  [0x18692050c]
-    +                                                                 !         :   |       +                     !                               666 -[_UIAssetManager _initWithName:inBundle:idiom:lock:allowMissingCatalog:type:]  (in UIKitCore) + 468  [0x18691f0fc]
-    +                                                                 !         :   |       +                     !                               : 541 -[CUICatalog initWithName:fromBundle:error:]  (in CoreUI) + 108  [0x1979fe1d0]
-    +                                                                 !         :   |       +                     !                               : | 541 -[NSBundle bundleIdentifier]  (in Foundation) + 12  [0x18103de40]
-    +                                                                 !         :   |       +                     !                               : |   541 -[NSBundle infoDictionary]  (in Foundation) + 12  [0x18103e19c]
-    +                                                                 !         :   |       +                     !                               : |     541 -[NSBundle _cfBundle]  (in Foundation) + 72  [0x18103b734]
-    +                                                                 !         :   |       +                     !                               : |       309 _CFBundleCreate  (in CoreFoundation) + 372  [0x1803afd70]
-    +                                                                 !         :   |       +                     !                               : |       + 309 _CFBundleGetBundleVersionForURL  (in CoreFoundation) + 376  [0x1803b38a0]
-    +                                                                 !         :   |       +                     !                               : |       +   309 _CFIterateDirectory  (in CoreFoundation) + 96  [0x1803def78]
-    +                                                                 !         :   |       +                     !                               : |       +     309 readdir  (in libsystem_c.dylib) + 36  [0x1801303a4]
-    +                                                                 !         :   |       +                     !                               : |       +       309 _readdir_unlocked  (in libsystem_c.dylib) + 220  [0x1801302b0]
-    +                                                                 !         :   |       +                     !                               : |       +         309 __getdirentries64  (in libsystem_kernel.dylib) + 8  [0x10241e670]
-    +                                                                 !         :   |       +                     !                               : |       232 _CFBundleCreate  (in CoreFoundation) + 652  [0x1803afe88]
-    +                                                                 !         :   |       +                     !                               : |         232 CFBundleGetInfoDictionary  (in CoreFoundation) + 44  [0x180537d8c]
-    +                                                                 !         :   |       +                     !                               : |           232 _CFBundleRefreshInfoDictionaryAlreadyLocked  (in CoreFoundation) + 148  [0x180537e6c]
-    +                                                                 !         :   |       +                     !                               : |             231 _CFBundleCopyInfoDictionaryInDirectoryWithVersion  (in CoreFoundation) + 1528  [0x180537220]
-    +                                                                 !         :   |       +                     !                               : |             ! 231 _CFDataCreateFromURL  (in CoreFoundation) + 80  [0x180491428]
-    +                                                                 !         :   |       +                     !                               : |             !   231 _CFReadBytesFromFile  (in CoreFoundation) + 360  [0x1803ddda4]
-    +                                                                 !         :   |       +                     !                               : |             !     231 read  (in libsystem_kernel.dylib) + 8  [0x10241d6cc]
-    +                                                                 !         :   |       +                     !                               : |             1 _CFBundleCopyInfoDictionaryInDirectoryWithVersion  (in CoreFoundation) + 712  [0x180536ef0]
-    +                                                                 !         :   |       +                     !                               : |               1 _CFIterateDirectory  (in CoreFoundation) + 84  [0x1803def6c]
-    +                                                                 !         :   |       +                     !                               : |                 1 __opendir2  (in libsystem_c.dylib) + 40  [0x18012f78c]
-    +                                                                 !         :   |       +                     !                               : |                   1 open$NOCANCEL  (in libsystem_kernel.dylib) + 72  [0x10243041c]
-    +                                                                 !         :   |       +                     !                               : |                     1 __open_nocancel  (in libsystem_kernel.dylib) + 8  [0x10241d6f4]
-    +                                                                 !         :   |       +                     !                               : 125 -[CUICatalog initWithName:fromBundle:error:]  (in CoreUI) + 128  [0x1979fe1e4]
-    +                                                                 !         :   |       +                     !                               :   125 +[CUIThemeFacet themeNamed:forBundleIdentifier:error:]  (in CoreUI) + 196  [0x1979c4b0c]
-    +                                                                 !         :   |       +                     !                               :     125 PerformBlockWithThemeRefCache  (in CoreUI) + 68  [0x1979c5048]
-    +                                                                 !         :   |       +                     !                               :       125 __RunTimeThemeRefForBundleIdentifierAndName_block_invoke  (in CoreUI) + 208  [0x1979c83dc]
-    +                                                                 !         :   |       +                     !                               :         125 -[CUIStructuredThemeStore initWithPath:]  (in CoreUI) + 76  [0x1979d8b38]
-    +                                                                 !         :   |       +                     !                               :           125 -[CUICommonAssetStorage initWithPath:forWriting:]  (in CoreUI) + 88  [0x1979cb01c]
-    +                                                                 !         :   |       +                     !                               :             124 BOMStorageOpenWithSys  (in CoreUI) + 188  [0x197a18314]
-    +                                                                 !         :   |       +                     !                               :             + 124 BOMStreamWithFileAndSys  (in CoreUI) + 332  [0x197a1bcb0]
-    +                                                                 !         :   |       +                     !                               :             +   124 read  (in libsystem_kernel.dylib) + 8  [0x10241d6cc]
-    +                                                                 !         :   |       +                     !                               :             1 BOMStorageOpenWithSys  (in CoreUI) + 1496  [0x197a18830]
-    +                                                                 !         :   |       +                     !                               :               1 madvise  (in libsystem_kernel.dylib) + 8  [0x10241f554]
-    +                                                                 !         :   |       +                     !                               1 -[_UIAssetManager _initWithName:inBundle:idiom:lock:allowMissingCatalog:type:]  (in UIKitCore) + 376  [0x18691f0a0]
-    +                                                                 !         :   |       +                     !                                 1 -[_UICache init]  (in UIFoundation) + 208  [0x18520b8a0]
-    +                                                                 !         :   |       +                     !                                   1 -[_UICache setClearsCacheOnApplicationBackground:]  (in UIFoundation) + 80  [0x18520bcc0]
-    +                                                                 !         :   |       +                     !                                     1 initUIApplicationDidEnterBackgroundNotification  (in UIFoundation) + 20  [0x18520be58]
-    +                                                                 !         :   |       +                     !                                       1 __NSGetFrameworkReference  (in UIFoundation) + 248  [0x1851d52fc]
-    +                                                                 !         :   |       +                     !                                         1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                                                                 !         :   |       +                     !                                           1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                                                                 !         :   |       +                     !                                             1 ____NSGetFrameworkReference_block_invoke  (in UIFoundation) + 20  [0x1851d5314]
-    +                                                                 !         :   |       +                     !                                               1 __NSLoadFramework  (in UIFoundation) + 160  [0x1851d53c4]
-    +                                                                 !         :   |       +                     !                                                 1 dyld4::APIs::dlopen_from(char const*, int, void*)  (in dyld_sim) + 344  [0x102563b1c]
-    +                                                                 !         :   |       +                     !                                                   1 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 184  [0x102568390]
-    +                                                                 !         :   |       +                     !                                                     1 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 280  [0x102568bc0]
-    +                                                                 !         :   |       +                     !                                                       1 dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 828  [0x10257da70]
-    +                                                                 !         :   |       +                     !                                                         1 dyld4::Loader::forEachPath(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 236  [0x10257d378]
-    +                                                                 !         :   |       +                     !                                                           1 dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 356  [0x1025705d0]
-    +                                                                 !         :   |       +                     !                                                             1 dyld4::ProcessConfig::PathOverrides::forEachInColonList(char const*, char const*, bool&, void (char const*, bool&) block_pointer)  (in dyld_sim) + 224  [0x10256f860]
-    +                                                                 !         :   |       +                     !                                                               1 invocation function for block in dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 164  [0x102570dfc]
-    +                                                                 !         :   |       +                     !                                                                 1 dyld4::Loader::forEachResolvedAtPathVar(dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, dyld4::ProcessConfig::PathOverrides::Type, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 468  [0x10257d6f4]
-    +                                                                 !         :   |       +                     !                                                                   1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 252  [0x10257df00]
-    +                                                                 !         :   |       +                     !                                                                     1 dyld4::JustInTimeLoader::matchesPath(dyld4::RuntimeState const&, char const*) const  (in dyld_sim) + 56  [0x102579168]
-    +                                                                 !         :   |       +                     !                                                                       1 mach_o::UnsafeHeader::installName() const  (in dyld_sim) + 40  [0x10259ed70]
-    +                                                                 !         :   |       +                     !                                                                         1 mach_o::UnsafeHeader::getDylibInstallName(char const**, mach_o::Version32*, mach_o::Version32*) const  (in dyld_sim) + 104  [0x1025a0170]
-    +                                                                 !         :   |       +                     !                                                                           1 mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 156  [0x10259e9f0]
-    +                                                                 !         :   |       +                     1 -[UISheetPresentationController _containerViewLayoutSubviews]  (in UIKitCore) + 584  [0x18679527c]
-    +                                                                 !         :   |       +                       1 ???  (in UIKitCore)  load address 0x185289000 + 0x395b04  [0x18561eb04]
-    +                                                                 !         :   |       1 __80-[UIPresentationController _initViewHierarchyForPresentationSuperview:inWindow:]_block_invoke  (in UIKitCore) + 1200  [0x185b4ff54]
-    +                                                                 !         :   |         1 -[UIView(Internal) _addSubview:positioned:relativeTo:]  (in UIKitCore) + 3004  [0x186aac4a8]
-    +                                                                 !         :   |           1 -[UIView _updateCombinedInsetsIfNecessary]  (in UIKitCore) + 96  [0x186a92154]
-    +                                                                 !         :   |             1 -[UIView _updateSafeAreaInsets]  (in UIKitCore) + 20  [0x186a86848]
-    +                                                                 !         :   |               1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                                                                 !         :   |                 1 lookUpImpOrForward  (in libobjc.A.dylib) + 472  [0x1800534ac]
-    +                                                                 !         :   |                   1 method_t::imp(bool) const  (in libobjc.A.dylib) + 120  [0x180045e34]
-    +                                                                 !         :   |                     1 method_t_remappedImp_nolock(method_t const*)  (in libobjc.A.dylib) + 40  [0x180040530]
-    +                                                                 !         :   |                       1 objc::DenseMapBase<objc::DenseMap<method_t const*, void*, objc::DenseMapValueInfo<void*>, objc::DenseMapInfo<method_t const*>, objc::detail::DenseMapPair<method_t const*, void*>>, method_t const*, void*, objc::DenseMapValueInfo<void*>, objc::DenseMapInfo<method_t const*>, objc::detail::DenseMapPair<method_t const*, void*>>::LookupBucketFor<method_t const*>(method_t const* const&, objc::detail::DenseMapPair<method_t const*, void*> const*&) const  (in libobjc.A.dylib) + 184  [0x18004062c]
-    +                                                                 !         :   1 -[UIPresentationController _presentWithAnimationController:inWindow:interactionController:animated:handoffData:]  (in UIKitCore) + 588  [0x185b4b790]
-    +                                                                 !         :     1 -[UIPresentationController _initViewHierarchyForPresentationSuperview:inWindow:]  (in UIKitCore) + 192  [0x185b4f864]
-    +                                                                 !         :       1 -[UITransitionView initWithFrame:]  (in UIKitCore) + 44  [0x186a7132c]
-    +                                                                 !         :         1 -[UIView initWithFrame:]  (in UIKitCore) + 124  [0x186a811f0]
-    +                                                                 !         :           1 UIViewCommonInitWithFrame  (in UIKitCore) + 628  [0x186a814b8]
-    +                                                                 !         :             1 objc_msgSend$_populateInitialTraitCollection:  (in UIKitCore) + 0  [0x1873efe40]
-    +                                                                 !         3 -[UIWindow _updateLayerOrderingAndSetLayerHidden:actionBlock:]  (in UIKitCore) + 156  [0x1864de74c]
-    +                                                                 !           2 -[UIWindowScene _windowUpdatedVisibility:]  (in UIKitCore) + 292  [0x186767b2c]
-    +                                                                 !           | 1 -[_UIContextBinder attachBindable:]  (in UIKitCore) + 264  [0x185999450]
-    +                                                                 !           | + 1 -[_UIContextBinder _contextForBindable:]  (in UIKitCore) + 148  [0x18599a57c]
-    +                                                                 !           | +   1 -[UIWindowAccessibility _setBoundContext:]  (in UIKit) + 140  [0x108f3c140]
-    +                                                                 !           | +     1 -[UIWindowAccessibility _accessibilityRegisterRemoteElement:]  (in UIKit) + 156  [0x108f3c1f4]
-    +                                                                 !           | +       1 -[NSObject(UIAccessibilitySafeCategory) safeValueForKey:]  (in AXCoreUtilities) + 188  [0x192abbecc]
-    +                                                                 !           | +         1 -[NSObject(UIAccessibilitySafeCategory) _accessibilityPerformSafeValueKeyBlock:withKey:onClass:]  (in AXCoreUtilities) + 76  [0x192abc4e8]
-    +                                                                 !           | +           1 __57-[NSObject(UIAccessibilitySafeCategory) safeValueForKey:]_block_invoke  (in AXCoreUtilities) + 28  [0x192abc208]
-    +                                                                 !           | +             1 -[NSObject(NSKeyValueCoding) valueForKey:]  (in Foundation) + 216  [0x1810aad4c]
-    +                                                                 !           | +               1 +[NSObject(NSKeyValueCodingPrivate) _createValueGetterWithContainerClassID:key:]  (in Foundation) + 352  [0x1810ae6fc]
-    +                                                                 !           | +                 1 NSKeyValueMethodForPattern  (in Foundation) + 204  [0x1810aab14]
-    +                                                                 !           | +                   1 NSResolvedSelectorForName  (in Foundation) + 52  [0x1810eec80]
-    +                                                                 !           | +                     1 sel_lookUpByName  (in libobjc.A.dylib) + 28  [0x180059778]
-    +                                                                 !           | +                       1 dyld4::APIs::_dyld_get_objc_selector(char const*)  (in dyld_sim) + 52  [0x1025659b0]
-    +                                                                 !           | +                         1 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 120  [0x102567ec8]
-    +                                                                 !           | 1 -[_UIContextBinder attachBindable:]  (in UIKitCore) + 332  [0x185999494]
-    +                                                                 !           |   1 __UIContextBinderAttachContext  (in UIKitCore) + 236  [0x1859996f8]
-    +                                                                 !           |     1 -[_UIFBSSceneSubstrate attachContext:]  (in UIKitCore) + 128  [0x18599ac2c]
-    +                                                                 !           |       1 -[FBSScene attachLayer:]  (in FrontBoardServices) + 112  [0x1887eb6e8]
-    +                                                                 !           |         1 -[FBSScene _updateClientSettings:]  (in FrontBoardServices) + 304  [0x1887ec064]
-    +                                                                 !           |           1 -[FBSSettings _copyClearingProgenitor:]  (in FrontBoardServices) + 116  [0x188865d6c]
-    +                                                                 !           |             1 -[FBSSceneClientSettings initWithSettings:]  (in FrontBoardServices) + 40  [0x188835d68]
-    +                                                                 !           |               1 -[FBSSettings initWithSettings:]  (in FrontBoardServices) + 344  [0x18883b06c]
-    +                                                                 !           |                 1 -[BSKeyedSettings initWithSettings:]  (in BaseBoard) + 132  [0x1840c19d4]
-    +                                                                 !           |                   1 -[BSSettings initWithSettings:]  (in BaseBoard) + 256  [0x1840dbcc0]
-    +                                                                 !           |                     1 BSIntegerMapEnumerateWithBlock  (in BaseBoard) + 148  [0x18407d394]
-    +                                                                 !           |                       1 __27-[BSSettings _deepCopyMap:]_block_invoke  (in BaseBoard) + 132  [0x1840df560]
-    +                                                                 !           |                         1 -[BSKeyedSettings initWithSettings:]  (in BaseBoard) + 132  [0x1840c19d4]
-    +                                                                 !           |                           1 -[BSSettings initWithSettings:]  (in BaseBoard) + 256  [0x1840dbcc0]
-    +                                                                 !           |                             1 BSIntegerMapEnumerateWithBlock  (in BaseBoard) + 148  [0x18407d394]
-    +                                                                 !           |                               1 __27-[BSSettings _deepCopyMap:]_block_invoke  (in BaseBoard) + 60  [0x1840df518]
-    +                                                                 !           |                                 1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                                                                 !           |                                   1 lookUpImpOrForward  (in libobjc.A.dylib) + 312  [0x18005340c]
-    +                                                                 !           |                                     1 method_t* getMethodFromListArray<method_list_t**>(method_list_t**, unsigned int, objc_selector*)  (in libobjc.A.dylib) + 60  [0x18004793c]
-    +                                                                 !           1 -[UIWindowScene _windowUpdatedVisibility:]  (in UIKitCore) + 64  [0x186767a48]
-    +                                                                 !             1 -[UIScene(EventDeferring) _eventDeferringManager]  (in UIKitCore) + 56  [0x185a0bea8]
-    +                                                                 !               1 _UIEventDeferringManagerIsAvailableForScene  (in UIKitCore) + 0  [0x185a0c230]
-    +                                                                 6 AppSceneDelegate.scene(_:willConnectTo:options:)  (in SwiftUI) + 6832  [0x1d29317b8]
-    +                                                                   6 static Update.ensure<A>(_:)  (in SwiftUICore) + 96  [0x1d3d0a2f0]
-    +                                                                     6 closure #1 in static Update.ensure<A>(_:)  (in SwiftUICore) + 48  [0x1d3d0b718]
-    +                                                                       6 partial apply for closure #1 in AppSceneDelegate.scene(_:willConnectTo:options:)  (in SwiftUI) + 28  [0x1d293eeb4]
-    +                                                                         6 closure #1 in AppSceneDelegate.scene(_:willConnectTo:options:)  (in SwiftUI) + 144  [0x1d29329ac]
-    +                                                                           6 specialized AppSceneDelegate.makeSceneHostWindow(restorationSceneItemID:restorationData:connectionOptions:urlContexts:role:windowScene:delegate:)  (in SwiftUI) + 6864  [0x1d293b600]
-    +                                                                             4 -[UIWindow setRootViewController:]  (in UIKitCore) + 356  [0x1864dfef0]
-    +                                                                             : 4 -[_UIRootPresentationController initWithPresentedViewController:presentingWindow:]  (in UIKitCore) + 72  [0x185b5a780]
-    +                                                                             :   2 -[UISheetPresentationController initWithPresentedViewController:presentingViewController:]  (in UIKitCore) + 52  [0x18678e608]
-    +                                                                             :   | 2 -[UIPresentationController initWithPresentedViewController:presentingViewController:]  (in UIKitCore) + 148  [0x185b4a374]
-    +                                                                             :   |   2 -[_UIPresentationControllerDefaultVisualStyleProvider styleForRootPresentationController:]  (in UIKitCore) + 40  [0x186322968]
-    +                                                                             :   |     2 -[_UIPresentationControllerDefaultVisualStyleProvider _providerForPresentationController:]  (in UIKitCore) + 24  [0x1863228a0]
-    +                                                                             :   |       2 -[UIPresentationController traitCollection]  (in UIKitCore) + 116  [0x185b52350]
-    +                                                                             :   |         2 -[UITraitCollection _traitCollectionByModifyingTraitsCopyOnWrite:]  (in UIKitCore) + 172  [0x185ff0700]
-    +                                                                             :   |           1 __43-[UIPresentationController traitCollection]_block_invoke  (in UIKitCore) + 84  [0x185b523e0]
-    +                                                                             :   |           + 1 -[UISheetPresentationController _inheritsPresentingViewControllerThemeLevel]  (in UIKitCore) + 0  [0x186794d08]
-    +                                                                             :   |           1 __43-[UIPresentationController traitCollection]_block_invoke  (in UIKitCore) + 220  [0x185b52468]
-    +                                                                             :   |             1 ???  (in UIKitCore)  load address 0x185289000 + 0x2c8134  [0x185551134]
-    +                                                                             :   |               1 ???  (in UIKitCore)  load address 0x185289000 + 0x2c93f8  [0x1855523f8]
-    +                                                                             :   |                 1 ???  (in UIKitCore)  load address 0x185289000 + 0x193b0  [0x1852a23b0]
-    +                                                                             :   |                   1 ???  (in UIKitCore)  load address 0x185289000 + 0x11cb4  [0x18529acb4]
-    +                                                                             :   |                     1 ???  (in UIKitCore)  load address 0x185289000 + 0x1f610  [0x1852a8610]
-    +                                                                             :   |                       1 ???  (in UIKitCore)  load address 0x185289000 + 0x62d0  [0x18528f2d0]
-    +                                                                             :   |                         1 ???  (in UIKitCore)  load address 0x185289000 + 0x3af8  [0x18528caf8]
-    +                                                                             :   |                           1 ???  (in UIKitCore)  load address 0x185289000 + 0x6ed0  [0x18528fed0]
-    +                                                                             :   |                             1 +[UITraitCollection _isPlaceholderTraitToken:]  (in UIKitCore) + 40  [0x185ff0810]
-    +                                                                             :   |                               1 _UIGetTraitMetadata  (in UIKitCore) + 52  [0x18646c06c]
-    +                                                                             :   |                                 1 objc_msgSend  (in libobjc.A.dylib) + 60  [0x18003ac3c]
-    +                                                                             :   1 -[UISheetPresentationController initWithPresentedViewController:presentingViewController:]  (in UIKitCore) + 168  [0x18678e67c]
-    +                                                                             :   | 1 ???  (in UIKitCore)  load address 0x185289000 + 0x392798  [0x18561b798]
-    +                                                                             :   1 -[UISheetPresentationController initWithPresentedViewController:presentingViewController:]  (in UIKitCore) + 240  [0x18678e6c4]
-    +                                                                             :     1 -[UIDimmingView initWithFrame:]  (in UIKitCore) + 80  [0x186a59468]
-    +                                                                             :       1 -[UIDimmingView setDimmingColor:]  (in UIKitCore) + 88  [0x186a59aa4]
-    +                                                                             :         1 -[UIDimmingView updateBackgroundColor]  (in UIKitCore) + 128  [0x186a59fd4]
-    +                                                                             :           1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                                                                             :             1 lookUpImpOrForward  (in libobjc.A.dylib) + 192  [0x180053394]
-    +                                                                             1 -[UIWindow setRootViewController:]  (in UIKitCore) + 424  [0x1864dff34]
-    +                                                                             : 1 -[UIViewController _tryBecomeRootViewControllerInWindow:]  (in UIKitCore) + 212  [0x185c5076c]
-    +                                                                             :   1 -[UIWindow _setDelegateViewController:]  (in UIKitCore) + 356  [0x1864ec9a4]
-    +                                                                             :     1 -[UIWindow setAutorotates:forceUpdateInterfaceOrientation:]  (in UIKitCore) + 116  [0x1864e8a04]
-    +                                                                             :       1 -[UIDevice beginGeneratingDeviceOrientationNotifications]  (in UIKitCore) + 36  [0x185fdf6c4]
-    +                                                                             :         1 -[UIDevice(Private) _enableDeviceOrientationEvents:]  (in UIKitCore) + 116  [0x185fde9f8]
-    +                                                                             :           1 -[FBSScene(UIApp) updateUIClientSettingsWithBlock:]  (in UIKitCore) + 140  [0x185e8e93c]
-    +                                                                             :             1 -[FBSScene updateClientSettingsWithBlock:]  (in FrontBoardServices) + 96  [0x1887eb5b4]
-    +                                                                             :               1 -[FBSScene _updateClientSettings:]  (in FrontBoardServices) + 304  [0x1887ec064]
-    +                                                                             :                 1 -[FBSSettings _copyClearingProgenitor:]  (in FrontBoardServices) + 116  [0x188865d6c]
-    +                                                                             :                   1 -[FBSSceneClientSettings initWithSettings:]  (in FrontBoardServices) + 40  [0x188835d68]
-    +                                                                             :                     1 -[FBSSettings initWithSettings:]  (in FrontBoardServices) + 424  [0x18883b0bc]
-    +                                                                             :                       1 -[BSSettings initWithSettings:]  (in BaseBoard) + 168  [0x1840dbc68]
-    +                                                                             :                         1 -[BSIntegerMap mutableCopyWithZone:]  (in BaseBoard) + 52  [0x18407d670]
-    +                                                                             :                           1 -[NSConcreteMapTable copy]  (in Foundation) + 40  [0x1810d7f28]
-    +                                                                             :                             1 NSAllocateObject  (in Foundation) + 24  [0x1810f32a0]
-    +                                                                             :                               1 class_createInstance  (in libobjc.A.dylib) + 72  [0x180057034]
-    +                                                                             :                                 1 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 188  [0x1801ee40c]
-    +                                                                             :                                   1 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 320  [0x1801ef9a8]
-    +                                                                             :                                     1 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 76  [0x1801f00d0]
-    +                                                                             :                                       1 _xzm_chunk_list_get  (in libsystem_malloc.dylib) + 0  [0x1801f0ce0]
-    +                                                                             1 -[UIWindow setRootViewController:]  (in UIKitCore) + 492  [0x1864dff78]
-    +                                                                               1 -[UIWindow _updateToInterfaceOrientation:duration:force:]  (in UIKitCore) + 892  [0x1864e7934]
-    +                                                                                 1 __57-[UIWindow _updateToInterfaceOrientation:duration:force:]_block_invoke  (in UIKitCore) + 200  [0x1864e7c6c]
-    +                                                                                   1 -[UIWindow _internal_setRotatableViewOrientation:updateStatusBar:duration:force:]  (in UIKitCore) + 104  [0x1864e5afc]
-    +                                                                                     1 -[UIWindow _setRotatableClient:toOrientation:updateStatusBar:duration:force:isRotating:]  (in UIKitCore) + 684  [0x1864e97a4]
-    +                                                                                       1 -[UIWindow _rotateWindowToOrientation:updateStatusBar:duration:skipCallbacks:]  (in UIKitCore) + 1100  [0x1864e91e0]
-    +                                                                                         1 -[UIWindow _rotateToBounds:withAnimator:transitionContext:]  (in UIKitCore) + 508  [0x1864e6c60]
-    +                                                                                           1 -[_UIWindowRotationAnimationController animateTransition:]  (in UIKitCore) + 464  [0x185c8f8d8]
-    +                                                                                             1 __58-[_UIWindowRotationAnimationController animateTransition:]_block_invoke  (in UIKitCore) + 152  [0x185c8fa70]
-    +                                                                                               1 +[UIView _performBlockDelayingTriggeringResponderEvents:forScene:]  (in UIKitCore) + 176  [0x186aaae08]
-    +                                                                                                 1 __58-[_UIWindowRotationAnimationController animateTransition:]_block_invoke_2  (in UIKitCore) + 124  [0x185c8fc04]
-    +                                                                                                   1 __78-[UIWindow _rotateWindowToOrientation:updateStatusBar:duration:skipCallbacks:]_block_invoke  (in UIKitCore) + 168  [0x1864e93cc]
-    +                                                                                                     1 -[UIWindow setFrame:]  (in UIKitCore) + 312  [0x1864ee8cc]
-    +                                                                                                       1 -[UIWindow _updateIsSceneSizedFlag]  (in UIKitCore) + 40  [0x1864f1ba0]
-    +                                                                                                         1 -[UIWindow _sceneBoundsInWindowOrientation]  (in UIKitCore) + 100  [0x1864f196c]
-    +                                                                                                           1 -[UIWindow _windowOwnsInterfaceOrientationTransform]  (in UIKitCore) + 136  [0x1864dcb38]
-    +                                                                                                             1 +[UIWindow _findWindowForControllingOverallAppearanceInWindowScene:]  (in UIKitCore) + 152  [0x1864f23f0]
-    +                                                                                                               1 -[UIWindowScene _topVisibleWindowEnumeratingAsCopy:passingTest:]  (in UIKitCore) + 96  [0x186769900]
-    +                                                                                                                 1 objc_autoreleaseReturnValue  (in libobjc.A.dylib) + 64  [0x1800624ec]
-    +                                                                                                                   1 pthread_setspecific  (in libsystem_pthread.dylib) + 100  [0x102e29b14]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        4073
-        read  (in libsystem_kernel.dylib)        1387
-        mach_msg2_trap  (in libsystem_kernel.dylib)        679
-        getattrlistbulk  (in libsystem_kernel.dylib)        319
-        __getdirentries64  (in libsystem_kernel.dylib)        309
+        __workq_kernreturn  (in libsystem_kernel.dylib)        3472
+        mach_msg2_trap  (in libsystem_kernel.dylib)        929
+        __semwait_signal  (in libsystem_kernel.dylib)        419
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        87
+        semaphore_timedwait_trap  (in libsystem_kernel.dylib)        83
+        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        19
+        read  (in libsystem_kernel.dylib)        16
+        writev  (in libsystem_kernel.dylib)        10
 
 Binary Images:
-       0x10229c000 -        0x10229f507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/F1D3F175-4533-4620-8B0B-D9F7B038CFE3/Chronotheca.app/Chronotheca
-       0x1022c4000 -        0x102377523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x10241c000 -        0x102456ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x10249c000 -        0x1024a43d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x102560000 -        0x1025aee9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x10261c000 -        0x10265f65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x102770000 -        0x1028092af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x102e28000 -        0x102e3410b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x102f7c000 -        0x102f7edff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x102f98000 -        0x102fa003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x1030ac000 -        0x1030acb99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x1030bc000 -        0x1030c739f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x1030e0000 -        0x1030e3e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x103100000 -        0x10310949f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x103124000 -        0x10312ab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x1035b0000 -        0x1035b72df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x1035d0000 -        0x1035d5407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x103690000 -        0x1038ebbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x103f0c000 -        0x103f2527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x104870000 -        0x1048c37bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x104924000 -        0x10494af5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x104994000 -        0x1053df0c7 +Chronotheca.debug.dylib (0) <54735468-79D6-3D98-A1AE-2558B5114F86> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/F1D3F175-4533-4620-8B0B-D9F7B038CFE3/Chronotheca.app/Chronotheca.debug.dylib
-       0x10651c000 -        0x10655615f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
-       0x106728000 -        0x10674acff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x108dd0000 -        0x108fc3d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
-       0x10b0a0000 -        0x10b10fcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
-       0x180038000 -        0x180074943 +libobjc.A.dylib (951.7) <727C4040-5E6D-3DAE-B22C-9A337D46C34F> /Volumes/*/libobjc.A.dylib
-       0x180075000 -        0x1800a01d2 +libdyld.dylib (1378) <2B7568E6-5EEE-33E0-B471-2FDAAE4FF448> /Volumes/*/libdyld.dylib
-       0x1800a1000 -        0x1800bf01f +libsystem_trace.dylib (1861.120.4) <4138F7EF-2588-38B1-9977-1502A60E2E36> /Volumes/*/libsystem_trace.dylib
-       0x1800c0000 -        0x18010481f +libxpc.dylib (3102.120.13) <FF603B08-461E-35C4-82E6-3AD8E5D12848> /Volumes/*/libxpc.dylib
-       0x180105000 -        0x180107da8 +libsystem_blocks.dylib (96) <A5FDF1FF-B793-3574-8903-D24571EACD25> /Volumes/*/libsystem_blocks.dylib
-       0x180108000 -        0x1801842b7 +libsystem_c.dylib (1752.120.2) <05F4B01B-E685-39FA-93F3-DE10CD9B511A> /Volumes/*/libsystem_c.dylib
+       0x10217c000 -        0x10217f507 +com.kobiashvili.diary (3 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/62117B46-9703-4D34-A8A4-B3350156A524/Chronotheca.app/Chronotheca
+       0x102190000 -        0x1021caee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x102210000 -        0x1022183d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x1022d0000 -        0x10231ee9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x10238c000 -        0x1023cf65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x1024e0000 -        0x1024ec10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x102528000 -        0x1025db523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x102680000 -        0x1027192af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x102e58000 -        0x102e58b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x102e6c000 -        0x102e7403f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x102f80000 -        0x102f8b39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x102fa4000 -        0x102fa6dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x102fc4000 -        0x102fcd49f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x102fe8000 -        0x102feeb7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x103008000 -        0x10300f2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x103034000 -        0x103037e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x1034c4000 -        0x1034c71ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x103578000 -        0x10357d407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x1035a0000 -        0x1037fbbbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x103e1c000 -        0x103e3527f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x103e6c000 -        0x103e706ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x103f4c000 -        0x103f9f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x104800000 -        0x10483a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x1048b0000 -        0x1052ff267 +Chronotheca.debug.dylib (0) <B7867266-FBA7-342A-8016-3BEF0A1A311C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/62117B46-9703-4D34-A8A4-B3350156A524/Chronotheca.app/Chronotheca.debug.dylib
+       0x106444000 -        0x10646af5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x106508000 -        0x10652acff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x106610000 -        0x1066157df  com.apple.LinkPresentation.axbundle (1.0 - 1.0) <7BAD0605-47F6-3470-9C28-AE38795FEC45> /Volumes/*/LinkPresentation
+       0x1067a4000 -        0x1067a5a7f  com.apple.FrontBoard.axbundle (1.0 - 1.0) <FA25F3DC-A3E7-344D-8680-FFB8D8BBA712> /Volumes/*/FrontBoard
+       0x108dd0000 -        0x108e3fcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
