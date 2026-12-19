@@ -154,6 +154,20 @@ final class PlaceTests: XCTestCase {
         XCTAssertNotNil(Pasted.shortLink(in: "Биг-Бен https://maps.app.goo.gl/abc123"))
     }
 
+    /// P1412: страница Google Карт, куда привела короткая ссылка, — числа
+    /// в её данных (долгота первой) и в картинке карты.
+    func testСтраницаGoogleКарт() {
+        let state = "window.APP_INITIALIZATION_STATE=[[[2967.6,-0.1246254,51.5007292],[0,0,0]]]"
+        let a = Pasted.fromPage(state)?.at
+        XCTAssertEqual(a?.latitude ?? 0, 51.5007292, accuracy: 1e-6)
+        XCTAssertEqual(a?.longitude ?? 0, -0.1246254, accuracy: 1e-6)
+        let image = #"<meta content="https://maps.google.com/maps/api/staticmap?center=51.5401%2C-0.0563&amp;zoom=15" itemprop="image">"#
+        let b = Pasted.fromPage(image)?.at
+        XCTAssertEqual(b?.latitude ?? 0, 51.5401, accuracy: 1e-6)
+        XCTAssertEqual(b?.longitude ?? 0, -0.0563, accuracy: 1e-6)
+        XCTAssertNil(Pasted.fromPage("<html>Before you continue to Google</html>"))
+    }
+
     /// P380: шаг назад после броска снимка из полоски в текст возвращает
     /// снимок в полоску — со страницы он не пропадает.
     func testШагНазадВозвращаетСнимокВПолоску() {

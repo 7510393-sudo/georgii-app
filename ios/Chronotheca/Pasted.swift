@@ -136,20 +136,79 @@ enum Pasted {
         return nil
     }
 
-    /// Открыть ссылку и найти место там, куда она привела: сперва в самом
-    /// адресе, потом на странице.
-    static func resolve(_ url: URL, done: @escaping (Found?) -> Void) {
+    /// Открыть ссылку и найти место там, куда она привела: сперва в каждом
+    /// адресе по дороге, потом на странице (P1412, автор: «карта не находит
+    /// координаты Гугла» — ссылки `maps.app.goo.gl/…?g_st=ic` из «Поделиться»).
+    /// Прежде смотрели только последний адрес и страницу, а Google в Англии
+    /// сперва уводит на свою страницу согласия с куки — ни места, ни
+    /// координат; да и ссылка «Поделиться» местом часто ведёт на адрес с
+    /// одним названием (`?q=Название&ftid=…`), без чисел. Теперь: согласие
+    /// уже дано в запросе, просим страницу как настольный браузер, смотрим
+    /// каждый шаг пути и числа на странице (середина карты, картинка
+    /// карты); не нашлось чисел, но есть название — его ищем обычным
+    /// поиском (`named`).
+    static func resolve(_ url: URL, done: @escaping (Found?) -> Void,
+                        named: @escaping (String) -> Void = { _ in }) {
         var request = URLRequest(url: url, timeoutInterval: 12)
-        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
+                         + "(KHTML, like Gecko) Version/17.0 Safari/605.1.15",
                          forHTTPHeaderField: "User-Agent")
-        URLSession.shared.dataTask(with: request) { data, response, _ in
-            var found = response?.url.flatMap { find($0.absoluteString) }
-            if found == nil, let data {
-                let page = String(decoding: data.prefix(600_000), as: UTF8.self)
-                found = fromLink(page)
+        request.setValue("CONSENT=YES+cb; SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg",
+                         forHTTPHeaderField: "Cookie")
+        request.setValue("en", forHTTPHeaderField: "Accept-Language")
+        let hops = Hops()
+        let session = URLSession(configuration: .ephemeral, delegate: hops, delegateQueue: nil)
+        session.dataTask(with: request) { data, response, _ in
+            var path = hops.seen
+            if let last = response?.url { path.append(last) }
+            var found: Found?
+            for hop in path {
+                if let f = find(hop.absoluteString) { found = f; break }
             }
-            DispatchQueue.main.async { done(found) }
+            if found == nil, let data {
+                let page = String(decoding: data.prefix(1_500_000), as: UTF8.self)
+                found = fromPage(page)
+            }
+            // Название места — с дороги: им подписать точку, а нет чисел —
+            // искать по нему.
+            let name = path.lazy.compactMap { title(in: $0.absoluteString.removingPercentEncoding ?? $0.absoluteString) }.first
+            if found != nil, found?.title == nil { found?.title = name }
+            session.finishTasksAndInvalidate()
+            DispatchQueue.main.async {
+                if found == nil, let name { named(name) } else { done(found) }
+            }
         }.resume()
+    }
+
+    /// Каждый адрес на пути короткой ссылки (P1412): нужное место бывает в
+    /// середине пути, а в конце — страница согласия.
+    private final class Hops: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        private let lock = NSLock()
+        private var hops: [URL] = []
+        var seen: [URL] { lock.lock(); defer { lock.unlock() }; return hops }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask,
+                        willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest,
+                        completionHandler: @escaping (URLRequest?) -> Void) {
+            if let url = request.url { lock.lock(); hops.append(url); lock.unlock() }
+            completionHandler(request)
+        }
+    }
+
+    /// Числа на странице Google Карт (P1412): середина карты в данных
+    /// страницы — `[[[масштаб,долгота,широта]` (долгота первой), картинка
+    /// карты — `center=широта%2Cдолгота`; и прежние «latitude/longitude».
+    static func fromPage(_ raw: String) -> Found? {
+        let page = raw.replacingOccurrences(of: "%2C", with: ",")
+            .replacingOccurrences(of: "%2c", with: ",")
+            .replacingOccurrences(of: "\\u0026", with: "&")
+            .replacingOccurrences(of: "&amp;", with: "&")
+        if let g = groups(#"APP_INITIALIZATION_STATE=\[\[\[-?\d+(?:\.\d+)?,(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)\]"#, in: page),
+           g.count == 2, let at = coordinate(g[1], g[0]), !(at.latitude == 0 && at.longitude == 0) {
+            return Found(title: nil, at: at)
+        }
+        return fromLink(page)
     }
 
     // MARK: - Мелочи

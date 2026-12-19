@@ -257,6 +257,11 @@ struct MapSearch: View {
                 } else {
                     nothing = true
                 }
+            } named: { name in
+                // Ссылка привела к одному названию — искать его (P1412).
+                looking = false
+                query = name
+                search()
             }
             return
         }
