@@ -449,7 +449,12 @@ struct RootView: View {
                 .overlay(alignment: .topTrailing) {
                     ZStack(alignment: .topTrailing) {
                         if let m = overlays.movingTask {
-                            MoveDaySticker(task: m)
+                            // Дело переносят в маленьком «Дне» (P1413, автор:
+                            // «календарь для переноса появляется не возле
+                            // маленького, а там же, где при большом») —
+                            // листок у левой колонки, над этим «Днём».
+                            MoveDaySticker(task: m,
+                                           side: shell.spread && shownMain != .today ? .leading : .trailing)
                                 .transition(.move(edge: .top).combined(with: .opacity))
                         }
                         if overlays.showingSettings {

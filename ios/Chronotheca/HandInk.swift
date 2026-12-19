@@ -14,6 +14,9 @@ import MLKitDigitalInkRecognition
 /// для него) — там всегда Apple.
 enum HandInk {
     /// Точка штриха: координаты листа и время в миллисекундах.
+    /// Читают её только на iPad (ML Kit), «Мёртвый код» смотрит сборку
+    /// симулятора — там ML Kit нет (P1413).
+    // periphery:ignore
     struct Dot: Sendable {
         let x: Float
         let y: Float
@@ -26,6 +29,8 @@ enum HandInk {
     static var on: Bool { UserDefaults.standard.bool(forKey: Prefs.inkGoogle) }
 
     /// Язык словаря: русский, если он среди языков iPad, иначе первый.
+    /// Нужен только на iPad, как `Dot` (P1413).
+    // periphery:ignore
     static var tag: String {
         let langs = Locale.preferredLanguages.map { String($0.prefix(2)) }
         if langs.contains("ru") { return "ru" }
@@ -150,6 +155,6 @@ enum HandInk {
 #else
     static func fetch() {}
     @MainActor static var ready: Bool { false }
-    @MainActor static func read(_ rows: [Row], width: CGFloat, before: String) async -> String? { nil }
+    @MainActor static func read(_: [Row], width _: CGFloat, before _: String) async -> String? { nil }
 #endif
 }

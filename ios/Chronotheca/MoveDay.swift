@@ -20,6 +20,10 @@ struct MoveDaySticker: View {
     @EnvironmentObject private var shell: Shell
 
     let task: MovingTask
+    /// У какого края висит (P1413): на iPad лёжа, когда «День» — маленькой
+    /// частью слева, листок свешивается слева, над ним, а не у большой
+    /// части справа.
+    var side: StickerSide = .trailing
 
     /// Какой месяц показан.
     @State private var month = Date()
@@ -29,7 +33,7 @@ struct MoveDaySticker: View {
     private var cal: Calendar { Prefs.calendar }
 
     var body: some View {
-        Sticker(side: .trailing, title: T("На другой день", "To another day"),
+        Sticker(side: side, title: T("На другой день", "To another day"),
                 // Небольшой листок поверх страницы, как меню страницы, а не
                 // экран во всю ширину (P395).
                 width: min(280, AppWindow.bounds.width - 60), close: close) {
