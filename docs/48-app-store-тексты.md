@@ -472,7 +472,7 @@ The diary is free, always: write every day, places on the map, three tasks a day
 Handwriting (iPad only): tap the pen button at the bottom of the diary
 page to raise the lined sheet, write with Apple Pencil (a finger scrolls
 the sheet), then tap the "transcribe" button next to the pen. Google
-handwriting recognition is optional: Settings -> "Handwriting
+handwriting recognition is optional: Settings -> "Google handwriting
 recognition". It downloads a language dictionary from Google once;
 handwriting is recognised on the device and is not sent anywhere.
 ```
