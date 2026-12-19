@@ -23,8 +23,14 @@ enum HandInk {
         let t: Int
     }
 
-    /// Строка рукописи — штрихи, каждый — точки.
-    typealias Row = [[Dot]]
+    /// Строка рукописи — штрихи, каждый — точки (P1413: со знаком абзаца).
+    struct Row: Sendable {
+        var strokes: [[Dot]] = []
+        /// С неё начинается новый абзац: перед ней пустая строка листа или
+        /// она начата с отступом. Иначе это перенос внутри абзаца — в записи
+        /// строки идут через пробел, а не с новой строки.
+        var paragraph = false
+    }
 
     static var on: Bool { UserDefaults.standard.bool(forKey: Prefs.inkGoogle) }
 
@@ -49,7 +55,9 @@ enum HandInk {
         let mids = strokes.map(\.renderBounds.midY)
         let (of, centers) = lines(mids)
         var rows = Array(repeating: Row(), count: centers.count)
+        var left = Array(repeating: CGFloat.infinity, count: centers.count)
         for (i, stroke) in strokes.enumerated() {
+            left[of[i]] = min(left[of[i]], stroke.renderBounds.minX)
             let top = centers[of[i]] - Pen.line / 2
             let start = stroke.path.creationDate.timeIntervalSince1970
             let dots = stroke.path.interpolatedPoints(by: .distance(3)).map { point -> Dot in
@@ -57,9 +65,23 @@ enum HandInk {
                 return Dot(x: Float(at.x), y: Float(at.y - top),
                            t: Int((start + point.timeOffset) * 1000))
             }
-            if !dots.isEmpty { rows[of[i]].append(dots) }
+            if !dots.isEmpty { rows[of[i]].strokes.append(dots) }
         }
-        return rows.filter { !$0.isEmpty }
+        // Абзацы (P1413, снимок автора по 470: перенос строки рукописи
+        // становился переносом в записи — «…для айфона и / Алкада»): новый
+        // абзац — после пустой строки листа (разрыв больше полутора строк)
+        // или со строки с отступом от левого края прежних строк.
+        var margin = CGFloat.infinity
+        var last: CGFloat?
+        for k in rows.indices where !rows[k].strokes.isEmpty {
+            if let last {
+                rows[k].paragraph = centers[k] - last > Pen.line * 1.5
+                    || left[k] > margin + Pen.line * 1.5
+            }
+            last = centers[k]
+            margin = min(margin, left[k])
+        }
+        return rows.filter { !$0.strokes.isEmpty }
     }
 
     /// Строки рукописи по серединам штрихов (P1399): номер строки у каждого
@@ -79,6 +101,13 @@ enum HandInk {
                 groups[groups.count - 1].append(mids[k])
             }
         }
+        // Кучка выше строки — две строки слились: хвосты «р», «у», «д» снизу
+        // и высокие «Я», «Г», «б», скобки сверху закрыли разрыв (P1413,
+        // снимок автора по 470: вторая и третья строки читались одной, с
+        // потерей заглавных и точек). Такую кучку делят по шагу строк листа,
+        // а сетку сдвигают по самим штрихам — по их среднему по кругу, так
+        // что строка на границе клеток не режется (P1399).
+        groups = groups.flatMap { Self.split($0) }
         func middle(_ g: [CGFloat]) -> CGFloat { g[g.count / 2] }
         // Сливать, пока есть кучки ближе 0,6 клетки: меньшая — к большей.
         var merged = true
@@ -96,6 +125,25 @@ enum HandInk {
             centers.indices.min { abs(centers[$0] - m) < abs(centers[$1] - m) } ?? 0
         }
         return (of, centers)
+    }
+
+    /// Делит кучку (по возрастанию) выше 0,9 строки по шагу строк листа.
+    static func split(_ g: [CGFloat]) -> [[CGFloat]] {
+        guard let lo = g.first, let hi = g.last, hi - lo > Pen.line * 0.9 else { return [g] }
+        let step = Pen.line
+        var s: CGFloat = 0
+        var c: CGFloat = 0
+        for m in g {
+            let a = 2 * CGFloat.pi * m / step
+            s += sin(a)
+            c += cos(a)
+        }
+        let phase = atan2(s, c) / (2 * CGFloat.pi) * step
+        var parts: [Int: [CGFloat]] = [:]
+        for m in g {
+            parts[Int(((m - phase) / step).rounded()), default: []].append(m)
+        }
+        return parts.keys.sorted().compactMap { parts[$0] }
     }
 
 #if !targetEnvironment(simulator)
@@ -131,26 +179,32 @@ enum HandInk {
         let recognizer = DigitalInkRecognizer.digitalInkRecognizer(
             options: DigitalInkRecognizerOptions(model: model))
         var lines: [String] = []
+        var text = ""
         let area = WritingArea(width: Float(max(width, 100)), height: Float(Pen.line))
         for row in rows {
-            let ink = Ink(strokes: row.map { dots in
+            let ink = Ink(strokes: row.strokes.map { dots in
                 Stroke(points: dots.map { StrokePoint(x: $0.x, y: $0.y, t: $0.t) })
             })
             let said = ([before] + lines).joined(separator: " ")
             let context = DigitalInkRecognitionContext(preContext: String(said.suffix(20)), writingArea: area)
-            let text: String? = await withCheckedContinuation { done in
+            let found: String? = await withCheckedContinuation { done in
                 recognizer.recognize(ink: ink, context: context) { result, _ in
                     done.resume(returning: result?.candidates.first?.text)
                 }
             }
-            if let text {
-                let clean = text.trimmingCharacters(in: .whitespaces)
-                if !clean.isEmpty { lines.append(clean) }
+            if let found {
+                let clean = found.trimmingCharacters(in: .whitespaces)
+                if !clean.isEmpty {
+                    // Строки одного абзаца — через пробел (P1413).
+                    if !text.isEmpty { text += row.paragraph ? "\n" : " " }
+                    text += clean
+                    lines.append(clean)
+                }
             }
         }
         // Распознаватель жив до конца всех строк (P1378).
         withExtendedLifetime(recognizer) {}
-        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+        return text.isEmpty ? nil : text
     }
 #else
     static func fetch() {}
