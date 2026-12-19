@@ -37,6 +37,16 @@ final class HandLinesTests: XCTestCase {
         XCTAssertEqual(Set(of.suffix(second.count)), [1])
     }
 
+    func testFixIsFoundBetweenSameWords() {
+        // Расшифровка и запись после правки (P1415): «Алкада» поправили на
+        // «Айпада», «реду метат» в конце — на «результат».
+        let heard = HandWords.split("версии для айфона и Алкада последнее что я делал вполне хороший реду метат")
+        let diary = HandWords.split("Утро. Версии для айфона и Айпада. Последнее, что я делал… Вполне хороший результат.")
+        let found = HandWords.pairs(heard, diary)
+        XCTAssertTrue(found.contains { $0.0 == "алкада" && $0.1 == "айпада" })
+        XCTAssertTrue(found.contains { $0.0 == "реду метат" && $0.1 == "результат" })
+    }
+
     func testEmpty() {
         XCTAssertTrue(HandInk.lines([]).centers.isEmpty)
     }

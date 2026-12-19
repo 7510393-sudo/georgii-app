@@ -289,6 +289,7 @@ final class HandDesk: ObservableObject {
         // — новее пары: с ним и пишут дальше, уберут лист — ляжет в папку.
         if let draft = PenDraft.load(store.date) { drawing = draft }
         read = PenDraft.read(store.date)
+        HandWords.study(store.diaryText, day: store.date)
         measure()
         // Новый день — пером не пишут, пока не включат (P1337).
         open = false
@@ -480,6 +481,8 @@ final class HandDesk: ObservableObject {
         let rows = HandInk.on ? HandInk.rows(fresh) : []
         let wide = width / max(scale, 0.01)
         let before = store.diaryText.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Что человек поправил в прошлых расшифровках дня (P1415).
+        HandWords.study(store.diaryText, day: day)
         reading = true
         Task.detached(priority: .userInitiated) {
             var text = ""
@@ -488,8 +491,11 @@ final class HandDesk: ObservableObject {
             await MainActor.run {
                 self.reading = false
                 guard !text.isEmpty, store.canEditDiary else { return }
+                // Свои исправления — и у расшифровки Apple (P1415).
+                let mended = HandWords.mend(text)
+                HandWords.heard(mended, day: day)
                 // Отметка времени — по тем же правилам, что у набранного (P1331).
-                let line = (store.takeStamp() ?? "") + text
+                let line = (store.takeStamp() ?? "") + mended
                 let old = store.diaryText
                 store.diaryText = old.isEmpty ? line
                     : old + (old.hasSuffix("\n") ? "" : "\n") + line
@@ -1192,6 +1198,7 @@ private struct GripPan: UIViewRepresentable {
 struct PenLayer: View {
     @ObservedObject var desk: HandDesk
     @EnvironmentObject private var shell: Shell
+    @EnvironmentObject private var archive: Archive
     @State private var outside = PenOutside()
 
     var body: some View {
@@ -1223,6 +1230,8 @@ struct PenLayer: View {
             }
             .onChange(of: desk.open) { _, open in
                 if !open { shell.penRoom = 0 }
+                // Свои слова для расшифровки — из описи, когда поднят лист (P1415).
+                if open && HandInk.on { HandWords.learn(archive) }
             }
     }
 }

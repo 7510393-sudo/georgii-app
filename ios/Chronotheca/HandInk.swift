@@ -189,11 +189,14 @@ enum HandInk {
             })
             let said = ([before] + lines).joined(separator: " ")
             let context = DigitalInkRecognitionContext(preContext: String(said.suffix(20)), writingArea: area)
-            let found: String? = await withCheckedContinuation { done in
+            let options: [String] = await withCheckedContinuation { done in
                 recognizer.recognize(ink: ink, context: context) { result, _ in
-                    done.resume(returning: result?.candidates.first?.text)
+                    done.resume(returning: result?.candidates.map(\.text) ?? [])
                 }
             }
+            // Не первая догадка Google, а та, где больше настоящих и своих
+            // слов, со своими исправлениями (P1415).
+            let found = HandWords.choose(options)
             if let found {
                 let clean = found.trimmingCharacters(in: .whitespaces)
                 if !clean.isEmpty {
