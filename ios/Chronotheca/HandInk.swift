@@ -16,10 +16,12 @@ enum HandInk {
     /// Точка штриха: координаты листа и время в миллисекундах.
     /// Читают её только на iPad (ML Kit), «Мёртвый код» смотрит сборку
     /// симулятора — там ML Kit нет (P1413).
-    // periphery:ignore
     struct Dot: Sendable {
+        // periphery:ignore
         let x: Float
+        // periphery:ignore
         let y: Float
+        // periphery:ignore
         let t: Int
     }
 
