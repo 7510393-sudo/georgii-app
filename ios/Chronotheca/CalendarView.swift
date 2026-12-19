@@ -180,7 +180,11 @@ struct CalendarView: View {
             let gridWidth = upright
                 // Стоя — крупнее (P1276, автор по 418: «можно позволить себе
                 // сделать его чуть больше»; прежде 0,56 высоты).
-                ? min(geo.size.width, widthFitting(height: geo.size.height * 0.64))
+                // Лёжа — почти как прежде, когда дела стояли справа (P1411,
+                // автор по 467: «календарь в полтора раза меньше, чем был»;
+                // 0,64 высоты, как стоя, — P1409): 0,85 высоты, дела под
+                // сеткой — невысоким листком, дальше прокруткой.
+                ? min(geo.size.width, widthFitting(height: geo.size.height * (mode == .wide ? 0.85 : 0.64)))
                 : small ? min(geo.size.width, smallWidth(height: geo.size.height - 4 - Self.smallList))
                 : geo.size.width
             // Маленький — полоса ровно по сетке, под ней дела (P1266).
@@ -222,7 +226,13 @@ struct CalendarView: View {
                     // списка — над ней, при прокрутке он уходит под неё.
                     ZStack(alignment: .top) {
                         if listHere(period(shown)) {
-                            ScrollView { dayList.padding(.bottom, 12 + below) }
+                            // Лёжа — листок по ширине сетки (P1411).
+                            ScrollView {
+                                dayList
+                                    .frame(maxWidth: mode == .wide ? gridWidth : .infinity)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.bottom, 12 + below)
+                            }
                                 .transition(.opacity)
                         }
                     }
