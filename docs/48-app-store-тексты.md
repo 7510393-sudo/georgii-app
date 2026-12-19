@@ -424,3 +424,55 @@ New in this build:
 • Moving a photo or a place in the diary text now works like in Apple apps: it stays under your finger, a blue line shows where it will land.
 Anything odd, slow or unclear: take a screenshot in the app and tap "Share Beta Feedback". A few words are plenty.
 ```
+
+## 14. Отправка версии 3 (сборка 471 или новее) — 19.12, P1415
+
+Что нового с версии 2 (434): перо на iPad (P1346–P1400), расшифровка
+рукописи Apple и Google (P1366, P1399, P1414, P1415), календарь на iPad
+(P1409, P1411), закрытие дней (P1327), ссылки Google на карте (P1412),
+возврат на «Сегодня» после простоя (P1408).
+
+1. **Distribution** → «＋» рядом с «iOS App» → версия **3**.
+2. **Build** → «＋» → последняя проверенная (471 или новее).
+3. **App Privacy** — сменить «Data Not Collected»: «Да, собираем» →
+   Diagnostics → Other Diagnostic Data → Analytics → не связано с
+   человеком, не для слежки (`docs/50`; ML Kit шлёт статистику, если
+   включить расшифровку Google). Без этого Apple может отклонить.
+4. **Политика** на `rollingdays.app/privacy/` — та, что в `docs/44`
+   (с абзацем про Google). Проверить, что на сайте свежая.
+5. **Описание** — сверить с бесплатной частью версии 2 (P1306): «один
+   снимок или голос в день», «полная версия — план дня» и «когда выйдет
+   версия для iPad» устарели. Предложение текста — ниже.
+6. **Снимки iPad 13″** — по желанию добавить снимок пера (лист с
+   рукописью и расшифровкой).
+7. **What's New** — текст ниже.
+8. **In-App Purchases** — обе покупки на месте.
+9. **Notes** для проверяющих — прежние + абзац ниже.
+10. **Add for Review** → **Submit for Review**.
+
+**What's New (3):**
+
+```
+iPad: write by hand with Apple Pencil on a lined sheet - fountain pen, ballpoint or pencil, in black, blue or red. Your handwriting stays on the page as an attachment, and one tap turns it into text.
+Handwriting to text: Apple's recognition, or Google's in Settings - more accurate with joined-up writing, it runs on the iPad. It learns the words you use and the corrections you make.
+On iPad the calendar sits in the middle with the day's tasks right under it.
+Paste a Google Maps link to put the place on your map.
+After a long pause the app opens on Today. Many smaller fixes.
+```
+
+**Описание — замена абзаца о бесплатной части:**
+
+```
+The diary is free, always: write every day, places on the map, three tasks a day with "How did it go?" and one photo or voice note. The full version - unlimited tasks and attachments, repeating tasks, weather, steps and Health, Compare - try it free for two weeks, from the day you choose. After that, one purchase, like a notebook. No subscription. One purchase for all your Apple devices, iPhone and iPad. Whatever you choose, everything you wrote stays yours: you can always read, search and take your entries with you.
+```
+
+**Notes — добавить:**
+
+```
+Handwriting (iPad only): tap the pen button at the bottom of the diary
+page to raise the lined sheet, write with Apple Pencil (a finger scrolls
+the sheet), then tap the "transcribe" button next to the pen. Google
+handwriting recognition is optional: Settings -> "Handwriting
+recognition". It downloads a language dictionary from Google once;
+handwriting is recognised on the device and is not sent anywhere.
+```
