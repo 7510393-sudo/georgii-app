@@ -64,6 +64,8 @@ struct PlanView: View {
     /// поле само берёт ввод, когда строка названа, и само отдаёт его,
     /// когда клавиатура уходит.
     @State private var typingIn: UUID?
+    /// Дело, чей ролик времени открыт (P1410).
+    @State private var rollerRow: UUID?
     /// Дело, поднятое долгим нажатием (P362): оно обведено синим и идёт
     /// за пальцем. Куда его ведут — решает первый заметный ход пальца.
     @State private var lifted: UUID?
@@ -356,6 +358,18 @@ struct PlanView: View {
             }))
         // Где пишут — там «где был» для «Открывать на» (P408).
         .onChange(of: typingIn) { _, now in if now != nil { shell.tab = .plan } }
+        // Открытое и брошенное пустое дело — убрать (P1410, автор по 467:
+        // «если человек ничего не написал и не поставил время, а нажал на
+        // другую часть экрана — строку нужно убирать, иначе дезориентирует»):
+        // курсор ушёл из него, или ролик времени закрыли ни с чем.
+        .onChange(of: typingIn) { old, now in
+            guard let old, old != now else { return }
+            dropUntouched(old)
+        }
+        .onReceive(shell.overlays.$roller.map { $0?.id }.removeDuplicates()) { now in
+            if now == nil, let was = rollerRow { dropUntouched(was) }
+            rollerRow = now
+        }
         // Прошедший день не бледнеет: он правится, как любой (P381).
     }
 
@@ -367,6 +381,20 @@ struct PlanView: View {
             withAnimation(.easeOut(duration: Motion.change)) {
                 proxy.scrollTo(id, anchor: .center)
             }
+        }
+    }
+
+    /// Пустое дело, которое так ничем и не заполнили, — прочь (P1410):
+    /// на его месте снова пустая плашка следующего дела. Чуть погодя: курсор
+    /// уходит и тогда, когда у этого же дела открывают ролик времени.
+    private func dropUntouched(_ id: UUID) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            guard typingIn != id, shell.overlays.roller?.id != id,
+                  let i = store.index(of: id), PlanRow.blank(store.planRows[i]) else { return }
+            withAnimation(.easeOut(duration: Motion.change)) {
+                store.planRows.removeAll { $0.id == id }
+            }
+            store.save()
         }
     }
 
