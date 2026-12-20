@@ -168,7 +168,9 @@ final class Shell: ObservableObject {
     /// дольше `awayMinutes` (P1232, автор: «открывает поутру — если была
     /// открыта страничка с предыдущим днём, должна быть с сегодняшним»).
     /// Нет сведений — нет.
-    func newDaySinceLeft() -> Bool {
+    func newDaySinceLeft() -> Bool { Self.newDaySinceLeft() }
+
+    static func newDaySinceLeft() -> Bool {
         let d = UserDefaults.standard
         guard let t = d.string(forKey: "left.today") else { return false }
         if t != Vault.stamp(DayStore.today()) { return true }
@@ -176,9 +178,16 @@ final class Shell: ObservableObject {
         return at > 0 && Date().timeIntervalSince1970 - at >= Self.awayMinutes * 60
     }
 
+    /// Новые сутки или полчаса без приложения — на миг запуска (P1416).
+    /// Запомнено, пока его не стёр `noteToday`: приложение становится
+    /// активным раньше первого экрана, и при возвращении в строй отметка
+    /// «новый день» стиралась — а следом первый экран спрашивал её и
+    /// открывал вчерашний (или тот, что смотрели последним) день.
+    private let awayAtLaunch = Shell.newDaySinceLeft()
+
     /// Холодный запуск: встать там, где закрыли (P686).
     func restoreLeft(_ store: DayStore) {
-        guard !Vault.isPreview, !newDaySinceLeft() else { return }
+        guard !Vault.isPreview, !awayAtLaunch, !newDaySinceLeft() else { return }
         let d = UserDefaults.standard
         if let raw = d.string(forKey: "left.tab"), let t = DayTab(rawValue: raw) { tab = t }
         if let st = d.string(forKey: "left.day"), let day = Vault.date(from: st), day != store.date {
