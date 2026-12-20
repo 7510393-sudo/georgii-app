@@ -1,41 +1,42 @@
+    1209 Thread_65013   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 1209 start  (in dyld) + 6992  [0x104bb44e4]
+    +   1209 start_sim  (in dyld_sim) + 20  [0x104a8f0e4]
+    +     1209 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x107181604]  ChronothecaApp.swift:0
+    +       1209 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x107181558]  /<compiler-generated>:0
+    +         1209 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    +           1209 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x1071815f0]  /<compiler-generated>:0
+    +             1209 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x10717cd7c]  ChronothecaApp.swift:33
+    +               1209 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x10796ad7c]  Vault.swift:0
+    +                 1209 Vault.init()  (in Chronotheca.debug.dylib) + 1516  [0x10796b374]  Vault.swift:222
+    +                   1209 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x10796bc64]  Vault.swift:255
+    +                     1209 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1592  [0x10796e62c]  Vault.swift:307
+    +                       1209 static Photo.sample()  (in Chronotheca.debug.dylib) + 1164  [0x107578248]  Pictures.swift:139
+    +                         1209 UIGraphicsImageRenderer.__allocating_init(size:)  (in Chronotheca.debug.dylib) + 52  [0x10718b25c]  UIGraphicsImageRenderer.h:0
+    +                           1209 @nonobjc UIGraphicsImageRenderer.init(size:)  (in Chronotheca.debug.dylib) + 36  [0x10718b800]  /<compiler-generated>:0
+    +                             1209 -[UIGraphicsImageRenderer initWithSize:]  (in UIKitCore) + 40  [0x185f8f2c0]
+    +                               1209 +[UIGraphicsImageRendererFormat defaultFormat]  (in UIKitCore) + 44  [0x185f8e4a8]
+    +                                 1209 +[UIGraphicsRendererFormat defaultFormat]  (in UIKitCore) + 12  [0x185f95af8]
+    +                                   1209 -[UIGraphicsImageRendererFormat init]  (in UIKitCore) + 76  [0x185f8e744]
+    +                                     1209 _UIScreenForcedMainScreenScale  (in UIKitCore) + 40  [0x185fe7a50]
+    +                                       1209 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    +                                         1209 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    +                                           1209 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
+    +                                             1209 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+    +                                               1209 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
+    +                                                 1209 +[UIScreen initialize]  (in UIKitCore) + 140  [0x185fe19ac]
+    +                                                   1209 -[_UIScreenInitialDisplayConfigurationLoader initialDisplayContext]  (in UIKitCore) + 140  [0x185fe16f0]
+    +                                                     1209 -[_UIApplicationConfigurationLoader applicationInitializationContext]  (in UIKitCore) + 20  [0x186002c94]
+    +                                                       1209 -[_UIApplicationConfigurationLoader _loadInitializationContext]  (in UIKitCore) + 128  [0x186002a3c]
+    +                                                         1209 _dispatch_once_wait  (in libdispatch.dylib) + 60  [0x1801880e4]
+    +                                                           1209 _dispatch_once_wait.cold.1  (in libdispatch.dylib) + 144  [0x1801bbaa8]
+    +                                                             1209 _dlock_wait  (in libdispatch.dylib) + 52  [0x180188190]
+    +                                                               1209 __ulock_wait  (in libsystem_kernel.dylib) + 8  [0x104946788]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        1170
-        DplusDM.13824  (in CoreGraphics)        60
-        __CFStringEqual  (in CoreFoundation)        37
-        argb32_mark_constmask  (in CoreGraphics)        30
-        aa_render  (in CoreGraphics)        27
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        20
-        aj_block_encode_ac  (in AppleJPEG)        19
-        _platform_memset_pattern16  (in libsystem_platform.dylib)        11
-        -[__NSCFString isEqual:]  (in CoreFoundation)        9
-        -[__NSDictionaryM objectForKey:]  (in CoreFoundation)        9
-        aa_cubeto  (in CoreGraphics)        7
-        objc_msgSend  (in libobjc.A.dylib)        7
-        __CF_IS_OBJC  (in CoreFoundation)        6
-        aj_RGBA8888_YUV420  (in AppleJPEG)        6
-        madvise  (in libsystem_kernel.dylib)        6
-        swift::_getWitnessTable(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib)        5
+        __ulock_wait  (in libsystem_kernel.dylib)        1209
+        __ulock_wait2  (in libsystem_kernel.dylib)        1209
+        __workq_kernreturn  (in libsystem_kernel.dylib)        1209
+        mach_o::Universal::isUniversal(std::span<unsigned char const, 18446744073709551615ul>)  (in dyld_sim)        1209
 
-Binary Images:
-       0x100a04000 -        0x100a07507 +Chronotheca (3 - 0) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/42D96B63-0C29-4331-91E7-B0B1F5AC9017/Chronotheca.app/Chronotheca
-       0x100a14000 -        0x100a62e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x100ad4000 -        0x100adc3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x100b0c000 -        0x100bbf523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x100c64000 -        0x100c9eee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x100cf4000 -        0x100d3765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x100ec4000 -        0x100ed010b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x100f80000 -        0x1010192af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x1016e4000 -        0x1016e6dff +SpeakTypingServices (3191.35) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x101700000 -        0x10170803f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x101814000 -        0x101814b99 +AXGuestPassServices (3191.35) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x101824000 -        0x10182f39f +AXFrontBoardUtils (3191.35) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x101848000 -        0x10184be5f +SpeakThisServices (3191.35) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x101868000 -        0x10187149f +AccessibilityUI (3191.35) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x10188c000 -        0x101892b7f +AccessibilityUIShared (3191.35) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x1018d8000 -        0x1018dc6ff +FileProviderOverride (4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x101cac000 -        0x101cb32df +AutomationMode (31) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x101ccc000 -        0x101cd1407 +XCTestSupport (24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x101d5c000 -        0x101d7527f +AccessibilitySettingsLoader (3191.35) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x101dac000 -        0x101daf1ff +iCloudDriveFileProviderOverride (4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x101ea0000 -        0x1020fbbbf +_StoreKit_SwiftUI (1.0 - 815.5.6) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+Binary images description not available
+
