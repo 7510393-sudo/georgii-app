@@ -1,42 +1,79 @@
-    1209 Thread_65013   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 1209 start  (in dyld) + 6992  [0x104bb44e4]
-    +   1209 start_sim  (in dyld_sim) + 20  [0x104a8f0e4]
-    +     1209 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x107181604]  ChronothecaApp.swift:0
-    +       1209 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x107181558]  /<compiler-generated>:0
-    +         1209 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
-    +           1209 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x1071815f0]  /<compiler-generated>:0
-    +             1209 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x10717cd7c]  ChronothecaApp.swift:33
-    +               1209 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x10796ad7c]  Vault.swift:0
-    +                 1209 Vault.init()  (in Chronotheca.debug.dylib) + 1516  [0x10796b374]  Vault.swift:222
-    +                   1209 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x10796bc64]  Vault.swift:255
-    +                     1209 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1592  [0x10796e62c]  Vault.swift:307
-    +                       1209 static Photo.sample()  (in Chronotheca.debug.dylib) + 1164  [0x107578248]  Pictures.swift:139
-    +                         1209 UIGraphicsImageRenderer.__allocating_init(size:)  (in Chronotheca.debug.dylib) + 52  [0x10718b25c]  UIGraphicsImageRenderer.h:0
-    +                           1209 @nonobjc UIGraphicsImageRenderer.init(size:)  (in Chronotheca.debug.dylib) + 36  [0x10718b800]  /<compiler-generated>:0
-    +                             1209 -[UIGraphicsImageRenderer initWithSize:]  (in UIKitCore) + 40  [0x185f8f2c0]
-    +                               1209 +[UIGraphicsImageRendererFormat defaultFormat]  (in UIKitCore) + 44  [0x185f8e4a8]
-    +                                 1209 +[UIGraphicsRendererFormat defaultFormat]  (in UIKitCore) + 12  [0x185f95af8]
-    +                                   1209 -[UIGraphicsImageRendererFormat init]  (in UIKitCore) + 76  [0x185f8e744]
-    +                                     1209 _UIScreenForcedMainScreenScale  (in UIKitCore) + 40  [0x185fe7a50]
-    +                                       1209 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                                         1209 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
-    +                                           1209 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
-    +                                             1209 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
-    +                                               1209 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
-    +                                                 1209 +[UIScreen initialize]  (in UIKitCore) + 140  [0x185fe19ac]
-    +                                                   1209 -[_UIScreenInitialDisplayConfigurationLoader initialDisplayContext]  (in UIKitCore) + 140  [0x185fe16f0]
-    +                                                     1209 -[_UIApplicationConfigurationLoader applicationInitializationContext]  (in UIKitCore) + 20  [0x186002c94]
-    +                                                       1209 -[_UIApplicationConfigurationLoader _loadInitializationContext]  (in UIKitCore) + 128  [0x186002a3c]
-    +                                                         1209 _dispatch_once_wait  (in libdispatch.dylib) + 60  [0x1801880e4]
-    +                                                           1209 _dispatch_once_wait.cold.1  (in libdispatch.dylib) + 144  [0x1801bbaa8]
-    +                                                             1209 _dlock_wait  (in libdispatch.dylib) + 52  [0x180188190]
-    +                                                               1209 __ulock_wait  (in libsystem_kernel.dylib) + 8  [0x104946788]
+    43 Thread_55584   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 43 start  (in dyld) + 6992  [0x1050ac4e4]
+    +   43 start_sim  (in dyld_sim) + 20  [0x104e2b0e4]
+    +     40 __debug_blank_executor_main  (in Chronotheca) + 784  [0x104cccb20]
+    +     ! 40 dyld4::APIs::dlsym(void*, char const*)  (in dyld_sim) + 632  [0x104e243b0]
+    +     !   40 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 60  [0x104e3139c]
+    +     !     40 invocation function for block in dyld4::APIs::dlsym(void*, char const*)  (in dyld_sim) + 132  [0x104e24974]
+    +     !       40 dyld4::Loader::hasExportedSymbol(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::ExportedSymbolMode, dyld4::Loader::ResolverMode, dyld4::Loader::ResolvedSymbol*, dyld3::Array<dyld4::Loader const*>*) const  (in dyld_sim) + 376  [0x104e4185c]
+    +     !         40 dyld3::MachOFile::trieWalk(Diagnostics&, unsigned char const*, unsigned char const*, char const*)  (in dyld_sim) + 120  [0x104e4e020]
+    +     2 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x107539654]  ChronothecaApp.swift:0
+    +     ! 2 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x1075395a8]  /<compiler-generated>:0
+    +     !   2 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    +     !     2 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x107539640]  /<compiler-generated>:0
+    +     !       2 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x107534dcc]  ChronothecaApp.swift:33
+    +     !         2 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x107d298f0]  Vault.swift:0
+    +     !           2 Vault.init()  (in Chronotheca.debug.dylib) + 1516  [0x107d29ee8]  Vault.swift:222
+    +     !             2 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x107d2a7d8]  Vault.swift:255
+    +     !               2 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1284  [0x107d2d06c]  Vault.swift:279
+    +     !                 2 static Vault.stamp(_:)  (in Chronotheca.debug.dylib) + 76  [0x107d2f748]  Vault.swift:1346
+    +     !                   2 -[NSDateFormatter stringForObjectValue:]  (in Foundation) + 100  [0x181061ddc]
+    +     !                     1 -[NSDateFormatter _regenerateFormatter]  (in Foundation) + 200  [0x1810612a4]
+    +     !                     : 1 __CreateCFDateFormatter  (in CoreFoundation) + 320  [0x1803d1780]
+    +     !                     :   1 __ResetUDateFormat  (in CoreFoundation) + 484  [0x1803d1e64]
+    +     !                     :     1 udat_open  (in libicucore.A.dylib) + 404  [0x1825caf04]
+    +     !                     :       1 icu::DateFormat::create(icu::DateFormat::EStyle, icu::DateFormat::EStyle, icu::Locale const&)  (in libicucore.A.dylib) + 224  [0x1824c85f4]
+    +     !                     :         1 icu::SimpleDateFormat::SimpleDateFormat(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 320  [0x18259a044]
+    +     !                     :           1 icu::SimpleDateFormat::initialize(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 540  [0x1825992bc]
+    +     !                     :             1 icu::NumberFormat::createInstance(icu::Locale const&, UNumberFormatStyle, UErrorCode&)  (in libicucore.A.dylib) + 60  [0x182551cec]
+    +     !                     :               1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x199330  [0x182552330]
+    +     !                     :                 1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xea1ec  [0x1824a31ec]
+    +     !                     :                   1 icu::UnifiedCache::_get(icu::CacheKeyBase const&, icu::SharedObject const*&, void const*, UErrorCode&) const  (in libicucore.A.dylib) + 140  [0x18245dd9c]
+    +     !                     :                     1 icu::LocaleCacheKey<icu::SharedNumberFormat>::createObject(void const*, UErrorCode&) const  (in libicucore.A.dylib) + 92  [0x182552228]
+    +     !                     :                       1 icu::NumberFormat::makeInstance(icu::Locale const&, UNumberFormatStyle, signed char, UErrorCode&)  (in libicucore.A.dylib) + 728  [0x182552664]
+    +     !                     :                         1 icu::DecimalFormatSymbols::DecimalFormatSymbols(icu::Locale const&, icu::NumberingSystem const&, UErrorCode&)  (in libicucore.A.dylib) + 324  [0x1824caef4]
+    +     !                     :                           1 icu::DecimalFormatSymbols::initialize(icu::Locale const&, UErrorCode&, signed char, icu::NumberingSystem const*, bool)  (in libicucore.A.dylib) + 1240  [0x1824caa3c]
+    +     !                     :                             1 icu::DecimalFormatSymbols::setCurrency(char16_t const*, UErrorCode&)  (in libicucore.A.dylib) + 136  [0x1824cbd70]
+    +     !                     :                               1 uprv_getStaticCurrencyName  (in libicucore.A.dylib) + 52  [0x182443510]
+    +     !                     :                                 1 ucurr_getName  (in libicucore.A.dylib) + 272  [0x182441ea0]
+    +     !                     :                                   1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xb93ec  [0x1824723ec]
+    +     !                     :                                     1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbbf30  [0x182474f30]
+    +     !                     :                                       1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbc70c  [0x18247570c]
+    +     !                     :                                         1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbd248  [0x182476248]
+    +     !                     :                                           1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8cf98  [0x182445f98]
+    +     !                     :                                             1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8d624  [0x182446624]
+    +     !                     :                                               1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x8dbc0  [0x182446bc0]
+    +     !                     1 -[NSDateFormatter _regenerateFormatter]  (in Foundation) + 336  [0x18106132c]
+    +     !                       1 __CFDateFormatterSetProperty  (in CoreFoundation) + 968  [0x1803d4604]
+    +     !                         1 __ResetUDateFormat  (in CoreFoundation) + 484  [0x1803d1e64]
+    +     !                           1 udat_open  (in libicucore.A.dylib) + 404  [0x1825caf04]
+    +     !                             1 icu::DateFormat::create(icu::DateFormat::EStyle, icu::DateFormat::EStyle, icu::Locale const&)  (in libicucore.A.dylib) + 224  [0x1824c85f4]
+    +     !                               1 icu::SimpleDateFormat::SimpleDateFormat(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 320  [0x18259a044]
+    +     !                                 1 icu::SimpleDateFormat::initialize(icu::Locale const&, UErrorCode&)  (in libicucore.A.dylib) + 540  [0x1825992bc]
+    +     !                                   1 icu::NumberFormat::createInstance(icu::Locale const&, UNumberFormatStyle, UErrorCode&)  (in libicucore.A.dylib) + 60  [0x182551cec]
+    +     !                                     1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0x199330  [0x182552330]
+    +     !                                       1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xea1ec  [0x1824a31ec]
+    +     !                                         1 icu::UnifiedCache::_get(icu::CacheKeyBase const&, icu::SharedObject const*&, void const*, UErrorCode&) const  (in libicucore.A.dylib) + 140  [0x18245dd9c]
+    +     !                                           1 icu::LocaleCacheKey<icu::SharedNumberFormat>::createObject(void const*, UErrorCode&) const  (in libicucore.A.dylib) + 92  [0x182552228]
+    +     !                                             1 icu::NumberFormat::makeInstance(icu::Locale const&, UNumberFormatStyle, signed char, UErrorCode&)  (in libicucore.A.dylib) + 728  [0x182552664]
+    +     !                                               1 icu::DecimalFormatSymbols::DecimalFormatSymbols(icu::Locale const&, icu::NumberingSystem const&, UErrorCode&)  (in libicucore.A.dylib) + 324  [0x1824caef4]
+    +     !                                                 1 icu::DecimalFormatSymbols::initialize(icu::Locale const&, UErrorCode&, signed char, icu::NumberingSystem const*, bool)  (in libicucore.A.dylib) + 1304  [0x1824caa7c]
+    +     !                                                   1 ures_getAllItemsWithFallback  (in libicucore.A.dylib) + 100  [0x182471890]
+    +     !                                                     1 ures_getByKeyWithFallback  (in libicucore.A.dylib) + 788  [0x18247144c]
+    +     !                                                       1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbe4e4  [0x1824774e4]
+    +     !                                                         1 res_getTableItemByKey  (in libicucore.A.dylib) + 104  [0x182476e3c]
+    +     !                                                           1 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbdf7c  [0x182476f7c]
+    +     1 __debug_blank_executor_main  (in Chronotheca) + 64  [0x104ccc850]
+    +       1 os_log_create  (in libsystem_trace.dylib) + 88  [0x1800b2ee4]
+    +         1 _os_trace_prefs_and_mode_refresh_slow  (in libsystem_trace.dylib) + 288  [0x1800b2298]
+    +           1 notify_check  (in libsystem_notify.dylib) + 804  [0x1834215c0]
+    +             1 mach_msg  (in libsystem_kernel.dylib) + 20  [0x104ce0ef0]
+    +               1 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x104ce8c44]
+    +                 1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x104cf1e84]
+    +                   1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x104ce0b70]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __ulock_wait  (in libsystem_kernel.dylib)        1209
-        __ulock_wait2  (in libsystem_kernel.dylib)        1209
-        __workq_kernreturn  (in libsystem_kernel.dylib)        1209
-        mach_o::Universal::isUniversal(std::span<unsigned char const, 18446744073709551615ul>)  (in dyld_sim)        1209
+        dyld3::MachOFile::trieWalk(Diagnostics&, unsigned char const*, unsigned char const*, char const*)  (in dyld_sim)        40
 
 Binary images description not available
 
