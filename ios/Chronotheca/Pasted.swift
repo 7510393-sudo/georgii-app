@@ -59,7 +59,7 @@ enum Pasted {
     }
 
     /// Название места из ссылки, если оно там есть.
-    private static func title(in text: String) -> String? {
+    static func title(in text: String) -> String? {
         let candidates = [
             groups(#"/maps/place/([^/@?]+)"#, in: text)?.first,
             groups(#"[?&](?:q|name)=([^&]+)"#, in: text)?.first,
@@ -145,28 +145,27 @@ enum Pasted {
     /// одним названием (`?q=Название&ftid=…`), без чисел. Теперь: согласие
     /// уже дано в запросе, просим страницу как настольный браузер, смотрим
     /// каждый шаг пути и числа на странице (середина карты, картинка
-    /// карты); не нашлось чисел, но есть название — его ищем обычным
-    /// поиском (`named`).
+    /// карты). Не нашлось чисел — ссылка открывается в невидимом браузере
+    /// (`PageWalk`, P1417: и после этого автор — «опять не находит»); и там
+    /// нет — ищем по названию с дороги обычным поиском (`named`).
     static func resolve(_ url: URL, done: @escaping (Found?) -> Void,
                         named: @escaping (String) -> Void = { _ in }) {
         var request = URLRequest(url: url, timeoutInterval: 12)
-        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
-                         + "(KHTML, like Gecko) Version/17.0 Safari/605.1.15",
-                         forHTTPHeaderField: "User-Agent")
-        request.setValue("CONSENT=YES+cb; SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg",
-                         forHTTPHeaderField: "Cookie")
+        request.setValue(desktopAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue("CONSENT=YES+cb; SOCS=" + consentSOCS, forHTTPHeaderField: "Cookie")
         request.setValue("en", forHTTPHeaderField: "Accept-Language")
         let hops = Hops()
         let session = URLSession(configuration: .ephemeral, delegate: hops, delegateQueue: nil)
-        session.dataTask(with: request) { data, response, _ in
+        session.dataTask(with: request) { data, response, error in
             var path = hops.seen
             if let last = response?.url { path.append(last) }
             var found: Found?
             for hop in path {
                 if let f = find(hop.absoluteString) { found = f; break }
             }
+            var page = ""
             if found == nil, let data {
-                let page = String(decoding: data.prefix(1_500_000), as: UTF8.self)
+                page = String(decoding: data.prefix(1_500_000), as: UTF8.self)
                 found = fromPage(page)
             }
             // Название места — с дороги: им подписать точку, а нет чисел —
@@ -174,10 +173,48 @@ enum Pasted {
             let name = path.lazy.compactMap { title(in: $0.absoluteString.removingPercentEncoding ?? $0.absoluteString) }.first
             if found != nil, found?.title == nil { found?.title = name }
             session.finishTasksAndInvalidate()
+            // След пути в «Замерах» (P1417): по снимку автора видно, куда
+            // Google увёл ссылку, а не гадать.
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let head = groups(#"<title[^>]*>([^<]{0,80})"#, in: page)?.first ?? ""
+            Trace.note("карта, ссылка: " + ([url] + path).map { short($0.absoluteString) }.joined(separator: " → ")
+                       + " · ответ \(code)" + (error.map { " · " + $0.localizedDescription } ?? "")
+                       + " · страница \(page.utf8.count / 1024) КБ «\(head)»"
+                       + (found != nil ? " — место найдено" : name != nil ? " — только название" : " — ничего"))
             DispatchQueue.main.async {
-                if found == nil, let name { named(name) } else { done(found) }
+                if let found { return done(found) }
+                // Чисел нет — открыть ссылку в невидимом браузере (P1417):
+                // там скрипты Google доводят адрес до координат.
+                MainActor.assumeIsolated {
+                    PageWalk.start(url) { walked, walkedName in
+                        if let walked {
+                            var f = walked
+                            if f.title == nil { f.title = name ?? walkedName }
+                            done(f)
+                        } else if let n = name ?? walkedName {
+                            named(n)
+                        } else {
+                            done(nil)
+                        }
+                    }
+                }
             }
         }.resume()
+    }
+
+    static let desktopAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
+        + "(KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+    /// Согласие с куки Google («отказаться от лишнего»), чтобы не уводило
+    /// на страницу согласия.
+    static let consentSOCS = "CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg"
+
+    /// Адрес для следа: сервер и путь, у параметров — только имена.
+    static func short(_ link: String) -> String {
+        guard let c = URLComponents(string: link) else { return String(link.prefix(60)) }
+        var out = (c.host ?? "") + String(c.path.prefix(50))
+        let names = (c.queryItems ?? []).map(\.name)
+        if !names.isEmpty { out += "?" + names.prefix(6).joined(separator: "&") }
+        return out
     }
 
     /// Каждый адрес на пути короткой ссылки (P1412): нужное место бывает в

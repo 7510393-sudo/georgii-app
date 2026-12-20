@@ -166,6 +166,9 @@ final class PlaceTests: XCTestCase {
         XCTAssertEqual(b?.latitude ?? 0, 51.5401, accuracy: 1e-6)
         XCTAssertEqual(b?.longitude ?? 0, -0.0563, accuracy: 1e-6)
         XCTAssertNil(Pasted.fromPage("<html>Before you continue to Google</html>"))
+        // След пути ссылки в «Замерах» (P1417): сервер, путь, имена параметров.
+        XCTAssertEqual(Pasted.short("https://www.google.com/maps?q=Napier+St&ftid=0x1:0x2&g_st=ic"),
+                       "www.google.com/maps?q&ftid&g_st")
     }
 
     /// P380: шаг назад после броска снимка из полоски в текст возвращает
