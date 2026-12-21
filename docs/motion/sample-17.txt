@@ -1,76 +1,259 @@
-    3743 Thread_123300   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 3743 start  (in dyld) + 6992  [0x1048804e4]
-    +   3743 start_sim  (in dyld_sim) + 20  [0x10477f0e4]
-    +     3743 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x106e65654]  ChronothecaApp.swift:0
-    +       3743 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x106e655a8]  /<compiler-generated>:0
-    +         3743 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           3743 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             3743 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               3743 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 3743 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
-    +                   3743 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
-    +                     3743 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
-    +                       3741 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
-    +                       ! 3741 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
-    +                       !   3741 mach_msg  (in libsystem_kernel.dylib) + 20  [0x104634ef0]
-    +                       !     3741 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x10463cc44]
-    +                       !       3741 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x104645e84]
-    +                       !         3741 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x104634b70]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1528  [0x180421b08]
-    +                       ! 1 __CFRunLoopDoObservers  (in CoreFoundation) + 228  [0x1804212e8]
-    +                       !   1 objc_msgSend$objectAtIndex:  (in CoreFoundation) + 0  [0x1807bdf60]
-    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
-    +                         1 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
-    +                           1 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
-    +                             1 _dispatch_main_queue_drain  (in libdispatch.dylib) + 644  [0x180195b24]
-    +                               1 _dispatch_source_invoke  (in libdispatch.dylib) + 1884  [0x18019df98]
-    +                                 1 _dispatch_source_handler_dispose  (in libdispatch.dylib) + 32  [0x18019ed78]
-    +                                   1 _Block_release  (in libsystem_blocks.dylib) + 280  [0x180106b34]
-    +                                     1 _call_dispose_helpers_excp  (in libsystem_blocks.dylib) + 68  [0x180105c78]
-    +                                       1 HelperBase<GenericInline>::destroyBlock(Block_layout*, bool, unsigned char*)  (in libsystem_blocks.dylib) + 108  [0x180106428]
-    +                                         1 <deduplicated_symbol>  (in libsystem_blocks.dylib) + 64  [0x1801072c0]
-    +                                           1 _objc_rootDealloc  (in libobjc.A.dylib) + 56  [0x18005f3bc]
-    +                                             1 objc_destructInstance_nonnull_realized(objc_object*)  (in libobjc.A.dylib) + 72  [0x1800575e0]
-    +                                               1 object_cxxDestructFromClass(objc_object*, objc_class*)  (in libobjc.A.dylib) + 112  [0x18003dfc0]
-    +                                                 1 objc_release  (in libobjc.A.dylib) + 8  [0x18003967c]
+    925 Thread_117870   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 805 start  (in dyld) + 6992  [0x1027344e4]
+    + ! 805 start_sim  (in dyld_sim) + 20  [0x1028770e4]
+    + !   731 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x104ddd654]  ChronothecaApp.swift:0
+    + !   : 730 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x104ddd5a8]  /<compiler-generated>:0
+    + !   : | 729 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    + !   : | + 729 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x104ddd640]  /<compiler-generated>:0
+    + !   : | +   727 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 376  [0x104dd8c28]  ChronothecaApp.swift:27
+    + !   : | +   ! 711 static Prefs.settleFont()  (in Chronotheca.debug.dylib) + 1808  [0x1052d4b74]  Preferences.swift:81
+    + !   : | +   ! : 711 -[NSBundle URLForResource:withExtension:subdirectory:]  (in Foundation) + 92  [0x18103bec0]
+    + !   : | +   ! :   711 CFBundleCopyResourceURL  (in CoreFoundation) + 52  [0x1803b27b0]
+    + !   : | +   ! :     711 _CFBundleCopyFindResources  (in CoreFoundation) + 1416  [0x1803b2d44]
+    + !   : | +   ! :       711 _copyResourceURLsFromBundle  (in CoreFoundation) + 372  [0x1803b41dc]
+    + !   : | +   ! :         711 _copyQueryTable  (in CoreFoundation) + 56  [0x1803b490c]
+    + !   : | +   ! :           711 _CFBundleCopyLanguageSearchListInBundle  (in CoreFoundation) + 112  [0x1804325b8]
+    + !   : | +   ! :             711 _CFBundleCopyPreferredLanguagesInList  (in CoreFoundation) + 140  [0x1804337ac]
+    + !   : | +   ! :               711 _CFBundleCreateMutableArrayOfFallbackLanguages  (in CoreFoundation) + 312  [0x180434930]
+    + !   : | +   ! :                 711 ualoc_localizationsToUse  (in libicucore.A.dylib) + 192  [0x18240d230]
+    + !   : | +   ! :                   711 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xb92e4  [0x1824722e4]
+    + !   : | +   ! :                     711 ???  (in libicucore.A.dylib)  load address 0x1823b9000 + 0xbc810  [0x182475810]
+    + !   : | +   ! :                       711 res_getResource  (in libicucore.A.dylib) + 32  [0x1824771c0]
+    + !   : | +   ! :                         711 res_getTableItemByKey  (in libicucore.A.dylib) + 84  [0x182476e28]
+    + !   : | +   ! 11 static Prefs.settleFont()  (in Chronotheca.debug.dylib) + 2156  [0x1052d4cd0]  Preferences.swift:82
+    + !   : | +   ! : 11 _CTFontManagerRegisterActionFontsForURL(__CFURL const*, CTFontManagerScope, Action, __CFError**)  (in CoreText) + 120  [0x181ff3698]
+    + !   : | +   ! :   10 _CTFontManagerRegisterActionFontsForURLs(__CFArray const*, CTFontManagerScope, bool, Action, __CFArray const**)  (in CoreText) + 392  [0x181ff3924]
+    + !   : | +   ! :   | 9 GSFontRegisterURL  (in libGSFont.dylib) + 28  [0x1936353a4]
+    + !   : | +   ! :   | + 9 Initialize  (in libGSFont.dylib) + 192  [0x19363526c]
+    + !   : | +   ! :   | +   9 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    + !   : | +   ! :   | +     9 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !   : | +   ! :   | +       4 __Initialize_block_invoke  (in libGSFont.dylib) + 308  [0x193639cd0]
+    + !   : | +   ! :   | +       ! 3 FixFontPathsForSimulator  (in libGSFont.dylib) + 124  [0x19363a6fc]
+    + !   : | +   ! :   | +       ! : 3 -[__NSPlaceholderDictionary initWithDictionary:copyItems:]  (in CoreFoundation) + 172  [0x18052e4a8]
+    + !   : | +   ! :   | +       ! :   2 -[NSDictionary initWithDictionary:copyItems:]  (in CoreFoundation) + 272  [0x1804c1c84]
+    + !   : | +   ! :   | +       ! :   | 2 -[NSConstantDictionary getObjects:andKeys:count:]  (in CoreFoundation) + 108  [0x18043633c]
+    + !   : | +   ! :   | +       ! :   |   2 _platform_memmove  (in libsystem_platform.dylib) + 52  [0x10260b0e4]
+    + !   : | +   ! :   | +       ! :   1 -[NSDictionary initWithDictionary:copyItems:]  (in CoreFoundation) + 360  [0x1804c1cdc]
+    + !   : | +   ! :   | +       ! :     1 __NSDictionaryM_new  (in CoreFoundation) + 636  [0x180532188]
+    + !   : | +   ! :   | +       ! :       1 objc_retain  (in libobjc.A.dylib) + 8  [0x180039050]
+    + !   : | +   ! :   | +       ! 1 FixFontPathsForSimulator  (in libGSFont.dylib) + 468  [0x19363a854]
+    + !   : | +   ! :   | +       !   1 CFStringCreateByCombiningStrings  (in CoreFoundation) + 352  [0x180458cd4]
+    + !   : | +   ! :   | +       !     1 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 188  [0x1801ee40c]
+    + !   : | +   ! :   | +       !       1 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 320  [0x1801ef9a8]
+    + !   : | +   ! :   | +       !         1 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 1028  [0x1801f0488]
+    + !   : | +   ! :   | +       !           1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 600  [0x1801cd218]
+    + !   : | +   ! :   | +       !             1 _platform_memset  (in libsystem_platform.dylib) + 128  [0x10260ae40]
+    + !   : | +   ! :   | +       3 __Initialize_block_invoke  (in libGSFont.dylib) + 328  [0x193639ce4]
+    + !   : | +   ! :   | +       ! 3 FixFontPathsForSimulator  (in libGSFont.dylib) + 124  [0x19363a6fc]
+    + !   : | +   ! :   | +       !   3 -[__NSPlaceholderDictionary initWithDictionary:copyItems:]  (in CoreFoundation) + 172  [0x18052e4a8]
+    + !   : | +   ! :   | +       !     3 -[NSDictionary initWithDictionary:copyItems:]  (in CoreFoundation) + 360  [0x1804c1cdc]
+    + !   : | +   ! :   | +       !       2 __NSDictionaryM_new  (in CoreFoundation) + 376  [0x180532084]
+    + !   : | +   ! :   | +       !       : 2 __CFStringHash  (in CoreFoundation) + 100,228  [0x18044775c,0x1804477dc]
+    + !   : | +   ! :   | +       !       1 -[__NSPlaceholderDictionary initWithObjects:forKeys:count:]  (in CoreFoundation) + 92  [0x18052e074]
+    + !   : | +   ! :   | +       1 __Initialize_block_invoke  (in libGSFont.dylib) + 80  [0x193639bec]
+    + !   : | +   ! :   | +       ! 1 GSFontCacheGetData  (in libGSFontCache.dylib) + 28  [0x1c64bc9bc]
+    + !   : | +   ! :   | +       !   1 objc_msgSend  (in libobjc.A.dylib) + 40  [0x18003ac28]
+    + !   : | +   ! :   | +       1 __Initialize_block_invoke  (in libGSFont.dylib) + 584  [0x193639de4]
+    + !   : | +   ! :   | +         1 CGFontDBGetLocal  (in CoreGraphics) + 0  [0x18d19c730]
+    + !   : | +   ! :   | 1 GSFontRegisterURL  (in libGSFont.dylib) + 76  [0x1936353d4]
+    + !   : | +   ! :   |   1 RegisterURLAndCopyFaces  (in libGSFont.dylib) + 168  [0x19363548c]
+    + !   : | +   ! :   |     1 AddFontsFromURLOrPath  (in libGSFont.dylib) + 308  [0x19363aa34]
+    + !   : | +   ! :   |       1 CGFontCreateFontsWithURL  (in CoreGraphics) + 680  [0x18d25b250]
+    + !   : | +   ! :   |         1 CGFontCreateFontsWithPath  (in CoreGraphics) + 24  [0x18d1f18c8]
+    + !   : | +   ! :   |           1 CGFontGetVTable  (in CoreGraphics) + 64  [0x18d593c30]
+    + !   : | +   ! :   |             1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    + !   : | +   ! :   |               1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !   : | +   ! :   |                 1 __CGFontGetVTable_block_invoke  (in CoreGraphics) + 160  [0x18d593cfc]
+    + !   : | +   ! :   |                   1 load_library  (in CoreGraphics) + 40  [0x18d593d78]
+    + !   : | +   ! :   |                     1 CGLibraryLoadFunction  (in CoreGraphics) + 0  [0x18d589270]
+    + !   : | +   ! :   1 _CTFontManagerRegisterActionFontsForURLs(__CFArray const*, CTFontManagerScope, bool, Action, __CFArray const**)  (in CoreText) + 72  [0x181ff37e4]
+    + !   : | +   ! :     1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    + !   : | +   ! :       1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !   : | +   ! :         1 CGFontCreateWithFontName  (in CoreGraphics) + 24  [0x18d1f14bc]
+    + !   : | +   ! :           1 initialize_font_database_once  (in CoreGraphics) + 116  [0x18d1f10e8]
+    + !   : | +   ! :             1 dispatch_once_f  (in libdispatch.dylib) + 128  [0x180188f5c]
+    + !   : | +   ! 3 static Prefs.settleFont()  (in Chronotheca.debug.dylib) + 292  [0x1052d4588]  Preferences.swift:76
+    + !   : | +   ! : 3 -[NSUserDefaults(NSUserDefaults) stringForKey:]  (in Foundation) + 16  [0x18116752c]
+    + !   : | +   ! :   3 -[NSUserDefaults(NSUserDefaults) objectForKey:]  (in Foundation) + 56  [0x181167208]
+    + !   : | +   ! :     3 _CFPreferencesCopyAppValueWithContainerAndConfiguration  (in CoreFoundation) + 108  [0x18052b3dc]
+    + !   : | +   ! :       3 -[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]  (in CoreFoundation) + 128  [0x1805289f8]
+    + !   : | +   ! :         3 -[_CFXPreferences withSearchListForIdentifier:container:cloudConfigurationURL:perform:]  (in CoreFoundation) + 136  [0x18054bee4]
+    + !   : | +   ! :           2 normalizeQuintuplet  (in CoreFoundation) + 396  [0x1804ee91c]
+    + !   : | +   ! :           | 2 __108-[_CFXPreferences(SearchListAdditions) withSearchListForIdentifier:container:cloudConfigurationURL:perform:]_block_invoke  (in CoreFoundation) + 348  [0x1804ef088]
+    + !   : | +   ! :           |   2 __76-[_CFXPreferences copyAppValueForKey:identifier:container:configurationURL:]_block_invoke  (in CoreFoundation) + 28  [0x180528a70]
+    + !   : | +   ! :           |     2 -[CFPrefsSource copyValueForKey:]  (in CoreFoundation) + 40  [0x18047a678]
+    + !   : | +   ! :           |       2 -[CFPrefsSearchListSource alreadylocked_copyValueForKey:]  (in CoreFoundation) + 144  [0x1804ec2e8]
+    + !   : | +   ! :           |         2 -[CFPrefsSearchListSource alreadylocked_getDictionary:]  (in CoreFoundation) + 384  [0x18054b7f8]
+    + !   : | +   ! :           |           1 -[CFPrefsSearchListSource alreadylocked_generationCountFromListOfSources:count:]  (in CoreFoundation) + 144  [0x18054bcb8]
+    + !   : | +   ! :           |           + 1 -[CFPrefsSearchListSource createRequestNewContentMessageForDaemon:]  (in CoreFoundation) + 204  [0x1804ed34c]
+    + !   : | +   ! :           |           +   1 -[CFPrefsPlistSource createRequestNewContentMessageForDaemon:]  (in CoreFoundation) + 332  [0x18053ccf8]
+    + !   : | +   ! :           |           +     1 __62-[CFPrefsPlistSource createRequestNewContentMessageForDaemon:]_block_invoke  (in CoreFoundation) + 40  [0x18053cd9c]
+    + !   : | +   ! :           |           +       1 -[CFPrefsPlistSource createSynchronizeMessage]  (in CoreFoundation) + 1252  [0x18053b8d8]
+    + !   : | +   ! :           |           +         1 -[CFPrefsPlistSource createSynchronizeMessage].cold.2  (in CoreFoundation) + 20  [0x180552794]
+    + !   : | +   ! :           |           +           1 -[CFPrefsPlistSource _isSharedInTheiOSSimulator]  (in CoreFoundation) + 56  [0x180551970]
+    + !   : | +   ! :           |           +             1 hasSharedPreferenceEntitlementForDomain  (in CoreFoundation) + 44  [0x18053b040]
+    + !   : | +   ! :           |           +               1 xpc_copy_entitlement_for_self  (in libxpc.dylib) + 36  [0x1800d3834]
+    + !   : | +   ! :           |           +                 1 _xpc_copy_entitlements  (in libxpc.dylib) + 20  [0x1800d4168]
+    + !   : | +   ! :           |           +                   1 _xpc_copy_entitlements_data  (in libxpc.dylib) + 104  [0x1800d3ff4]
+    + !   : | +   ! :           |           +                     1 _xpc_get_csops_blob  (in libxpc.dylib) + 44  [0x1800d4128]
+    + !   : | +   ! :           |           +                       1 csops_internal  (in libsystem_sim_kernel.dylib) + 244  [0x237abfb5c]
+    + !   : | +   ! :           |           +                         1 _sim_load_entitlements_blob  (in libsystem_sim_kernel.dylib) + 72  [0x237abfc08]
+    + !   : | +   ! :           |           +                           1 read  (in libsystem_kernel.dylib) + 8  [0x1025896cc]
+    + !   : | +   ! :           |           1 -[CFPrefsSearchListSource alreadylocked_generationCountFromListOfSources:count:]  (in CoreFoundation) + 236  [0x18054bd14]
+    + !   : | +   ! :           |             1 -[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]  (in CoreFoundation) + 268  [0x18054b324]
+    + !   : | +   ! :           |               1 CFPREFERENCES_IS_WAITING_FOR_USER_CFPREFSD  (in CoreFoundation) + 92  [0x1804ed558]
+    + !   : | +   ! :           |                 1 __103-[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]_block_invoke  (in CoreFoundation) + 112  [0x1804ed66c]
+    + !   : | +   ! :           |                   1 -[_CFXPreferences withConnectionForRole:andUserIdentifier:performBlock:]  (in CoreFoundation) + 44  [0x18054fe64]
+    + !   : | +   ! :           |                     1 __103-[CFPrefsSearchListSource synchronouslySendSystemMessage:andUserMessage:andDirectMessage:replyHandler:]_block_invoke_2  (in CoreFoundation) + 40  [0x1804ed6bc]
+    + !   : | +   ! :           |                       1 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) + 252  [0x1800cf918]
+    + !   : | +   ! :           |                         1 dispatch_mach_send_with_result_and_wait_for_reply  (in libdispatch.dylib) + 56  [0x1801a2adc]
+    + !   : | +   ! :           |                           1 _dispatch_mach_send_and_wait_for_reply  (in libdispatch.dylib) + 564  [0x1801a2740]
+    + !   : | +   ! :           |                             1 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102588ef0]
+    + !   : | +   ! :           |                               1 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102590c44]
+    + !   : | +   ! :           |                                 1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102599e84]
+    + !   : | +   ! :           |                                   1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102588b70]
+    + !   : | +   ! :           1 normalizeQuintuplet  (in CoreFoundation) + 364  [0x1804ee8fc]
+    + !   : | +   ! :             1 _CFPrefsGetCacheStringForBundleID  (in CoreFoundation) + 92  [0x180526da0]
+    + !   : | +   ! :               1 CFBundleGetMainBundle  (in CoreFoundation) + 148  [0x1803aec0c]
+    + !   : | +   ! :                 1 _CFBundleCopyBundleURLForExecutableURL  (in CoreFoundation) + 60  [0x1803ce9f0]
+    + !   : | +   ! :                   1 CFURLCopyFileSystemPath  (in CoreFoundation) + 220  [0x180484aa0]
+    + !   : | +   ! :                     1 CFURLCreateStringWithFileSystemPath  (in CoreFoundation) + 292  [0x180484f9c]
+    + !   : | +   ! :                       1 _retainedComponentString  (in CoreFoundation) + 576  [0x180481680]
+    + !   : | +   ! :                         1 CFURLCreateStringByReplacingPercentEscapes  (in CoreFoundation) + 1384  [0x18047c8a4]
+    + !   : | +   ! 2 static Prefs.settleFont()  (in Chronotheca.debug.dylib) + 1496  [0x1052d4a3c]  Preferences.swift:0
+    + !   : | +   !   2 __swift_instantiateConcreteTypeFromMangledNameV2  (in Chronotheca.debug.dylib) + 108  [0x104cdeb88]  /<compiler-generated>:0
+    + !   : | +   !     2 swift_getTypeByMangledNameInContextImpl(char const*, unsigned long, swift::TargetContextDescriptor<swift::InProcess> const*, void const* const*)  (in libswiftCore.dylib) + 152  [0x1981b74bc]
+    + !   : | +   !       2 swift_getTypeByMangledName  (in libswiftCore.dylib) + 272  [0x1981b7090]
+    + !   : | +   !         2 swift_getTypeByMangledNameImpl(swift::MetadataRequest, __swift::__runtime::llvm::StringRef, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 1016  [0x1981bcd58]
+    + !   : | +   !           2 swift_getTypeByMangledNode  (in libswiftCore.dylib) + 272  [0x1981b8ab0]
+    + !   : | +   !             2 swift_getTypeByMangledNodeImpl(swift::MetadataRequest, swift::Demangle::__runtime::Demangler&, swift::Demangle::__runtime::Node*, void const* const*, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>)  (in libswiftCore.dylib) + 576  [0x1981bc55c]
+    + !   : | +   !               2 swift::Demangle::__runtime::TypeDecoder<(anonymous namespace)::DecodedMetadataBuilder>::decodeMangledType(swift::Demangle::__runtime::Node*, unsigned int, bool)  (in libswiftCore.dylib) + 9492  [0x1981c2ba4]
+    + !   : | +   !                 2 (anonymous namespace)::DecodedMetadataBuilder::createBoundGenericType(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::MetadataPackOrValue) const  (in libswiftCore.dylib) + 204  [0x1981c5fd8]
+    + !   : | +   !                   2 _gatherGenericParameters(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::TargetMetadata<swift::InProcess> const*, __swift::__runtime::llvm::SmallVectorImpl<unsigned int>&, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, swift::Demangle::__runtime::Demangler&)  (in libswiftCore.dylib) + 1472  [0x1981ba2a8]
+    + !   : | +   !                     2 swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runtime::llvm::ArrayRef<swift::TargetGenericRequirementDescriptor<swift::InProcess>>, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, std::function<void const* (unsigned int, unsigned int)>, std::function<void const* (unsigned int, unsigned int)>, std::function<swift::TargetWitnessTable<swift::InProcess> const* (swift::TargetMetadata<swift::InProcess> const*, unsigned int)>, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 6448  [0x1981cff40]
+    + !   : | +   !                       2 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
+    + !   : | +   !                         2 swift_conformsToProtocolWithExecutionContextSlow(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, swift::ConformanceExecutionContext*, std::atomic<unsigned long>&, unsigned long, swift::TargetWitnessTable<swift::InProcess> const* (*)(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, swift::ConformanceExecutionContext*))  (in libswiftCore.dylib) + 124  [0x1981d1cfc]
+    + !   : | +   !                           1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 540  [0x1981d31fc]
+    + !   : | +   !                           | 1 dyld4::APIs::_dyld_find_protocol_conformance(void const*, void const*, void const*) const  (in dyld_sim) + 160  [0x10287207c]
+    + !   : | +   !                           |   1 <deduplicated_symbol>  (in dyld_sim) + 20  [0x1028759e4]
+    + !   : | +   !                           |     1 <deduplicated_symbol>  (in dyld_sim) + 116  [0x102875a9c]
+    + !   : | +   !                           1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 4420  [0x1981d4124]
+    + !   : | +   !                             1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    + !   : | +   !                               1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !   : | +   !                                 1 ConformanceState::ConformanceState()  (in libswiftCore.dylib) + 220  [0x1981d58bc]
+    + !   : | +   !                                   1 objc_addLoadImageFunc2  (in libobjc.A.dylib) + 128  [0x18005b3b4]
+    + !   : | +   !                                     1 (anonymous namespace)::addImageCallback<&(anonymous namespace)::TextSegment, &(anonymous namespace)::ProtocolConformancesSection, 1, &swift::addImageProtocolConformanceBlockCallbackUnsafe(void const*, void const*, unsigned long)>(mach_header const*, _dyld_section_location_info_s*)  (in libswiftCore.dylib) + 24  [0x1981902d4]
+    + !   : | +   !                                       1 dyld4::APIs::_dyld_lookup_section_info(mach_header const*, _dyld_section_location_info_s*, _dyld_section_location_kind)  (in dyld_sim) + 208  [0x102872468]
+    + !   : | +   !                                         1 dyld4::APIs::_dyld_lookup_section_info(mach_header const*, _dyld_section_location_info_s*, _dyld_section_location_kind)  (in dyld_sim) + 240  [0x102872488]
+    + !   : | +   !                                           1 dyld4::JustInTimeLoader::parseSectionLocations(mach_o::UnsafeHeader const*, dyld4::SectionLocations&)  (in dyld_sim) + 112  [0x1028871d8]
+    + !   : | +   !                                             1 mach_o::UnsafeHeader::preferredLoadAddress() const  (in dyld_sim) + 96  [0x1028aca04]
+    + !   : | +   !                                               1 mach_o::UnsafeHeader::forEachSegment(void (mach_o::UnsafeHeader::SegmentInfo const&, bool&) block_pointer) const  (in dyld_sim) + 96  [0x1028ad460]
+    + !   : | +   !                                                 1 invocation function for block in mach_o::UnsafeHeader::forEachSegment(void (mach_o::UnsafeHeader::SegmentInfo const&, bool&) block_pointer) const  (in dyld_sim) + 272  [0x1028ad6f4]
+    + !   : | +   2 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 156  [0x104dd8b4c]  ChronothecaApp.swift:0
+    + !   : | +     1 property wrapper backing initializer of ChronothecaApp.shell  (in Chronotheca.debug.dylib) + 60  [0x104dd86cc]  ChronothecaApp.swift:0
+    + !   : | +     : 1 type metadata accessor for Shell  (in Chronotheca.debug.dylib) + 64  [0x10551cf14]  /<compiler-generated>:0
+    + !   : | +     :   1 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    + !   : | +     :     1 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    + !   : | +     :       1 type metadata completion function for Shell  (in Chronotheca.debug.dylib) + 32  [0x105520e64]  /<compiler-generated>:0
+    + !   : | +     :         1 type metadata accessor for Published<Shell.Screen>  (in Chronotheca.debug.dylib) + 68  [0x105521188]  /<compiler-generated>:0
+    + !   : | +     :           1 __swift_instantiateGenericMetadata  (in Combine) + 0  [0x1c3262d18]
+    + !   : | +     1 property wrapper backing initializer of ChronothecaApp.shell  (in Chronotheca.debug.dylib) + 88  [0x104dd86e8]  ChronothecaApp.swift:0
+    + !   : | +       1 StateObject.init(wrappedValue:)  (in SwiftUICore) + 0  [0x1d4219a4c]
+    + !   : | 1 static App.main()  (in SwiftUI) + 112  [0x1d2c5f070]
+    + !   : |   1 DYLD-STUB$$precondition(_:_:file:line:)  (in SwiftUI) + 0  [0x1d3603f3c]
+    + !   : 1 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 20  [0x104ddd594]  /<compiler-generated>:0
+    + !   :   1 type metadata accessor for ChronothecaApp  (in Chronotheca.debug.dylib) + 64  [0x104dd7ecc]  /<compiler-generated>:0
+    + !   :     1 swift_getSingletonMetadata  (in libswiftCore.dylib) + 796  [0x198199218]
+    + !   :       1 swift::MetadataCacheEntryBase<(anonymous namespace)::SingletonMetadataCacheEntry, int>::doInitialization(swift::MetadataWaitQueue::Worker&, swift::MetadataRequest)  (in libswiftCore.dylib) + 272  [0x1981ad074]
+    + !   :         1 type metadata completion function for ChronothecaApp  (in Chronotheca.debug.dylib) + 28  [0x104dde674]  /<compiler-generated>:0
+    + !   :           1 type metadata accessor for UIApplicationDelegateAdaptor<KeyboardGate>  (in Chronotheca.debug.dylib) + 60  [0x104dde784]  /<compiler-generated>:0
+    + !   :             1 type metadata accessor for KeyboardGate  (in Chronotheca.debug.dylib) + 24  [0x104dd7cb4]  /<compiler-generated>:0
+    + !   :               1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    + !   :                 1 lookUpImpOrForward  (in libobjc.A.dylib) + 312  [0x18005340c]
+    + !   :                   1 getMethodFromRelativeList(relative_list_list_t<method_list_t>*, objc_selector*)  (in libobjc.A.dylib) + 816  [0x180047710]
+    + !   74 __debug_blank_executor_main  (in Chronotheca) + 784  [0x102574b20]
+    + !     74 dyld4::APIs::dlsym(void*, char const*)  (in dyld_sim) + 632  [0x1028703b0]
+    + !       74 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 60  [0x10287d39c]
+    + !         73 invocation function for block in dyld4::APIs::dlsym(void*, char const*)  (in dyld_sim) + 132  [0x102870974]
+    + !         | 71 dyld4::Loader::hasExportedSymbol(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::ExportedSymbolMode, dyld4::Loader::ResolverMode, dyld4::Loader::ResolvedSymbol*, dyld3::Array<dyld4::Loader const*>*) const  (in dyld_sim) + 376  [0x10288d85c]
+    + !         | + 71 dyld3::MachOFile::trieWalk(Diagnostics&, unsigned char const*, unsigned char const*, char const*)  (in dyld_sim) + 120  [0x10289a020]
+    + !         | 2 dyld4::Loader::hasExportedSymbol(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::ExportedSymbolMode, dyld4::Loader::ResolverMode, dyld4::Loader::ResolvedSymbol*, dyld3::Array<dyld4::Loader const*>*) const  (in dyld_sim) + 336  [0x10288d834]
+    + !         1 invocation function for block in dyld4::APIs::dlsym(void*, char const*)  (in dyld_sim) + 60  [0x10287092c]
+    + !           1 <deduplicated_symbol>  (in dyld_sim) + 0  [0x102884fc0]
+    + 120 start  (in dyld) + 6904  [0x10273448c]
+    +   120 dyld4::start(dyld4::KernelArgs*, void*, void*, unsigned long long)::$_1::operator()() const  (in dyld) + 320  [0x102734b30]
+    +     120 dyld4::prepare(dyld4::APIs&, mach_o::UnsafeHeader const*)  (in dyld) + 340  [0x102734ca0]
+    +       120 dyld4::prepareSim(dyld4::RuntimeState&, char const*)  (in dyld) + 1300  [0x102736840]
+    +         120 _dyld_sim_prepare  (in dyld_sim) + 856  [0x102877058]
+    +           119 dyld4::prepare(dyld4::APIs&, mach_o::UnsafeHeader const*)  (in dyld_sim) + 2308  [0x102877a98]
+    +           : 116 dyld4::APIs::runAllInitializersForMain()  (in dyld_sim) + 280  [0x1028732b0]
+    +           : | 116 dyld4::Loader::runInitializersBottomUpPlusUpwardLinks(dyld4::RuntimeState&) const  (in dyld_sim) + 124  [0x10288c640]
+    +           : |   116 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 344  [0x10288c5a8]
+    +           : |     116 dyld4::JustInTimeLoader::runInitializers(dyld4::RuntimeState&) const  (in dyld_sim) + 32  [0x102886bb8]
+    +           : |       116 dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const  (in dyld_sim) + 208  [0x10288c328]
+    +           : |         116 dyld3::MachOAnalyzer::forEachInitializer(Diagnostics&, dyld3::MachOAnalyzer::VMAddrConverter const&, void (unsigned int) block_pointer, void const*) const  (in dyld_sim) + 376  [0x102895a88]
+    +           : |           116 mach_o::UnsafeHeader::forEachSection(void (mach_o::UnsafeHeader::SectionInfo const&, bool&) block_pointer) const  (in dyld_sim) + 96  [0x1028ac05c]
+    +           : |             116 mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 200  [0x1028aaa1c]
+    +           : |               116 invocation function for block in mach_o::UnsafeHeader::forEachSection(void (mach_o::UnsafeHeader::SectionInfo const&, bool&) block_pointer) const  (in dyld_sim) + 304  [0x1028ad830]
+    +           : |                 116 invocation function for block in dyld3::MachOAnalyzer::forEachInitializer(Diagnostics&, dyld3::MachOAnalyzer::VMAddrConverter const&, void (unsigned int) block_pointer, void const*) const  (in dyld_sim) + 308  [0x102895f24]
+    +           : |                   116 invocation function for block in dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const::$_0::operator()() const  (in dyld_sim) + 160  [0x10288fdc8]
+    +           : |                     114 __library_initializer  (in libRPAC.dylib) + 56  [0x102a81178]
+    +           : |                     + 114 getenv  (in libsystem_c.dylib) + 60  [0x18015cab0]
+    +           : |                     +   114 __findenv_locked  (in libsystem_c.dylib) + 20  [0x18015c950]
+    +           : |                     1 __library_initializer  (in libRPAC.dylib) + 2132  [0x102a81994]
+    +           : |                     + 1 initializeSwizzlers  (in libRPAC.dylib) + 236  [0x102a7e370]
+    +           : |                     +   1 look_up_class  (in libobjc.A.dylib) + 56  [0x180049004]
+    +           : |                     +     1 getClassExceptSomeSwift(char const*)  (in libobjc.A.dylib) + 20  [0x180041658]
+    +           : |                     +       1 getClass_impl(char const*)  (in libobjc.A.dylib) + 168  [0x1800417a8]
+    +           : |                     +         1 dyld4::APIs::_dyld_for_each_objc_class(char const*, dyld4::ReadOnlyCallback<void (void*, bool, bool*) block_pointer>)  (in dyld_sim) + 140  [0x102871ac4]
+    +           : |                     +           1 objc::ObjectHashTable::forEachObject(char const*, void (unsigned long long, unsigned short, bool&) block_pointer) const  (in dyld_sim) + 32  [0x102873f3c]
+    +           : |                     +             1 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 148  [0x102873ee4]
+    +           : |                     +               1 strcmp  (in dyld_sim) + 4  [0x1028a2f98]
+    +           : |                     1 __library_initializer  (in libRPAC.dylib) + 0  [0x102a81140]
+    +           : 3 dyld4::Loader::runInitializersBottomUpPlusUpwardLinks(dyld4::RuntimeState&) const  (in dyld_sim) + 124  [0x10288c640]
+    +           :   3 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :     3 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :       3 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :         3 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :           3 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :             3 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :               3 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :                 2 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :                 + 1 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :                 + ! 1 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 220  [0x10288c52c]
+    +           :                 + !   1 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 344  [0x10288c5a8]
+    +           :                 + !     1 dyld4::JustInTimeLoader::runInitializers(dyld4::RuntimeState&) const  (in dyld_sim) + 32  [0x102886bb8]
+    +           :                 + !       1 dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const  (in dyld_sim) + 208  [0x10288c328]
+    +           :                 + !         1 dyld3::MachOAnalyzer::forEachInitializer(Diagnostics&, dyld3::MachOAnalyzer::VMAddrConverter const&, void (unsigned int) block_pointer, void const*) const  (in dyld_sim) + 324  [0x102895a54]
+    +           :                 + !           1 dyld3::MachOFile::forEachInitializerPointerSection(Diagnostics&, void (unsigned int, unsigned int, bool&) block_pointer) const  (in dyld_sim) + 132  [0x10289a4a4]
+    +           :                 + !             1 mach_o::UnsafeHeader::forEachSection(void (mach_o::UnsafeHeader::SectionInfo const&, bool&) block_pointer) const  (in dyld_sim) + 96  [0x1028ac05c]
+    +           :                 + !               1 mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 200  [0x1028aaa1c]
+    +           :                 + !                 1 invocation function for block in mach_o::UnsafeHeader::forEachSection(void (mach_o::UnsafeHeader::SectionInfo const&, bool&) block_pointer) const  (in dyld_sim) + 156  [0x1028ad79c]
+    +           :                 + !                   1 <deduplicated_symbol>  (in dyld_sim) + 20  [0x1028a2e28]
+    +           :                 + 1 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 344  [0x10288c5a8]
+    +           :                 +   1 dyld4::JustInTimeLoader::runInitializers(dyld4::RuntimeState&) const  (in dyld_sim) + 32  [0x102886bb8]
+    +           :                 +     1 dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const  (in dyld_sim) + 76  [0x10288c2a4]
+    +           :                 +       1 dyld3::MachOAnalyzer::makeVMAddrConverter(bool) const  (in dyld_sim) + 56  [0x102895890]
+    +           :                 +         1 dyld3::MachOFile::hasLoadCommand(unsigned int) const  (in dyld_sim) + 128  [0x102898e28]
+    +           :                 +           1 dyld3::MachOFile::forEachLoadCommand(Diagnostics&, void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 228  [0x102898f78]
+    +           :                 1 dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<dyld4::Loader const*>&, lsl::Vector<dyld4::Loader const*>&) const  (in dyld_sim) + 344  [0x10288c5a8]
+    +           :                   1 dyld4::JustInTimeLoader::runInitializers(dyld4::RuntimeState&) const  (in dyld_sim) + 32  [0x102886bb8]
+    +           :                     1 dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const  (in dyld_sim) + 208  [0x10288c328]
+    +           :                       1 dyld3::MachOAnalyzer::forEachInitializer(Diagnostics&, dyld3::MachOAnalyzer::VMAddrConverter const&, void (unsigned int) block_pointer, void const*) const  (in dyld_sim) + 256  [0x102895a10]
+    +           :                         1 dyld3::MachOFile::forEachLoadCommand(Diagnostics&, void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 172  [0x102898f40]
+    +           1 dyld4::prepare(dyld4::APIs&, mach_o::UnsafeHeader const*)  (in dyld_sim) + 2316  [0x102877aa0]
+    +             1 dyld4::ExternallyViewableState::notifyMonitorOfMainCalled()  (in dyld) + 52  [0x102752254]
+    +               1 dyld4::RemoteNotificationResponder::notifyMonitorOfMainCalled()  (in dyld) + 76  [0x102795c34]
+    +                 1 dyld4::RemoteNotificationResponder::sendMessage(int, unsigned int, mach_msg_header_t*)  (in dyld) + 244  [0x102795904]
+    +                   1 mach_msg_overwrite  (in dyld) + 244  [0x1027af18c]
+    +                     1 mach_msg2_internal  (in dyld) + 76  [0x1027aefe4]
+    +                       1 mach_msg2_trap  (in dyld) + 8  [0x10271572c]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        31316
-        mach_msg2_trap  (in libsystem_kernel.dylib)        7484
-        __semwait_signal  (in libsystem_kernel.dylib)        3740
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib)        3065
-        swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib)        206
-        <deduplicated_symbol>  (in dyld_sim)        117
-        getContextDescriptor(swift::TargetMetadata<swift::InProcess> const*)  (in libswiftCore.dylib)        92
-        _xzm_free  (in libsystem_malloc.dylib)        66
-        _swift_class_getSuperclass  (in libswiftCore.dylib)        65
-        getSuperclassForMaybeIncompleteMetadata(swift::TargetMetadata<swift::InProcess> const*, std::optional<swift::MetadataState>, bool)  (in libswiftCore.dylib)        60
-        swift::equalContexts(swift::TargetContextDescriptor<swift::InProcess> const*, swift::TargetContextDescriptor<swift::InProcess> const*)  (in libswiftCore.dylib)        48
-        performOnMetadataCache<swift::MetadataResponse, swift_checkMetadataState::CheckStateCallbacks>(swift::TargetMetadata<swift::InProcess> const*, swift_checkMetadataState::CheckStateCallbacks&&)  (in libswiftCore.dylib)        6
+        __workq_kernreturn  (in libsystem_kernel.dylib)        724
+        res_getTableItemByKey  (in libicucore.A.dylib)        711
+        __findenv_locked  (in libsystem_c.dylib)        114
+        dyld3::MachOFile::trieWalk(Diagnostics&, unsigned char const*, unsigned char const*, char const*)  (in dyld_sim)        71
 
-Binary Images:
-       0x104620000 -        0x104623507 +com.kobiashvili.diary (4 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/BA760119-C808-4FBC-9688-3190D8D35641/Chronotheca.app/Chronotheca
-       0x104634000 -        0x10466eee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x1046b4000 -        0x1046bc3d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x104774000 -        0x1047c2e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x104860000 -        0x104913523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x1049b8000 -        0x1049fb65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x104b0c000 -        0x104ba52af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x1051c4000 -        0x1051d010b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x105300000 -        0x105300b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x105314000 -        0x10531c03f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x105428000 -        0x10543339f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x10544c000 -        0x10544edff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x10546c000 -        0x10547549f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x105490000 -        0x105496b7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x1054b0000 -        0x1054b72df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
-       0x1054dc000 -        0x1054dfe5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x10586c000 -        0x10586f1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
-       0x105950000 -        0x10596927f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x1059a0000 -        0x1059a5407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
-       0x1059bc000 -        0x1059c06ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
-       0x105a2c000 -        0x105c87bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x106318000 -        0x10636b7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
-       0x106c00000 -        0x106c22cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
-       0x106c98000 -        0x106cbef5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
-       0x106d64000 -        0x1077cbf6f +Chronotheca.debug.dylib (0) <A13FF2C1-6B9B-3CB7-85D6-D52E231C10A1> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/BA760119-C808-4FBC-9688-3190D8D35641/Chronotheca.app/Chronotheca.debug.dylib
+Binary images description not available
+
