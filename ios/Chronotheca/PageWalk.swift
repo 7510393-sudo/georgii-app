@@ -28,10 +28,15 @@ final class PageWalk: NSObject, WKNavigationDelegate {
         walk.go(url)
     }
 
+    /// Запрос нашёл место раньше (P1419) — браузер больше не нужен.
+    static func stop() {
+        current?.finish(nil, nil, quiet: true)
+    }
+
     private init(done: @escaping (Pasted.Found?, String?) -> Void) {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
-        web = WKWebView(frame: CGRect(x: 0, y: 0, width: 1024, height: 768), configuration: config)
+        web = WKWebView(frame: CGRect(x: 0, y: 0, width: 600, height: 400), configuration: config)
         self.done = done
         super.init()
         web.navigationDelegate = self
@@ -53,25 +58,31 @@ final class PageWalk: NSObject, WKNavigationDelegate {
             HTTPCookie(properties: [.domain: ".google.com", .path: "/", .name: name, .value: value,
                                     .secure: "TRUE", .expires: Date().addingTimeInterval(365 * 86_400)])
         }
-        var left = cookies.count
+        // Картинки, шрифты, видео не нужны (P1419): ждём только адрес,
+        // который пишут скрипты, — без них страница грузится быстрее.
+        var left = cookies.count + 1
         let load = { [weak self] in
-            guard let self, !self.finished else { return }
+            left -= 1
+            guard left == 0, let self, !self.finished else { return }
             self.web.load(URLRequest(url: url, timeoutInterval: 15))
             self.tick()
         }
-        if cookies.isEmpty { load(); return }
+        WKContentRuleListStore.default().compileContentRuleList(
+            forIdentifier: "PageWalkLight",
+            encodedContentRuleList: #"[{"trigger":{"url-filter":".*","resource-type":["image","font","media"]},"action":{"type":"block"}}]"#
+        ) { [weak self] list, _ in
+            if let list { self?.web.configuration.userContentController.add(list) }
+            load()
+        }
         for cookie in cookies {
-            store.setCookie(cookie) {
-                left -= 1
-                if left == 0 { load() }
-            }
+            store.setCookie(cookie) { load() }
         }
     }
 
-    /// Дважды в секунду — смотреть адрес страницы.
+    /// Четыре раза в секунду — смотреть адрес страницы.
     private func tick() {
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 500_000_000)
+            try? await Task.sleep(nanoseconds: 250_000_000)
             self?.look()
         }
     }
@@ -102,14 +113,16 @@ final class PageWalk: NSObject, WKNavigationDelegate {
             """#)
     }
 
-    private func finish(_ found: Pasted.Found?, _ name: String?) {
+    private func finish(_ found: Pasted.Found?, _ name: String?, quiet: Bool = false) {
         guard !finished else { return }
         finished = true
         web.stopLoading()
         web.removeFromSuperview()
         if Self.current === self { Self.current = nil }
+        if quiet { return }
         let result = found != nil ? "место найдено" : name != nil ? "только название" : "ничего"
-        Trace.note("карта, браузер: " + seen.map(Pasted.short).joined(separator: " → ") + " — " + result)
+        Trace.note("карта, браузер: " + seen.map(Pasted.short).joined(separator: " → ") + " — " + result
+                   + String(format: " за %.1f с", Date().timeIntervalSince(started)))
         done(found, name)
     }
 }

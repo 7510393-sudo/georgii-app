@@ -145,11 +145,18 @@ enum Pasted {
     /// одним названием (`?q=Название&ftid=…`), без чисел. Теперь: согласие
     /// уже дано в запросе, просим страницу как настольный браузер, смотрим
     /// каждый шаг пути и числа на странице (середина карты, картинка
-    /// карты). Не нашлось чисел — ссылка открывается в невидимом браузере
-    /// (`PageWalk`, P1417: и после этого автор — «опять не находит»); и там
-    /// нет — ищем по названию с дороги обычным поиском (`named`).
+    /// карты). Вместе с запросом ссылка открывается в невидимом браузере
+    /// (`PageWalk`, P1417, P1419); числа не нашлись ни там, ни там — ищем
+    /// по названию с дороги обычным поиском (`named`).
     static func resolve(_ url: URL, done: @escaping (Found?) -> Void,
                         named: @escaping (String) -> Void = { _ in }) {
+        // Браузер — сразу, вместе с запросом (P1419, автор по 473: «находит,
+        // но очень долго думает» — в «Замерах» запрос шёл впустую, а браузер
+        // ждал его конца): кто первым найдёт числа, тот и отвечает.
+        let race = Race(done: done, named: named)
+        MainActor.assumeIsolated {
+            PageWalk.start(url) { walked, walkedName in race.settle(walked, name: walkedName) }
+        }
         var request = URLRequest(url: url, timeoutInterval: 12)
         request.setValue(desktopAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("CONSENT=YES+cb; SOCS=" + consentSOCS, forHTTPHeaderField: "Cookie")
@@ -181,25 +188,39 @@ enum Pasted {
                        + " · ответ \(code)" + (error.map { " · " + $0.localizedDescription } ?? "")
                        + " · страница \(page.utf8.count / 1024) КБ «\(head)»"
                        + (found != nil ? " — место найдено" : name != nil ? " — только название" : " — ничего"))
-            DispatchQueue.main.async {
-                if let found { return done(found) }
-                // Чисел нет — открыть ссылку в невидимом браузере (P1417):
-                // там скрипты Google доводят адрес до координат.
-                MainActor.assumeIsolated {
-                    PageWalk.start(url) { walked, walkedName in
-                        if let walked {
-                            var f = walked
-                            if f.title == nil { f.title = name ?? walkedName }
-                            done(f)
-                        } else if let n = name ?? walkedName {
-                            named(n)
-                        } else {
-                            done(nil)
-                        }
-                    }
-                }
-            }
+            DispatchQueue.main.async { race.settle(found, name: name) }
         }.resume()
+    }
+
+    /// Запрос и браузер ищут разом (P1419): первое место — ответ; не нашли
+    /// оба — поиск по названию, если оно встретилось. Только на главном
+    /// потоке.
+    private final class Race {
+        private let done: (Found?) -> Void
+        private let named: (String) -> Void
+        private var over = false
+        private var left = 2
+        private var name: String?
+
+        init(done: @escaping (Found?) -> Void, named: @escaping (String) -> Void) {
+            self.done = done
+            self.named = named
+        }
+
+        func settle(_ found: Found?, name n: String?) {
+            guard !over else { return }
+            name = name ?? n
+            if var f = found {
+                over = true
+                if f.title == nil { f.title = name }
+                MainActor.assumeIsolated { PageWalk.stop() }
+                return done(f)
+            }
+            left -= 1
+            guard left == 0 else { return }
+            over = true
+            if let name { named(name) } else { done(nil) }
+        }
     }
 
     static let desktopAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
@@ -211,7 +232,7 @@ enum Pasted {
     /// Адрес для следа: сервер и путь, у параметров — только имена.
     static func short(_ link: String) -> String {
         guard let c = URLComponents(string: link) else { return String(link.prefix(60)) }
-        var out = (c.host ?? "") + String(c.path.prefix(50))
+        var out = (c.host ?? "") + String(c.path.prefix(90))
         let names = (c.queryItems ?? []).map(\.name)
         if !names.isEmpty { out += "?" + names.prefix(6).joined(separator: "&") }
         return out
