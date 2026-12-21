@@ -788,7 +788,8 @@ struct RootView: View {
                         // под нижнюю строку, и без обрезки в первом кадре
                         // этот низ, сжатый вместе с ней, торчал под маленьким
                         // окном.
-                        .modifier(ClipIf(on: trio && (!big(.map) || growScreen == .map)))
+                        .modifier(ClipIf(on: trio && (!big(.map) || growScreen == .map),
+                                    below: under(.map)))
                         .opacity(arriving(.map))
                         .overlay { smallCover(.map) }
                         .modifier(grow(.map, to: slots.map))
@@ -828,7 +829,8 @@ struct RootView: View {
                         // «маленький кадр увеличивается вниз на 10%»):
                         // большой «День» рисуется и под нижней строкой, и этот
                         // низ, сжатый вместе с ним, торчал под маленьким окном.
-                        .modifier(ClipIf(on: trio && (!big(.today) || growScreen == .today)))
+                        .modifier(ClipIf(on: trio && (!big(.today) || growScreen == .today),
+                                    below: under(.today)))
                         .opacity(arriving(.today))
                         .overlay { smallCover(.today) }
                         .modifier(grow(.today, to: slots.day))
@@ -847,7 +849,8 @@ struct RootView: View {
                             if trio { PaneRule(vertical: true) }
                         }
                         .overlay(alignment: .top) { if trio && !big(.calendar) { PaneRule(vertical: false) } }
-                        .modifier(ClipIf(on: trio && (!big(.calendar) || growScreen == .calendar)))
+                        .modifier(ClipIf(on: trio && (!big(.calendar) || growScreen == .calendar),
+                                    below: under(.calendar)))
                         .opacity(arriving(.calendar))
                         .overlay { smallCover(.calendar) }
                         .modifier(grow(.calendar, to: slots.calendar))
@@ -1105,6 +1108,17 @@ struct RootView: View {
     private func grow(_ screen: Shell.Screen, to rect: CGRect) -> GrowFrom {
         let on = growScreen == screen
         return GrowFrom(t: on ? growT : 1, from: on ? growFrom : rect, to: rect, lifted: on)
+    }
+
+    /// Насколько растущая часть видна под нижней строкой (P1421, видео
+    /// автора по 475: «нижняя выскакивающая полоса» — пока часть росла,
+    /// её рамка кончалась над строкой, под строкой оставался снимок прежней,
+    /// а в конце хода рамка снималась, и полоса под строкой менялась
+    /// разом). Теперь рамка опускается под строку тем же ходом, что и рост:
+    /// в начале — ничего не торчит из маленького окна (P1401), в конце —
+    /// вся полоса уже своя.
+    private func under(_ screen: Shell.Screen) -> CGFloat {
+        growScreen == screen ? barBelowHere * growT : 0
     }
 
     /// Прежний вид маленькой части поверх растущей (P1332).
@@ -1956,20 +1970,31 @@ private struct PaneRule: View {
 /// без ветвей: страница при обмене местами остаётся той же.
 private struct ClipIf: ViewModifier {
     let on: Bool
+    /// Насколько рамка заходит вниз под нижнюю строку (P1421).
+    var below: CGFloat = 0
 
     /// Только iPad: на телефоне частей нет, и страница не обрезается вовсе.
     private static let pad = UIDevice.current.userInterfaceIdiom == .pad
 
     func body(content: Content) -> some View {
-        if Self.pad { content.clipShape(PaneClip(open: !on)) } else { content }
+        if Self.pad { content.clipShape(PaneClip(open: !on, below: below)) } else { content }
     }
 }
 
 private struct PaneClip: Shape {
     let open: Bool
+    var below: CGFloat = 0
+
+    /// Рамка растёт вниз ходом роста части (P1421).
+    var animatableData: CGFloat {
+        get { below }
+        set { below = newValue }
+    }
 
     func path(in r: CGRect) -> Path {
-        Path(open ? r.insetBy(dx: -3000, dy: -3000) : r)
+        var frame = r
+        frame.size.height += below
+        return Path(open ? r.insetBy(dx: -3000, dy: -3000) : frame)
     }
 }
 
