@@ -105,7 +105,8 @@ final class DeckTests: XCTestCase {
         XCTAssertTrue(pull.isPulled)
         XCTAssertTrue(pull.isLive)
         XCTAssertFalse(pull.isOpen)
-        XCTAssertFalse(pull.isCarried)
+        // «Сегодня» тоже несут рукой: картотека под ним стоит (P1422).
+        XCTAssertTrue(pull.isCarried)
         XCTAssertEqual(pull.side, .future)
         // Не сегодняшний лист несут рукой с первой точки тяги.
         XCTAssertTrue(Deck.pulling(.past, today: false).isCarried)
