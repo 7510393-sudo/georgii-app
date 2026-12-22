@@ -875,6 +875,8 @@ struct CalendarView: View {
     // MARK: - Касания
 
     private func pick(_ stamp: String, _ date: Date) {
+        // Листали месяц, а не выбирали день (P1425).
+        guard !move.dragging else { return }
         // Маленький календарь (P1254) — дел под ним нет: касание сразу
         // открывает день.
         if selected == stamp || mode == .small {
@@ -1050,6 +1052,25 @@ struct TurnAsk: Equatable {
 private final class MonthMove: ObservableObject {
     @Published var here: Date?
     @Published var pull: CGFloat = 0
+    /// Полосу ведут пальцем — это не касание дня (P1425). Клетка едет вместе
+    /// с пальцем, и отпущенный свайп выбирал день, с которого начался.
+    private(set) var dragging = false
+    private var drags = 0
+
+    func drag() {
+        dragging = true
+        drags += 1
+    }
+
+    /// Касание клетки приходит в том же такте, что «отпустили», или следом.
+    func letGo() {
+        drags += 1
+        let mine = drags
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self, self.drags == mine else { return }
+            self.dragging = false
+        }
+    }
 }
 
 /// Листок дел едет вместе со своим месяцем (P1424).
@@ -1146,11 +1167,13 @@ private struct MonthPager: View, Equatable {
         // достаётся разделам, касания клеток проходят как прежде.
         .background(VerticalPan(
             changed: { dy in
+                move.drag()
                 guard !settling else { return }
                 pull = dy
                 move.pull = dy
             },
             ended: { dy, speed in
+                move.letGo()
                 guard !settling else { return }
                 // Как листание страницами у iPhone (P1081, автор: «ты настроил
                 // чувствительность так же, как у Apple?»): куда полоса
