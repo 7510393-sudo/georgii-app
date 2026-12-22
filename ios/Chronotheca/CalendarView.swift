@@ -55,6 +55,9 @@ struct CalendarView: View {
     /// «Месяц»: просьба полосе перевернуть месяц — от стрелок и «домой»
     /// (P1071). Сама полоса со своим ходом — `MonthPager`.
     @State private var turnAsk = TurnAsk(id: 0, step: 0)
+    /// Где полоса «Месяца» сейчас (P1424): за ней едет листок дел. Здесь —
+    /// только ссылка: за ходом следит один листок, а не весь календарь.
+    @State private var move = MonthMove()
     /// Размер числа в месяцах «Года»: 14 точек, лёжа на iPad — по высоте
     /// экрана (P1228).
     @State private var yearDot: CGFloat = 14
@@ -224,25 +227,35 @@ struct CalendarView: View {
                     // Дела дня — своей прокруткой в остатке экрана (P792).
                     // До низа экрана, под кальку (P1130): в покое конец
                     // списка — над ней, при прокрутке он уходит под неё.
+                    // Листок — своего месяца (P1424, автор по 478: «когда
+                    // листаешь, дни залезают под плашку с делами»): едет
+                    // вместе с ним и тает с первых точек хода; прежде стоял
+                    // на месте, и чужой месяц проезжал под ним.
+                    let home = listMonth
                     ZStack(alignment: .top) {
-                        if listHere(period(shown)) {
-                            // Лёжа — листок по ширине сетки (P1411).
-                            ScrollView {
-                                dayList
-                                    .frame(maxWidth: mode == .wide ? gridWidth : .infinity)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.bottom, 12 + below)
-                            }
-                                .transition(.opacity)
+                        ScrollView {
+                            // По ширине сетки (P1411): корешок листка
+                            // стоит под столбцом своего дня.
+                            CalendarDayList(stamp: selected, open: open,
+                                            cell: (gridWidth - 6 - 6) / 7, names: header)
+                                .frame(width: gridWidth)
+                                .frame(maxWidth: .infinity)
+                                .padding(.bottom, 12 + below)
                         }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .modifier(SheetRide(move: move, home: home, shown: period(shown),
+                                            height: strip, cal: cal))
+                        // Листок — вплотную под последней неделей (P1407,
+                        // автор: «сразу видеть две области»): полоса держит
+                        // шесть недель, у месяца в пять — лист встаёт на
+                        // место пустой недели.
+                        .padding(.top, -lift(home, width: gridWidth))
+                        .id(home)
+                        .transition(.opacity)
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
                     .padding(.bottom, -below)
-                    // Листок — вплотную под последней неделей (P1407, автор:
-                    // «сразу видеть две области»): полоса держит шесть недель,
-                    // у месяца в пять — лист встаёт на место пустой недели.
-                    .padding(.top, -lift(width: gridWidth))
-                    .animation(.easeOut(duration: Motion.change), value: period(shown))
+                    .animation(.easeOut(duration: Motion.change), value: home)
                 }
             }
             // Ширина колонки — корню, под место дел справа (P1228); цифры
@@ -312,11 +325,12 @@ struct CalendarView: View {
 
     /// Насколько поднять дела под сеткой (P1407): пустые недели полосы и
     /// запас под строкой дней недели сверх её самой.
-    private func lift(width: CGFloat) -> CGFloat {
+    /// Корешок листка — в нескольких точках под сеткой (P1424).
+    private func lift(_ month: Date, width: CGFloat) -> CGFloat {
         let cell = (width - 6 - 6) / 7
-        let count = MonthGrid.cells(of: shown, calendar: cal, firstWeekday: cal.firstWeekday).count
+        let count = MonthGrid.cells(of: month, calendar: cal, firstWeekday: cal.firstWeekday).count
         let rows = (count + 6) / 7
-        let spare = max(0, 70 * Look.grow - 30 * Look.grow)
+        let spare = max(0, 58 * Look.grow - 3)
         return CGFloat(max(0, 6 - rows)) * (cell + 1) + spare
     }
 
@@ -333,7 +347,7 @@ struct CalendarView: View {
     /// правке подменяет своё содержимое целиком, и ход, заведённый снаружи,
     /// в ней не играл — месяц менялся скачком, снимки клеток слетали.
     private func monthPager(height h: CGFloat) -> some View {
-        MonthPager(shown: $shown, ask: turnAsk, height: h,
+        MonthPager(shown: $shown, move: move, ask: turnAsk, height: h,
                    token: "\(selected ?? "")|\(archive.revision)|\(Vault.stamp(DayStore.today()))|\(Look.grow)|\(UserDefaults.standard.string(forKey: Prefs.calendarTint) ?? "")|\(UserDefaults.standard.bool(forKey: Prefs.plainPast))",
                    period: { period($0) }, shift: { shift($0, by: $1) },
                    grid: { AnyView(monthGrid(of: $0)) })
@@ -403,11 +417,10 @@ struct CalendarView: View {
         .clipped()
     }
 
-    /// Список дел — под месяцем выбранного дня; ничего не выбрано — под
-    /// нынешним месяцем подсказка.
-    private func listHere(_ p: Date) -> Bool {
-        if let stamp = selected, let date = Vault.date(from: stamp) { return period(date) == p }
-        return p == period(DayStore.today())
+    /// Чей листок дел — месяц выбранного дня; ничего не выбрано — нынешний,
+    /// под ним подсказка.
+    private var listMonth: Date {
+        period(selected.flatMap { Vault.date(from: $0) } ?? DayStore.today())
     }
 
     /// Кнопка вида работает дважды. Первое нажатие переключает вид. Нажатие
@@ -792,6 +805,7 @@ struct CalendarView: View {
             .contentShape(RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("cell.\(stamp)")
     }
 
     /// Кадрик прошедшего дня (P1056, автор: «как в Diarium»): первый снимок
@@ -857,12 +871,6 @@ struct CalendarView: View {
 
     /// Цвет клетки дня — как выбрано в настройках (P290): цветом гаммы или без цвета (P498).
     private func tint(_ date: Date) -> Color { Ru.tint(date) }
-
-    /// Дела выбранного дня под сеткой; на широком iPad — справа от колонки
-    /// (P1214), тем же видом.
-    private var dayList: some View {
-        CalendarDayList(stamp: selected, open: open)
-    }
 
     // MARK: - Касания
 
@@ -1037,6 +1045,45 @@ struct TurnAsk: Equatable {
     let step: Int
 }
 
+/// Где полоса «Месяца» (P1424): какой месяц стоит и насколько сдвинут.
+/// Отдельной коробочкой — при ходе перерисовывается только листок дел.
+private final class MonthMove: ObservableObject {
+    @Published var here: Date?
+    @Published var pull: CGFloat = 0
+}
+
+/// Листок дел едет вместе со своим месяцем (P1424).
+private struct SheetRide: ViewModifier {
+    @ObservedObject var move: MonthMove
+    /// Месяц листка.
+    let home: Date
+    let shown: Date
+    let height: CGFloat
+    let cal: Calendar
+
+    func body(content: Content) -> some View {
+        let away = cal.dateComponents([.month], from: move.here ?? shown, to: home).month ?? 0
+        content.modifier(Ride(shift: CGFloat(away) * height + move.pull))
+    }
+
+    /// Тает по настоящему сдвигу на каждом кадре, а не по времени хода:
+    /// соседний месяц въезжает на то же место, и листок его не закрывает.
+    private struct Ride: ViewModifier, Animatable {
+        var shift: CGFloat
+        var animatableData: CGFloat {
+            get { shift }
+            set { shift = newValue }
+        }
+
+        func body(content: Content) -> some View {
+            content
+                .opacity(Double(max(0, 1 - abs(shift) / 60)))
+                .offset(y: shift)
+                .allowsHitTesting(abs(shift) < 1)
+        }
+    }
+}
+
 /// Полоса «Месяца» (P1068, P1071): три месяца вплотную — прежний, нынешний,
 /// следующий. Идёт за пальцем по вертикали; отпущенная доезжает мягкой
 /// пружиной без отскока, и сосед становится нынешним уже без движения.
@@ -1045,6 +1092,8 @@ struct TurnAsk: Equatable {
 /// сегодняшний день поверх окошечек месяца»).
 private struct MonthPager: View, Equatable {
     @Binding var shown: Date
+    /// Куда сказать, где полоса, — листку дел (P1424).
+    let move: MonthMove
     let ask: TurnAsk
     let height: CGFloat
     /// Что видно в клетках: выбранный день, правка описи, сегодня, размер
@@ -1099,6 +1148,7 @@ private struct MonthPager: View, Equatable {
             changed: { dy in
                 guard !settling else { return }
                 pull = dy
+                move.pull = dy
             },
             ended: { dy, speed in
                 guard !settling else { return }
@@ -1123,7 +1173,11 @@ private struct MonthPager: View, Equatable {
             if abs(now.step) > 1 {
                 var still = Transaction()
                 still.disablesAnimations = true
-                withTransaction(still) { own = shift(current, now.step - (now.step > 0 ? 1 : -1)) }
+                let near = shift(current, now.step - (now.step > 0 ? 1 : -1))
+                withTransaction(still) {
+                    own = near
+                    move.here = near
+                }
             }
             Feel.light()
             turn(by: now.step > 0 ? 1 : -1)
@@ -1134,7 +1188,10 @@ private struct MonthPager: View, Equatable {
             guard !settling, own != now else { return }
             var still = Transaction()
             still.disablesAnimations = true
-            withTransaction(still) { own = now }
+            withTransaction(still) {
+                own = now
+                move.here = now
+            }
         }
     }
 
@@ -1145,6 +1202,7 @@ private struct MonthPager: View, Equatable {
         // считалась законченной только через секунды, и смена месяца ждала.
         withAnimation(.timingCurve(0.2, 0.8, 0.3, 1, duration: 0.45), completionCriteria: .removed) {
             pull = -CGFloat(step) * height
+            move.pull = -CGFloat(step) * height
         } completion: {
             let next = shift(current, step)
             var still = Transaction()
@@ -1152,8 +1210,12 @@ private struct MonthPager: View, Equatable {
             withTransaction(still) {
                 // Свой месяц и сдвиг — одним тактом: сосед встаёт на место
                 // нынешнего, ничего не прыгает.
-                if step != 0 { own = next }
+                if step != 0 {
+                    own = next
+                    move.here = next
+                }
                 pull = 0
+                move.pull = 0
             }
             settling = false
             if step != 0 { shown = next }
@@ -1295,6 +1357,11 @@ struct CalendarDayList: View {
     /// Маленький календарь (P1266): каждое дело — одной строкой, без
     /// строки даты (выбранный день виден в сетке).
     var compact = false
+    /// Ширина клетки сетки: листок — с корешком ровно такой ширины под
+    /// столбцом своего дня (P1424). Ноль — без корешка (маленький календарь).
+    var cell: CGFloat = 0
+    /// Дни недели, как над сеткой.
+    var names: [String] = []
     @EnvironmentObject private var archive: Archive
 
     static func entries(_ stamp: String, _ date: Date, _ archive: Archive) -> [PlanRow] {
@@ -1304,6 +1371,13 @@ struct CalendarDayList: View {
     }
 
     var body: some View {
+        ZStack(alignment: .top) { inside }
+            // Другой день: корешок переезжает под его столбец, дела
+            // сменяются, листок появляется и уходит — одним ходом (P1424).
+            .animation(.easeOut(duration: Motion.change), value: stamp)
+    }
+
+    @ViewBuilder private var inside: some View {
         // Прошедший день — без надписей (P1276, автор по 418: «надписи
         // внизу календаря касаются только будущих дел»).
         if let stamp, let date = Vault.date(from: stamp), !Ru.isPast(date) {
@@ -1314,6 +1388,7 @@ struct CalendarDayList: View {
                 Color.clear.frame(height: 1)
             } else {
                 sheet(tasks, date)
+                    .transition(.opacity)
             }
         } else if stamp != nil {
             Color.clear.frame(height: 1)
@@ -1329,7 +1404,71 @@ struct CalendarDayList: View {
     /// всей странице, а сразу видеть две области: календарь и список»):
     /// бумага цвета дня, как клетки сетки, с тенью. Касание листка
     /// открывает день (вместо кнопки «Открыть день →», P1277).
-    private func sheet(_ tasks: [PlanRow], _ date: Date) -> some View {
+    ///
+    /// Под сеткой — листок с корешком (P1424, автор: «корешок ровно
+    /// повторяет ширину квадратика с датой и перемещается вправо и влево»):
+    /// день недели и число на корешке, контур — тот же синий, что у
+    /// выбранной клетки.
+    @ViewBuilder private func sheet(_ tasks: [PlanRow], _ date: Date) -> some View {
+        if cell > 0 {
+            let cal = Prefs.calendar
+            let column = (cal.component(.weekday, from: date) - cal.firstWeekday + 7) % 7
+            let left = CGFloat(column) * (cell + 1)
+            let high = 26 * Look.grow
+            let shape = TabSheet(left: left, tab: cell, high: high)
+            rows(tasks)
+                .padding(.top, high)
+                .overlay(alignment: .topLeading) {
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text((names.indices.contains(column) ? names[column] : "").uppercased())
+                            .font(Look.sans(10, weight: .semibold))
+                            .foregroundStyle(Ru.dayColor(date))
+                        Text("\(cal.component(.day, from: date))")
+                            .font(Look.sans(14.5, weight: .bold))
+                            .foregroundStyle(Look.accent)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 5)
+                    .frame(width: cell, height: high)
+                    .offset(x: left, y: 2)
+                }
+                .background { FreshPaper(base: Ru.tint(date), corner: 0) }
+                .overlay { shape.stroke(Look.accent, lineWidth: 5).allowsHitTesting(false) }
+                .clipShape(shape)
+                .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
+                .contentShape(shape)
+                .modifier(OpensDay { open(date) })
+                .accessibilityIdentifier("calendar.sheet")
+                .padding(.horizontal, 3)
+        } else {
+            rows(tasks)
+                .background {
+                    // Дела — у сегодня и будущего: ровным краем, как их
+                    // клетки (P1406).
+                    FreshPaper(base: Ru.tint(date), corner: 6)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
+                .contentShape(Rectangle())
+                .modifier(OpensDay { open(date) })
+                .padding(.horizontal, 8)
+        }
+    }
+
+    /// Касание листка открывает день (P1402).
+    private struct OpensDay: ViewModifier {
+        let open: () -> Void
+        func body(content: Content) -> some View {
+            content
+                .onTapGesture { open() }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint(T("Открыть день", "Open day"))
+        }
+    }
+
+    private func rows(_ tasks: [PlanRow]) -> some View {
         VStack(alignment: .leading, spacing: compact ? 4 : 8) {
             ForEach(tasks) { task in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1351,20 +1490,46 @@ struct CalendarDayList: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, compact ? 10 : 16)
         .padding(.vertical, compact ? 8 : 14)
-        .background {
-            // Дела — у сегодня и будущего: ровным краем, как их клетки (P1406).
-            FreshPaper(base: Ru.tint(date), corner: compact ? 6 : 10)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: compact ? 6 : 10))
-        .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
-        .contentShape(Rectangle())
-        .onTapGesture { open(date) }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(T("Открыть день", "Open day"))
-        .padding(.horizontal, compact ? 8 : 16)
+    }
+}
+
+/// Контур листка дел с корешком сверху (P1424). У крайних столбцов бок
+/// корешка сливается с боком листка: скругления плеча сходят на нет.
+private struct TabSheet: Shape {
+    var left: CGFloat
+    let tab: CGFloat
+    let high: CGFloat
+
+    var animatableData: CGFloat {
+        get { left }
+        set { left = newValue }
     }
 
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height, r: CGFloat = 8
+        let a = max(0, min(left, w - tab)), b = min(w, a + tab)
+        let near = min(r, a / 2), far = min(r, (w - b) / 2)
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x, y: rect.minY + y) }
+        var p = Path()
+        p.move(to: at(0, high + near))
+        p.addQuadCurve(to: at(near, high), control: at(0, high))
+        p.addLine(to: at(a - near, high))
+        p.addQuadCurve(to: at(a, high - near), control: at(a, high))
+        p.addLine(to: at(a, r))
+        p.addQuadCurve(to: at(a + r, 0), control: at(a, 0))
+        p.addLine(to: at(b - r, 0))
+        p.addQuadCurve(to: at(b, r), control: at(b, 0))
+        p.addLine(to: at(b, high - far))
+        p.addQuadCurve(to: at(b + far, high), control: at(b, high))
+        p.addLine(to: at(w - far, high))
+        p.addQuadCurve(to: at(w, high + far), control: at(w, high))
+        p.addLine(to: at(w, h - r))
+        p.addQuadCurve(to: at(w - r, h), control: at(w, h))
+        p.addLine(to: at(r, h))
+        p.addQuadCurve(to: at(0, h - r), control: at(0, h))
+        p.closeSubpath()
+        return p
+    }
 }
 
 

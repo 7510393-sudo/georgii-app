@@ -772,6 +772,50 @@ final class MovementTests: XCTestCase {
         note("календарь", steps.joined(separator: " · "))
     }
 
+    /// Листок дел связан с днём (P1424): корешок — под столбцом выбранного
+    /// дня; с чужим месяцем листка на экране нет, со своим — возвращается.
+    func testCalendarSheetFollowsDay() {
+        launch(trace: "след-листок")
+        app.buttons["bottom.calendar"].firstMatch.tap()
+        XCTAssertTrue(wait(6) { openScreen == "calendar" }, "календарь не открылся")
+        sleep(2)
+        let sheet = app.descendants(matching: .any)["calendar.sheet"].firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "у сегодня нет листка дел")
+        save("17-листок-сегодня")
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        // Дни вперёд, что есть на экране: у каких есть дела — видно на снимках.
+        var seen: [String] = []
+        for ahead in 1...4 {
+            let day = Calendar.current.date(byAdding: .day, value: ahead, to: Date())!
+            let cell = app.buttons["cell." + f.string(from: day)].firstMatch
+            guard cell.exists, cell.isHittable else { continue }
+            cell.tap()
+            sleep(1)
+            seen.append("+\(ahead): листок \(sheet.exists ? "есть" : "нет")")
+            save("17-листок-плюс-\(ahead)")
+        }
+        note("листок дел", seen.joined(separator: " · "))
+        let today = app.buttons["cell." + f.string(from: Date())].firstMatch
+        today.tap()
+        sleep(1)
+        XCTAssertTrue(sheet.exists, "листок сегодня не вернулся")
+        func flick(up: Bool) {
+            let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.53 : 0.28))
+            let b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.28 : 0.53))
+            a.press(forDuration: 0.05, thenDragTo: b, withVelocity: 1200, thenHoldForDuration: 0)
+            sleep(2)
+        }
+        flick(up: true)
+        XCTAssertFalse(sheet.exists && sheet.isHittable, "листок остался поверх чужого месяца")
+        save("17-листок-другой-месяц")
+        flick(up: false)
+        XCTAssertTrue(sheet.exists && sheet.isHittable, "со своим месяцем листок не вернулся")
+        save("17-листок-снова-свой")
+    }
+
     /// Месяцы листаются много раз подряд и в обе стороны (P1079, P1085:
     /// на 360 после первого свайпа месяцы застывали — эта проверка
     /// покраснела бы).
