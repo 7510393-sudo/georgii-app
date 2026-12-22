@@ -5,25 +5,28 @@ import MapKit
 /// Поиск на карте (P251): круглая полупрозрачная кнопка с лупой; касание
 /// раскрывает её в строку. Ищет свои места по названию и места на картах
 /// Apple рядом с тем, что видно; координаты («59.93863, 30.31413» или
-/// «geo:…») ставят точку сразу.
+/// «geo:…») ставят точку сразу. Найденное — метками на карте, без списка
+/// (P1427); над строкой — только подсказки, пока пишут.
 struct MapSearch: View {
     @Binding var open: Bool
     let places: [Place]
     let region: () -> MKCoordinateRegion?
-    /// Найденное на экране, и карту после этого сдвинули (P1426): можно
-    /// искать заново там, куда смотрят. Кнопку рисует карта, у верха.
+    /// В строке слова, и карту после них сдвинули (P1426): можно искать
+    /// там, куда смотрят. Кнопку рисует карта, у верха.
     @Binding var ready: Bool
     @Binding var moved: Bool
     /// Нажали «Искать в этом районе» — растёт.
     let here: Int
     let pick: (String, CLLocationCoordinate2D) -> Void
+    /// Найденное — метками на карту (P1427); пусто — прежние снять. Искали в
+    /// видимой части — карту не двигать.
+    let show: (_ found: [Found], _ inArea: Bool) -> Void
 
     @State private var query = ""
     @State private var results: [Found] = []
     @State private var looking = false
     @State private var nothing = false
-    /// Ищут в видимой части карты (P1426): прежний список бледнеет и ждёт
-    /// нового, а не пропадает на миг.
+    /// Искали в видимой части карты (P1426).
     @State private var inArea = false
     /// Почему Карты Apple ничего не дали — если они ответили ошибкой (P370).
     @State private var trouble: String?
@@ -43,6 +46,8 @@ struct MapSearch: View {
         let geocoder = CLGeocoder()
         var round = 0
         let completer = MKLocalSearchCompleter()
+        /// Слова в строке поставило приложение, а не человек (P1427).
+        var quiet = false
         /// Подсказки ещё нужны: после «Найти» или выбора — уже нет.
         var hinting = false
         var hinted: (([MKLocalSearchCompletion]) -> Void)?
@@ -91,9 +96,12 @@ struct MapSearch: View {
     /// Строка внизу, над клавиатурой; найденное — над строкой (P803).
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if !results.isEmpty || looking || nothing { list }
+            if hinting || looking || nothing {
+                list.transition(.opacity)
+            }
             field
         }
+        .animation(.easeOut(duration: Motion.change), value: hinting || looking || nothing)
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { typing = true }
         }
@@ -102,13 +110,17 @@ struct MapSearch: View {
         .onDisappear {
             ready = false
             moved = false
+            show([], true)
         }
     }
 
-    /// Есть что искать заново: слова, а не координаты или ссылка, и по ним
-    /// уже показан список или «ничего не нашлось» (P1426).
+    /// Подсказки — только пока пишут (P1427): сдвинули карту или нажали
+    /// «Найти» — клавиатура ушла, и они вместе с ней.
+    private var hinting: Bool { typing && !results.isEmpty }
+
+    /// Есть что искать здесь: слова, а не координаты или ссылка (P1426).
     private var listed: Bool {
-        guard !looking, !results.isEmpty || nothing else { return false }
+        guard !looking else { return false }
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return !text.isEmpty && Pasted.find(text) == nil && Pasted.shortLink(in: text) == nil
     }
@@ -144,7 +156,7 @@ struct MapSearch: View {
 
     private var list: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if looking && results.isEmpty {
+            if looking {
                 Text(T("Ищу…", "Searching…")).font(Look.sans(13)).foregroundStyle(Look.inkSoft).padding(12)
             } else if nothing {
                 Text(inArea ? T("В этом районе ничего не нашлось. Можно сдвинуть карту или отдалить её.",
@@ -160,7 +172,7 @@ struct MapSearch: View {
                         .padding(.horizontal, 12).padding(.bottom, 10)
                 }
             }
-            ForEach(results.prefix(8)) { found in
+            ForEach(hinting && !looking ? Array(results.prefix(8)) : []) { found in
                 Button { choose(found) } label: {
                     HStack(spacing: 10) {
                         Group {
@@ -189,15 +201,18 @@ struct MapSearch: View {
                 }
                 .buttonStyle(.plain)
             }
-            .opacity(looking && inArea ? 0.4 : 1)
-            .disabled(looking && inArea)
         }
-        .animation(.easeOut(duration: Motion.change), value: looking)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
     }
 
     /// Пока пишут — свои места сразу, ниже подсказки Карт Apple (P422).
     private func ownOnly() {
+        guard !engine.quiet else {
+            engine.quiet = false
+            return
+        }
+        // Слова другие — прежние метки больше не ответ (P1427).
+        show([], true)
         // Правят слова — ответ на поиск в районе уже не нужен (P1426).
         if inArea {
             engine.round += 1
@@ -256,7 +271,17 @@ struct MapSearch: View {
         search.start { response, error in
             guard round == engine.round else { return }
             looking = false
-            if let item = response?.mapItems.first {
+            let items = response?.mapItems ?? []
+            if items.count > 1 {
+                // «Asda — искать рядом»: мест несколько — все метками (P1427).
+                if query != hint.title {
+                    engine.quiet = true
+                    query = hint.title
+                }
+                typing = false
+                moved = false
+                show(items.map { Self.found($0, hint.title) }, false)
+            } else if let item = items.first {
                 choose(Found(title: hint.title, subtitle: hint.subtitle, at: item.placemark.coordinate))
             } else {
                 nothing = true
@@ -297,7 +322,10 @@ struct MapSearch: View {
             } named: { name in
                 // Ссылка привела к одному названию — искать его (P1412).
                 looking = false
-                query = name
+                if query != name {
+                    engine.quiet = true
+                    query = name
+                }
                 search()
             }
             return
@@ -305,7 +333,8 @@ struct MapSearch: View {
         engine.hinting = false
         engine.completer.cancel()
         let mine = own(text)
-        results = mine
+        results = []
+        typing = false
         inArea = false
         moved = false
         looking = true
@@ -328,8 +357,10 @@ struct MapSearch: View {
             left -= 1
             guard left == 0, round == engine.round else { return }
             looking = false
-            results = Self.merged(mine + addresses + near + far)
-            nothing = results.isEmpty
+            // Рядом — первым: на него встанет карта (P1427).
+            let all = Self.merged(mine + near + addresses + far)
+            nothing = all.isEmpty
+            show(all, false)
             if nothing, let e = errors.first { trouble = Self.explain(e) }
         }
 
@@ -351,11 +382,7 @@ struct MapSearch: View {
             engine.searches.append(search)
             search.start { response, error in
                 if let error, !Self.empty(error) { errors.append(error) }
-                put((response?.mapItems ?? []).prefix(8).map { item in
-                    Found(title: item.name ?? text,
-                          subtitle: item.placemark.title ?? "",
-                          at: item.placemark.coordinate)
-                })
+                put((response?.mapItems ?? []).map { Self.found($0, text) })
                 done()
             }
         }
@@ -379,6 +406,8 @@ struct MapSearch: View {
         engine.completer.cancel()
         engine.searches.forEach { $0.cancel() }
         engine.geocoder.cancelGeocode()
+        results = []
+        typing = false
         engine.round += 1
         let round = engine.round
         let mine = own(text).filter { Self.inside(seen, $0.at) }
@@ -398,18 +427,23 @@ struct MapSearch: View {
             guard round == engine.round else { return }
             let found = (response?.mapItems ?? [])
                 .filter { Self.inside(seen, $0.placemark.coordinate) }
-                .map { item in
-                    Found(title: item.name ?? text,
-                          subtitle: item.placemark.title ?? "",
-                          at: item.placemark.coordinate)
-                }
-            withAnimation(.easeOut(duration: Motion.change)) {
-                looking = false
-                results = Self.merged(mine + found)
-                nothing = results.isEmpty
-                if nothing, let error, !Self.empty(error) { trouble = Self.explain(error) }
-            }
+                .map { Self.found($0, text) }
+            let all = Self.merged(mine + found)
+            looking = false
+            nothing = all.isEmpty
+            if nothing, let error, !Self.empty(error) { trouble = Self.explain(error) }
+            show(all, true)
         }
+    }
+
+    /// Место с Карт Apple: под названием на метке — улица (P1427), по ней
+    /// отличают один магазин сети от другого.
+    private static func found(_ item: MKMapItem, _ text: String) -> Found {
+        let mark = item.placemark
+        let street = [mark.subThoroughfare, mark.thoroughfare].compactMap { $0 }.joined(separator: " ")
+        return Found(title: item.name ?? text,
+                     subtitle: street.isEmpty ? mark.locality ?? "" : street,
+                     at: mark.coordinate)
     }
 
     /// Точка в видимой части карты — и через линию смены дат.

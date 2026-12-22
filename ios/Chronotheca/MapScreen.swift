@@ -46,8 +46,10 @@ struct MapScreen: View {
     /// убрать ли точку и оттуда.
     @State private var linked: [Date] = []
     @State private var searching = false
-    /// «Искать в этом районе» (P1426): найденное на экране, карту после
-    /// этого сдвинули, кнопку нажали столько раз.
+    /// Найденное поиском — метки на карте (P1427, вместо списка).
+    @State private var pins: [FoundPin] = []
+    /// «Искать в этом районе» (P1426): слова в строке есть, карту после
+    /// них сдвинули, кнопку нажали столько раз.
     @State private var areaReady = false
     @State private var areaMoved = false
     @State private var areaAsk = 0
@@ -81,10 +83,12 @@ struct MapScreen: View {
         ZStack(alignment: .top) {
             NativeMap(places: mapState.entries ? [] : places, days: days,
                       entries: mapState.entries ? entries : [],
+                      found: shownPins,
                       selected: selected, focus: focus,
                       satellite: mapState.satellite,
                       onLongPress: longPress, onPlace: choose, onDay: openDay,
                       onEntries: openEntries,
+                      onFound: openPin,
                       onSelected: { withAnimation { panel = .naming } },
                       onTapEmpty: tapEmpty,
                       onRegion: { seen.region = $0 },
@@ -112,7 +116,7 @@ struct MapScreen: View {
             if let selected, panel == .naming {
                 // Новая булавка — новая панель: поля не должны
                 // остаться от прежней точки.
-                PointPanel(place: selected, typeAtOnce: selected.file == nil && me == nil && (pane == nil || shell.screen == .map),
+                PointPanel(place: selected, typeAtOnce: selected.file == nil && me == nil && !isPin(selected) && (pane == nil || shell.screen == .map),
                            done: name,
                            remove: selected.file == nil ? nil : { ask(selected) },
                            navigate: { MapActions.navigate($0) },
@@ -144,8 +148,10 @@ struct MapScreen: View {
                 .animation(.easeOut(duration: Motion.change), value: panel)
         }
         .onChange(of: panel) { _, now in
-            // Плашку открыли, пока искали, — поиск закрывается.
-            if now != nil, searching {
+            // Плашку открыли, пока искали, — поиск закрывается. Найденное
+            // стоит метками (P1427) — поиск ждёт под плашкой: закрыли её —
+            // можно коснуться следующей.
+            if now != nil, searching, pins.isEmpty {
                 withAnimation(.easeOut(duration: Motion.change)) { searching = false }
             }
         }
@@ -380,8 +386,8 @@ struct MapScreen: View {
 
     /// Полупрозрачная кнопка у верха карты (P1426, автор: «когда я
     /// передвигаю карту, должна появляться, как в картах Google»): всплывает,
-    /// когда по словам в строке уже есть список, а карту сдвинули; нажали
-    /// или правят слова — тает.
+    /// когда в строке есть слова, а карту сдвинули; нажали или правят
+    /// слова — тает.
     private var areaButton: some View {
         ZStack(alignment: .top) {
             if searching && areaReady && areaMoved && panel == nil {
@@ -457,7 +463,7 @@ struct MapScreen: View {
         if searching {
             MapSearch(open: $searching, places: places,
                       region: { seen.region },
-                      ready: $areaReady, moved: $areaMoved, here: areaAsk, pick: found)
+                      ready: $areaReady, moved: $areaMoved, here: areaAsk, pick: found, show: showPins)
                 .padding(.horizontal, 8)
                 .opacity(rising ? 0 : 1)
         } else {
@@ -572,10 +578,52 @@ struct MapScreen: View {
         }
     }
 
+    /// Метки найденного, кроме своих мест и открытой точки: те уже стоят на
+    /// карте своими значками (P1427).
+    private var shownPins: [FoundPin] {
+        guard !pins.isEmpty else { return [] }
+        return pins.filter { pin in
+            if let selected, near(selected.coordinate, pin.at) { return false }
+            return mapState.entries || !places.contains { near($0.coordinate, pin.at) }
+        }
+    }
+
+    private func isPin(_ place: Place) -> Bool {
+        pins.contains { near($0.at, place.coordinate) }
+    }
+
+    /// Найденное — метками (P1427, автор: «список я бы совсем упразднил,
+    /// оставил бы как раз метки на карте»). Есть хоть одно на экране — карта
+    /// стоит; иначе едет к первому и тем, что в шестидесяти километрах от него.
+    private func showPins(_ found: [MapSearch.Found], inArea: Bool) {
+        if found.isEmpty && pins.isEmpty { return }
+        pins = found.prefix(40).map { FoundPin(name: $0.title, about: $0.subtitle, at: $0.at) }
+        guard !inArea, let first = found.first else { return }
+        if let region = seen.region, found.contains(where: { MapSearch.inside(region, $0.at) }) { return }
+        let home = CLLocation(latitude: first.at.latitude, longitude: first.at.longitude)
+        fit(found.map(\.at).filter {
+            home.distance(from: CLLocation(latitude: $0.latitude, longitude: $0.longitude)) < 60_000
+        })
+    }
+
+    /// Коснулись метки найденного — плашка места, как у любой точки:
+    /// назвать, сохранить, в навигатор. Остальные метки остаются.
+    private func openPin(_ pin: FoundPin) {
+        hideKeyboard()
+        me = nil
+        selected = Place(name: pin.name, coordinate: pin.at)
+        withAnimation(.easeOut(duration: Motion.tap)) { panel = .naming }
+    }
+
     /// Отдалить карту так, чтобы все свои места были видны разом.
     private func showAll() {
         guard !places.isEmpty else { return shell.say(T("Своих мест на карте пока нет — отметьте первое, и оно появится здесь.", "No places of your own on the map yet — mark the first one and it will appear here.")) }
-        let lats = places.map(\.latitude), lons = places.map(\.longitude)
+        fit(places.map(\.coordinate))
+    }
+
+    /// Карта — так, чтобы все эти точки были видны разом.
+    private func fit(_ spots: [CLLocationCoordinate2D]) {
+        let lats = spots.map(\.latitude), lons = spots.map(\.longitude)
         guard let s = lats.min(), let n = lats.max(), let w = lons.min(), let e = lons.max() else { return }
         let center = CLLocationCoordinate2D(latitude: (s + n) / 2, longitude: (w + e) / 2)
         let tall = (n - s) * 111_000

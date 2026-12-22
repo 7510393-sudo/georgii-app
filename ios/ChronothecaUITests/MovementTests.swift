@@ -772,8 +772,9 @@ final class MovementTests: XCTestCase {
         note("календарь", steps.joined(separator: " · "))
     }
 
-    /// «Искать в этом районе» (P1426): список на экране, карту сдвинули —
-    /// кнопка всплыла; нажали — ушла, список остался.
+    /// «Искать в этом районе» (P1426): слова в строке, карту сдвинули —
+    /// кнопка всплыла; нажали — ушла. Найденное — метками на карте (P1427):
+    /// сколько их, зависит от ответа Карт Apple, — в замеры.
     func testMapSearchThisArea() {
         launch(trace: "след-район")
         app.buttons["bottom.map"].firstMatch.tap()
@@ -787,7 +788,9 @@ final class MovementTests: XCTestCase {
         sleep(8)
         let area = app.buttons["map.searchArea"].firstMatch
         XCTAssertFalse(area.exists, "кнопка есть, хотя карту не двигали")
-        save("18-район-список")
+        let found = app.descendants(matching: .any).matching(identifier: "map.found")
+        let first = found.count
+        save("18-район-метки")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3))
             .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.38)))
         XCTAssertTrue(area.waitForExistence(timeout: 5), "карту сдвинули, а кнопки нет")
@@ -798,6 +801,12 @@ final class MovementTests: XCTestCase {
         XCTAssertFalse(area.exists, "нажали, а кнопка осталась")
         sleep(6)
         save("18-район-найдено")
+        note("метки поиска", "сразу \(first) · в районе \(found.count)")
+        if let pin = found.allElementsBoundByIndex.first(where: { $0.isHittable }) {
+            pin.tap()
+            sleep(2)
+            save("18-район-плашка")
+        }
     }
 
     /// Листок дел связан с днём (P1424): корешок — под столбцом выбранного

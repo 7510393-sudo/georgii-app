@@ -11,6 +11,14 @@ struct MapFocus: Equatable {
     static func == (a: MapFocus, b: MapFocus) -> Bool { a.id == b.id }
 }
 
+/// Найденное поиском место — метка на карте (P1427).
+struct FoundPin {
+    let name: String
+    /// Улица — под названием.
+    let about: String
+    let at: CLLocationCoordinate2D
+}
+
 /// День, в который человек отметил, где был.
 struct MapDay {
     let stamp: String
@@ -30,6 +38,8 @@ struct NativeMap: UIViewRepresentable {
     var days: [MapDay]
     /// Записи — на карте «Записи» вместо своих мест (P451).
     var entries: [MapEntry] = []
+    /// Найденное поиском (P1427).
+    var found: [FoundPin] = []
     var selected: Place?
     var focus: MapFocus?
     /// Спутник вместо схемы — из меню карты (P222).
@@ -38,6 +48,7 @@ struct NativeMap: UIViewRepresentable {
     var onPlace: (Place) -> Void
     var onDay: (Date) -> Void
     var onEntries: ([MapEntry]) -> Void = { _ in }
+    var onFound: (FoundPin) -> Void = { _ in }
     var onSelected: () -> Void
     var onTapEmpty: () -> Void = {}
     var onRegion: (MKCoordinateRegion) -> Void = { _ in }
@@ -206,13 +217,27 @@ struct NativeMap: UIViewRepresentable {
                     EntryMark(entry)
                 }
             }
+            for pin in parent.found {
+                want("f|\(pin.name)|\(pin.at.latitude)|\(pin.at.longitude)") { FoundMark(pin) }
+            }
             if let draft {
                 want("x|\(draft.name)|\(draft.latitude)|\(draft.longitude)") { DraftMark(draft) }
             }
             let keys = Set(wanted.map(\.key))
             let gone = drawn.filter { !keys.contains($0.key) }
             if !gone.isEmpty {
-                map.removeAnnotations(Array(gone.values))
+                // Найденное тает, а не пропадает разом (P893, P1427).
+                let melting = gone.values.filter { $0 is FoundMark }
+                map.removeAnnotations(gone.values.filter { !($0 is FoundMark) })
+                if !melting.isEmpty {
+                    let views = melting.compactMap { map.view(for: $0) }
+                    UIView.animate(withDuration: Motion.change, animations: {
+                        views.forEach { $0.alpha = 0 }
+                    }, completion: { [weak map] _ in
+                        map?.removeAnnotations(melting)
+                        views.forEach { $0.alpha = 1 }
+                    })
+                }
                 for key in gone.keys { drawn[key] = nil }
             }
             var added: [MKAnnotation] = []
@@ -222,6 +247,7 @@ struct NativeMap: UIViewRepresentable {
                 added.append(mark)
             }
             if !added.isEmpty { map.addAnnotations(added) }
+            refar(map)
         }
 
         @objc func tapped(_ g: UITapGestureRecognizer) {
@@ -257,6 +283,24 @@ struct NativeMap: UIViewRepresentable {
                 paint(view, mark, map)
                 view.displayPriority = .required
                 view.collisionMode = .rectangle
+                quick(view)
+                return view
+            case let mark as FoundMark:
+                // Синяя — найденное; красная — та, что открыта (P1427).
+                let view = MKMarkerAnnotationView(annotation: mark, reuseIdentifier: "найденное")
+                view.markerTintColor = UIColor(Look.accent)
+                view.animatesWhenAdded = true
+                view.titleVisibility = .adaptive
+                view.subtitleVisibility = .adaptive
+                // Никого не прячет и сама не прячется (P1428, автор: «никакие
+                // другие отметки, особенно те, что пользователь поставил сам,
+                // не должны пропадать во время поиска»): карта убирает одну
+                // из двух наехавших меток — этой наезжать можно. Свои метки
+                // лежат поверх.
+                view.displayPriority = .required
+                view.collisionMode = .none
+                view.zPriority = MKAnnotationViewZPriority(rawValue: 400)
+                view.accessibilityIdentifier = "map.found"
                 quick(view)
                 return view
             case let mark as DraftMark:
@@ -313,6 +357,7 @@ struct NativeMap: UIViewRepresentable {
             switch annotation {
             case let mark as PlaceMark: parent.onPlace(mark.place)
             case let mark as DayMark: parent.onDay(mark.day.date)
+            case let mark as FoundMark: parent.onFound(mark.pin)
             case let mark as EntryMark: parent.onEntries([mark.entry])
             case let cluster as MKClusterAnnotation:
                 parent.onEntries(cluster.memberAnnotations.compactMap { ($0 as? EntryMark)?.entry })
@@ -359,7 +404,12 @@ struct NativeMap: UIViewRepresentable {
             // Отъехали далеко или вернулись — стрелки с названиями плавно
             // сменяются маленькими точками и обратно (P1098, P1099, как у карт
             // Apple и Google: вдали — только метки, вблизи — с подписями).
-            let now = Self.isFar(map)
+            refar(map)
+        }
+
+        /// Найденное поставили или сняли — тоже (P1428).
+        private func refar(_ map: MKMapView) {
+            let now = Self.isFar(map, searching: !parent.found.isEmpty)
             if now != far {
                 far = now
                 repaint(map, fade: true)
@@ -369,7 +419,11 @@ struct NativeMap: UIViewRepresentable {
         /// Карта показывает много — больше 20 км по высоте: свои места —
         /// маленькими точками, без названий (P1098, P1099).
         private var far = false
-        static func isFar(_ map: MKMapView) -> Bool { map.region.span.latitudeDelta > 0.18 }
+        /// Идёт поиск — названия своих мест держатся дольше (P1428): по ним
+        /// ищут.
+        static func isFar(_ map: MKMapView, searching: Bool) -> Bool {
+            map.region.span.latitudeDelta > (searching ? 0.6 : 0.18)
+        }
 
         /// Метка своего места: стрелка, под ней — название; вдали — точка.
         func paint(_ view: MKAnnotationView, _ mark: PlaceMark, _ map: MKMapView) {
@@ -407,7 +461,7 @@ struct NativeMap: UIViewRepresentable {
             guard let annotation = view.annotation else { return }
             switch annotation {
             // Свои места и дни отвечают на своё касание сразу (P243).
-            case is PlaceMark, is DayMark, is EntryMark, is MKClusterAnnotation: break
+            case is PlaceMark, is DayMark, is EntryMark, is FoundMark, is MKClusterAnnotation: break
             case is DraftMark: parent.onSelected()
             case let mine as MKUserLocation:
                 if let location = mine.location { parent.onMe(location) }
@@ -659,6 +713,14 @@ enum PlaceLabel {
 }
 
 /// Точка, выбранная долгим нажатием, пока у неё нет файла.
+final class FoundMark: NSObject, MKAnnotation {
+    let pin: FoundPin
+    var coordinate: CLLocationCoordinate2D { pin.at }
+    var title: String? { pin.name }
+    var subtitle: String? { pin.about.isEmpty ? nil : pin.about }
+    init(_ pin: FoundPin) { self.pin = pin }
+}
+
 final class DraftMark: NSObject, MKAnnotation {
     let place: Place
     var coordinate: CLLocationCoordinate2D { place.coordinate }
