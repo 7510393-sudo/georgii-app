@@ -421,6 +421,9 @@ struct DayPage: View {
                                  // Лист несли рукой (P923) — он просто на место.
                                  ribbon.lifting.stop()
                                  ribbon.carry(0)
+                                 // Лента стояла открытой (P1422) — место дня
+                                 // снова под листом.
+                                 if store.isToday { ribbon.park() }
                                  shell.go(.pullBack)
                              } else {
                                  ribbon.glide(to: 0) { shell.go(.pullBack); ribbon.release() }
@@ -461,10 +464,19 @@ struct DayPage: View {
                          // продолжается, иначе картотека встала бы открытой
                          // на вид, а по состоянию — закрытой.
                          ribbon.interrupt()
+                         ribbon.lifting.stop()
                          if case .day = shell.deck {
                              shell.go(.pull(Deck.Side(dir), today: true))
+                             ribbon.stand(dir)
                          }
-                         ribbon.glide(to: ribbon.restY(dir)) {
+                         // Лист доезжает на своё место у края сам, картотека
+                         // под ним стоит (P1422; прежде лента ехала вместе с
+                         // ним). Ход начинается быстро и мягко садится —
+                         // палец только что вёл лист.
+                         let from = ribbon.y
+                         let to = ribbon.restY(dir)
+                         ribbon.lifting.run(Motion.big, brisk: true,
+                                            step: { p in ribbon.carry(from + (to - from) * p) }) {
                              shell.go(.released)
                              ribbon.release()
                              // Остаток движения пальца ленту дальше не
@@ -490,18 +502,14 @@ struct DayPage: View {
                          if dir == 0 {
                              // Не дотянули или вернули палец — мягко назад.
                              guard shell.deck.isPulled else { return }
-                             if carried {
-                                 // Ход по кадрам (P926); палец потянул
-                                 // снова — ход обрывается (ниже).
-                                 let from = ribbon.y
-                                 ribbon.lifting.run(Motion.change, step: { p in ribbon.carry(from * (1 - p)) }) {
-                                     shell.go(.pullBack)
-                                 }
-                                 return
-                             }
-                             ribbon.glide(to: 0) {
+                             // Ход по кадрам (P926); палец потянул снова —
+                             // ход обрывается (ниже). «Сегодня» — так же
+                             // (P1422): лист наезжает на стоящую картотеку.
+                             let from = ribbon.y
+                             let today = store.isToday
+                             ribbon.lifting.run(Motion.change, step: { p in ribbon.carry(from * (1 - p)) }) {
+                                 if today { ribbon.park() }
                                  shell.go(.pullBack)
-                                 ribbon.release()
                              }
                              return
                          }
@@ -509,31 +517,34 @@ struct DayPage: View {
                          // тянут (`docs/71` §3).
                          guard shell.deck.canPull else { return }
                          if !shell.deck.isPulled {
-                             if carried {
-                                 ribbon.lift()
-                             } else {
+                             if !carried {
                                  // Лента ещё не стоит у дня — ставим и ждём
                                  // следующего движения пальца.
                                  guard ribbon.begin() else { return }
                              }
+                             ribbon.lift()
                              shell.go(.pull(Deck.Side(dir), today: store.isToday))
-                             // Лента под листом — заранее к его карточке.
-                             // После «тянут» (P928): с этого мига лист в
-                             // руке, и сдвиг ленты его не трогает.
+                             // Лента под листом — заранее на место. После
+                             // «тянут» (P928): с этого мига лист в руке, и
+                             // сдвиг ленты его не трогает. Прошлый день — к
+                             // его карточке; «Сегодня» — сразу как открытая
+                             // картотека (P1422).
                              if carried {
                                  ribbon.aim(Vault.stamp(store.date), side: store.isFuture ? -1 : 1)
+                             } else {
+                                 ribbon.stand(dir)
                              }
                          } else if shell.deck.side != Deck.Side(dir) {
                              shell.go(.pull(Deck.Side(dir), today: store.isToday))
+                             // Палец перешёл через край — картотека другой
+                             // стороны (лист в этот миг закрывает экран).
+                             if !carried { ribbon.stand(dir) }
                          }
-                         if carried {
-                             ribbon.lifting.stop()
-                             ribbon.carry(amount * CGFloat(dir))
-                             return
-                         }
-                         // Лента и день — одной прокруткой: место дня ровно
-                         // под днём, карточки вплотную к его краю.
-                         ribbon.pull(amount * CGFloat(dir))
+                         // Лист несут рукой, картотека под ним стоит (P923,
+                         // P1422; прежде лист «Сегодня» и лента ехали одной
+                         // прокруткой, и карточки тянулись за листом).
+                         ribbon.lifting.stop()
+                         ribbon.carry(amount * CGFloat(dir))
                      }) {
                 PlanView()
             } diary: {

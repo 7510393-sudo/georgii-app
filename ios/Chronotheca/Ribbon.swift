@@ -694,14 +694,6 @@ final class Ribbon: ObservableObject {
         return true
     }
 
-    /// Тянут: место дня — на `amount` от верха экрана (больше нуля — день
-    /// ниже, сверху прошлое; меньше — день выше, снизу будущее). День
-    /// сдвигается в том же такте, что и лента.
-    func pull(_ amount: CGFloat) {
-        guard driving, link == nil, let scroll = box.view else { return }
-        scroll.contentOffset.y = slotTop - amount
-    }
-
     /// Довести место дня до `target` (от верха экрана) мягким ходом —
     /// пружиной без отскока, со скоростью пальца в начале (P1303).
     func glide(to target: CGFloat, duration: CFTimeInterval? = nil,
@@ -886,6 +878,16 @@ final class Ribbon: ObservableObject {
     func refresh() {
         guard let scroll = box.view else { return }
         follow(scroll.contentOffset.y)
+    }
+
+    /// Лист «Сегодня» взяли за край (P1422, автор: «карточки прошлого уже
+    /// стоят под сегодняшним днём, и день просто встаёт на своё место
+    /// внизу… не тянет за собой подвижные карточки будущего»): лента разом
+    /// встаёт так, как будет стоять открытой, — пока лист закрывает весь
+    /// экран, этого не видно; дальше движется только лист.
+    func stand(_ dir: Int) {
+        place(restY(dir))
+        Trace.note("тяга: картотека встала под листом, \(dir > 0 ? "прошлое" : "будущее")")
     }
 
     /// Место дня — на верх экрана, под день, без хода.

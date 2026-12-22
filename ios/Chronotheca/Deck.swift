@@ -167,11 +167,12 @@ enum Deck: Equatable {
         }
     }
 
-    /// Лист ведёт рука, а не лента: не сегодняшний лист тянут (P923) или он
-    /// уже складывается в карточку.
+    /// Лист ведёт рука, а не лента: лист тянут (P923; «Сегодня» — тоже,
+    /// P1422: картотека под ним стоит, а не едет за ним) или он уже
+    /// складывается в карточку.
     var isCarried: Bool {
         switch self {
-        case .pulling(_, false), .landing: return true
+        case .pulling, .landing: return true
         default: return false
         }
     }
