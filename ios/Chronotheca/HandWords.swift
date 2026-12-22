@@ -58,12 +58,14 @@ enum HandWords {
     /// исправления — до подсчёта.
     /// Зовётся только на iPad: в симуляторе ML Kit нет.
     // periphery:ignore
-    static func choose(_ texts: [String]) -> String? {
+    static func choose(_ texts: [String], marks: Int) -> String? {
         var best: String?
         var top = -1.0
         for text in texts.prefix(6) {
             let mended = mend(text)
-            let s = score(mended)
+            // Слова решают; при равных — та, где знаков столько же, сколько
+            // нарисовано (P1433).
+            let s = score(mended) - 0.01 * Double(min(abs(HandMarks.count(mended) - marks), 5))
             if s > top + 0.0001 {
                 best = mended
                 top = s
