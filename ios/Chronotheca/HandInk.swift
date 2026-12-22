@@ -196,10 +196,15 @@ enum HandInk {
             }
             // Не первая догадка Google, а та, где больше настоящих и своих
             // слов, со своими исправлениями (P1415).
-            let found = HandWords.choose(options)
+            let marks = HandMarks.find(row.strokes, line: Float(Pen.line))
+            let found = HandWords.choose(options, marks: marks.count)
             if let found {
-                let clean = found.trimmingCharacters(in: .whitespaces)
-                if !clean.isEmpty {
+                let bare = found.trimmingCharacters(in: .whitespaces)
+                if !bare.isEmpty {
+                    // Точки, запятые и «!» — как нарисованы, после них —
+                    // большая буква (P1433).
+                    let clean = HandMarks.apply(marks, to: bare,
+                                                fresh: HandMarks.ended(text.isEmpty ? before : text))
                     // Строки одного абзаца — через пробел (P1413).
                     if !text.isEmpty { text += row.paragraph ? "\n" : " " }
                     text += clean
