@@ -126,7 +126,7 @@ final class MovementTests: XCTestCase {
     /// Раздел помнит, где его оставили (P576): с прошлого дня — на карту и
     /// обратно, день тот же; второе нажатие — на сегодня.
     func testTodayRemembersDay() {
-        launch("past")
+        launch("past", trace: "след-прошлый-день")
         let past = openDay
         XCTAssertNotEqual(past, "today", "образец «вчера» не открылся")
         app.buttons["bottom.map"].firstMatch.tap()

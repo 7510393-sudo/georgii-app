@@ -1572,6 +1572,7 @@ struct RootView: View {
         // уход на другой день пишет прежний день сразу — иначе запись
         // легла бы не в тот день.
         let again = shell.screen == target
+        DeckTrail.mark("кнопка раздела \(target)\(again ? ", повторно" : "")")
         if !again { LaunchClock.opened("\(target)", since: Date()) }
         // Замер (P1019); с полоски карты он уже идёт.
         if !again, mapPull.x == 0 { FrameWatch.shared.start("кнопка \(shell.screen) → \(target)") }

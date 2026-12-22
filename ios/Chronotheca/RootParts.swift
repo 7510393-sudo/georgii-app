@@ -169,8 +169,7 @@ struct TouchDownStyle: ButtonStyle {
         configuration.label
             .contentShape(Rectangle())
             .onChange(of: configuration.isPressed) { _, pressed in
-                guard pressed else { return }
-                TouchDown.pressed = Date()
+                guard pressed, TouchDown.takePress() else { return }
                 action()
             }
     }
@@ -179,6 +178,21 @@ struct TouchDownStyle: ButtonStyle {
 enum TouchDown {
     /// Когда кнопка сработала от касания и ещё не отпущена.
     static var pressed: Date?
+    /// Когда кнопка сработала от отпускания, а касания ещё не видела (P1432).
+    static var released: Date?
+
+    /// Срабатывать ли кнопке от касания. Нет, если она только что сработала
+    /// от отпускания (P1432): телефон замешкался, короткое касание пришло
+    /// вместе с отпусканием, и отпускание успело первым.
+    static func takePress() -> Bool {
+        defer { released = nil }
+        if let released, Date().timeIntervalSince(released) < 0.6 {
+            DeckTrail.mark("кнопка: касание после отпускания пропущено")
+            return false
+        }
+        pressed = Date()
+        return true
+    }
 
     /// Срабатывать ли кнопке при отпускании. Нет, если она уже сработала
     /// от касания этого же пальца (P578): прежде мерили 0,6 с от касания —
@@ -188,8 +202,10 @@ enum TouchDown {
     /// отпускания не пришло (палец ушёл с кнопки), не в счёт.
     static func takeRelease() -> Bool {
         defer { pressed = nil }
-        guard let pressed else { return true }
-        return Date().timeIntervalSince(pressed) > 10
+        if let pressed, Date().timeIntervalSince(pressed) <= 10 { return false }
+        released = Date()
+        DeckTrail.mark("кнопка: сработала от отпускания")
+        return true
     }
 }
 
