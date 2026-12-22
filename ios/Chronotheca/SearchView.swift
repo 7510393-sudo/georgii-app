@@ -38,6 +38,9 @@ struct SearchView: View {
     /// Сама подсказка — не чаще раза за запуск.
     private static var hintedThisRun = false
 
+    /// Старая бумага выключена — заготовки карточек только на диск (P1429).
+    @AppStorage(Prefs.plainPast) private var plainPast = false
+
     /// Высота экрана раздела — высота места дня в ленте (P777).
     let height: CGFloat
 
@@ -57,17 +60,23 @@ struct SearchView: View {
             // его нет, карточка ровная — в картотеке одни карточки были с
             // затёртыми краями, другие без (снимок автора, «Без цвета»). Через
             // несколько секунд после запуска, в стороне; готовые лежат на
-            // диске (P809), второй раз не рисуются. Своя гамма — свой набор.
-            .task(id: PageTexture.grey) {
+            // диске (P809), второй раз не рисуются. При ровной бумаге — тоже
+            // (P1429), только на диск: включат старую — она уже готова.
+            .task(id: plainPast) {
                 try? await Task.sleep(for: .seconds(8))
-                guard !UserDefaults.standard.bool(forKey: Prefs.plainPast) else { return }
                 let w = AppWindow.page.width - 2 * (10 + Search.cardInset)
                 let h = Search.tabHeight + 8 + Search.body + Search.overlap + 6
-                for v in 0..<24 {
-                    let order = PageTexture.agedOrder(size: CGSize(width: w, height: h), band: 12,
-                                                      seed: v, openBottom: true, light: false,
-                                                      tab: Search.tabHeight, share: Search.tabShare)
-                    _ = await PageTexture.aged(order)
+                for light in [false, true] {
+                    for v in 0..<PageTexture.cardKinds where !Task.isCancelled {
+                        let order = PageTexture.agedOrder(size: CGSize(width: w, height: h), band: 12,
+                                                          seed: v, openBottom: true, light: light,
+                                                          tab: Search.tabHeight, share: Search.tabShare)
+                        if plainPast {
+                            await PageTexture.stockUp(order)
+                        } else {
+                            _ = await PageTexture.aged(order, turn: .ahead)
+                        }
+                    }
                 }
             }
             .keyboardHeight($keyboard)
@@ -1312,10 +1321,16 @@ private struct CardPaper: View {
             // Тонкий контур — у каждой карточки (P1176, автор: «добавь
             // тонкий контур карточкам»; отменяет P854 — линия только у
             // ровной бумаги): будущее и прошлое теперь одного цвета, и
-            // карточки сливались бы друг с другом. Поверх затёртого края —
-            // не под маской, чтобы линия была целой.
-            .overlay { folder.stroke(Scheme.current.kraftEdge.opacity(0.5), lineWidth: 0.8) }
-            .task(id: order) {
+            // карточки сливались бы друг с другом. У старой бумаги линии
+            // нет (P1430, автор: «производит впечатление, что под карточкой
+            // ещё что-то есть»): рваный край лежал внутри ровной линии, и
+            // краёв было два. Там кромка — на самом листе, по рваному краю.
+            .overlay {
+                if ready == nil { folder.stroke(Scheme.current.kraftEdge.opacity(0.5), lineWidth: 0.8) }
+            }
+            // Заказ — и при включении старой бумаги (P1429): размер тот же,
+            // и карточка о новой бумаге не узнавала, оставалась ровной.
+            .task(id: "\(order.key)|\(plainPast)") {
                 guard !plainPast, !fresh || Scheme.current.swapped else { return }
                 art = await PageTexture.aged(order)
             }

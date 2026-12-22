@@ -20,8 +20,9 @@ final class MovementTests: XCTestCase {
     /// `trace` — имя файла следа жестов в папке снимков (P787).
     /// `slow` — медленная лента (P921): замеры ячеек картотеки доходят с
     /// опозданием, как на телефоне.
-    private func launch(_ screen: String = "", trace: String = "", slow: Bool = false) {
+    private func launch(_ screen: String = "", trace: String = "", slow: Bool = false, noPaper: Bool = false) {
         app = XCUIApplication()
+        if noPaper { app.launchEnvironment["CHRONOTHECA_NO_PAPER"] = "1" }
         app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
         app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
         if slow { app.launchEnvironment["CHRONOTHECA_SLOW_RIBBON"] = "1" }
@@ -899,6 +900,55 @@ final class MovementTests: XCTestCase {
         sleep(3)
         note("настройки над календарём", "было \(month), стало \(title.label)")
         XCTAssertEqual(title.label, month, "свайп по настройкам перелистнул месяц календаря")
+    }
+
+    /// Гамма в настройках: листать до кнопки и нажать.
+    private func chooseScheme(_ names: [String]) {
+        let button = app.buttons.matching(NSPredicate(format: "label IN %@", names)).firstMatch
+        for _ in 0..<8 where !(button.exists && button.isHittable) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+            sleep(1)
+        }
+        XCTAssertTrue(button.exists && button.isHittable, "нет кнопки гаммы \(names)")
+        if button.exists { button.tap() }
+    }
+
+    /// Старая бумага включается быстро (P1429, автор: «загружалась чуть ли не
+    /// минуту, частично поменялись страницы, частично нет»): из «без цвета»,
+    /// без единой готовой заготовки, как в первый раз.
+    func testOldPaperSwitchesFast() {
+        launch()
+        app.buttons["corner.settings"].firstMatch.tap()
+        sleep(3)
+        chooseScheme(["none", "без цвета"])
+        sleep(3)
+        app.terminate()
+
+        launch(trace: "след-бумага", noPaper: true)
+        app.buttons["corner.settings"].firstMatch.tap()
+        sleep(3)
+        chooseScheme(["Old paper", "Старая бумага"])
+        sleep(1)
+        save("19-бумага-через-секунду")
+        sleep(5)
+        app.buttons["corner.settings"].firstMatch.tap()
+        sleep(3)
+        save("19-бумага-день")
+        app.buttons["bottom.calendar"].firstMatch.tap()
+        XCTAssertTrue(wait(6) { openScreen == "calendar" }, "календарь не открылся")
+        sleep(2)
+        save("19-бумага-календарь")
+        guard let dir = ProcessInfo.processInfo.environment["MOTION_DIR"], !dir.isEmpty,
+              let trail = try? String(contentsOfFile: dir + "/след-бумага.txt", encoding: .utf8) else { return }
+        // «шаг бумага, листов 14: 1.20 с» — сколько рисовалась каждая пачка.
+        let lines = trail.split(separator: "\n").filter { $0.contains("бумага, листов") }
+        note("старая бумага", lines.map { $0.replacingOccurrences(of: "шаг бумага, ", with: "") }.joined(separator: " · "))
+        XCTAssertFalse(lines.isEmpty, "бумага не рисовалась")
+        for line in lines {
+            let took = line.split(separator: " ").dropLast().last.flatMap { Double($0) } ?? 0
+            XCTAssertLessThan(took, 8, "старая бумага готовилась долго: \(line)")
+        }
     }
 
     /// Свайп как живым пальцем (P787): палец лёг и чуть постоял, ведут с

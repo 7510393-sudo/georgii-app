@@ -501,9 +501,8 @@ struct PageTexture: View {
     /// След руки (P680): мягкое бурое пятно. Рисует его низ листа
     /// (`PageSides`, P857).
     static func thumbSmudge(radius: CGFloat, opacity: Double) -> some View {
-        let tint: Color = PageTexture.grey ? PageTexture.greySmudge : PageTexture.warmSmudge
         let strength: Double = opacity * Double(PageTexture.wearStrength)
-        return RadialGradient(colors: [tint.opacity(strength), .clear],
+        return RadialGradient(colors: [PageTexture.smudge.opacity(strength), .clear],
                        center: .center, startRadius: 0, endRadius: radius)
             .frame(width: radius * 2, height: radius * 2)
     }
@@ -512,27 +511,17 @@ struct PageTexture: View {
     /// эскиза `docs/paper/износ-по-образцу.png`); 1,7 — сильнее.
     static let wearStrength = CGFloat(1.05)
 
-    /// Гамма «Без цвета» (P825): износ серый, без охры. Заготовки серой
-    /// бумаги лежат отдельно от тёплых (`PaperShop`, приставка «g-»).
-    static var grey: Bool { UserDefaults.standard.string(forKey: Prefs.calendarTint) == "none" }
-
     private typealias Tone = (r: Float, g: Float, b: Float)
-    private static let warmAmber: Tone = (r: 0.753, g: 0.518, b: 0.251)
-    // Серые — светлее прежних (P848): подпалина 0,28 читалась почти чёрной
-    // обводкой, край выглядел грубо, как сборки назад.
-    private static let greyAmber: Tone = (r: 0.700, g: 0.690, b: 0.670)
-    private static var amber: Tone { grey ? greyAmber : warmAmber }
+    // Износ — только тёплый (P1429): «без цвета» всегда без старой бумаги
+    // (P997), серые заготовки P825 никто не показывал.
+    private static let amber: Tone = (r: 0.753, g: 0.518, b: 0.251)
     /// Подпалина у самого края (P722) — темнее и рыжее охры.
-    private static let warmBurnt: Tone = (r: 0.431, g: 0.227, b: 0.086)
-    private static let greyBurnt: Tone = (r: 0.470, g: 0.460, b: 0.440)
-    private static var burnt: Tone { grey ? greyBurnt : warmBurnt }
+    private static let burnt: Tone = (r: 0.431, g: 0.227, b: 0.086)
     /// Те же охра и подпалина — для края по контуру (`EdgeWear`, P854).
     static var wearAmber: Color { Color(red: Double(amber.r), green: Double(amber.g), blue: Double(amber.b)) }
     static var wearBurnt: Color { Color(red: Double(burnt.r), green: Double(burnt.g), blue: Double(burnt.b)) }
-    private static let warmTorn: (Float, Float, Float) = (0.24, 0.15, 0.08)
-    private static let greyTorn: (Float, Float, Float) = (0.36, 0.35, 0.34)
-    private static let warmSmudge = Color(red: 0.42, green: 0.30, blue: 0.16)
-    private static let greySmudge = Color(red: 0.33, green: 0.32, blue: 0.31)
+    private static let tornInk: (Float, Float, Float) = (0.24, 0.15, 0.08)
+    private static let smudge = Color(red: 0.42, green: 0.30, blue: 0.16)
 
     /// Круговое размытие: края плитки сходятся. Бегущей суммой — работа не
     /// растёт с радиусом (P679: прежнее перебирание окна заново для каждой
@@ -708,7 +697,7 @@ struct PageTexture: View {
                 let fromTear = Float(d) - torn[a]             // пикселей от рваного края
                 if fromTear < 0 {
                     // Вырванное: тёмная тень под листом.
-                    write(&bytes, i * 4, grey ? greyTorn : warmTorn, 0.85)
+                    write(&bytes, i * 4, tornInk, 0.85)
                     continue
                 }
                 let distance = fromTear / Float(px)
@@ -820,12 +809,12 @@ struct PageTexture: View {
     /// Цвет старой бумаги в точке (P727, по образцу автора): к краю — из
     /// бежевого в тёплую охру, у самого края — тёмная опалённая кромка; тон
     /// чуть неровный (`mottle`), без бугорков и бликов.
-    private static func paintAged(_ bytes: inout [UInt8], _ i: Int, worn: Float, distance: Float, mottle: Float) {
-        let rim = 0.55 * exp(-distance / 1.4)
-        // Серый износ — на четверть прозрачнее (P848): на светлой серой бумаге
-        // он виден резче тёплого.
-        let soften: Float = grey ? 0.75 : 1
-        let alpha = min(1 - (1 - max(0, worn * (1 + 0.3 * mottle))) * (1 - rim), 0.9) * soften
+    /// `line` — сила тонкой кромки у самого края (P1430): у карточек
+    /// картотеки она заменяет ровный контур.
+    private static func paintAged(_ bytes: inout [UInt8], _ i: Int, worn: Float, distance: Float, mottle: Float,
+                                  line: Float = 0) {
+        let rim = max(0.55 * exp(-distance / 1.4), line * exp(-distance * distance / 0.5))
+        let alpha = min(1 - (1 - max(0, worn * (1 + 0.3 * mottle))) * (1 - rim), 0.9)
         guard alpha > 0.003 else { return }
         let t = min(1, rim / 0.4 + max(0, worn - 0.3) * 0.8)
         let c = (amber.r + (burnt.r - amber.r) * t,
@@ -951,7 +940,7 @@ struct PageTexture: View {
 
     /// Готовый лист из пачки заготовок (P732, по слову автора «заготовить
     /// листы заранее и раскладывать готовые»): листов немного — 16 клеток и
-    /// строк, 24 карточки на размер, — день берёт свой по номеру; рисуются
+    /// строк, 6 карточек на размер, — день берёт свой по номеру; рисуются
     /// в стороне, хранятся в служебной памяти (`PaperShop`). Пока лист не
     /// готов — `nil`: показывается просто цвет прошлого, бумага проступает
     /// следом. Размер округляется (у строк и клеток до 4 точек, у карточек
@@ -963,6 +952,10 @@ struct PageTexture: View {
         var share: CGFloat = 1.0 / 3
     }
 
+    /// Разных листов карточки (P1429; прежде 24): у соседних дней края
+    /// разные, а готовить — вчетверо меньше, и памяти столько же меньше.
+    static let cardKinds = 6
+
     static func agedOrder(size: CGSize, band: CGFloat, seed number: Int, openBottom: Bool = false,
                           light: Bool = false, kinds: Int? = nil,
                           tab: CGFloat = 0, share: CGFloat = 1.0 / 3) -> AgedOrder {
@@ -970,11 +963,8 @@ struct PageTexture: View {
         let step: CGFloat = small ? 4 : 20
         let w = max(4, size.width.rounded())
         let h = max(step, (size.height / step).rounded() * step)
-        let variant = abs(number) % (kinds ?? (small ? 16 : 24))
-        // Серая бумага (P825) — свой ключ: лист, уже показанный тёплым,
-        // заказывается заново.
+        let variant = abs(number) % (kinds ?? (small ? 16 : cardKinds))
         var key = "\(Int(w))x\(Int(h))b\(Int(band * 10))v\(variant)\(openBottom ? "o" : "")\(light ? "l" : "")"
-        if grey { key += "g" }
         if tab > 0 { key += "t\(Int(tab))s\(Int((share * 100).rounded()))" }
         return AgedOrder(key: key, w: w, h: h, band: band, variant: variant, openBottom: openBottom, light: light,
                          tab: tab, share: share)
@@ -986,16 +976,25 @@ struct PageTexture: View {
     }
 
     /// Лист — когда будет готов (в стороне от экрана).
-    static func aged(_ order: AgedOrder) async -> AgedArt {
-        await PaperShop.shared.art(order.key, small: min(order.w, order.h) < 60) {
-            if order.tab > 0 {
-                return makeAgedFolder(size: CGSize(width: order.w, height: order.h), band: order.band,
-                                      seed: order.variant + 1, tab: order.tab, share: order.share,
-                                      light: order.light)
-            }
-            return makeAged(size: CGSize(width: order.w, height: order.h), band: order.band, seed: order.variant + 1,
-                     openBottom: order.openBottom, light: order.light)
+    static func aged(_ order: AgedOrder, turn: PaperShop.Turn? = nil) async -> AgedArt {
+        await PaperShop.shared.art(order.key, turn: turn ?? (min(order.w, order.h) < 60 ? .small : .card)) {
+            draw(order)
         }
+    }
+
+    /// Лист впрок, пока старая бумага выключена (P1429).
+    static func stockUp(_ order: AgedOrder) async {
+        await PaperShop.shared.stockUp(order.key) { draw(order) }
+    }
+
+    private static func draw(_ order: AgedOrder) -> AgedArt {
+        let size = CGSize(width: order.w, height: order.h)
+        if order.tab > 0 {
+            return makeAgedFolder(size: size, band: order.band, seed: order.variant + 1, tab: order.tab,
+                                  share: order.share, light: order.light)
+        }
+        return makeAged(size: size, band: order.band, seed: order.variant + 1,
+                        openBottom: order.openBottom, light: order.light)
     }
 
     /// Старая бумага под размер клетки, строки или карточки (P727, по
@@ -1143,7 +1142,7 @@ struct PageTexture: View {
                 let strength = max(0.4, 1 + 0.3 * smooth(tone, cw, ch, fx, fy))
                 let worn = min(peak * power * strength * exp(-max(0, d) / reach), 0.75)
                 paintAged(&frameBytes, i * 4, worn: worn, distance: max(0, d) / Float(px),
-                          mottle: smooth(mottle, cw, ch, fx, fy))
+                          mottle: smooth(mottle, cw, ch, fx, fy), line: 0.85)
             }
         }
         var frame = picture(frameBytes, width: W, height: H, scale: CGFloat(px))

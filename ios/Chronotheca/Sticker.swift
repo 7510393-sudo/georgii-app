@@ -206,7 +206,7 @@ struct OldSheet: View {
                 if let ready { Image(uiImage: ready.cut).resizable() } else { Rectangle() }
             }
             .drawingGroup()
-            .task(id: order) { art = await PageTexture.aged(order) }
+            .task(id: order) { art = await PageTexture.aged(order, turn: .front) }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

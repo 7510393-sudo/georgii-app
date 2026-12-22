@@ -74,9 +74,9 @@ struct Corner: View {
         .compositingGroup()
         .shadow(color: .black.opacity(0.4), radius: 4, x: 3, y: 3.5)
         .offset(x: -Corner.hidden, y: -Corner.hidden)
-        .task(id: order) {
+        .task(id: "\(order.key)|\(plainPast)") {
             guard !plainPast else { return }
-            art = await PageTexture.aged(order)
+            art = await PageTexture.aged(order, turn: .front)
         }
     }
 }
