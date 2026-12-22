@@ -253,6 +253,36 @@ final class MovementTests: XCTestCase {
         save("11-будущее-снова-день")
     }
 
+    /// Край «Сегодня» в открытой картотеке тянут пальцем (P1423, как
+    /// открытие P1422): лист идёт за пальцем, карточки стоят. Не дотянули —
+    /// лист назад к краю, картотека открыта; за порог — день. Сдвиги ленты
+    /// и листа — в следе «след-край».
+    func testTodayEdgeCarried() {
+        launch(trace: "след-край")
+        XCTAssertEqual(openDay, "today")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+            .press(forDuration: 0.05,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)),
+                   withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(wait(4) { openScreen == "search" }, "лента прошлого не открылась: \(openScreen)")
+        sleep(1)
+        let bar = app.buttons["bottom.today"].firstMatch.frame
+        let window = app.windows.firstMatch
+        let edge = window.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: window.frame.width * 0.25, dy: bar.minY - 26))
+        edge.press(forDuration: 0.05, thenDragTo: edge.withOffset(CGVector(dx: 0, dy: -60)),
+                   withVelocity: .slow, thenHoldForDuration: 0.1)
+        sleep(1)
+        XCTAssertEqual(openScreen, "search", "край «Сегодня» на 60 точек закрыл картотеку без порога")
+        save("15-край-не-дотянули")
+        edge.press(forDuration: 0.05, thenDragTo: edge.withOffset(CGVector(dx: 0, dy: -420)),
+                   withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(wait(4) { openScreen == "today" }, "край «Сегодня» за порог не вернул в день: \(openScreen)")
+        sleep(1)
+        XCTAssertEqual(openDay, "today")
+        save("16-край-снова-день")
+    }
+
     /// Разделы — лента вбок (P799, без круга; P805 — карта слева): с
     /// «Дневника» влево — календарь, с календаря вправо — снова «Дневник»;
     /// вправо — карта; на карте с середины — ничего (палец двигает карту);

@@ -23,7 +23,8 @@ final class Ribbon: ObservableObject {
     /// Лист ведёт рука, а не лента (прежний флажок `frozen`): не сегодняшний
     /// лист тянут или он складывается в карточку (P923), либо лист «Сегодня»
     /// идёт сам от своего края (P926). Замеры места дня его не двигают.
-    var inHand: Bool { deck.isCarried || lifting.running }
+    /// И лист «Сегодня», который держат пальцем за край (P1423).
+    var inHand: Bool { deck.isCarried || lifting.running || grip != 0 }
 
     /// Ключ места дня в ленте.
     static let slotID = "ribbon-day"
@@ -315,6 +316,71 @@ final class Ribbon: ObservableObject {
         let from = dir > 0 ? height - FollowRibbon.peekBottom : restY(-1, stick: true)
         y = from
         return from
+    }
+
+    // MARK: - «Сегодня» берут пальцем за край (P1423)
+
+    /// Лист «Сегодня» держат пальцем за край открытой картотеки: 1 — за
+    /// корешок внизу, −1 — за полоску вверху, 0 — не держат. Автор 22.12:
+    /// «всё должно быть точно так же», как открытие (P1422): лист идёт за
+    /// пальцем, карточки под ним стоят. Прежде лист ехал сам, когда палец
+    /// уже отпустили (P926), а за карточками рядом с краем ехала вся лента.
+    @Published private(set) var grip = 0
+    /// Где лист стоял у края, когда его взяли.
+    private var gripFrom: CGFloat = 0
+    /// Порог пройден — толчок в руку уже был.
+    private var gripArmed = false
+
+    /// Взяли за край. Нет — если лист уже в ходу.
+    func gripBegin() -> Bool {
+        guard grip == 0, !inHand, !driving, link == nil else { return false }
+        let side = y < 0 ? -1 : 1
+        gripFrom = hold(side)
+        gripArmed = false
+        grip = side
+        Trace.note("край «Сегодня»: взяли \(side > 0 ? "корешок снизу" : "полоску сверху")")
+        return true
+    }
+
+    /// Палец сдвинулся на `dy` от места касания: лист — вровень с ним, к
+    /// дню и не дальше дня. На пороге — толчок, как у тяги из дня.
+    func gripMove(_ dy: CGFloat) {
+        guard grip != 0 else { return }
+        let pulled = min(abs(gripFrom), max(0, -dy * CGFloat(grip)))
+        let on = pulled >= EdgePull.threshold
+        if on && !gripArmed { Feel.light() }
+        gripArmed = on
+        carry(gripFrom - CGFloat(grip) * pulled)
+    }
+
+    /// Отпустили (`dy` пусто — касание сорвалось): в день или назад к
+    /// краю. За порогом или с разгоном за него — в день (как `EdgePull`):
+    /// лист доезжает до дня ходом с быстрым началом — палец только что вёл
+    /// его, — и тогда `home`. Не дотянули — мягко назад к краю.
+    func gripEnd(_ dy: CGFloat?, speed: CGFloat, home: @escaping () -> Void) {
+        guard grip != 0 else { return }
+        let side = CGFloat(grip)
+        let pulled = dy.map { min(abs(gripFrom), max(0, -$0 * side)) } ?? 0
+        var day = dy != nil && pulled >= EdgePull.threshold
+        if !day, dy != nil, pulled >= EdgePull.flickReach,
+           pulled + EdgePull.projected(-speed * side) >= EdgePull.threshold {
+            if !gripArmed { Feel.light() }
+            day = true
+        }
+        Trace.note("край «Сегодня»: отпустили — \(day ? "в день" : "назад к краю") (протянули \(Int(pulled)))")
+        let from = y
+        let edge = gripFrom
+        // Ход — в том же такте, что «отпустили», и до того, как руку
+        // разжали: лист из руки не выпадает ни на кадр.
+        if day {
+            lifting.run(Motion.big, brisk: true, step: { [weak self] p in self?.carry(from * (1 - p)) }, then: home)
+        } else {
+            lifting.run(Motion.change, step: { [weak self] p in self?.carry(from + (edge - from) * p) }) { [weak self] in
+                self?.refresh()
+            }
+        }
+        grip = 0
+        gripArmed = false
     }
 
     /// Ход схемы карточки к гнезду и ступени её посадки (P926).

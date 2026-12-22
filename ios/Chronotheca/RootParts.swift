@@ -390,6 +390,8 @@ struct TodayPeek: View {
     let size: CGSize
     /// Сказать оболочке, торчит ли полоска снизу (P1291).
     var onLow: (Bool) -> Void = { _ in }
+    /// Лист «Сегодня» в открытой картотеке тянут за край (P1423).
+    var carry: ((TodayGrip.Carry) -> Void)? = nil
     let go: () -> Void
     /// Сколько под страницей до низа окна — под нижней строкой (P1124).
     @Environment(\.barBelow) private var below
@@ -409,7 +411,13 @@ struct TodayPeek: View {
         // Лист «Сегодня» уходит вверх: надпись едет на его низу (P893).
         let rising = sheet && ribbon.y < 0
         let sheetHigh = rising && shown <= TodaySpot.sheetHigh(size.height) + 0.5
-        let gripLow = (aloneBottom && (open || !live)) || (open && sheetLow)
+        // Лист держат пальцем за край (P1423) — хватка остаётся, пока он
+        // идёт за пальцем, иначе касание оборвалось бы.
+        let gripLow = (aloneBottom && (open || !live)) || (open && sheetLow) || ribbon.grip > 0
+        let gripHigh = (aloneTop && (open || !live)) || (open && sheetHigh) || ribbon.grip < 0
+        // Тянуть рукой — только сам лист «Сегодня» в ленте; «Сегодня» сам
+        // по себе поднимается, как прежде, по отпусканию.
+        let pull = (open && (sheetLow || sheetHigh)) || ribbon.grip != 0 ? carry : nil
         let topY = aloneTop ? TodaySpot.stripAlone
             : TodaySpot.strip(onSheetAt: shown, height: size.height)
         // Надпись на низу поднимаемого листа — со второй половины пути и
@@ -464,12 +472,12 @@ struct TodayPeek: View {
                 // уже экрана, и по бокам от неё видна та же полоса). Сама
                 // строка лежит поверх и нажимается. Над плечом справа от
                 // корешка — не полоса, а открытый день с «＋» (P1285).
-                TodayGrip(up: true, go: go)
+                TodayGrip(up: true, carry: pull, go: go)
                     .frame(width: size.width, height: FollowRibbon.peekBottom + below)
                     .offset(y: low)
-            } else if (aloneTop && (open || !live)) || (open && sheetHigh) {
+            } else if gripHigh {
                 // Справа вверху — шестерёнка настроек: полоска до неё.
-                TodayGrip(up: false, go: go)
+                TodayGrip(up: false, carry: pull, go: go)
                     .frame(width: max(0, size.width - 70), height: FollowRibbon.peekTop)
             }
         }
@@ -791,7 +799,24 @@ struct TodayGrip: View {
     /// Ловить всем прямоугольником, без контура корешка — у нижней строки
     /// (P1291).
     var whole = false
+    /// Лист тянут рукой (P1423): он идёт за пальцем, решает лента. Нет —
+    /// «Сегодня» поднимается само, когда палец отпустили.
+    var carry: ((Carry) -> Void)? = nil
     let go: () -> Void
+
+    /// Что делает палец, который держит лист.
+    enum Carry {
+        case began
+        /// Сдвиг от места касания по высоте.
+        case moved(CGFloat)
+        /// Отпустили: сдвиг и скорость по высоте.
+        case ended(CGFloat, CGFloat)
+        /// Касание сорвала система.
+        case lost
+    }
+
+    @GestureState private var touching = false
+    @State private var carrying = false
 
     var body: some View {
         // Снизу — ровно по контуру корешка (P1285, автор по 421: «при
@@ -801,15 +826,40 @@ struct TodayGrip: View {
         Color.clear
             .contentShape(up && !whole ? AnyShape(DayPage.folder) : AnyShape(Rectangle()))
             .onTapGesture { go() }
-            .gesture(DragGesture(minimumDistance: 10).onEnded { drag in
-                // Быстрый короткий взмах — тоже (P1105, тестировщик по 371:
-                // «поднимается только при медленном плавном движении, на
-                // классический быстрый не реагирует»): в счёт и путь, куда
-                // палец летел, как у смахивания листа (P1074).
-                let pulled = up ? -drag.translation.height : drag.translation.height
-                let flung = up ? -drag.predictedEndTranslation.height : drag.predictedEndTranslation.height
-                if pulled > 30 || (pulled > 12 && flung > 80) { go() }
-            })
+            .gesture(DragGesture(minimumDistance: 10)
+                .updating($touching) { _, now, _ in now = true }
+                .onChanged { drag in
+                    guard let carry, carrying || abs(drag.translation.height) >= abs(drag.translation.width) else { return }
+                    if !carrying {
+                        carrying = true
+                        carry(.began)
+                    }
+                    carry(.moved(drag.translation.height))
+                }
+                .onEnded { drag in
+                    if carrying {
+                        carrying = false
+                        carry?(.ended(drag.translation.height, drag.velocity.height))
+                        return
+                    }
+                    // Быстрый короткий взмах — тоже (P1105, тестировщик по 371:
+                    // «поднимается только при медленном плавном движении, на
+                    // классический быстрый не реагирует»): в счёт и путь, куда
+                    // палец летел, как у смахивания листа (P1074).
+                    let pulled = up ? -drag.translation.height : drag.translation.height
+                    let flung = up ? -drag.predictedEndTranslation.height : drag.predictedEndTranslation.height
+                    if pulled > 30 || (pulled > 12 && flung > 80) { go() }
+                })
+            // Касание сорвалось без «отпустили» — лист назад к краю. После
+            // такта: «отпустили» приходит в том же такте, что сброс.
+            .onChange(of: touching) { _, now in
+                guard !now, carrying else { return }
+                DispatchQueue.main.async {
+                    guard carrying else { return }
+                    carrying = false
+                    carry?(.lost)
+                }
+            }
             .accessibilityElement()
             .accessibilityLabel(T("Вернуться в день", "Back to the day"))
             .accessibilityAddTraits(.isButton)

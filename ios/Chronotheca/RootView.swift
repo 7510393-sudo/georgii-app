@@ -1300,7 +1300,8 @@ struct RootView: View {
                       open: shell.screen == .search && shell.deck.isOpen,
                       card: shell.deck.isLanding, todaySheet: store.isToday,
                       future: store.isFuture, rise: todayRise, move: shell.ribbon.rise, size: size,
-                      onLow: { now in if shell.todayLow != now { shell.todayLow = now } }) { riseToday() }
+                      onLow: { now in if shell.todayLow != now { shell.todayLow = now } },
+                      carry: { carryToday($0) }) { riseToday() }
                 .modifier(SpineHeld(shell: shell))
         }
         // Клавиатура поиска в картотеке прошлого (P931): страница поднимается
@@ -1874,23 +1875,47 @@ struct RootView: View {
     private func liftToday(top: Bool) {
         let ribbon = shell.ribbon
         guard !ribbon.inHand else { return }
-        var quiet = Transaction()
-        quiet.disablesAnimations = true
-        let still = quiet
         let from = ribbon.hold(top ? -1 : 1)
-        ribbon.lifting.run(Motion.big, step: { p in ribbon.carry(from * (1 - p)) }) { [shell] in
-            let on: Bool = withTransaction(still) {
-                guard shell.go(.backInDay) else { return false }
-                shell.screen = .today
-                return true
-            }
-            guard on else {
-                ribbon.refresh()
-                return
-            }
-            // Картотека закрыта — место дня под день, опись перечитать.
-            ribbon.park()
-            archive.reloadSoon()
+        ribbon.lifting.run(Motion.big, step: { p in ribbon.carry(from * (1 - p)) }) { todayLanded() }
+    }
+
+    /// Лист «Сегодня» лёг в день (касание края P926 или тяга за край P1423):
+    /// картотека закрывается без хода — она под листом.
+    private func todayLanded() {
+        let ribbon = shell.ribbon
+        var still = Transaction()
+        still.disablesAnimations = true
+        let on: Bool = withTransaction(still) {
+            guard shell.go(.backInDay) else { return false }
+            shell.screen = .today
+            return true
+        }
+        guard on else {
+            ribbon.refresh()
+            return
+        }
+        // Картотека закрыта — место дня под день, опись перечитать.
+        ribbon.park()
+        archive.reloadSoon()
+    }
+
+    /// Край «Сегодня» в открытой картотеке тянут пальцем (P1423, автор
+    /// 22.12: «всё должно быть точно так же», как открытие P1422): движется
+    /// только лист, карточки под ним стоят. За порогом — лист доезжает в
+    /// день, не дотянули — назад к краю. Листание самих карточек к дню
+    /// (стена P779) — как было.
+    private func carryToday(_ move: TodayGrip.Carry) {
+        let ribbon = shell.ribbon
+        switch move {
+        case .began:
+            guard shell.screen == .search, shell.deck.isFile else { return }
+            _ = ribbon.gripBegin()
+        case .moved(let dy):
+            ribbon.gripMove(dy)
+        case .ended(let dy, let speed):
+            ribbon.gripEnd(dy, speed: speed) { todayLanded() }
+        case .lost:
+            ribbon.gripEnd(nil, speed: 0) { todayLanded() }
         }
     }
 
