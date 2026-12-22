@@ -1,4 +1,5 @@
 import XCTest
+import MapKit
 import CoreLocation
 @testable import Chronotheca
 
@@ -222,5 +223,20 @@ final class PlaceTests: XCTestCase {
         let (left, n) = Geo.removing({ Geo.same($0.at, at) }, from: text)
         XCTAssertEqual(n, 2)
         XCTAssertEqual(left, "Утро.\n  дело потом\nВечер.")
+    }
+
+    /// «Искать в этом районе» (P1426) — только то, что видно на карте.
+    func testInsideSeenArea() {
+        func region(_ lat: Double, _ lon: Double) -> MKCoordinateRegion {
+            MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: lat, longitude: lon),
+                               span: MKCoordinateSpan(latitudeDelta: 0.2, longitudeDelta: 0.4))
+        }
+        func at(_ lat: Double, _ lon: Double) -> CLLocationCoordinate2D {
+            CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        }
+        XCTAssertTrue(MapSearch.inside(region(51.5, -0.1), at(51.55, 0.05)))
+        XCTAssertFalse(MapSearch.inside(region(51.5, -0.1), at(51.7, -0.1)))
+        XCTAssertFalse(MapSearch.inside(region(51.5, -0.1), at(51.5, 0.2)))
+        XCTAssertTrue(MapSearch.inside(region(-17, 179.9), at(-17, -179.95)))
     }
 }

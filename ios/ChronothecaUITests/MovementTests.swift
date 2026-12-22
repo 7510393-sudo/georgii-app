@@ -772,6 +772,34 @@ final class MovementTests: XCTestCase {
         note("календарь", steps.joined(separator: " · "))
     }
 
+    /// «Искать в этом районе» (P1426): список на экране, карту сдвинули —
+    /// кнопка всплыла; нажали — ушла, список остался.
+    func testMapSearchThisArea() {
+        launch(trace: "след-район")
+        app.buttons["bottom.map"].firstMatch.tap()
+        XCTAssertTrue(wait(6) { openScreen == "map" }, "карта не открылась")
+        sleep(3)
+        app.buttons.matching(NSPredicate(format: "label IN {'Search the map', 'Поиск на карте'}")).firstMatch.tap()
+        let field = app.textFields.matching(NSPredicate(format: "placeholderValue IN {'Place, address or coordinates', 'Место, адрес или координаты'}")).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "нет строки поиска")
+        sleep(1)
+        field.typeText("Tesco\n")
+        sleep(8)
+        let area = app.buttons["map.searchArea"].firstMatch
+        XCTAssertFalse(area.exists, "кнопка есть, хотя карту не двигали")
+        save("18-район-список")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.38)))
+        XCTAssertTrue(area.waitForExistence(timeout: 5), "карту сдвинули, а кнопки нет")
+        sleep(1)
+        save("18-район-кнопка")
+        area.tap()
+        sleep(1)
+        XCTAssertFalse(area.exists, "нажали, а кнопка осталась")
+        sleep(6)
+        save("18-район-найдено")
+    }
+
     /// Листок дел связан с днём (P1424): корешок — под столбцом выбранного
     /// дня; с чужим месяцем листка на экране нет, со своим — возвращается.
     func testCalendarSheetFollowsDay() {

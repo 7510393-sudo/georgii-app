@@ -10,12 +10,21 @@ struct MapSearch: View {
     @Binding var open: Bool
     let places: [Place]
     let region: () -> MKCoordinateRegion?
+    /// Найденное на экране, и карту после этого сдвинули (P1426): можно
+    /// искать заново там, куда смотрят. Кнопку рисует карта, у верха.
+    @Binding var ready: Bool
+    @Binding var moved: Bool
+    /// Нажали «Искать в этом районе» — растёт.
+    let here: Int
     let pick: (String, CLLocationCoordinate2D) -> Void
 
     @State private var query = ""
     @State private var results: [Found] = []
     @State private var looking = false
     @State private var nothing = false
+    /// Ищут в видимой части карты (P1426): прежний список бледнеет и ждёт
+    /// нового, а не пропадает на миг.
+    @State private var inArea = false
     /// Почему Карты Apple ничего не дали — если они ответили ошибкой (P370).
     @State private var trouble: String?
     @State private var engine = Engine()
@@ -88,6 +97,20 @@ struct MapSearch: View {
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { typing = true }
         }
+        .onChange(of: listed, initial: true) { _, now in ready = now }
+        .onChange(of: here) { _, _ in searchHere() }
+        .onDisappear {
+            ready = false
+            moved = false
+        }
+    }
+
+    /// Есть что искать заново: слова, а не координаты или ссылка, и по ним
+    /// уже показан список или «ничего не нашлось» (P1426).
+    private var listed: Bool {
+        guard !looking, !results.isEmpty || nothing else { return false }
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !text.isEmpty && Pasted.find(text) == nil && Pasted.shortLink(in: text) == nil
     }
 
     private var field: some View {
@@ -124,8 +147,10 @@ struct MapSearch: View {
             if looking && results.isEmpty {
                 Text(T("Ищу…", "Searching…")).font(Look.sans(13)).foregroundStyle(Look.inkSoft).padding(12)
             } else if nothing {
-                Text(T("Ничего не нашлось. Попробуйте иначе или вставьте координаты.",
-                       "Nothing found. Try other words or paste coordinates."))
+                Text(inArea ? T("В этом районе ничего не нашлось. Можно сдвинуть карту или отдалить её.",
+                                "Nothing found in this area. You can move the map or zoom out.")
+                            : T("Ничего не нашлось. Попробуйте иначе или вставьте координаты.",
+                                "Nothing found. Try other words or paste coordinates."))
                     .font(Look.sans(13)).foregroundStyle(Look.inkSoft).padding(12)
                 if let trouble {
                     Text(trouble)
@@ -164,12 +189,23 @@ struct MapSearch: View {
                 }
                 .buttonStyle(.plain)
             }
+            .opacity(looking && inArea ? 0.4 : 1)
+            .disabled(looking && inArea)
         }
+        .animation(.easeOut(duration: Motion.change), value: looking)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
     }
 
     /// Пока пишут — свои места сразу, ниже подсказки Карт Apple (P422).
     private func ownOnly() {
+        // Правят слова — ответ на поиск в районе уже не нужен (P1426).
+        if inArea {
+            engine.round += 1
+            engine.searches.forEach { $0.cancel() }
+            looking = false
+            inArea = false
+        }
+        moved = false
         nothing = false
         trouble = nil
         results = typed()
@@ -208,6 +244,7 @@ struct MapSearch: View {
         engine.hinting = false
         engine.completer.cancel()
         engine.searches.forEach { $0.cancel() }
+        inArea = false
         results = []
         nothing = false
         trouble = nil
@@ -269,6 +306,8 @@ struct MapSearch: View {
         engine.completer.cancel()
         let mine = own(text)
         results = mine
+        inArea = false
+        moved = false
         looking = true
         nothing = false
         trouble = nil
@@ -327,6 +366,58 @@ struct MapSearch: View {
             left -= 1
         }
         local(nil) { far = $0 }
+    }
+
+    /// «Искать в этом районе» (P1426, автор: «магазин Азда — хочу найти его
+    /// в конкретном районе»): те же слова, но только то, что видно на карте
+    /// сейчас, — без адресов со всего мира. Карты Apple и сами иногда
+    /// отвечают местами за краем — такие отброшены.
+    private func searchHere() {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, let seen = region() else { return }
+        engine.hinting = false
+        engine.completer.cancel()
+        engine.searches.forEach { $0.cancel() }
+        engine.geocoder.cancelGeocode()
+        engine.round += 1
+        let round = engine.round
+        let mine = own(text).filter { Self.inside(seen, $0.at) }
+        inArea = true
+        moved = false
+        nothing = false
+        trouble = nil
+        looking = true
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = text
+        request.resultTypes = [.address, .pointOfInterest]
+        request.region = seen
+        if #available(iOS 18, *) { request.regionPriority = .required }
+        let search = MKLocalSearch(request: request)
+        engine.searches = [search]
+        search.start { response, error in
+            guard round == engine.round else { return }
+            let found = (response?.mapItems ?? [])
+                .filter { Self.inside(seen, $0.placemark.coordinate) }
+                .map { item in
+                    Found(title: item.name ?? text,
+                          subtitle: item.placemark.title ?? "",
+                          at: item.placemark.coordinate)
+                }
+            withAnimation(.easeOut(duration: Motion.change)) {
+                looking = false
+                results = Self.merged(mine + found)
+                nothing = results.isEmpty
+                if nothing, let error, !Self.empty(error) { trouble = Self.explain(error) }
+            }
+        }
+    }
+
+    /// Точка в видимой части карты — и через линию смены дат.
+    static func inside(_ region: MKCoordinateRegion, _ at: CLLocationCoordinate2D) -> Bool {
+        var across = abs(at.longitude - region.center.longitude)
+        if across > 180 { across = 360 - across }
+        return abs(at.latitude - region.center.latitude) <= region.span.latitudeDelta / 2
+            && across <= region.span.longitudeDelta / 2
     }
 
     /// Одно и то же место из разных поисков — один раз: ближе 50 метров и

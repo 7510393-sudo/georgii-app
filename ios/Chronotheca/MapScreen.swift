@@ -46,6 +46,11 @@ struct MapScreen: View {
     /// убрать ли точку и оттуда.
     @State private var linked: [Date] = []
     @State private var searching = false
+    /// «Искать в этом районе» (P1426): найденное на экране, карту после
+    /// этого сдвинули, кнопку нажали столько раз.
+    @State private var areaReady = false
+    @State private var areaMoved = false
+    @State private var areaAsk = 0
     /// Что сейчас видно на карте — поиск ищет рядом. Не состояние экрана:
     /// карта двигается часто, перерисовывать всё незачем.
     @State private var seen = Seen()
@@ -84,7 +89,10 @@ struct MapScreen: View {
                       onTapEmpty: tapEmpty,
                       onRegion: { seen.region = $0 },
                       // Карту двигают пальцем — клавиатура уходит (P803).
-                      onDrag: { hideKeyboard() },
+                      onDrag: {
+                          hideKeyboard()
+                          if searching, !areaMoved { areaMoved = true }
+                      },
                       onMe: here,
                       // На широком iPad нижняя строка — посередине, вдвое
                       // короче (P1222): «Правовые документы» слева — у самого
@@ -100,6 +108,7 @@ struct MapScreen: View {
             // (отменяет «пока плашка открыта, их нет» P461).
             side
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            areaButton
             if let selected, panel == .naming {
                 // Новая булавка — новая панель: поля не должны
                 // остаться от прежней точки.
@@ -367,6 +376,47 @@ struct MapScreen: View {
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
+    // MARK: - Искать в этом районе
+
+    /// Полупрозрачная кнопка у верха карты (P1426, автор: «когда я
+    /// передвигаю карту, должна появляться, как в картах Google»): всплывает,
+    /// когда по словам в строке уже есть список, а карту сдвинули; нажали
+    /// или правят слова — тает.
+    private var areaButton: some View {
+        ZStack(alignment: .top) {
+            if searching && areaReady && areaMoved && panel == nil {
+                Button {
+                    Feel.light()
+                    areaAsk += 1
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text(T("Искать в этом районе", "Search this area"))
+                            .font(Look.sans(14.5, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(Look.accent)
+                    .padding(.horizontal, 16)
+                    .frame(height: 42)
+                    .background(Capsule().fill(Look.chrome.opacity(0.82)))
+                    .overlay(Capsule().strokeBorder(Look.inkFaint.opacity(0.4), lineWidth: 0.8))
+                    .shadow(color: .black.opacity(0.18), radius: 3, x: 1.5, y: 1.5)
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("map.searchArea")
+                .transition(.offset(y: -14).combined(with: .opacity))
+            }
+        }
+        // Справа — шестерёнка и столбик кнопок карты.
+        .padding(.horizontal, MapSide.reserved + 4)
+        .padding(.top, 10)
+        .frame(maxWidth: .infinity)
+        .animation(.easeOut(duration: Motion.change), value: searching && areaReady && areaMoved)
+    }
+
     // MARK: - Кнопки внизу
 
     /// Внизу — только лупа справа (P804: «в навигатор» и «сохранить» —
@@ -406,7 +456,8 @@ struct MapScreen: View {
     @ViewBuilder private var barRow: some View {
         if searching {
             MapSearch(open: $searching, places: places,
-                      region: { seen.region }, pick: found)
+                      region: { seen.region },
+                      ready: $areaReady, moved: $areaMoved, here: areaAsk, pick: found)
                 .padding(.horizontal, 8)
                 .opacity(rising ? 0 : 1)
         } else {
