@@ -209,21 +209,9 @@ struct CalendarView: View {
                     years.frame(width: yearWidth, height: strip)
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
-                // Маленький календарь (P1266, автор по 416: «надо, чтобы туда
-                // помещались дела, по одной строке на каждое дело»): дела
-                // выбранного дня, без выбора — сегодняшнего; лишние —
-                // прокруткой.
-                if small {
-                    ScrollView {
-                        CalendarDayList(stamp: selected ?? Vault.stamp(DayStore.today()), open: open, compact: true)
-                            .padding(.top, 6)
-                            .padding(.bottom, 12)
-                    }
-                    .frame(maxHeight: .infinity, alignment: .top)
-                }
-                if kind == .month && !small {
+                if kind == .month {
                     // Без черты над делами (P1402): границу держит листок.
-                    Color.clear.frame(height: 8)
+                    Color.clear.frame(height: small ? 5 : 8)
                     // Дела дня — своей прокруткой в остатке экрана (P792).
                     // До низа экрана, под кальку (P1130): в покое конец
                     // списка — над ней, при прокрутке он уходит под неё.
@@ -231,16 +219,20 @@ struct CalendarView: View {
                     // листаешь, дни залезают под плашку с делами»): едет
                     // вместе с ним и тает с первых точек хода; прежде стоял
                     // на месте, и чужой месяц проезжал под ним.
+                    // Маленький календарь iPad — тот же листок с корешком
+                    // (P1431): дела — по одной строке (P1266), без выбора —
+                    // сегодняшние; лишние — прокруткой.
                     let home = listMonth
                     ZStack(alignment: .top) {
                         ScrollView {
                             // По ширине сетки (P1411): корешок листка
                             // стоит под столбцом своего дня.
-                            CalendarDayList(stamp: selected, open: open,
+                            CalendarDayList(stamp: selected ?? (small ? Vault.stamp(DayStore.today()) : nil),
+                                            open: open, compact: small,
                                             cell: (gridWidth - 6 - 6) / 7, names: header)
                                 .frame(width: gridWidth)
                                 .frame(maxWidth: .infinity)
-                                .padding(.bottom, 12 + below)
+                                .padding(.bottom, small ? 12 : 12 + below)
                         }
                         .scrollBounceBehavior(.basedOnSize)
                         .modifier(SheetRide(move: move, home: home, shown: period(shown),
@@ -249,12 +241,12 @@ struct CalendarView: View {
                         // автор: «сразу видеть две области»): полоса держит
                         // шесть недель, у месяца в пять — лист встаёт на
                         // место пустой недели.
-                        .padding(.top, -lift(home, width: gridWidth))
+                        .padding(.top, -lift(home, width: gridWidth, small: small))
                         .id(home)
                         .transition(.opacity)
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .padding(.bottom, -below)
+                    .padding(.bottom, small ? 0 : -below)
                     .animation(.easeOut(duration: Motion.change), value: home)
                 }
             }
@@ -299,8 +291,9 @@ struct CalendarView: View {
         return (20 * Look.grow + cell * 6 + 6 + 6).rounded(.up)
     }
 
-    /// Место под дела в маленьком календаре: три строки (P1266).
-    static var smallList: CGFloat { 8 + 3 * 20 * Look.grow }
+    /// Место под дела в маленьком календаре: три строки (P1266) и корешок
+    /// листка над ними (P1431).
+    static var smallList: CGFloat { 8 + 3 * 20 * Look.grow + CalendarDayList.tabHeight }
 
     /// Маленький календарь в трёх частях (P1259): строка дней недели без
     /// сводки под сеткой — шесть недель влезают в окно под картой.
@@ -326,11 +319,12 @@ struct CalendarView: View {
     /// Насколько поднять дела под сеткой (P1407): пустые недели полосы и
     /// запас под строкой дней недели сверх её самой.
     /// Корешок листка — в нескольких точках под сеткой (P1424).
-    private func lift(_ month: Date, width: CGFloat) -> CGFloat {
+    /// У маленького полоса ровно по сетке — запаса под строкой нет (P1431).
+    private func lift(_ month: Date, width: CGFloat, small: Bool) -> CGFloat {
         let cell = (width - 6 - 6) / 7
         let count = MonthGrid.cells(of: month, calendar: cal, firstWeekday: cal.firstWeekday).count
         let rows = (count + 6) / 7
-        let spare = max(0, 58 * Look.grow - 3)
+        let spare = small ? 0 : max(0, 58 * Look.grow - 3)
         return CGFloat(max(0, 6 - rows)) * (cell + 1) + spare
     }
 
@@ -877,8 +871,8 @@ struct CalendarView: View {
     private func pick(_ stamp: String, _ date: Date) {
         // Листали месяц, а не выбирали день (P1425).
         guard !move.dragging else { return }
-        // Маленький календарь (P1254) — дел под ним нет: касание сразу
-        // открывает день.
+        // Маленький календарь (P1254): касание сразу открывает день, и
+        // корешок листка встаёт под него (P1431).
         if selected == stamp || mode == .small {
             selected = stamp
             open(date)
@@ -1377,14 +1371,15 @@ private struct VerticalPan: UIViewRepresentable {
 struct CalendarDayList: View {
     let stamp: String?
     let open: (Date) -> Void
-    /// Маленький календарь (P1266): каждое дело — одной строкой, без
-    /// строки даты (выбранный день виден в сетке).
+    /// Маленький календарь (P1266): каждое дело — одной строкой.
     var compact = false
     /// Ширина клетки сетки: листок — с корешком ровно такой ширины под
-    /// столбцом своего дня (P1424). Ноль — без корешка (маленький календарь).
-    var cell: CGFloat = 0
+    /// столбцом своего дня (P1424), и в маленьком календаре тоже (P1431).
+    let cell: CGFloat
     /// Дни недели, как над сеткой.
-    var names: [String] = []
+    let names: [String]
+    /// Высота корешка.
+    static var tabHeight: CGFloat { 26 * Look.grow }
     @EnvironmentObject private var archive: Archive
 
     static func entries(_ stamp: String, _ date: Date, _ archive: Archive) -> [PlanRow] {
@@ -1432,51 +1427,37 @@ struct CalendarDayList: View {
     /// повторяет ширину квадратика с датой и перемещается вправо и влево»):
     /// день недели и число на корешке, контур — тот же синий, что у
     /// выбранной клетки.
-    @ViewBuilder private func sheet(_ tasks: [PlanRow], _ date: Date) -> some View {
-        if cell > 0 {
-            let cal = Prefs.calendar
-            let column = (cal.component(.weekday, from: date) - cal.firstWeekday + 7) % 7
-            let left = CGFloat(column) * (cell + 1)
-            let high = 26 * Look.grow
-            let shape = TabSheet(left: left, tab: cell, high: high)
-            rows(tasks)
-                .padding(.top, high)
-                .overlay(alignment: .topLeading) {
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text((names.indices.contains(column) ? names[column] : "").uppercased())
-                            .font(Look.sans(10, weight: .semibold))
-                            .foregroundStyle(Ru.dayColor(date))
-                        Text("\(cal.component(.day, from: date))")
-                            .font(Look.sans(14.5, weight: .bold))
-                            .foregroundStyle(Look.accent)
-                    }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .padding(.horizontal, 5)
-                    .frame(width: cell, height: high)
-                    .offset(x: left, y: 2)
+    private func sheet(_ tasks: [PlanRow], _ date: Date) -> some View {
+        let cal = Prefs.calendar
+        let column = (cal.component(.weekday, from: date) - cal.firstWeekday + 7) % 7
+        let left = CGFloat(column) * (cell + 1)
+        let high = Self.tabHeight
+        let shape = TabSheet(left: left, tab: cell, high: high)
+        return rows(tasks)
+            .padding(.top, high)
+            .overlay(alignment: .topLeading) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text((names.indices.contains(column) ? names[column] : "").uppercased())
+                        .font(Look.sans(10, weight: .semibold))
+                        .foregroundStyle(Ru.dayColor(date))
+                    Text("\(cal.component(.day, from: date))")
+                        .font(Look.sans(14.5, weight: .bold))
+                        .foregroundStyle(Look.accent)
                 }
-                .background { FreshPaper(base: Ru.tint(date), corner: 0) }
-                .overlay { shape.stroke(Look.accent, lineWidth: 5).allowsHitTesting(false) }
-                .clipShape(shape)
-                .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
-                .contentShape(shape)
-                .modifier(OpensDay { open(date) })
-                .accessibilityIdentifier("calendar.sheet")
-                .padding(.horizontal, 3)
-        } else {
-            rows(tasks)
-                .background {
-                    // Дела — у сегодня и будущего: ровным краем, как их
-                    // клетки (P1406).
-                    FreshPaper(base: Ru.tint(date), corner: 6)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 6))
-                .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
-                .contentShape(Rectangle())
-                .modifier(OpensDay { open(date) })
-                .padding(.horizontal, 8)
-        }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 5)
+                .frame(width: cell, height: high)
+                .offset(x: left, y: 2)
+            }
+            .background { FreshPaper(base: Ru.tint(date), corner: 0) }
+            .overlay { shape.stroke(Look.accent, lineWidth: 5).allowsHitTesting(false) }
+            .clipShape(shape)
+            .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
+            .contentShape(shape)
+            .modifier(OpensDay { open(date) })
+            .accessibilityIdentifier("calendar.sheet")
+            .padding(.horizontal, 3)
     }
 
     /// Касание листка открывает день (P1402).
