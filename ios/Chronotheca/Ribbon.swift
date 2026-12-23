@@ -343,15 +343,15 @@ final class Ribbon: ObservableObject {
     }
 
     /// Палец сдвинулся на `dy` от места касания: лист — вровень с ним, к
-    /// дню и не дальше дня. На пороге — толчок, как у тяги из дня. Тянут
-    /// не за сам лист, а за карточки (`tight`) — с сопротивлением (P891).
-    func gripMove(_ dy: CGFloat, tight: Bool = false) {
+    /// дню и не дальше дня. На пороге — толчок, как у тяги из дня. Так же
+    /// и когда тянут за карточки, дошедшие до конца (P1445).
+    func gripMove(_ dy: CGFloat) {
         guard grip != 0 else { return }
         let pulled = min(abs(gripFrom), max(0, -dy * CGFloat(grip)))
         let on = pulled >= EdgePull.threshold
         if on && !gripArmed { Feel.light() }
         gripArmed = on
-        carry(gripFrom - CGFloat(grip) * (tight ? EdgePull.resisted(pulled) : pulled))
+        carry(gripFrom - CGFloat(grip) * pulled)
     }
 
     /// Хватку бросили без хода: палец вернулся к месту, где взял лист, или
@@ -378,7 +378,7 @@ final class Ribbon: ObservableObject {
             if !gripArmed { Feel.light() }
             day = true
         }
-        Trace.note("край «Сегодня»: отпустили — \(day ? "в день" : "назад к краю") (протянули \(Int(pulled))), лента \(Int(box.view?.contentOffset.y ?? 0))")
+        Trace.note("край «Сегодня»: отпустили — \(day ? "в день" : "назад к краю") (протянули \(Int(pulled)), лист прошёл \(Int(abs(gripFrom - y)))), лента \(Int(box.view?.contentOffset.y ?? 0))")
         let from = y
         let edge = gripFrom
         // Ход — в том же такте, что «отпустили», и до того, как руку
@@ -631,7 +631,7 @@ final class Ribbon: ObservableObject {
                     if inside { target = wall }
                 } else {
                     target = wall
-                    gripMove(t - a, tight: true)
+                    gripMove(t - a)
                 }
             } else if inside {
                 target = wall
