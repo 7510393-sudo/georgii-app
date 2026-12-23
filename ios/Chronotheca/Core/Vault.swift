@@ -1124,9 +1124,15 @@ final class Vault: ObservableObject {
               case .text(let current) = Vault.reading(at: url)
         else { return false }
         var merged = current
+        // Чьё изменение дела позже — по памяти устройств (P1448).
+        let log = folder == .planner ? Edits.shared.all(root) : EditLog()
+        let saved = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         for version in versions {
             guard let other = try? String(contentsOf: version.url, encoding: .utf8) else { continue }
-            merged = Vault.merge(merged, with: other, diary: folder == .diary)
+            var newer: Bool?
+            if let saved, let theirs = version.modificationDate { newer = theirs > saved }
+            merged = Vault.merge(merged, with: other, diary: folder == .diary,
+                                 log: log, day: Vault.stamp(date), newer: newer)
         }
         // Не записалось — версии остаются неразобранными: попробуем в
         // следующий раз, ничего не потеряв.
@@ -1138,23 +1144,27 @@ final class Vault: ObservableObject {
     /// Сложить две версии файла дня. Шапка: чего нет в главной — берётся
     /// из другой. Текст: строки другой версии, которых нет в главной,
     /// дописываются в конец — в дневнике под пометкой «записано на другом
-    /// устройстве», в плане — делами (дело узнаётся по названию, сделано
-    /// оно или нет).
+    /// устройстве»; план складывается по делам, и у дела побеждает более
+    /// позднее изменение (`EditLog.merge`, P1448).
     ///
     /// `device` — откуда другая версия, когда это известно («Сверить»,
     /// P1158): в дневнике её строки идут под строкой «(iPad)», в плане
     /// дело получает ту же пометку.
-    static func merge(_ current: String, with other: String, diary: Bool, from device: String? = nil) -> String {
+    static func merge(_ current: String, with other: String, diary: Bool, from device: String? = nil,
+                      log: EditLog = EditLog(), day: String? = nil, newer: Bool? = nil) -> String {
         var file = DayFile(text: current)
         let theirs = DayFile(text: other)
         for line in theirs.meta where (file.value(line.key) ?? "").isEmpty && !line.value.isEmpty {
             file.set(line.key, line.value)
         }
-        func key(_ line: String) -> String {
-            let t = line.trimmingCharacters(in: .whitespaces)
-            return diary ? t : t.replacingOccurrences(of: #"^- \[[ xX]\] "#, with: "- ",
-                                                      options: .regularExpression)
+        guard diary else {
+            let mine = Plan.rows(from: file.body)
+            let both = log.merge(mine, with: Plan.rows(from: theirs.body),
+                                 day: day ?? file.value("date") ?? "", from: device, newer: newer)
+            if both != mine { file.body = Plan.body(from: both) }
+            return file.text
         }
+        func key(_ line: String) -> String { line.trimmingCharacters(in: .whitespaces) }
         let have = Set(file.body.components(separatedBy: .newlines).map(key))
         var extra: [String] = []
         for line in theirs.body.components(separatedBy: .newlines) {
@@ -1167,25 +1177,17 @@ final class Vault: ObservableObject {
         // текст»): в шапке одно название, и при разных названиях другое
         // терялось. Теперь оно идёт первой строкой под пометкой устройства.
         let ownTitle = (file.value("title") ?? "").trimmingCharacters(in: .whitespaces)
-        let theirTitle = diary ? (theirs.value("title") ?? "").trimmingCharacters(in: .whitespaces) : ""
+        let theirTitle = (theirs.value("title") ?? "").trimmingCharacters(in: .whitespaces)
         let title: String? = !theirTitle.isEmpty && theirTitle != ownTitle && !have.contains(theirTitle)
             && !extra.map(key).contains(theirTitle) ? theirTitle : nil
         guard !extra.isEmpty || title != nil else { return file.text }
         let body = file.body.trimmingCharacters(in: .newlines)
-        if diary {
-            let mark = device.map { "(\($0))" }
-                ?? "— " + T("записано на другом устройстве", "written on another device") + " —"
-            file.body = (body.isEmpty ? "" : body + "\n\n")
-                + mark + "\n"
-                + (title.map { $0 + "\n" } ?? "")
-                + extra.joined(separator: "\n") + (extra.isEmpty ? "" : "\n")
-        } else {
-            // Пометка — у дела, не у его продолжения под ним (P652).
-            let marked = device.map { d in
-                extra.map { $0.hasPrefix("- [") ? $0 + " (\(d))" : $0 }
-            } ?? extra
-            file.body = (body.isEmpty ? "" : body + "\n") + marked.joined(separator: "\n") + "\n"
-        }
+        let mark = device.map { "(\($0))" }
+            ?? "— " + T("записано на другом устройстве", "written on another device") + " —"
+        file.body = (body.isEmpty ? "" : body + "\n\n")
+            + mark + "\n"
+            + (title.map { $0 + "\n" } ?? "")
+            + extra.joined(separator: "\n") + (extra.isEmpty ? "" : "\n")
         return file.text
     }
 

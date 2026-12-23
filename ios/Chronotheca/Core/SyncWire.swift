@@ -156,6 +156,10 @@ struct SyncMessage: Codable, Equatable {
     var aside: String? = nil
     var base: [String: String]? = nil
     var text: String? = nil
+    /// Память о правках дел и список повторов (P1448) — с описью и с концом
+    /// сверки. Прежняя сборка их не пришлёт и не заметит.
+    var edits: EditLog? = nil
+    var series: [Series]? = nil
 }
 
 /// Постоянный ключ устройства и знакомые устройства — в «Связке ключей»,

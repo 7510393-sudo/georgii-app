@@ -145,4 +145,19 @@ final class DeckTests: XCTestCase {
         XCTAssertTrue(shell.go(.closeNow))
         XCTAssertEqual(shell.deck, .day)
     }
+
+    /// Чистое состояние ленты не бросает карточку на полпути (P1447): посадка
+    /// досаживается, иначе картотека навсегда оставалась «садится».
+    func testЧистоеСостояниеДосаживаетКарточку() {
+        let ribbon = Ribbon()
+        var seated = 0
+        _ = ribbon.landing.begin()
+        ribbon.landing.hurry = { seated += 1 }
+        ribbon.reset()
+        XCTAssertEqual(seated, 1)
+        XCTAssertNil(ribbon.landing.hurry)
+        // Садиться нечему — и досаживать нечего.
+        ribbon.reset()
+        XCTAssertEqual(seated, 1)
+    }
 }

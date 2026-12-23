@@ -510,6 +510,7 @@ final class DayStore: ObservableObject {
         // Не вышло где-то — не забывать (P1340): серия остаётся в списке
         // остановленной, и эти дни дочищаются при возвращении.
         let left = Repeats.clear(series, from: Array(days), vault: vault, open: date)
+        Edits.shared.noteRuleGone(vault.root, series, since: Vault.stamp(date))
         guard var list else { return }
         if left.isEmpty {
             guard list.contains(where: { $0.id == series }) else { return }
@@ -566,6 +567,13 @@ final class DayStore: ObservableObject {
             }
             ReadyPages.shared.forget()
             NotificationCenter.default.post(name: Repeats.changed, object: nil)
+            // Каким повтор был: по списку, а нет его — по этому же делу до
+            // правки (P1448).
+            let before = k.flatMap { list?[$0].fields } ?? seriesSeen[row.id].map(EditLog.fields)
+            if let before {
+                let now = EditLog.fields(row).filter { ["title", "time", "bell"].contains($0.key) }
+                Edits.shared.noteRule(vault.root, r.series, was: before, now: now, since: Vault.stamp(date))
+            }
             if let k, list != nil {
                 list![k].text = row.text
                 list![k].time = row.time
@@ -1614,6 +1622,12 @@ final class DayStore: ObservableObject {
                 Pending.keep(ours, base: seen[folder] ?? "", folder: folder, date: date, root: root)
             }
         } else {
+            // Что и когда поменяли в делах — помнится (P1448).
+            if folder == .planner {
+                Edits.shared.note(vault.root, day: Vault.stamp(date),
+                                  was: Plan.rows(from: DayFile(text: now.text).body),
+                                  now: Plan.rows(from: file.body))
+            }
             seen[folder] = ours
             mine[folder] = ours
             failed[folder] = nil

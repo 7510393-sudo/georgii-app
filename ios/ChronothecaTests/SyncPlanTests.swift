@@ -115,7 +115,7 @@ final class SyncPlanTests: XCTestCase {
         let там = "---\ndate: 2026-12-06\n---\n- [ ] Позвонить\n- [ ] Купить хлеб\n  чёрный\n"
         let вместе = Sync.merge(здесь, with: там, from: "iPad", diary: false)
         XCTAssertTrue(вместе.contains("- [ ] Купить хлеб (iPad)"), вместе)
-        XCTAssertTrue(вместе.contains("\n  чёрный"), "продолжение дела пропало или помечено")
+        XCTAssertTrue(вместе.contains("\n" + Plan.indent + "чёрный"), "продолжение дела пропало или помечено")
         XCTAssertFalse(вместе.contains("чёрный (iPad)"))
     }
 

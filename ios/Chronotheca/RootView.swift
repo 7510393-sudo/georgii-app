@@ -1245,7 +1245,9 @@ struct RootView: View {
                 // Сворачивается вверх шторкой и уходит, когда в гнездо
                 // полетела его полоса (P1015; вместо таяния листа над схемой
                 // P886).
-                .allowsHitTesting(shell.screen == .today)
+                // Пока поверх поднимается «Сегодня», лист под ним не трогают
+                // (P1447).
+                .allowsHitTesting(todayRise == 0 && shell.screen == .today)
                 .modifier(UnfoldVeil(unfold: shell.ribbon.unfold, flight: shell.ribbon.unfold.flight))
                 .modifier(FoldVeil(fold: shell.ribbon.fold, landing: shell.deck.isLanding))
         }
