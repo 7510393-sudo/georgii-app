@@ -213,6 +213,9 @@ final class MovementTests: XCTestCase {
         XCTAssertTrue(wait(4) { openScreen == "search" }, "лента прошлого не открылась: \(openScreen)")
         sleep(1)
         save("07-лента-прошлое")
+        // Карточки у своего конца (P1443): тянут дальше — они стоят, идёт
+        // один лист. Где лента до и после — в следе («край „Сегодня“»).
+        let stood = cards()
         // К дню — через порог (P779): чуть потянули — лента у стены, день
         // не выехал; дотянули — назад в день.
         let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
@@ -222,6 +225,10 @@ final class MovementTests: XCTestCase {
         sleep(1)
         XCTAssertEqual(openScreen, "search", "день выехал без порога")
         save("08-лента-у-стены")
+        for card in stood {
+            XCTAssertEqual(top(of: card.label), card.top, accuracy: 1,
+                           "карточка \(card.label) сдвинулась, хотя картотека дошла до конца")
+        }
         low.press(forDuration: 0.05,
                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)),
                   withVelocity: .slow, thenHoldForDuration: 0.1)

@@ -332,25 +332,36 @@ final class Ribbon: ObservableObject {
     private var gripArmed = false
 
     /// Взяли за край. Нет — если лист уже в ходу.
-    func gripBegin() -> Bool {
+    func gripBegin(_ at: Int? = nil) -> Bool {
         guard grip == 0, !inHand, !driving, link == nil else { return false }
-        let side = y < 0 ? -1 : 1
+        let side = at ?? (y < 0 ? -1 : 1)
         gripFrom = hold(side)
         gripArmed = false
         grip = side
-        Trace.note("край «Сегодня»: взяли \(side > 0 ? "корешок снизу" : "полоску сверху")")
+        Trace.note("край «Сегодня»: взяли \(side > 0 ? "корешок снизу" : "полоску сверху"), лента \(Int(box.view?.contentOffset.y ?? 0))")
         return true
     }
 
     /// Палец сдвинулся на `dy` от места касания: лист — вровень с ним, к
-    /// дню и не дальше дня. На пороге — толчок, как у тяги из дня.
-    func gripMove(_ dy: CGFloat) {
+    /// дню и не дальше дня. На пороге — толчок, как у тяги из дня. Тянут
+    /// не за сам лист, а за карточки (`tight`) — с сопротивлением (P891).
+    func gripMove(_ dy: CGFloat, tight: Bool = false) {
         guard grip != 0 else { return }
         let pulled = min(abs(gripFrom), max(0, -dy * CGFloat(grip)))
         let on = pulled >= EdgePull.threshold
         if on && !gripArmed { Feel.light() }
         gripArmed = on
-        carry(gripFrom - CGFloat(grip) * pulled)
+        carry(gripFrom - CGFloat(grip) * (tight ? EdgePull.resisted(pulled) : pulled))
+    }
+
+    /// Хватку бросили без хода: палец вернулся к месту, где взял лист, или
+    /// лента собрана заново. Лист — у своего края.
+    private func gripDrop() {
+        guard grip != 0 else { return }
+        carry(gripFrom)
+        grip = 0
+        gripArmed = false
+        refresh()
     }
 
     /// Отпустили (`dy` пусто — касание сорвалось): в день или назад к
@@ -367,7 +378,7 @@ final class Ribbon: ObservableObject {
             if !gripArmed { Feel.light() }
             day = true
         }
-        Trace.note("край «Сегодня»: отпустили — \(day ? "в день" : "назад к краю") (протянули \(Int(pulled)))")
+        Trace.note("край «Сегодня»: отпустили — \(day ? "в день" : "назад к краю") (протянули \(Int(pulled))), лента \(Int(box.view?.contentOffset.y ?? 0))")
         let from = y
         let edge = gripFrom
         // Ход — в том же такте, что «отпустили», и до того, как руку
@@ -376,6 +387,7 @@ final class Ribbon: ObservableObject {
             lifting.run(Motion.big, brisk: true, step: { [weak self] p in self?.carry(from * (1 - p)) }, then: home)
         } else {
             lifting.run(Motion.change, step: { [weak self] p in self?.carry(from + (edge - from) * p) }) { [weak self] in
+                self?.pinned = nil
                 self?.refresh()
             }
         }
@@ -434,7 +446,14 @@ final class Ribbon: ObservableObject {
     }
 
     /// Лента собрана заново: прежний замер места дня — не её.
-    func rebuilt() { slotWindow = nil }
+    func rebuilt() {
+        slotWindow = nil
+        pinned = nil
+        if anchor != nil {
+            anchor = nil
+            gripDrop()
+        }
+    }
 
     /// Сколько раз окно прокрутки ленты собиралось (для следа, P975).
     private var windows = 0
@@ -534,24 +553,14 @@ final class Ribbon: ObservableObject {
     var walls: () -> Bool = { false }
     /// Дотянули до дня за порог и отпустили — в день.
     var wantDay: (() -> Void)?
-    /// В день вернули тягой: толчок уже был на пороге, второго не надо (P800).
-    var felt = false
     /// С какой стороны дня лента: 1 — прошлое (день ниже), -1 — будущее.
     /// Считается заново при каждом сдвиге (P785).
     private var wallSide = 1
     /// Где был палец, когда лента упёрлась в стену.
     private var anchor: CGFloat?
-    private var armed = false
-    /// Где лента была в миг, когда палец отпустили за стеной (P1294): до
-    /// решения «в день или к стене» лента держится тут. Прежде прокрутка в
-    /// тот же миг сама сдвигалась, и лента без пальца прыгала к стене —
-    /// лист «Сегодня» на кадр-два падал на место покоя и только потом ехал
-    /// (видео автора 11.12: «периодически при перелистывании „Сегодня“
-    /// дёргается экран»).
-    private var released: CGFloat?
-    /// Насколько палец сейчас за стеной (P1303): по нему и скорости решается,
-    /// докинул ли он ленту до дня.
-    private var pullOver: CGFloat = 0
+    /// Палец отпустили за стеной (P1294, P1443): пока лист доезжает — в день
+    /// или назад к краю, — лента стоит, где стояла. Пусто — не держать.
+    private var pinned: CGFloat?
     /// Лента ставится своей рукой — свой сдвиг не разбирать.
     private var fixing = false
     /// Место дня хоть раз измерено. Стена держится и тогда, когда место
@@ -560,11 +569,13 @@ final class Ribbon: ObservableObject {
     /// (проверка движения к P779).
     private var known = false
 
-    /// Открытую ленту листают к дню — день не выезжает сразу (P779): лента
-    /// упирается в стену у его края, за стеной идёт туго (как тяга из дня,
-    /// `EdgePull.resisted`), на пороге — толчок в руку; отпустили за
-    /// порогом — день, нет — лента возвращается к стене. Разгон пальца
-    /// останавливается у стены.
+    /// Открытую ленту листают к дню — у неё есть конец (P779, P1443, автор
+    /// 23.12: «картотека имеет финальную точку… дальше тянется только лист
+    /// „Сегодня“»): завтрашняя карточка под полоской или вчерашняя над
+    /// корешком. Дальше лента стоит, а палец ведёт один лист — той же
+    /// хваткой, что за край (P1423): на пороге толчок в руку, отпустили за
+    /// ним — день, нет — лист назад к краю. Разгон пальца останавливается
+    /// у стены. Прежде за стеной лента ехала вместе с листом.
     private func scrolled(_ scroll: UIScrollView) {
         guard !fixing else { return }
         // Для проверок движения: лента сдвинулась сама — без пальца, без
@@ -580,19 +591,16 @@ final class Ribbon: ObservableObject {
                     + "мерена \(known) высота \(Int(height))")
             }
             anchor = nil
-            armed = false
             follow(scroll.contentOffset.y)
             return
         }
-        // Отпустили за стеной — держать, где отпустили, пока не решено,
-        // куда ехать (P1294).
-        if let hold = released, !scroll.isTracking {
+        // Отпустили за стеной — лента стоит, пока лист доезжает (P1294).
+        if let hold = pinned, !scroll.isTracking {
             if abs(scroll.contentOffset.y - hold) > 0.25 {
                 fixing = true
                 scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: hold), animated: false)
                 fixing = false
             }
-            follow(scroll.contentOffset.y)
             return
         }
         let raw = slotTop - scroll.contentOffset.y
@@ -600,43 +608,36 @@ final class Ribbon: ObservableObject {
         // Сторона — по тому, где место дня сейчас, а не по памяти (P785):
         // прежде сторона по умолчанию была «прошлое», и открытое будущее,
         // вставшее на долю точки мимо места, лента уводила в прошлое.
-        wallSide = raw >= (high + low) / 2 ? 1 : -1
+        // Лист уже в руке — сторона та, с которой его взяли.
+        if anchor == nil { wallSide = raw >= (high + low) / 2 ? 1 : -1 }
         let wall = wallSide > 0 ? high : low
         let inside = wallSide > 0 ? raw < wall : raw > wall
         var target: CGFloat?
         Trace.note(String(format: "лента: день %.0f стена %.0f сторона %ld за стеной %@ палец ведёт %@",
                           raw, wall, wallSide, inside ? "да" : "нет", scroll.isTracking ? "да" : "нет"))
         if scroll.isTracking {
+            pinned = nil
             // Где палец, а не сколько прошла тяга прокрутки: прокрутка сама
             // обнуляет свой ход по шагам, и порог не набирался (P783).
             let t = scroll.panGestureRecognizer.location(in: scroll.window ?? scroll).y
-            if inside, anchor == nil {
-                anchor = t
-                // Дошли до листа «Сегодня» — без щелчка (P977, отменяет
-                // щелчок P891): отклик один — толчок на пороге.
-            }
             if let a = anchor {
                 // Прошлое: день снизу, палец идёт вверх; будущее — вниз.
-                let over = wallSide > 0 ? a - t : t - a
-                // Ровно ноль — палец только что упёрся: отметку не сбрасывать
-                // (P788; прежде сбрасывалась в тот же миг, и порог никогда не
-                // набирался — видно по следу проверки).
-                pullOver = max(0, over)
+                // Ровно ноль — палец только что упёрся: хватку не бросать
+                // (P788).
+                let over = CGFloat(wallSide) * (a - t)
                 if over < 0 {
                     anchor = nil
-                    armed = false
+                    gripDrop()
                     if inside { target = wall }
                 } else {
-                    // За стеной — тугой ход, как у листа (P891, автор:
-                    // «стандартное сопротивление»; отменяет ход вровень с
-                    // пальцем P890).
-                    let shown = EdgePull.resisted(over)
-                    target = wallSide > 0 ? wall - shown : wall + shown
-                    let on = over >= EdgePull.threshold
-                    Trace.note(String(format: "лента: за стеной на %.0f, порог %@", over, on ? "взят" : "нет"))
-                    if on && !armed { Feel.light() }
-                    armed = on
+                    target = wall
+                    gripMove(t - a, tight: true)
                 }
+            } else if inside {
+                target = wall
+                // Лист ещё доезжает с прошлого раза — взять его со
+                // следующего движения.
+                if gripBegin(wallSide) { anchor = t }
             }
         } else if inside {
             target = wall
@@ -653,33 +654,22 @@ final class Ribbon: ObservableObject {
 
     @objc private func panned(_ pan: UIPanGestureRecognizer) {
         guard pan.state == .ended || pan.state == .cancelled || pan.state == .failed else { return }
-        // За порогом — в день; не дотянули, но с разгоном долетели бы —
-        // тоже (P1303, как у листа `EdgePull.projected`).
-        var want = armed && pan.state == .ended
-        if !want, pan.state == .ended, anchor != nil, pullOver >= EdgePull.flickReach,
-           let view = box.view {
-            let speed = -pan.velocity(in: view.window ?? view).y * CGFloat(wallSide)
-            if pullOver + EdgePull.projected(speed) >= EdgePull.threshold {
-                Feel.light()
-                want = true
+        if let a = anchor, let view = box.view {
+            anchor = nil
+            let place = view.window ?? view
+            let dy = pan.state == .ended ? pan.location(in: place).y - a : nil
+            pinned = view.contentOffset.y
+            gripEnd(dy, speed: pan.velocity(in: place).y) { [weak self] in
+                self?.pinned = nil
+                self?.wantDay?()
             }
+            // Разгон пальца ленте не нужен: она у своего конца.
+            view.setContentOffset(view.contentOffset, animated: false)
+            return
         }
-        pullOver = 0
-        let go = want
-        Trace.note("лента: отпустили — \(go ? "в день" : "к стене") (состояние \(pan.state.rawValue))")
-        if anchor != nil, let scroll = box.view { released = scroll.contentOffset.y }
-        anchor = nil
-        armed = false
         // После того как прокрутка сама решит про разгон.
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.released = nil
-            guard self.walls(), !self.driving else { return }
-            if go {
-                self.felt = true
-                self.wantDay?()
-                return
-            }
+            guard let self, self.walls(), !self.driving, !self.inHand else { return }
             let wall = self.restY(self.wallSide)
             let inside = self.wallSide > 0 ? self.y < wall - 0.5 : self.y > wall + 0.5
             if inside { self.glide(to: wall) }

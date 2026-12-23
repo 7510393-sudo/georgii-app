@@ -1521,19 +1521,11 @@ struct RootView: View {
             // нет и стены (P834).
             shell.screen == .search && shell.deck.isFile
         }
-        // В день тягой (P828): сперва лента доезжает до места дня, раздел
-        // меняется, когда встала, — как и при открытии картотеки. Прежде
-        // раздел менялся в миг отпускания, экран перестраивался, и ход
-        // догонял прыжком.
+        // Карточки дошли до конца, и дальше тянули один лист (P1443): он
+        // уже лёг в день сам — картотека под ним закрывается без хода.
         shell.ribbon.wantDay = { [shell] in
-            guard shell.screen == .search else { return }
-            backToDay {
-                // Толчок был на пороге (P800).
-                shell.ribbon.felt = false
-                var still = Transaction()
-                still.disablesAnimations = true
-                withTransaction(still) { shell.screen = .today }
-            }
+            guard shell.screen == .search else { return shell.ribbon.refresh() }
+            todayLanded()
         }
     }
 
@@ -1712,8 +1704,7 @@ struct RootView: View {
             } else
             // Из ленты в день: лента доезжает до места дня (P777).
             if old == .search && page == .today && !instant {
-                if !shell.ribbon.felt { Feel.thud() }
-                shell.ribbon.felt = false
+                Feel.thud()
                 backToDay()
                 return
             } else {
@@ -1797,7 +1788,7 @@ struct RootView: View {
     }
 
     /// Лента доезжает местом дня на экран, и день снова живой (P777).
-    private func backToDay(then: (() -> Void)? = nil) {
+    private func backToDay() {
         let ribbon = shell.ribbon
         // Карточка ещё садится — досадить разом (P923).
         ribbon.landing.hurry?()
@@ -1807,7 +1798,6 @@ struct RootView: View {
             withTransaction(still) { shell.go(.backInDay) }
             // Опись — когда лента уже закрыта (P797).
             archive.reloadSoon()
-            then?()
         }
         if ribbon.seen {
             ribbon.glide(to: 0, then: finish)
@@ -1903,8 +1893,8 @@ struct RootView: View {
     /// Край «Сегодня» в открытой картотеке тянут пальцем (P1423, автор
     /// 22.12: «всё должно быть точно так же», как открытие P1422): движется
     /// только лист, карточки под ним стоят. За порогом — лист доезжает в
-    /// день, не дотянули — назад к краю. Листание самих карточек к дню
-    /// (стена P779) — как было.
+    /// день, не дотянули — назад к краю. Тянут за карточки, а они дошли до
+    /// конца, — та же хватка, её берёт сама лента (P1443).
     private func carryToday(_ move: TodayGrip.Carry) {
         let ribbon = shell.ribbon
         switch move {
