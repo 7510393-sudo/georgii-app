@@ -821,7 +821,13 @@ final class MovementTests: XCTestCase {
         let name = app.textFields.matching(NSPredicate(format: "placeholderValue IN {'Name', 'Название'}")).firstMatch
         let field = app.textFields.matching(NSPredicate(format: "placeholderValue IN {'Place, address or coordinates', 'Место, адрес или координаты'}")).firstMatch
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).press(forDuration: 1.2)
-        XCTAssertTrue(name.waitForExistence(timeout: 6), "плашка не открылась")
+        let first = name.waitForExistence(timeout: 6)
+        XCTAssertTrue(first, "плашка не открылась")
+        if !first {
+            // Дальше — всё равно проверить лупу: ошибка уже записана.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.68)).press(forDuration: 2.5)
+            note("долгое нажатие", "с первого раза нет, со второго \(name.waitForExistence(timeout: 6) ? "да" : "нет")")
+        }
         sleep(2)
         save("20-лупа-при-плашке")
         XCTAssertTrue(loupe.exists && loupe.isHittable, "при открытой плашке лупы не видно")

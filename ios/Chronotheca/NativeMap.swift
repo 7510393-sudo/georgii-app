@@ -82,6 +82,11 @@ struct NativeMap: UIViewRepresentable {
         let press = UILongPressGestureRecognizer(target: context.coordinator,
                                                  action: #selector(Coordinator.pressed(_:)))
         press.minimumPressDuration = 0.45
+        // У карты есть свои жесты, и среди них — тоже по долгому касанию.
+        // Начнётся её жест первым — наш не сработает вовсе; поэтому они
+        // идут рядом (P1441).
+        press.delegate = context.coordinator
+        context.coordinator.press = press
         map.addGestureRecognizer(press)
 
         // Касание по пустому месту — закрыть панель. Сразу, не дожидаясь,
@@ -106,9 +111,6 @@ struct NativeMap: UIViewRepresentable {
         for g in [pan, pinch] as [UIGestureRecognizer] {
             g.cancelsTouchesInView = false
             g.delegate = context.coordinator
-            // Палец, поставивший точку, может чуть сдвинуться: это не ход
-            // карты, клавиатуру плашки он не прячет.
-            g.require(toFail: press)
             map.addGestureRecognizer(g)
         }
 
@@ -193,6 +195,9 @@ struct NativeMap: UIViewRepresentable {
         var parent: NativeMap
         var focused: MapFocus?
         var shown = false
+        weak var press: UILongPressGestureRecognizer?
+        /// Когда карты коснулись коротко (P1441).
+        private var touched = Date.distantPast
         /// Где стоит «где я» (P1282): меняется вместе с размером карты.
         var ringX: NSLayoutConstraint?
         var ringTop: NSLayoutConstraint?
@@ -267,6 +272,7 @@ struct NativeMap: UIViewRepresentable {
 
         @objc func tapped(_ g: UITapGestureRecognizer) {
             guard let map = g.view as? MKMapView else { return }
+            touched = Date()
             // Касание по метке — это выбор метки, а не пустое место.
             var hit = map.hitTest(g.location(in: map), with: nil)
             while let view = hit {
@@ -285,11 +291,19 @@ struct NativeMap: UIViewRepresentable {
         /// сам. Прежде карта, тронувшись, спрашивала, идёт ли ещё жест, — и
         /// быстрый взмах к этому времени успевал кончиться.
         @objc func dragged(_ g: UIGestureRecognizer) {
-            if g.state == .began { parent.onDrag() }
+            guard g.state == .began else { return }
+            // Палец, поставивший точку, может чуть сдвинуться: это не ход
+            // карты, клавиатуру плашки он не прячет.
+            if let press, press.state == .began || press.state == .changed { return }
+            parent.onDrag()
         }
 
         @objc func pressed(_ g: UILongPressGestureRecognizer) {
             guard g.state == .began, let map = g.view as? MKMapView else { return }
+            // Касание и сразу удержание — приближение одним пальцем, а не
+            // новая точка (P1441).
+            guard Date().timeIntervalSince(touched) > 0.8 else { return }
+            DeckTrail.mark("карта: долгое нажатие")
             let at = map.convert(g.location(in: map), toCoordinateFrom: map)
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             parent.onLongPress(at)
