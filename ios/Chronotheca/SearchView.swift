@@ -2037,9 +2037,18 @@ struct SearchBar: View {
                 .focused($typing)
                 .submitLabel(.search)
             if !search.query.isEmpty {
-                Button { search.query = "" } label: { Image(systemName: "xmark.circle.fill") }
-                    .foregroundStyle(Look.inkFaint)
-                    .accessibilityLabel(T("Очистить", "Clear"))
+                // Крупный, как на карте (P1440, P1444); нажимается вся
+                // высота строки, а сама строка от него не растёт.
+                Button { search.query = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 24))
+                        .foregroundStyle(Look.inkSoft)
+                        .frame(width: 40, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.vertical, -12)
+                .accessibilityLabel(T("Очистить", "Clear"))
             }
             filterMenu
         }
