@@ -24,6 +24,9 @@ enum Sync {
         /// SHA-256 содержимого, шестнадцатеричной строкой.
         var hash: String
         var size: Int
+        /// Когда файл сохранён (P1448) — для повторов, которые меняли до
+        /// того, как приложение стало помнить правки.
+        var at: Double? = nil
     }
 
     /// Опись архива: путь внутри архива («Diary/2026/2026-12-06.md») — файл.
@@ -93,9 +96,11 @@ enum Sync {
 
     /// Сложить две версии дня после сверки (P1158): строки, которых нет в
     /// своей версии, дописываются; в дневнике — под строкой с устройством в
-    /// скобках, в плане — дело с той же пометкой.
-    static func merge(_ mine: String, with theirs: String, from device: String, diary: Bool) -> String {
-        Vault.merge(mine, with: theirs, diary: diary, from: device)
+    /// скобках, в плане — новое дело с той же пометкой, а у общего дела
+    /// остаётся более позднее изменение (P1448).
+    static func merge(_ mine: String, with theirs: String, from device: String, diary: Bool,
+                      log: EditLog = EditLog(), day: String? = nil, newer: Bool? = nil) -> String {
+        Vault.merge(mine, with: theirs, diary: diary, from: device, log: log, day: day, newer: newer)
     }
 
     // MARK: - Опись
@@ -137,7 +142,9 @@ enum Sync {
                     unread.insert(inside + "/" + name)
                     continue
                 }
-                files[inside + "/" + name] = Entry(hash: hash(data), size: data.count)
+                let saved = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+                files[inside + "/" + name] = Entry(hash: hash(data), size: data.count,
+                                                   at: saved?.timeIntervalSince1970)
             }
         }
         return (files, unread)

@@ -66,6 +66,9 @@ final class SyncLink: ObservableObject {
     private var waiting: ((SyncMessage) -> Void)?
     // Ведомый: какую опись отдал — писать только поверх того, что в ней.
     private var given: Sync.Manifest = [:]
+    /// Память о правках дел обоих устройств и повторы второго (P1448).
+    private var edits = EditLog()
+    private var theirSeries: [Series]?
 
     // MARK: - Начать и закончить
 
@@ -158,6 +161,8 @@ final class SyncLink: ObservableObject {
         mine = [:]
         theirs = [:]
         given = [:]
+        edits = EditLog()
+        theirSeries = nil
         report = Report()
         waiting = nil
     }
@@ -304,6 +309,8 @@ final class SyncLink: ObservableObject {
                 return
             }
             self.theirs = files.filter { Sync.isSafe($0.key) }
+            self.edits = Edits.shared.all(self.root).union(reply.edits ?? EditLog())
+            self.theirSeries = reply.series
             self.listMine { files, unreadHere in
                 self.mine = files
                 let base = SyncBase.load(self.peerKey)
@@ -358,8 +365,13 @@ final class SyncLink: ObservableObject {
                     self.report.skipped += 1
                     return go()
                 }
+                var newer: Bool?
+                if let here = self.mine[path]?.at, let there = self.theirs[path]?.at { newer = there > here }
                 let merged = Data(Sync.merge(own, with: other, from: self.peerDevice,
-                                             diary: !path.hasPrefix(Vault.Folder.planner.rawValue + "/")).utf8)
+                                             diary: !path.hasPrefix(Vault.Folder.planner.rawValue + "/"),
+                                             log: self.edits,
+                                             day: ((path as NSString).lastPathComponent as NSString).deletingPathExtension,
+                                             newer: newer).utf8)
                 guard self.writeHere(path, merged, expected: self.mine[path]) else {
                     self.report.skipped += 1
                     return go()
@@ -397,10 +409,16 @@ final class SyncLink: ObservableObject {
     }
 
     private func finish() {
+        // Повторы и память о правках — до описи: они могут поправить дни.
+        var series: [Series]?
+        if let vault {
+            Repeats.absorb(theirSeries, edits: edits, vault: vault)
+            series = Repeats.list(vault)
+        }
         listMine { [weak self] files, _ in
             guard let self else { return }
             let base = files.mapValues(\.hash)
-            self.ask(SyncMessage(kind: .finish, base: base)) { [weak self] _ in
+            self.ask(SyncMessage(kind: .finish, base: base, edits: self.edits, series: series)) { [weak self] _ in
                 guard let self else { return }
                 SyncBase.save(base, for: self.peerKey)
                 self.done()
@@ -420,8 +438,11 @@ final class SyncLink: ObservableObject {
         switch message.kind {
         case .wantManifest:
             listMine { [weak self] files, unread in
-                self?.given = files
-                self?.send(SyncMessage(kind: .manifest, files: files, unread: Array(unread)))
+                guard let self else { return }
+                self.given = files
+                self.send(SyncMessage(kind: .manifest, files: files, unread: Array(unread),
+                                      edits: Edits.shared.all(self.root),
+                                      series: self.vault.flatMap(Repeats.list)))
             }
         case .want:
             guard let path = message.path, Sync.isSafe(path), let data = readMine(path) else {
@@ -454,6 +475,7 @@ final class SyncLink: ObservableObject {
             if ok { report.trashed += 1 } else { report.skipped += 1 }
             bump()
         case .finish:
+            if let vault { Repeats.absorb(message.series, edits: message.edits, vault: vault) }
             if let base = message.base { SyncBase.save(base, for: peerKey) }
             send(SyncMessage(kind: .ok))
             // Ведущий закроет связь сам; здесь — итог: что отдано, что

@@ -45,6 +45,11 @@ struct Series: Codable, Equatable {
     var stopped: Bool?
 
     var kind: Repeat.Every { Repeat.Every(rawValue: every) ?? .week }
+
+    /// То, что меняют «этот и все следующие», — полями памяти о правках.
+    var fields: [String: String] {
+        ["title": text.trimmingCharacters(in: .whitespaces), "time": time ?? "", "bell": bell ?? ""]
+    }
 }
 
 /// Повторяющиеся дела (P359).
@@ -170,7 +175,8 @@ enum Repeats {
     /// Вписать дело серии в файл дня. `true` — оно там (вписано сейчас или
     /// уже было), `false` — не вышло, попробовать позже.
     static func put(_ s: Series, on date: Date, vault: Vault) -> Bool {
-        change(on: date, vault: vault) { rows in
+        // Дописывает приложение, а не человек: это не правка (P1448).
+        change(on: date, vault: vault, note: false) { rows in
             guard !rows.contains(where: { $0.repeats?.series == s.id }) else { return false }
             var row = PlanRow.task(time: s.time, bell: s.bell, s.text)
             row.repeats = Repeat(every: s.kind, series: s.id)
@@ -191,9 +197,9 @@ enum Repeats {
 
     /// Поправить в файле дня строку дела серии или убрать её. `false` — не
     /// вышло (файл не прочитался или изменился).
-    static func edit(_ id: String, on date: Date, vault: Vault,
+    static func edit(_ id: String, on date: Date, vault: Vault, note: Bool = true,
                      _ apply: @escaping (inout [PlanRow], Int) -> Void) -> Bool {
-        change(on: date, vault: vault) { rows in
+        change(on: date, vault: vault, note: note) { rows in
             guard let i = rows.firstIndex(where: { $0.repeats?.series == id }) else { return false }
             apply(&rows, i)
             return true
@@ -202,19 +208,128 @@ enum Repeats {
 
     /// Прочитать файл плана дня, дать поправить строки, записать. `fix`
     /// возвращает `false`, если править нечего, — тогда файл не трогается.
-    private static func change(on date: Date, vault: Vault,
+    /// `note` — правка человека: запомнить, что и когда поменяли (P1448).
+    private static func change(on date: Date, vault: Vault, note: Bool = true,
                                _ fix: (inout [PlanRow]) -> Bool) -> Bool {
         guard let url = vault.file(.planner, for: date) else { return false }
         let was = Vault.reading(at: url)
         if was == .away { return false }
         var file = DayFile(text: was.text)
         var rows = Plan.rows(from: file.body)
+        let before = rows
         guard fix(&rows) else { return true }
         file.body = Plan.body(from: rows)
         if file.value("date") == nil { file.set("date", Vault.stamp(date)) }
         // Ещё раз с диска: файл могли поправить, пока мы его собирали.
         guard Vault.reading(at: url, coordinated: false) == was else { return false }
-        return Vault.write(file.text, to: url) == nil
+        guard Vault.write(file.text, to: url) == nil else { return false }
+        if note { Edits.shared.note(vault.root, day: Vault.stamp(date), was: before, now: rows) }
+        return true
+    }
+
+    // MARK: - Списки повторов двух устройств (P1448)
+
+    /// Два списка — в один. Повтор остаётся один, название, время и
+    /// напоминание — какими их сделали позже; убранный не возвращается.
+    static func merge(_ mine: [Series], with theirs: [Series], log: EditLog) -> [Series] {
+        var out: [Series] = []
+        for s in mine {
+            guard let other = theirs.first(where: { $0.id == s.id }) else {
+                if s.stopped == true || !log.ruleGone(s.id) { out.append(s) }
+                continue
+            }
+            var one = s.stopped != true && other.stopped == true ? other : s
+            let a = s.fields, b = other.fields
+            func later(_ name: String) -> Bool {
+                guard let x = a[name], let y = b[name], x != y else { return false }
+                return log.second(EditLog.rule, EditLog.ruleKey(s.id), name, x, y) ?? x.isEmpty
+            }
+            one.text = later("title") ? other.text : s.text
+            one.time = later("time") ? other.time : s.time
+            one.bell = later("bell") ? other.bell : s.bell
+            one.until = max(s.until, other.until)
+            let missed = Set((s.missed ?? []) + (other.missed ?? [])).sorted()
+            one.missed = missed.isEmpty ? nil : missed
+            out.append(one)
+        }
+        for s in theirs where !mine.contains(where: { $0.id == s.id }) {
+            if s.stopped == true || !log.ruleGone(s.id) { out.append(s) }
+        }
+        return out
+    }
+
+    /// Дни, которые другое устройство вписало раньше, чем узнало о правке
+    /// повтора: новое время — и туда, а убранный повтор — оттуда. День,
+    /// который меняли отдельно и позже, остаётся своим.
+    static func catchUp(_ ids: Set<String>, log: EditLog, vault: Vault, open: Date?) {
+        let cal = Calendar.current
+        for id in ids {
+            let key = EditLog.ruleKey(id)
+            guard let rule = log.days[EditLog.rule]?[key],
+                  let since = rule.fields[EditLog.since].flatMap({ Vault.date(from: $0.value) }) else { continue }
+            let days = scan(id, after: max(since, cal.date(byAdding: .day, value: -1, to: Date()) ?? since),
+                            vault: vault)
+            if rule.gone != nil {
+                if !days.isEmpty { _ = clear(id, from: days, vault: vault, open: open) }
+                continue
+            }
+            for day in days {
+                if let open, cal.isDate(open, inSameDayAs: day) { continue }
+                let own = log.days[Vault.stamp(day)]?[key]?.fields ?? [:]
+                _ = change(on: day, vault: vault, note: false) { rows in
+                    guard let k = rows.firstIndex(where: { $0.repeats?.series == id }) else { return false }
+                    let now = EditLog.fields(rows[k])
+                    var fixed = false
+                    for name in ["title", "time", "bell"] {
+                        guard let mark = rule.fields[name], let value = now[name], value != mark.value,
+                              mark.past.contains(value), (own[name]?.at ?? 0) <= mark.at else { continue }
+                        let new: String? = mark.value.isEmpty ? nil : mark.value
+                        switch name {
+                        case "title": rows[k].text = mark.value
+                        case "time": rows[k].time = new
+                        default: rows[k].bell = new
+                        }
+                        fixed = true
+                    }
+                    return fixed
+                }
+            }
+        }
+    }
+
+    /// После «Сверить»: принять чужие повторы и память о правках.
+    static func absorb(_ theirs: [Series]?, edits: EditLog?, vault: Vault, open: Date? = nil) {
+        if let edits { Edits.shared.absorb(edits, vault.root) }
+        guard let theirs, let mine = list(vault) else { return }
+        let log = Edits.shared.all(vault.root)
+        let both = merge(mine, with: theirs, log: log)
+        if both != mine { save(both, vault) }
+        let ids = Set((mine + theirs).filter { s in
+            log.ruleGone(s.id) || mine.first { $0.id == s.id }?.fields != theirs.first { $0.id == s.id }?.fields
+        }.map(\.id))
+        catchUp(ids, log: log, vault: vault, open: open)
+    }
+
+    /// Список повторов правили на двух устройствах без связи — iCloud
+    /// спрятал одну его версию; сложить, как день (P570). Спрашивается в
+    /// стороне: вопрос идёт через iCloud (P807).
+    static func settleVersions(_ vault: Vault) {
+        guard let url = url(vault) else { return }
+        DispatchQueue.global(qos: .utility).async {
+            guard let versions = NSFileVersion.unresolvedConflictVersionsOfItem(at: url), !versions.isEmpty else { return }
+            let others = versions.compactMap { v in
+                (try? Data(contentsOf: v.url)).flatMap { try? JSONDecoder().decode([Series].self, from: $0) }
+            }
+            // Прочитались не все — не помечать разобранным, спросить потом.
+            guard others.count == versions.count else { return }
+            DispatchQueue.main.async {
+                guard Self.url(vault) == url, let mine = list(vault) else { return }
+                let log = Edits.shared.all(vault.root)
+                let both = others.reduce(mine) { merge($0, with: $1, log: log) }
+                if both != mine, !save(both, vault) { return }
+                for v in versions { v.isResolved = true }
+            }
+        }
     }
 
     // MARK: - Серия целиком
@@ -244,6 +359,7 @@ enum Repeats {
     /// Дописать все серии на год вперёд — при каждом возвращении в
     /// приложение. Обычно писать нечего: год вперёд уже вписан.
     static func extendAll(vault: Vault, open: Date?) {
+        settleVersions(vault)
         var list = load(vault)
         guard !list.isEmpty else { return }
         let today = Calendar.current.startOfDay(for: Date())
