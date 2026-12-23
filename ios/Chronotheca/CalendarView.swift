@@ -129,18 +129,7 @@ struct CalendarView: View {
             // Месяц и год — те, что были до смены вида (P840): лента, собранная
             // заново, вставала по прежнему сдвигу на чужой месяц и успевала его
             // запомнить — «Месяц» открывался не тем месяцем и годом.
-            let keep = shown
-            switching = true
-            top = period(keep)
-            // Ещё раз, когда лента уже собрана заново из месяцев (лет) (P822).
-            DispatchQueue.main.async {
-                shown = keep
-                top = period(keep)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    shown = keep
-                    switching = false
-                }
-            }
+            stay()
         }
         // Маленький календарь отмечает день, открытый на большом экране
         // (P1439, автор: «открываю лист какого-то дня в картотеке —
@@ -172,6 +161,22 @@ struct CalendarView: View {
             // «Календарь»).
             selected = Vault.stamp(DayStore.today())
             goHome(asked: true)
+        }
+    }
+
+    /// Лента встаёт на тот же месяц или год: сменили вид или повернули iPad.
+    private func stay() {
+        let keep = shown
+        switching = true
+        top = period(keep)
+        // Ещё раз, когда лента уже собрана заново из месяцев (лет) (P822).
+        DispatchQueue.main.async {
+            shown = keep
+            top = period(keep)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                shown = keep
+                switching = false
+            }
         }
     }
 
@@ -282,6 +287,11 @@ struct CalendarView: View {
             }
             .onChange(of: cell, initial: true) { _, c in
                 if yearDot != c { yearDot = c }
+            }
+            // Экран другого размера (повернули iPad) — страница года другой
+            // высоты, и лента вставала бы между годами (P1446).
+            .onChange(of: geo.size) { _, _ in
+                if kind == .year { stay() }
             }
         }
         // Тот же тёплый стол, что под поиском (P755) — и под калькой до

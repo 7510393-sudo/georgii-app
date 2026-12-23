@@ -1037,6 +1037,9 @@ struct RootView: View {
                     if AppWindow.notePage(now) { windowStamp &+= 1 }
                     return
                 }
+                // Меняется расположение, а не место (P1446): картотека и
+                // запись дня потом встанут, где стояли.
+                keepPlace()
                 pageSettle = Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(250))
                     guard !Task.isCancelled else { return }
@@ -1052,8 +1055,14 @@ struct RootView: View {
     /// возвращается к той карточке, на которой её оставили (P1439).
     private func rebuildDay(_ size: CGSize) {
         guard AppWindow.notePage(size) else { return }
-        if shell.deck.isOpen { shell.ribbon.hold() }
+        keepPlace()
         windowStamp &+= 1
+    }
+
+    /// Страница «Дня» сейчас соберётся заново — запомнить, где она стояла.
+    private func keepPlace() {
+        shell.ribbon.hold()
+        SheetPlace.hold()
     }
 
     /// Маленькая часть трёх частей (P1439): касание в любом месте делает её
