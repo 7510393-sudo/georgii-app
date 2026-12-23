@@ -415,6 +415,8 @@ struct DayPage: View {
                          // записанные дни после него. В сегодня — повторное
                          // касание «Дневника».
                          let ribbon = shell.ribbon
+                         // Поверх листа поднимается «Сегодня» (P1447).
+                         guard !ribbon.rise.glide.running else { return }
                          shell.dayInHand()
                          guard shell.screen == .today, shell.overlays.movingTask == nil, shell.deck.isPulled else {
                              if ribbon.inHand {
@@ -492,6 +494,10 @@ struct DayPage: View {
                          }
                      },
                      onPullMove: { [shell, store] amount, dir in
+                         // «Сегодня» уже поднимается поверх этого листа — он
+                         // уходит, и тянуть его нельзя (P1447): два хода
+                         // накладывались, и картотека застревала.
+                         guard !shell.ribbon.rise.glide.running else { return }
                          shell.dayInHand()
                          guard shell.screen == .today, shell.overlays.movingTask == nil else { return }
                          let ribbon = shell.ribbon

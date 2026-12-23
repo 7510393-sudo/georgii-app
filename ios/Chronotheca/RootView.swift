@@ -1286,7 +1286,10 @@ struct RootView: View {
                 // P886).
                 // В трёх частях (P1259, автор: «маленький „День“ — заглушка,
                 // ничего не листается, не отмечается») — живой и маленьким.
-                .allowsHitTesting(shell.screen == .today || (shell.spread && shell.screen != .search))
+                // Пока поверх поднимается «Сегодня», лист под ним не трогают
+                // (P1447).
+                .allowsHitTesting(todayRise == 0
+                                  && (shell.screen == .today || (shell.spread && shell.screen != .search)))
                 .modifier(UnfoldVeil(unfold: shell.ribbon.unfold, flight: shell.ribbon.unfold.flight))
                 .modifier(FoldVeil(fold: shell.ribbon.fold, landing: shell.deck.isLanding))
         }
