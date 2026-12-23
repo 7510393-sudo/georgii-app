@@ -135,18 +135,9 @@ struct MapScreen: View {
             // прежде вверху между уголками, P283).
         }
         .animation(.easeOut(duration: Motion.tap), value: panel)
-        // Плашка точки открыта — лупы и строки поиска нет (P1420, автор:
-        // «строка поиска и плашка одновременно стоят над клавиатурой… и
-        // человек должен решить, куда ставит курсор»; как в Картах Apple:
-        // карточка места встаёт вместо поиска). Строка плавно уходит вниз и
-        // так же возвращается, когда плашку закрыли (P893).
-        .overlay(alignment: .bottom) {
-            bar
-                .offset(y: panel == nil ? 0 : 90)
-                .opacity(panel == nil ? 1 : 0)
-                .allowsHitTesting(panel == nil)
-                .animation(.easeOut(duration: Motion.change), value: panel)
-        }
+        // Плашка точки открыта — строки поиска нет, а лупа на месте (P1435,
+        // автор: «надо, чтобы лупа всегда была на экране, но в виде кнопки»).
+        .overlay(alignment: .bottom) { bar }
         .onChange(of: panel) { _, now in
             // Плашку открыли, пока искали, — поиск закрывается. Найденное
             // стоит метками (P1427) — поиск ждёт под плашкой: закрыли её —
@@ -442,43 +433,61 @@ struct MapScreen: View {
         .animation(SearchBar.keysMove, value: keyboard)
         .animation(.easeOut(duration: Motion.tap), value: rising)
         .animation(.easeOut(duration: Motion.change), value: searching)
+        .animation(.easeOut(duration: Motion.change), value: panel)
         .onChange(of: keyboard > 0) { _, up in
             if up { rising = false }
         }
     }
 
-    /// Клавиатура — своя, карты: открыт раздел «Карта» и ищут (P622;
-    /// пока пишут название точки, строки внизу нет — P1420). Чужая — с дневника, из которого коснулись
-    /// места в записи, — кнопки не поднимает: прежде они оставались
-    /// посреди карты (снимок автора 25.10).
+    /// Клавиатура — своя, карты: открыт раздел «Карта» и ищут (P622) или
+    /// открыта плашка точки — лупа видна и над клавиатурой (P1435). Чужая —
+    /// с дневника, из которого коснулись места в записи, — кнопки не
+    /// поднимает: прежде они оставались посреди карты (снимок автора 25.10).
     private var ownKeyboard: Bool {
         // Маленькая карта в трёх частях (P1258): ищут и пишут в ней, не
         // открывая её большой, — строка поиска встаёт над клавиатурой, если
         // та до неё достаёт.
-        keyboard > 0 && (shell.screen == .map || pane != nil) && searching
+        keyboard > 0 && (shell.screen == .map || pane != nil) && (searching || panel != nil)
     }
 
-    /// Ищут — на месте кнопок строка поиска, над клавиатурой (P803).
-    @ViewBuilder private var barRow: some View {
-        if searching {
-            MapSearch(open: $searching, places: places,
-                      region: { seen.region },
-                      ready: $areaReady, moved: $areaMoved, here: areaAsk, pick: found, show: showPins)
-                .padding(.horizontal, 8)
-                .opacity(rising ? 0 : 1)
-        } else {
-            buttons
+    /// Ищут — на месте лупы строка поиска, над клавиатурой (P803). Открыта
+    /// плашка — снова лупа, а строка с найденным ждёт под ней невидимой:
+    /// двух мест для курсора разом нет (P1435).
+    private var barRow: some View {
+        ZStack(alignment: .bottom) {
+            if searching {
+                MapSearch(open: $searching, places: places,
+                          region: { seen.region },
+                          ready: $areaReady, moved: $areaMoved, here: areaAsk, pick: found, show: showPins)
+                    .padding(.horizontal, 8)
+                    .opacity(rising || panel != nil ? 0 : 1)
+                    .allowsHitTesting(panel == nil)
+                    .accessibilityHidden(panel != nil)
+            }
+            if !searching || panel != nil {
+                buttons
+            }
         }
     }
 
+    /// Лупу нажали (P1435): открытая плашка уходит, на её место — поиск.
+    /// Искали до плашки — возвращается строка с теми же словами и метками.
+    private func openSearch() {
+        if panel != nil {
+            me = nil
+            selected = nil
+            withAnimation(.easeOut(duration: Motion.change)) { panel = nil }
+            if searching { return hideKeyboard() }
+        }
+        // Строка ждёт клавиатуру (P1287); внешняя клавиатура iPad
+        // экранной не поднимет — тогда ждёт недолго.
+        rising = keyboard == 0
+        withAnimation(.easeOut(duration: Motion.change)) { searching = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { rising = false }
+    }
+
     private var buttons: some View {
-        Button {
-            // Строка ждёт клавиатуру (P1287); внешняя клавиатура iPad
-            // экранной не поднимет — тогда ждёт недолго.
-            rising = keyboard == 0
-            withAnimation(.easeOut(duration: Motion.change)) { searching = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { rising = false }
-        } label: {
+        Button(action: openSearch) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(Look.ink)
