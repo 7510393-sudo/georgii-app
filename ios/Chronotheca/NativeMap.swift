@@ -97,6 +97,21 @@ struct NativeMap: UIViewRepresentable {
         tap.require(toFail: press)
         map.addGestureRecognizer(tap)
 
+        // Карту двигают или сводят пальцами — свои жесты рядом с жестами
+        // карты, ничего у них не отнимают (P1436).
+        let pan = UIPanGestureRecognizer(target: context.coordinator,
+                                         action: #selector(Coordinator.dragged(_:)))
+        let pinch = UIPinchGestureRecognizer(target: context.coordinator,
+                                             action: #selector(Coordinator.dragged(_:)))
+        for g in [pan, pinch] as [UIGestureRecognizer] {
+            g.cancelsTouchesInView = false
+            g.delegate = context.coordinator
+            // Палец, поставивший точку, может чуть сдвинуться: это не ход
+            // карты, клавиатуру плашки он не прячет.
+            g.require(toFail: press)
+            map.addGestureRecognizer(g)
+        }
+
         // «Где я» и компас — справа сверху, как в Картах.
         let track = MKUserTrackingButton(mapView: map)
         let compass = MKCompassButton(mapView: map)
@@ -266,6 +281,13 @@ struct NativeMap: UIViewRepresentable {
             true
         }
 
+        /// Карту тронул палец, а не программа (P803, P1436): жест сообщает
+        /// сам. Прежде карта, тронувшись, спрашивала, идёт ли ещё жест, — и
+        /// быстрый взмах к этому времени успевал кончиться.
+        @objc func dragged(_ g: UIGestureRecognizer) {
+            if g.state == .began { parent.onDrag() }
+        }
+
         @objc func pressed(_ g: UILongPressGestureRecognizer) {
             guard g.state == .began, let map = g.view as? MKMapView else { return }
             let at = map.convert(g.location(in: map), toCoordinateFrom: map)
@@ -389,14 +411,6 @@ struct NativeMap: UIViewRepresentable {
                 guard let view, view.annotation === annotation else { return }
                 view.image = EntryPin.draw(image, count: count)
             }
-        }
-
-        /// Карту тронул палец, а не программа (P803).
-        func mapView(_ map: MKMapView, regionWillChangeAnimated animated: Bool) {
-            let touched = map.subviews.first?.gestureRecognizers?.contains {
-                $0.state == .began || $0.state == .changed
-            } ?? false
-            if touched { parent.onDrag() }
         }
 
         func mapView(_ map: MKMapView, regionDidChangeAnimated animated: Bool) {
