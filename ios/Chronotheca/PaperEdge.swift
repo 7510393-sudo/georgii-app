@@ -256,10 +256,9 @@ private struct EdgePiece: View {
         let ready = PageTexture.agedReady(order) ?? art
         ZStack {
             if let ready {
-                // Цвет стола (`Desk`), без тени: рядом стол без неё, и у
-                // выреза корешка была видна полоска.
-                Image(uiImage: ready.cut).renderingMode(.template).resizable()
-                    .foregroundStyle(Scheme.current.today)
+                // Ровно цвет стола: чуть темнее или светлее — и у выреза
+                // корешка видна полоска.
+                Desk().mask { Image(uiImage: ready.cut).resizable() }
                 Image(uiImage: ready.frame).resizable()
             }
         }
