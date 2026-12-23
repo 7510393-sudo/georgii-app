@@ -422,6 +422,20 @@ final class Ribbon: ObservableObject {
     private var slotTop: CGFloat = 0
     private var watch: NSKeyValueObservation?
     private weak var watched: UIScrollView?
+    /// В каком окне прокрутки снят замер места дня (P1437).
+    private weak var slotWindow: UIScrollView?
+    /// Замеру места дня можно верить: место собрано, и мерили его в той
+    /// ленте, что на экране. iPad повернули — страница собирается заново
+    /// (P1197), лента новая, а прежний замер снят при другой ширине: по нему
+    /// открытая картотека улетала в конец будущего и дальше него (P1437).
+    private var trusted: Bool {
+        guard seen, known, let slotWindow else { return false }
+        return slotWindow === box.view
+    }
+
+    /// Лента собрана заново: прежний замер места дня — не её.
+    func rebuilt() { slotWindow = nil }
+
     /// Сколько раз окно прокрутки ленты собиралось (для следа, P975).
     private var windows = 0
 
@@ -487,6 +501,7 @@ final class Ribbon: ObservableObject {
         // отставать на кадр от прокрутки — не верим ему.
         guard !driving else { return }
         slotTop = top
+        slotWindow = scroll
         known = true
         slotFresh = true
         farSide = 0
@@ -672,6 +687,10 @@ final class Ribbon: ObservableObject {
     }
 
     private func follow(_ offset: CGFloat) {
+        // Открытая картотека встаёт в покой (P1437): лист «Сегодня» ждёт у
+        // своего края, а не мелькает через экран вместе с местом дня, к
+        // которому лента подходит за замером.
+        if restWant != nil, case .file = deck { return }
         guard !inHand else { return }
         // Место дня не замерено после пересборки — лист у своего края
         // (P899), а не по старому замеру.
@@ -853,7 +872,7 @@ final class Ribbon: ObservableObject {
     /// дальнее со второго раза, P906). Не нашлось вовсе — `then` всё равно
     /// выполняется: ждать его дольше некому.
     func settle(_ dir: Int, then: (() -> Void)? = nil) {
-        if seen, !driving, restWant == nil {
+        if trusted, !driving, restWant == nil {
             place(restY(dir))
             then?()
             return
@@ -867,7 +886,7 @@ final class Ribbon: ObservableObject {
         if let then { want.then.append(then) }
         restWant = want
         restIdle = 0
-        if !seen {
+        if !trusted {
             slotFresh = false
             home?()
         }
@@ -878,7 +897,7 @@ final class Ribbon: ObservableObject {
     }
 
     @objc private func restTick() {
-        guard var want = restWant, let scroll = box.view else {
+        guard var want = restWant else {
             rested()
             return
         }
@@ -890,7 +909,7 @@ final class Ribbon: ObservableObject {
         }
         // Места дня ещё нет, его замер старый или ленту ведёт ход — ждём.
         // Пока ведёт ход, попытки не тратятся: он кончится сам.
-        guard seen, known, slotFresh, !driving else {
+        guard let scroll = box.view, trusted, slotFresh, !driving else {
             want.calm = nil
             if !driving { restIdle += 1 }
             if restIdle >= 8 {
@@ -901,8 +920,12 @@ final class Ribbon: ObservableObject {
                     return
                 }
                 want.tries -= 1
-                if !seen || !slotFresh {
+                if !trusted || !slotFresh {
                     Trace.note("лента: места дня нет на экране — переход")
+                    // Короткая лента могла и так стоять у дня: переход её не
+                    // сдвинет, и замера не будет. На точку в сторону — и он
+                    // придёт (P1437).
+                    if want.tries < 4, let scroll = box.view { scroll.contentOffset.y += 1 }
                     home?()
                 }
             }
@@ -927,7 +950,7 @@ final class Ribbon: ObservableObject {
     /// Событий не дождались: лента встаёт по тому замеру, какой есть (если
     /// место дня собрано), и «потом» выполняется.
     private func giveUp(_ dir: Int) {
-        place(restY(dir))
+        if trusted { place(restY(dir)) }
         rested()
     }
 
@@ -937,6 +960,7 @@ final class Ribbon: ObservableObject {
         let then = restWant?.then ?? []
         restWant = nil
         slotFresh = true
+        refresh()
         for act in then { act() }
     }
 
@@ -958,7 +982,7 @@ final class Ribbon: ObservableObject {
 
     /// Место дня — на верх экрана, под день, без хода.
     func park() {
-        if seen, !driving { place(0) } else { home?() }
+        if trusted, !driving { place(0) } else { home?() }
     }
 
     private func finish() {

@@ -357,6 +357,7 @@ struct SearchView: View {
         .clipShape(TopCut(cut: above))
         .offset(y: -above)
         .onAppear {
+            ribbon.rebuilt()
             // Место дня — на верх экрана, а не на верх окна ленты: окно выше
             // экрана на запас (P861).
             ribbon.home = { proxy.scrollTo(Ribbon.slotID, anchor: Afar.screenTop(height)) }
