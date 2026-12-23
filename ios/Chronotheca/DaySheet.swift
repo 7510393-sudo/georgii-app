@@ -59,6 +59,8 @@ struct DaySheet<Plan: View, Diary: View>: View {
     @State private var scroller = SheetScroller()
     /// Тяга за край листа — к картотеке (P769).
     @StateObject private var pull = EdgePull()
+    /// Где стоит запись — на случай поворота iPad (P1446).
+    @State private var place = SheetPlace()
 
     private static var top: String { "страница-верх" }
     private static var diaryTop: String { "страница-дневник" }
@@ -161,6 +163,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                             // едут вместе с листом.
                             .onChange(of: g.frame(in: .named(Self.window)).minY, initial: true) { _, y in
                                 pageScroll?.scrolled(to: y)
+                                if onPull != nil { place.stir(scroller, Vault.stamp(date)) }
                             }
                     })
                     // Место под клавиатуру: без него строку, в которой пишут,
@@ -194,6 +197,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     .onAppear {
                         goHome(proxy)
                         settle(proxy, fresh: true)
+                        if onPull != nil { place.opened(scroller, Vault.stamp(date)) }
                     }
                     .onChange(of: home) { _, _ in goHome(proxy) }
                     .onChange(of: land) { _, _ in settle(proxy, fresh: false) }
@@ -239,7 +243,10 @@ struct DaySheet<Plan: View, Diary: View>: View {
                 let needed = max(0, -box.minY + outer.size.height + below - box.height)
                 if needed < hold { hold = needed }
             }
-            .onChange(of: date) { _, _ in hold = 0 }
+            .onChange(of: date) { _, now in
+                hold = 0
+                if onPull != nil { place.opened(scroller, Vault.stamp(now)) }
+            }
             // Пока пишут, лист за край не тянется: палец занят текстом.
             .onChange(of: keyboard, initial: true) { _, now in pull.enabled = now == 0 }
             .onAppear {
@@ -449,6 +456,123 @@ struct GridSnap: Layout {
 /// Прокрутка листа, найденная по месту (P457).
 final class SheetScroller {
     weak var view: UIScrollView?
+}
+
+/// Место, на котором стоит открытая запись (P1446, автор: «при повороте
+/// меняется только расположение, но не место, на котором открыты экраны»).
+/// iPad повернули — страница собирается заново, строки в ней переносятся
+/// иначе, и прежний сдвиг показал бы другое. Поэтому помнится само место:
+/// какой по счёту текст у верха экрана и какая его доля уже ушла за верх.
+final class SheetPlace {
+    private struct Spot {
+        let stamp: String
+        /// Который из текстов страницы и сколько их всего; −1 — текстов нет.
+        let index: Int
+        let count: Int
+        /// Доля текста за верхом экрана; без текстов — доля всей прокрутки.
+        let share: CGFloat
+    }
+    private static var last: Spot?
+    private static var held: Spot?
+    private static var heldAt: CFTimeInterval = 0
+
+    private var stirred: CFTimeInterval = 0
+    private var waits = false
+    /// Страница сама встаёт на место — это не выбор человека.
+    private var landing = false
+
+    /// Экран сейчас сменит размер — запомнить место до него.
+    static func hold() {
+        let now = CACurrentMediaTime()
+        guard now - heldAt > 0.6 else { return }
+        heldAt = now
+        held = last
+    }
+
+    /// Страницу листают: встанет — снять место.
+    func stir(_ box: SheetScroller, _ stamp: String) {
+        stirred = CACurrentMediaTime()
+        guard !waits, !landing else { return }
+        waits = true
+        soon(box, stamp)
+    }
+
+    private func soon(_ box: SheetScroller, _ stamp: String) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self else { return }
+            if CACurrentMediaTime() - self.stirred < 0.14 { return self.soon(box, stamp) }
+            self.waits = false
+            guard !self.landing, let view = box.view else { return }
+            Self.last = Self.spot(view, stamp)
+        }
+    }
+
+    /// Страница собрана заново — на прежнее место. Высота текстов известна
+    /// не с первого кадра: место уточняется, пока лист не тронули.
+    /// Просто открыли день — помнить пока нечего.
+    func opened(_ box: SheetScroller, _ stamp: String) {
+        let spot = Self.held.flatMap { $0.stamp == stamp ? $0 : nil }
+        Self.held = nil
+        Self.heldAt = 0
+        Self.last = spot
+        guard let spot else { return }
+        landing = true
+        step(box, spot, left: 6, after: 0.02)
+    }
+
+    private func step(_ box: SheetScroller, _ spot: Spot, left: Int, after: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + after) { [weak self] in
+            guard let self else { return }
+            let touched = box.view.map { $0.isTracking || $0.isDecelerating } ?? false
+            guard left > 0, !touched else {
+                self.landing = false
+                return
+            }
+            if let view = box.view, let y = Self.offset(view, spot), abs(view.contentOffset.y - y) > 0.5 {
+                view.contentOffset.y = y
+            }
+            self.step(box, spot, left: left - 1, after: 0.06)
+        }
+    }
+
+    /// Тексты страницы сверху вниз — их рамки в самой странице.
+    private static func texts(_ view: UIScrollView) -> [CGRect] {
+        var found: [CGRect] = []
+        var stack: [UIView] = view.subviews
+        while let v = stack.popLast() {
+            if v is UITextView {
+                let frame = v.convert(v.bounds, to: view)
+                if !v.isHidden, frame.height > 1 { found.append(frame) }
+                continue
+            }
+            stack.append(contentsOf: v.subviews)
+        }
+        return found.sorted { $0.minY < $1.minY }
+    }
+
+    private static func most(_ view: UIScrollView) -> CGFloat {
+        max(0, view.contentSize.height + view.adjustedContentInset.bottom - view.bounds.height)
+    }
+
+    private static func spot(_ view: UIScrollView, _ stamp: String) -> Spot? {
+        let y = view.contentOffset.y
+        guard y > 1 else { return nil }
+        let all = texts(view)
+        if let i = all.firstIndex(where: { $0.maxY > y }) {
+            return Spot(stamp: stamp, index: i, count: all.count, share: (y - all[i].minY) / all[i].height)
+        }
+        let end = most(view)
+        return end > 1 ? Spot(stamp: stamp, index: -1, count: all.count, share: y / end) : nil
+    }
+
+    private static func offset(_ view: UIScrollView, _ spot: Spot) -> CGFloat? {
+        let end = most(view)
+        guard end > 1 else { return nil }
+        if spot.index < 0 { return min(end, max(0, spot.share * end)) }
+        let all = texts(view)
+        guard all.count == spot.count, all.indices.contains(spot.index) else { return nil }
+        return min(end, max(0, all[spot.index].minY + spot.share * all[spot.index].height))
+    }
 }
 
 /// Выключает у прокрутки, в которой стоит, оттяжку за край (P445) и

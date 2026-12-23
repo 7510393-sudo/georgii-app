@@ -28,6 +28,9 @@ struct SearchView: View {
     /// Какая стопка пустых дней раскрыта (P988): число её первого дня.
     /// Раскрыта всегда одна — раскрыли другую, прежняя сложилась.
     @State private var unfolded: String?
+    /// Номер этой ленты: рамки карточек прежней, ещё не ушедшей с экрана,
+    /// не считаются (P1446).
+    @State private var list = Ribbon.nextList()
     /// Календарь поправили — карточки будущего перечитывают события (P1350).
     @State private var calendarTick = 0
     /// Когда последний раз сама пришла подсказка, что стопку раскрывают
@@ -324,11 +327,11 @@ struct SearchView: View {
                         } action: { frame in
                             // Где карточки на экране — чтобы, закрыв открытый с
                             // неё день, вернуть ленту туда же (P893).
-                            ribbon.saw(entry.id, frame.offsetBy(dx: 0, dy: -above))
+                            ribbon.saw(entry.id, frame.offsetBy(dx: 0, dy: -above), list: list)
                         }
                         // Карточку разобрала ленивая стопка — её рамки больше
                         // нет: по ней видно, удался ли переход к карточке (P906).
-                        .onDisappear { ribbon.saw(entry.id, nil) }
+                        .onDisappear { ribbon.saw(entry.id, nil, list: list) }
                         .padding(.top, entry.over ? -Search.overlap : 0)
                         .modifier(Distance(side: entry.depth, height: height))
                         .id(entry.id)
@@ -756,14 +759,17 @@ struct SearchView: View {
 
     /// Лента в покое: вчера над нижней строкой или завтра под строкой поиска.
     /// `back` — лента собрана заново: вернуться к карточке, на которой её
-    /// оставили при обмене экранов iPad (P1439).
+    /// оставили при обмене экранов iPad (P1439) или повороте (P1446).
     private func settle(back: Bool = false) {
         guard case .file(let side) = shell.deck, !shell.ribbon.busy else { return }
         shell.ribbon.opened()
         let ribbon = shell.ribbon
-        let held = back ? ribbon.takeHeld() : nil
+        let held = back ? ribbon.takeHeld(side) : nil
         ribbon.settle(side.rawValue) {
             guard let held else { return }
+            // Лента на своём месте: опись, перечитанная следом, не вернёт
+            // её к «Сегодня».
+            ribbon.settledHere()
             ribbon.seat(held.id, top: held.top) { _ in }
         }
     }

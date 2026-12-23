@@ -66,7 +66,14 @@ final class Ribbon: ObservableObject {
     /// Замер несёт метку (P923): сколько раз лента к мигу замера двигала
     /// себя сама. Снятый до последнего сдвига решений не принимает — по
     /// таким лента прежде поправляла себя дважды и уезжала мимо.
-    func saw(_ id: String, _ frame: CGRect?) {
+    func saw(_ id: String, _ frame: CGRect?, list: Int) {
+        // iPad повернули — новая лента проступает поверх прежней, и та ещё
+        // отдаёт свои рамки, а уходя, стирает их. Верим только новой (P1446).
+        guard list >= owner else { return }
+        if list > owner {
+            owner = list
+            frames = [:]
+        }
         let at = box.view?.contentOffset.y ?? 0
         let mark = moves
         Slow.late(Slow.card) { [weak self] in
@@ -81,6 +88,14 @@ final class Ribbon: ObservableObject {
             // Не из самого замера: сдвиг ленты меняет то, что сейчас мерится.
             DispatchQueue.main.async { [weak self] in self?.seatStep() }
         }
+    }
+
+    /// Чья лента сейчас на экране: у каждой собранной заново номер больше.
+    private var owner = 0
+    private static var lists = 0
+    static func nextList() -> Int {
+        lists += 1
+        return lists
     }
 
     /// Какие карточки есть в ленте (ставит картотека при каждой сборке).
@@ -168,21 +183,74 @@ final class Ribbon: ObservableObject {
         seatStep()
     }
 
-    /// Карточка, на которой картотеку оставили при обмене экранов (P1439), —
-    /// верхняя из видимых. Прежние рамки больше не верны: лента соберётся
-    /// заново.
-    private var held: (id: String, top: CGFloat)?
+    /// Место, на котором картотеку оставили (P1439, P1446): карточка у края
+    /// «Сегодня» — в прошлом нижняя, в будущем верхняя — и сколько от неё до
+    /// этого края. Высота экрана при повороте другая, а у края всё то же.
+    private struct Stand {
+        let side: Deck.Side
+        let id: String
+        let gap: CGFloat
+    }
+    /// Место снимается, когда лента встала, а не в миг поворота: тогда экран
+    /// уже другого размера, и рамки карточек — тоже. Пусто — у «Сегодня».
+    private var stand: Stand?
+    private var held: Stand?
+    private var heldAt: CFTimeInterval = 0
+    private var stirred: CFTimeInterval = 0
+    private var standWaits = false
 
-    func hold() {
-        held = frames.filter { ids.contains($0.key) && $0.value.maxY > 60 && $0.value.minY < height }
-            .min { $0.value.minY < $1.value.minY }
-            .map { ($0.key, max(0, $0.value.minY)) }
-        frames = [:]
+    /// Лента сдвинулась: встанет — снять место.
+    private func stir() {
+        stirred = CACurrentMediaTime()
+        guard !standWaits else { return }
+        standWaits = true
+        standSoon()
     }
 
-    func takeHeld() -> (id: String, top: CGFloat)? {
-        defer { held = nil }
-        return held
+    private func standSoon() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self else { return }
+            let busy = self.driving || self.inHand || self.restWant != nil || self.seatWant != nil
+            if busy || CACurrentMediaTime() - self.stirred < 0.14 { return self.standSoon() }
+            self.standWaits = false
+            self.takeStand()
+        }
+    }
+
+    private func takeStand() {
+        stand = nil
+        guard case .file(let side) = deck, let scroll = box.view, height > 0 else { return }
+        if trusted, abs(slotTop - scroll.contentOffset.y - restY(side.rawValue)) < 2 { return }
+        let seen = frames.filter { ids.contains($0.key) }
+        if side == .past {
+            let low = height - FollowRibbon.peekBottom - 20
+            guard let card = seen.filter({ $0.value.minY < low && $0.value.maxY > 0 })
+                .max(by: { $0.value.minY < $1.value.minY }) else { return }
+            stand = Stand(side: side, id: card.key, gap: height - card.value.minY)
+        } else {
+            guard let card = seen.filter({ $0.value.minY >= FollowRibbon.peekTop - 20 && $0.value.minY < height })
+                .min(by: { $0.value.minY < $1.value.minY }) else { return }
+            stand = Stand(side: side, id: card.key, gap: card.value.minY)
+        }
+    }
+
+    /// Экран сейчас сменит размер: запомнить место. Размер меняется и в
+    /// несколько шагов — верно место до первого из них.
+    func hold() {
+        let now = CACurrentMediaTime()
+        guard now - heldAt > 0.6 else { return }
+        heldAt = now
+        held = stand
+        Trace.note("лента: место до смены размера — \(stand.map { "\($0.id), до края \(Int($0.gap))" } ?? "у «Сегодня»")")
+    }
+
+    func takeHeld(_ side: Deck.Side) -> (id: String, top: CGFloat)? {
+        defer {
+            held = nil
+            heldAt = 0
+        }
+        guard let held, held.side == side, ids.contains(held.id) else { return nil }
+        return (held.id, side == .past ? height - held.gap : held.gap)
     }
 
     /// Наведение больше не нужно.
@@ -560,6 +628,7 @@ final class Ribbon: ObservableObject {
         watched = scroll
         watch = scroll.observe(\.contentOffset, options: [.new]) { [weak self] view, _ in
             self?.scrolled(view)
+            self?.stir()
         }
         scroll.panGestureRecognizer.addTarget(self, action: #selector(panned(_:)))
     }

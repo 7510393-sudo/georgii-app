@@ -114,6 +114,69 @@ final class PadLandscapeShots: XCTestCase {
         }
     }
 
+    /// iPad повернули — место на экранах прежнее (P1446): долистанная
+    /// картотека, запись дня, карта, месяц и год календаря. Снимки «50-…»:
+    /// стоя, лёжа, снова стоя.
+    func testPlaceAfterTurn() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let dir = env["PAD_SHOTS_DIR"], !dir.isEmpty else {
+            throw XCTSkip("снимки лёжа — только в прогоне «Снимки экрана»")
+        }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("не iPad") }
+        func drag(_ app: XCUIApplication, from: CGVector, to: CGVector) {
+            app.coordinate(withNormalizedOffset: from)
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: to),
+                       withVelocity: .fast, thenHoldForDuration: 0.2)
+            RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+        }
+        let up = CGVector(dx: 0.6, dy: 0.3), down = CGVector(dx: 0.6, dy: 0.75)
+        let cases: [(name: String, screen: String, act: (XCUIApplication) -> Void)] = [
+            ("прошлое", "search", { app in for _ in 0..<3 { drag(app, from: up, to: down) } }),
+            ("будущее", "filefuture", { app in for _ in 0..<3 { drag(app, from: down, to: up) } }),
+            ("запись", "", { app in drag(app, from: down, to: CGVector(dx: 0.6, dy: 0.6)) }),
+            ("карта", "map", { app in drag(app, from: up, to: CGVector(dx: 0.3, dy: 0.5)) }),
+            ("месяц", "calendar", { app in drag(app, from: CGVector(dx: 0.5, dy: 0.5), to: CGVector(dx: 0.5, dy: 0.2)) }),
+        ]
+        for one in cases {
+            XCUIDevice.shared.orientation = .portrait
+            let app = XCUIApplication()
+            app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
+            if !one.screen.isEmpty { app.launchEnvironment["CHRONOTHECA_SCREEN"] = one.screen }
+            app.launch()
+            RunLoop.current.run(until: Date().addingTimeInterval(8))
+            one.act(app)
+            let first = cards(app)
+            save("50-\(one.name)-1-стоя", in: dir)
+            XCUIDevice.shared.orientation = .landscapeLeft
+            RunLoop.current.run(until: Date().addingTimeInterval(5))
+            let lying = cards(app)
+            save("50-\(one.name)-2-лёжа", in: dir)
+            XCUIDevice.shared.orientation = .portrait
+            RunLoop.current.run(until: Date().addingTimeInterval(5))
+            let again = cards(app)
+            save("50-\(one.name)-3-снова-стоя", in: dir)
+            print("ЛЁЖА поворот \(one.name): стоя \(first) | лёжа \(lying) | снова \(again)")
+            if one.screen == "search" || one.screen == "filefuture" {
+                let edge = one.screen == "search" ? first.last : first.first
+                XCTAssertNotNil(edge, "карточек не видно")
+                XCTAssertEqual(one.screen == "search" ? lying.last : lying.first, edge, "после поворота другое место")
+                XCTAssertEqual(again, first, "после двух поворотов другое место")
+            }
+            app.terminate()
+        }
+    }
+
+    /// Корешки карточек, что на экране, — сверху вниз.
+    private func cards(_ app: XCUIApplication) -> [String] {
+        let height = app.windows.firstMatch.frame.height
+        return app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^[0-9]{4} .*"))
+            .allElementsBoundByIndex
+            .map { (label: $0.label, top: $0.frame.minY) }
+            .filter { $0.top > 60 && $0.top < height - 110 }
+            .sorted { $0.top < $1.top }
+            .map(\.label)
+    }
+
     private func report(_ app: XCUIApplication, _ file: String) {
         let open = app.staticTexts["openScreen"].firstMatch
         let page = app.staticTexts["pageAt"].firstMatch

@@ -27,6 +27,20 @@ struct MapDay {
     let today: Bool
 }
 
+/// Карта, которая говорит, что её экран стал другого размера (P1446).
+final class TurnedMap: MKMapView {
+    var turned: ((MKMapView) -> Void)?
+    private var was = CGSize.zero
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.size != was else { return }
+        let first = was == .zero
+        was = bounds.size
+        if !first { turned?(self) }
+    }
+}
+
 /// Карты Apple как есть — с их жестами и кнопками (P217).
 ///
 /// Прежняя карта была нарисована средствами SwiftUI, и у неё не работало
@@ -63,8 +77,9 @@ struct NativeMap: UIViewRepresentable {
     var small = false
 
     func makeUIView(context: Context) -> MKMapView {
-        let map = MKMapView()
+        let map = TurnedMap()
         map.delegate = context.coordinator
+        map.turned = { [weak keeper = context.coordinator] map in keeper?.turned(map) }
         map.showsUserLocation = true
         map.showsCompass = false
         map.showsScale = true
@@ -173,7 +188,7 @@ struct NativeMap: UIViewRepresentable {
         keeper.sync(map)
         if let focus, focus != keeper.focused {
             keeper.focused = focus
-            keeper.wide = nil
+            keeper.spot = nil
             let region = MKCoordinateRegion(center: focus.center,
                                             latitudinalMeters: focus.meters,
                                             longitudinalMeters: focus.meters)
@@ -194,9 +209,73 @@ struct NativeMap: UIViewRepresentable {
         /// «Где я» и компас: у маленькой карты их нет (P1439).
         var controls: [UIView] = []
         var small = false
-        /// Что было видно на большой карте, пока она маленькая (P1439).
+        /// Где стоит большая карта (P1439, P1446): середина и сколько
+        /// карты в одной точке экрана. Помнится и пока карта маленькая, и
+        /// когда iPad повернули: экран другой, а место и масштаб — те же.
         /// Карту за это время повели к точке — пусто.
-        var wide: MKMapRect?
+        struct Spot {
+            let middle: MKMapPoint
+            let scale: Double
+            let size: CGSize
+
+            func rect(_ size: CGSize) -> MKMapRect {
+                let w = scale * Double(size.width), h = scale * Double(size.height)
+                return MKMapRect(x: middle.x - w / 2, y: middle.y - h / 2, width: w, height: h)
+            }
+        }
+        var spot: Spot?
+
+        /// Карту подвинули — запомнить, где она. Карту с новым размером, пока
+        /// она не вернулась на место, не слушать: это сдвинул поворот.
+        private func note(_ map: MKMapView) {
+            let size = map.bounds.size
+            guard !small, size.width > 1, size.height > 1, spot == nil || spot?.size == size else { return }
+            let rect = map.visibleMapRect
+            guard !rect.isNull, rect.width > 0 else { return }
+            spot = Spot(middle: MKMapPoint(x: rect.midX, y: rect.midY),
+                        scale: rect.width / Double(size.width), size: size)
+        }
+
+        /// Экран другого размера: iPad повернули (P1446) — то же место в том
+        /// же масштабе.
+        func turned(_ map: MKMapView) {
+            guard shown, let spot, small || spot.size != map.bounds.size else { return }
+            put(map)
+        }
+
+        /// Большая — ровно на своё место; маленькая — так, чтобы было видно
+        /// всё, что на большой.
+        private func put(_ map: MKMapView) {
+            DispatchQueue.main.async { [weak self, weak map] in
+                guard let self, let map, map.bounds.width > 1 else { return }
+                guard let spot = self.spot else { return self.note(map) }
+                if self.small {
+                    map.setVisibleMapRect(spot.rect(spot.size), animated: false)
+                    return
+                }
+                let size = map.bounds.size
+                self.spot = Spot(middle: spot.middle, scale: spot.scale, size: size)
+                // Карту повернули или наклонили пальцами — только середина:
+                // рамкой она встала бы прямо.
+                if map.camera.heading != 0 || map.camera.pitch != 0 {
+                    map.setCenter(spot.middle.coordinate, animated: false)
+                } else {
+                    let want = spot.rect(size)
+                    map.setVisibleMapRect(want, animated: false)
+                    // Рамку карта вписывает в свои поля (знак «Карты» внизу) —
+                    // выходит чуть дальше и выше. Поправка на промах, иначе
+                    // с каждым поворотом карта отъезжала бы.
+                    let got = map.visibleMapRect
+                    guard got.width > 0, abs(got.width / want.width - 1) > 0.002
+                        || abs(got.midX - want.midX) + abs(got.midY - want.midY) > want.width * 0.002 else { return }
+                    let w = want.width * want.width / got.width, h = want.height * want.width / got.width
+                    let k = want.width / got.width
+                    map.setVisibleMapRect(MKMapRect(x: want.midX - (got.midX - want.midX) * k - w / 2,
+                                                    y: want.midY - (got.midY - want.midY) * k - h / 2,
+                                                    width: w, height: h), animated: false)
+                }
+            }
+        }
 
         /// Карта стала маленькой — то же место целиком; снова большой —
         /// ровно то, что на ней оставили (P1439). Ставится, когда у карты уже
@@ -205,13 +284,7 @@ struct NativeMap: UIViewRepresentable {
             small = now
             controls.forEach { $0.isHidden = now }
             guard shown else { return }
-            let rect = now ? map.visibleMapRect : wide
-            wide = now ? rect : nil
-            guard let rect, !rect.isNull, rect.width > 0 else { return }
-            DispatchQueue.main.async { [weak self, weak map] in
-                guard let self, let map, self.small == now, !now || self.wide != nil else { return }
-                map.setVisibleMapRect(rect, animated: false)
-            }
+            put(map)
         }
         /// Что сейчас стоит на карте — по метке на каждую: чтобы не
         /// переставлять метки зря.
@@ -441,6 +514,7 @@ struct NativeMap: UIViewRepresentable {
 
         func mapView(_ map: MKMapView, regionDidChangeAnimated animated: Bool) {
             parent.onRegion(map.region)
+            note(map)
             // Отъехали далеко или вернулись — стрелки с названиями плавно
             // сменяются маленькими точками и обратно (P1098, P1099, как у карт
             // Apple и Google: вдали — только метки, вблизи — с подписями).
