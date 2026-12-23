@@ -810,6 +810,29 @@ final class MovementTests: XCTestCase {
         }
     }
 
+    /// Лупа видна и при открытой плашке точки, и над клавиатурой; нажали —
+    /// плашка ушла, открылся поиск (P1435).
+    func testMapLoupeClosesPanel() {
+        launch(trace: "след-лупа")
+        app.buttons["bottom.map"].firstMatch.tap()
+        XCTAssertTrue(wait(6) { openScreen == "map" }, "карта не открылась")
+        sleep(3)
+        let loupe = app.buttons.matching(NSPredicate(format: "label IN {'Search the map', 'Поиск на карте'}")).firstMatch
+        let name = app.textFields.matching(NSPredicate(format: "placeholderValue IN {'Name', 'Название'}")).firstMatch
+        let field = app.textFields.matching(NSPredicate(format: "placeholderValue IN {'Place, address or coordinates', 'Место, адрес или координаты'}")).firstMatch
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).press(forDuration: 1.2)
+        XCTAssertTrue(name.waitForExistence(timeout: 6), "плашка не открылась")
+        sleep(2)
+        save("20-лупа-при-плашке")
+        XCTAssertTrue(loupe.exists && loupe.isHittable, "при открытой плашке лупы не видно")
+        XCTAssertFalse(field.exists, "строка поиска стоит вместе с плашкой")
+        loupe.tap()
+        XCTAssertTrue(wait(6) { !name.exists }, "лупу нажали, а плашка осталась")
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "поиск не открылся")
+        sleep(2)
+        save("20-лупа-поиск")
+    }
+
     /// Листок дел связан с днём (P1424): корешок — под столбцом выбранного
     /// дня; с чужим месяцем листка на экране нет, со своим — возвращается.
     func testCalendarSheetFollowsDay() {
