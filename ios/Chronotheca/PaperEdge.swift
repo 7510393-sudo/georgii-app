@@ -122,6 +122,11 @@ extension PageTexture {
             }
             return d
         }
+
+        /// До низа карточки, лежащего под соседней: углы скруглены.
+        @inline(__always) func foot(_ x: Float, _ y: Float) -> Float {
+            min(bend(x, h - y, 10), bend(w - x, h - y, 10))
+        }
     }
 
     /// Нарисовать край заказа (`AgedOrder`).
@@ -160,11 +165,16 @@ extension PageTexture {
         var frame = [UInt8](repeating: 0, count: W * H * 4)
         var cut = [UInt8](repeating: 0, count: W * H * 4)
         let gap = order.part.gap
+        // Низ карточки лежит под соседней: рвётся и скругляется, как всё, —
+        // иначе сбоку торчит ровно обрезанный уголок, — но не темнеет:
+        // тень над краем соседней читалась бы вторым краем (P1430).
+        let tucked = order.part == .whole && order.openBottom
         if !gap { for i in 0..<W * H { cut[i * 4 + 3] = 255 } }
 
         func paint(_ X: Int, _ Y: Int) {
             let x = (Float(X) + 0.5) / Float(px), y = (Float(Y) + 0.5) / Float(px)
-            let d = line.distance(x, y)
+            let side = line.distance(x, y)
+            let d = tucked ? min(side, line.foot(x, y)) : side
             guard d < limit else { return }
             let i = (Y * W + X) * 4
             guard d > -1 else {
@@ -182,14 +192,20 @@ extension PageTexture {
             let paper = max(0, min(1, e * Float(px) + 0.5))
             cut[i + 3] = UInt8((gap ? 1 - paper : paper) * 255)
             guard paper > 0 else { return }
-            let from = max(0, e)
+            let from = max(0, e + side - d)
             let strength = 0.75 + 0.5 * tone.at(x, y)
             var worn = peak * strength * exp(-from / (reach * (0.7 + 0.6 * far.at(x, y))))
             // К границе счёта — ровно ноль, без ступеньки.
             let q = min(1, max(0, (limit - from) / (limit * 0.5)))
             worn *= q * q * (3 - 2 * q)
             let mottle = (spots.at(x, y) - 0.5) * 1.8 + (dots.at(x, y) - 0.5) * 1.5
-            paintAged(&frame, i, worn: worn, distance: from, mottle: mottle, line: rim)
+            paintAged(&frame, i, worn: worn, distance: max(0, e), mottle: mottle, line: rim)
+            // У листа край лежит поверх стола, а не вырезается: на границе
+            // он прозрачен ровно настолько, насколько здесь бумаги, — иначе
+            // край идёт зубчиками.
+            if gap, paper < 1 {
+                for k in i..<(i + 4) { frame[k] = UInt8(Float(frame[k]) * paper) }
+            }
         }
 
         // Середина листа чистая: строки, где край только по бокам, считаются
@@ -197,7 +213,7 @@ extension PageTexture {
         let edge = Int(limit * Float(px)) + 1
         let roof = order.part == .bottom || order.part == .left || order.part == .right
             ? -1 : Int((line.tab + limit) * Float(px)) + 1
-        let floor = order.part == .bottom || (order.part == .whole && !order.openBottom) ? H - edge : H
+        let floor = order.part == .bottom || order.part == .whole ? H - edge : H
         for Y in 0..<H {
             if Y < roof || Y >= floor || W <= edge * 2 {
                 for X in 0..<W { paint(X, Y) }
@@ -240,11 +256,10 @@ private struct EdgePiece: View {
         let ready = PageTexture.agedReady(order) ?? art
         ZStack {
             if let ready {
-                // Цвет стола (`Desk`) и лёгкая тень листа на нём.
+                // Цвет стола (`Desk`), без тени: рядом стол без неё, и у
+                // выреза корешка была видна полоска.
                 Image(uiImage: ready.cut).renderingMode(.template).resizable()
                     .foregroundStyle(Scheme.current.today)
-                Image(uiImage: ready.cut).renderingMode(.template).resizable()
-                    .foregroundStyle(Color.black.opacity(0.1))
                 Image(uiImage: ready.frame).resizable()
             }
         }
