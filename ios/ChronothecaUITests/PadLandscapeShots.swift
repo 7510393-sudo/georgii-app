@@ -63,6 +63,16 @@ final class PadLandscapeShots: XCTestCase {
             report(app, file)
             save(file, in: dir)
         }
+        // Касание маленького экрана делает его большим (P1439).
+        for (file, pane) in [("49-касание-календаря", "pane.calendar"),
+                             ("49-касание-дневника", "pane.today"),
+                             ("49-касание-карты", "pane.map")] {
+            let tap = app.buttons[pane].firstMatch
+            if tap.waitForExistence(timeout: 5) { tap.tap() } else { print("ЛЁЖА нет экрана \(pane)") }
+            RunLoop.current.run(until: Date().addingTimeInterval(4))
+            report(app, file)
+            save(file, in: dir)
+        }
         // Календарь открыт, iPad повернули стоя и обратно (P1205): после
         // смены ширины на экране оставался «День».
         app.buttons["bottom.calendar"].firstMatch.tap()

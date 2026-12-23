@@ -375,7 +375,7 @@ struct SearchView: View {
                 // Ленивая стопка ставит дальнее со второго раза — это ждёт
                 // сам покой ленты, по замеру места дня (P928; прежде —
                 // второй раз через 0,3 с).
-                if shell.deck.isOpen { settle() } else { ribbon.park() }
+                if shell.deck.isOpen { settle(back: true) } else { ribbon.park() }
                 // Снимок «лента поиска»: список пролистан, как у человека.
                 if Search.deep {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -755,10 +755,17 @@ struct SearchView: View {
     }
 
     /// Лента в покое: вчера над нижней строкой или завтра под строкой поиска.
-    private func settle() {
+    /// `back` — лента собрана заново: вернуться к карточке, на которой её
+    /// оставили при обмене экранов iPad (P1439).
+    private func settle(back: Bool = false) {
         guard case .file(let side) = shell.deck, !shell.ribbon.busy else { return }
         shell.ribbon.opened()
-        shell.ribbon.settle(side.rawValue)
+        let ribbon = shell.ribbon
+        let held = back ? ribbon.takeHeld() : nil
+        ribbon.settle(side.rawValue) {
+            guard let held else { return }
+            ribbon.seat(held.id, top: held.top) { _ in }
+        }
     }
 
     @ViewBuilder private func piece(_ entry: Entry, sample: String?) -> some View {

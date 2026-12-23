@@ -50,12 +50,6 @@ struct RootView: View {
     /// Три части (P1254, P1259): что сейчас большое, и что растёт на большое
     /// место — откуда и насколько (0 — в прежнем окне, 1 — на месте).
     @State private var shownMain: Shell.Screen = .today
-    /// Что большое в трёх частях (P1261, автор: «карточка в маленьком дне
-    /// открывается там же, в маленьком окне; экраны меняются местами только
-    /// при нажатии на кнопку нижней строки»). Ставит его только нижняя
-    /// строка (`tapSection`); раздел, открытый касанием внутри части
-    /// (картотека, «Открыть день», точка из текста), его не меняет.
-    @State private var bigPane: Shell.Screen = .today
     @State private var growScreen: Shell.Screen?
     @State private var growFrom: CGRect = .zero
     @State private var growT: CGFloat = 1
@@ -85,9 +79,6 @@ struct RootView: View {
     @State private var sideShown: Double = 1
     /// Номер обмена: поздний конец прежнего хода не трогает новый.
     @State private var swapID = 0
-    /// Пишут в маленьком «Дне» внизу колонки трёх частей (P1263): черта
-    /// между ним и картой поднимается над клавиатурой.
-    @State private var dayKeys = false
     /// Окно широкое — слева оглавление (iPad лёжа, P1199).
     /// Размер всего окна (P1212): по нему — колонка на широком iPad.
     @State private var windowSize: CGSize = .zero
@@ -243,10 +234,6 @@ struct RootView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.turnTime) {
                 withAnimation(.easeOut(duration: Motion.big)) { sideShown = 1 }
             }
-        }
-        // Колонка трёх частей — для «＋» над клавиатурой (P1275).
-        .onChange(of: Spread.wide(windowSize) ? Self.trioSide(windowSize.width) : 0, initial: true) { _, side in
-            KeyboardBar.column = side
         }
         // Мультфильм первого запуска (P1057) — самым первым, до папки;
         // кончился — тает, под ним выбор папки или день.
@@ -449,12 +436,7 @@ struct RootView: View {
                 .overlay(alignment: .topTrailing) {
                     ZStack(alignment: .topTrailing) {
                         if let m = overlays.movingTask {
-                            // Дело переносят в маленьком «Дне» (P1413, автор:
-                            // «календарь для переноса появляется не возле
-                            // маленького, а там же, где при большом») —
-                            // листок у левой колонки, над этим «Днём».
-                            MoveDaySticker(task: m,
-                                           side: shell.spread && shownMain != .today ? .leading : .trailing)
+                            MoveDaySticker(task: m)
                                 .transition(.move(edge: .top).combined(with: .opacity))
                         }
                         if overlays.showingSettings {
@@ -758,11 +740,7 @@ struct RootView: View {
             // Что сейчас большое (P1259): в трёх частях — `shownMain`, его
             // меняют вместе с ходом обмена; лентой вбок — открытый раздел.
             let main = trio ? shownMain : current
-            // Пишут в маленьком «Дне» внизу колонки (P1263) — верх клавиатуры
-            // в мерке экрана: по нему поднимается черта над «Днём».
-            let keysTop: CGFloat? = trio && dayKeys && keyboard.height > 0
-                ? keyboard.top - geo.frame(in: .global).minY : nil
-            let placed = trio ? Self.trio(geo.size, main: main, below: barBelowHere, keysTop: keysTop)
+            let placed = trio ? Self.trio(geo.size, main: main, below: barBelowHere)
                               : Self.strip(geo.size)
             let slots = placed
             let big: (Shell.Screen) -> Bool = { $0 == main }
@@ -776,6 +754,7 @@ struct RootView: View {
                 Sections(rects: [slots.map, slots.day, slots.calendar], content: slots.content) {
                     mapPage(width: slots.map.width, small: trio && !big(.map))
                         .frame(width: slots.map.width, height: slots.map.height)
+                        .modifier(small(.map, trio && !big(.map)))
                         .background(Look.chrome)
                         .environment(\.barBelow, trio && !big(.map) ? 0 : barBelowHere)
                         .overlay(alignment: big(.map) ? .leading : .trailing) {
@@ -814,6 +793,7 @@ struct RootView: View {
                                                     removal: .modifier(active: Keep(), identity: Keep())))
                     }
                         .frame(width: slots.day.width, height: slots.day.height)
+                        .modifier(small(.today, trio && !big(.today)))
                         .environment(\.barBelow, trio && !big(.today) ? 0 : barBelowHere)
                         // Черта между разделами (P818): на ходу видно, где
                         // кончается один и начинается другой.
@@ -842,6 +822,7 @@ struct RootView: View {
                     // на большом месте разом перестраивался в маленький).
                     CalendarView(mode: !trio ? .plain : big(.calendar) ? .wide : .small)
                         .frame(width: slots.calendar.width, height: slots.calendar.height)
+                        .modifier(small(.calendar, trio && !big(.calendar)))
                         .environment(\.barBelow, trio && !big(.calendar) ? 0 : barBelowHere)
                         .background(Desk())
                         .overlay(alignment: .leading) { if !trio { PageSeam() } }
@@ -891,8 +872,6 @@ struct RootView: View {
                         .allowsHitTesting(false)
                     }
                 }
-                // Черта над маленьким «Днём» — плавным ходом (P1263, P893).
-                .animation(.spring(response: 0.42, dampingFraction: 0.92), value: keysTop)
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $pageAt)
@@ -925,7 +904,10 @@ struct RootView: View {
             // ушедшая часть до конца хода стоит на большом месте как была, и
             // новая наползает на неё; окно, из которого вышла новая, — стол.
             // Закрытая целиком, ушедшая встаёт в это окно и проступает.
-            .onChange(of: bigPane) { _, now in
+            // Большое — открытый раздел (P1439): меняет его касание маленького
+            // экрана, нижняя строка и «Открыть день» с большой карты или
+            // большого календаря.
+            .onChange(of: current) { _, now in
                 guard trio else { shownMain = now; return }
                 guard now != shownMain else { return }
                 let old = shownMain
@@ -942,7 +924,7 @@ struct RootView: View {
                         arriveScreen = nil
                         arriveT = 1
                         shownMain = now
-                        if AppWindow.notePage(after.day.size) { windowStamp &+= 1 }
+                        rebuildDay(after.day.size)
                     }
                     return
                 }
@@ -985,7 +967,7 @@ struct RootView: View {
                     shownMain = now
                     // «День» сменил мерку — собирается сразу по новой, до
                     // первого кадра хода.
-                    if AppWindow.notePage(after.day.size) { windowStamp &+= 1 }
+                    rebuildDay(after.day.size)
                 }
                 NextFrame.run {
                     withAnimation(.easeOut(duration: 0.25)) { arriveT = 1 }
@@ -1005,31 +987,12 @@ struct RootView: View {
                     }
                 }
             }
-            // Где пишут — смотрится, когда клавиатура встала или курсор
-            // перешёл в другое поле (P1263).
-            .onChange(of: keyboard.height > 0) { _, _ in
-                noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
-            }
-            .onChange(of: shownMain) { _, _ in
-                noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in
-                noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in
-                noteTyping(day: slots.day, origin: geo.frame(in: .global).origin)
-            }
             // Повторы убраны или поправлены в других днях (P1340) — опись
             // перечитать: иначе картотека и календарь показывали прежнее.
             .onReceive(NotificationCenter.default.publisher(for: Repeats.changed)) { _ in
                 archive.reloadSoon()
             }
             // Повернули iPad — что открыто, то и большое.
-            // Маленький календарь открыл день при открытой картотеке (P1273).
-            .onChange(of: shell.dayFromCalendar) { _, _ in
-                closeRibbonNow()
-                if shell.screen == .search { shell.screen = .today }
-            }
             .onChange(of: trio, initial: true) { _, _ in
                 var quiet = Transaction()
                 quiet.disablesAnimations = true
@@ -1039,7 +1002,6 @@ struct RootView: View {
                     smallShot = nil
                     arriveScreen = nil
                     arriveT = 1
-                    bigPane = current
                     shownMain = current
                 }
             }
@@ -1048,7 +1010,7 @@ struct RootView: View {
             // сегодня, даже если закрыт был на другом экране»): сразу, без
             // обмена частей — на экран ещё не смотрят.
             .onChange(of: shell.homeAsk) { _, _ in
-                guard trio, bigPane != .today || shownMain != .today else { return }
+                guard trio else { return }
                 var quiet = Transaction()
                 quiet.disablesAnimations = true
                 withTransaction(quiet) {
@@ -1059,12 +1021,11 @@ struct RootView: View {
                     arriveScreen = nil
                     arriveT = 1
                     shownMain = .today
-                    bigPane = .today
                 }
             }
-            // Снимки для CI открывают раздел сами, без нижней строки.
-            .onChange(of: current) { _, now in
-                if Vault.isPreview || !trio { bigPane = now }
+            // Кнопок у маленького «Дня» нет (P1439).
+            .onChange(of: trio && shownMain != .today, initial: true) { _, now in
+                if shell.daySmall != now { shell.daySmall = now }
             }
             // Мерка «Дня» — для всего, что на его странице меряет ширину
             // (P1254, `AppWindow.page`). Окно меняется (поворот, окно рядом
@@ -1076,6 +1037,9 @@ struct RootView: View {
                     if AppWindow.notePage(now) { windowStamp &+= 1 }
                     return
                 }
+                // Меняется расположение, а не место (P1446): картотека и
+                // запись дня потом встанут, где стояли.
+                keepPlace()
                 pageSettle = Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(250))
                     guard !Task.isCancelled else { return }
@@ -1087,20 +1051,24 @@ struct RootView: View {
         }
     }
 
-    /// Пишут ли в маленьком «Дне» внизу колонки трёх частей (P1263): так
-    /// бывает, когда большой — календарь; «День» тогда внизу, и клавиатура
-    /// закрывает его почти целиком. Поле, в котором курсор, стоит в колонке
-    /// слева и заходит в часть «Дня» — значит, пишут в нём; в маленькой
-    /// карте над ним — нет.
-    private func noteTyping(day: CGRect, origin: CGPoint) {
-        var now = false
-        if shell.spread, shownMain == .calendar, keyboard.height > 0,
-           let view = FirstResponder.current() as? UIView, view.window != nil {
-            let frame = view.convert(view.bounds, to: nil)
-            let part = day.offsetBy(dx: origin.x, dy: origin.y)
-            now = frame.minX < part.maxX - 1 && frame.maxY > part.minY + 1
-        }
-        if dayKeys != now { dayKeys = now }
+    /// «День» сменил мерку при обмене — собирается по новой; картотека
+    /// возвращается к той карточке, на которой её оставили (P1439).
+    private func rebuildDay(_ size: CGSize) {
+        guard AppWindow.notePage(size) else { return }
+        keepPlace()
+        windowStamp &+= 1
+    }
+
+    /// Страница «Дня» сейчас соберётся заново — запомнить, где она стояла.
+    private func keepPlace() {
+        shell.ribbon.hold()
+        SheetPlace.hold()
+    }
+
+    /// Маленькая часть трёх частей (P1439): касание в любом месте делает её
+    /// большой, внутри ничего не нажимается.
+    private func small(_ screen: Shell.Screen, _ on: Bool) -> SmallPane {
+        SmallPane(on: on, screen: screen) { tapSection(screen) }
     }
 
     /// Рост части, что выходит на большое место (P1259): из прежнего окна
@@ -1203,21 +1171,14 @@ struct RootView: View {
     /// (автор: «день будет сворачиваться вверх»). Колонка слева — до низа
     /// окна, под нижней строкой (`below`): строка лежит только под большой
     /// частью. Клавиатура закрывает нижнюю — календарь, в нём не печатают.
-    /// Пишут в маленьком «Дне» внизу (`keysTop` — верх клавиатуры, P1263):
-    /// черта между картой и «Днём» поднимается так, чтобы над клавиатурой
-    /// у «Дня» было 320 точек, но у карты оставалось не меньше 120.
-    static func trio(_ size: CGSize, main: Shell.Screen, below: CGFloat,
-                     keysTop: CGFloat? = nil) -> Slots {
+    static func trio(_ size: CGSize, main: Shell.Screen, below: CGFloat) -> Slots {
         let side = trioSide(size.width)
         let column = size.height + below
         // Календарю внизу — ровно по клеткам телефонного размера (P1260,
         // автор: «клетки не должны быть меньше телефонных»; вместо 43% колонки
         // P1259), карте — всё остальное (P1259: «лучше дать место карте» —
         // клавиатура лёжа закрывает календарь почти целиком).
-        var top = max(column * 0.4, column - CalendarView.smallHeight(width: side) - gap).rounded()
-        if let keysTop, main == .calendar {
-            top = min(top, max(120, keysTop - 320)).rounded()
-        }
+        let top = max(column * 0.4, column - CalendarView.smallHeight(width: side) - gap).rounded()
         let big = CGRect(x: side + gap, y: 0, width: size.width - side - gap, height: size.height)
         let up = CGRect(x: 0, y: 0, width: side, height: top)
         let down = CGRect(x: 0, y: top + gap, width: side, height: column - top - gap)
@@ -1237,7 +1198,7 @@ struct RootView: View {
                 .frame(width: size.width, height: size.height)
                 // Лупа — на картотеке, под листом «Сегодня» (P1354): лист
                 // со своим «＋» накрывает её, а не сменяет.
-                .overlay(alignment: .bottomTrailing) { SearchLoupe() }
+                .overlay(alignment: .bottomTrailing) { SearchLoupe().opacity(shell.daySmall ? 0 : 1) }
                 // Картотека проступает плавно, по мере того как лист уходит
                 // (P858): прежде появлялась разом с первым движением.
                 .modifier(RibbonFade(ribbon: shell.ribbon, unfold: shell.ribbon.unfold,
@@ -1284,12 +1245,9 @@ struct RootView: View {
                 // Сворачивается вверх шторкой и уходит, когда в гнездо
                 // полетела его полоса (P1015; вместо таяния листа над схемой
                 // P886).
-                // В трёх частях (P1259, автор: «маленький „День“ — заглушка,
-                // ничего не листается, не отмечается») — живой и маленьким.
                 // Пока поверх поднимается «Сегодня», лист под ним не трогают
                 // (P1447).
-                .allowsHitTesting(todayRise == 0
-                                  && (shell.screen == .today || (shell.spread && shell.screen != .search)))
+                .allowsHitTesting(todayRise == 0 && shell.screen == .today)
                 .modifier(UnfoldVeil(unfold: shell.ribbon.unfold, flight: shell.ribbon.unfold.flight))
                 .modifier(FoldVeil(fold: shell.ribbon.fold, landing: shell.deck.isLanding))
         }
@@ -1318,7 +1276,7 @@ struct RootView: View {
         // Строка поиска — поверх всей страницы, и листа «Сегодня» тоже
         // (P969): в картотеке прошлого она стоит под корешком «Сегодня».
         // После сдвига страницы — сама над клавиатурой, со страницей не едет.
-        .overlay(alignment: .bottom) { SearchBar() }
+        .overlay(alignment: .bottom) { SearchBar().opacity(shell.daySmall ? 0 : 1) }
         // Стол — и под нижней строкой (P1303, видео автора по 425): карточки
         // ленты заходят под строку (P744), а стол кончался над ней, и пока
         // картотека подъезжала, по бокам под строкой желтела подложка дня.
@@ -1478,7 +1436,7 @@ struct RootView: View {
         // кончается у её верха, ниже касание до полоски не доходит. Ловит
         // сама строка, под значками и калькой: они нажимаются как прежде.
         .background {
-            if shell.todayLow && keyboard.height == 0 && (!shell.spread || bigPane == .today) {
+            if shell.todayLow && keyboard.height == 0 && (!shell.spread || current == .today) {
                 TodayGrip(up: true, whole: true) { riseToday() }
                     .ignoresSafeArea(edges: .bottom)
             }
@@ -1542,17 +1500,6 @@ struct RootView: View {
             return
         }
         store.prune()
-        // Три части (P1261): большой раздел меняет только эта строка. Раздел
-        // уже открыт касанием внутри своей части (день из календаря,
-        // картотека в маленьком «Дне») — только обмен местами: второе
-        // нажатие (домой, на сегодня) — уже по большому.
-        if shell.spread {
-            let big: Shell.Screen = target == .search ? .today : target
-            if bigPane != big {
-                bigPane = big
-                if current == big { return }
-            }
-        }
         // «Дневник» из картотеки, когда открыт прошедший день, — на сегодня
         // (P850): прежде лента доезжала к открытому дню, и кнопка вела в
         // прошлое. Сразу, без хода, как касание карточки (P796).
@@ -1613,8 +1560,7 @@ struct RootView: View {
                          system: Bool = false) -> some View {
         // Картотека — часть «Дневника» (P893): кнопка горит и в ней, а не
         // вспыхивает, когда лист «Сегодня» встал на место.
-        // В трёх частях горит то, что большое (P1261).
-        let on = (shell.spread ? bigPane : current) == target
+        let on = current == target
         let k = SectionsRow.scale
         let act = { tapSection(target) }
         // Срабатывает в миг касания (P565), а не когда палец отпустили, как
@@ -1822,7 +1768,6 @@ struct RootView: View {
         let ribbon = shell.ribbon
         // Карточка ещё садится — досадить разом (P923).
         ribbon.landing.hurry?()
-        shell.dayInHand()
         guard shell.screen == .search || (shell.screen == .today && !store.isToday),
               !ribbon.busy, todayRise == 0 else { return }
         var quiet = Transaction()
@@ -1982,6 +1927,52 @@ private struct PaneRule: View {
             .fill(Look.rule)
             .frame(width: vertical ? 1 : nil, height: vertical ? nil : 1)
             .allowsHitTesting(false)
+    }
+}
+
+/// Маленький экран iPad лёжа (P1439, автор: «маленькие экраны являются
+/// дополнительным шагом к большому, как бы буфером намерения человека»):
+/// показывает, что связано с большим, а касание в любом месте делает его
+/// самого большим. Кнопок на нём нет — по этому и видно, что здесь смотрят.
+private struct SmallPane: ViewModifier {
+    let on: Bool
+    let screen: Shell.Screen
+    let open: () -> Void
+
+    private var name: String {
+        switch screen {
+        case .map: return T("Карта", "Map")
+        case .calendar: return T("Календарь", "Calendar")
+        default: return T("Дневник", "Diary")
+        }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .allowsHitTesting(!on)
+            .accessibilityHidden(on)
+            .overlay {
+                if on {
+                    Button {
+                        Feel.light()
+                        open()
+                    } label: {
+                        Color.clear.contentShape(Rectangle())
+                    }
+                    .buttonStyle(PaneTouch())
+                    .accessibilityLabel(name)
+                    .accessibilityIdentifier("pane.\(screen)")
+                }
+            }
+    }
+}
+
+/// Отклик маленького экрана (P1439): под пальцем он чуть темнеет.
+private struct PaneTouch: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .overlay(Color.black.opacity(configuration.isPressed ? 0.08 : 0).allowsHitTesting(false))
+            .animation(.easeOut(duration: Motion.tap), value: configuration.isPressed)
     }
 }
 

@@ -178,8 +178,6 @@ enum Share {
 /// стоит над клавиатурой, пока та открыта (P253).
 final class KeyboardWatch: ObservableObject {
     @Published private(set) var height: CGFloat = 0
-    /// Верхний край клавиатуры на экране; без клавиатуры — низ экрана.
-    @Published private(set) var top: CGFloat = AppWindow.bounds.maxY
     private var watching: [NSObjectProtocol] = []
 
     init() {
@@ -198,13 +196,10 @@ final class KeyboardWatch: ObservableObject {
 
     private func follow(_ note: Notification, hiding: Bool) {
         let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue ?? .zero
-        // Окно, а не экран (P1197): на iPad окно бывает меньше экрана.
-        let screen = AppWindow.bounds
         let now = hiding ? 0 : AppWindow.keyboardCover(frame)
         let time = (note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
         withAnimation(.easeOut(duration: time)) {
             height = now
-            top = screen.maxY - now
         }
     }
 }
