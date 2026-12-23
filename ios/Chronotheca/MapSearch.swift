@@ -141,12 +141,19 @@ struct MapSearch: View {
                 typing = false
                 open = false
             } label: {
-                Image(systemName: "xmark.circle.fill").foregroundStyle(Look.inkFaint)
+                // Крупный, а под пальцем — вся высота строки (P1440).
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 24))
+                    .foregroundStyle(Look.inkSoft)
+                    .frame(width: 48, height: 52)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(T("Закрыть поиск", "Close search"))
         }
         .font(Look.sans(15))
-        .padding(.horizontal, 14)
+        .padding(.leading, 14)
+        .padding(.trailing, 4)
         .frame(height: 52)
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().strokeBorder(Look.inkFaint.opacity(0.7), lineWidth: 1))
