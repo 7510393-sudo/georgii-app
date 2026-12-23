@@ -58,8 +58,8 @@ struct NativeMap: UIViewRepresentable {
     /// Сколько карты лежит под нижней строкой (P1127): знак «Карты» и
     /// «Правовые» — над ней (P1129), в промежуток под ней они не влезли.
     var under: CGFloat = 0
-    /// Маленькая карта трёх частей (P1282): столбик кнопок у самого угла,
-    /// «где я» — под ним, на той же оси.
+    /// Маленькая карта iPad лёжа (P1439): без кнопок; то, что видно на
+    /// большой, видно и на ней целиком.
     var small = false
 
     func makeUIView(context: Context) -> MKMapView {
@@ -134,18 +134,14 @@ struct NativeMap: UIViewRepresentable {
             control.translatesAutoresizingMaskIntoConstraints = false
             map.addSubview(control)
         }
-        // Место «где я» — по размеру карты (P1282): у маленькой столбик
-        // кнопок ближе к углу, и прежде стрелка ложилась на лупу.
-        let ringX = ring.centerXAnchor.constraint(equalTo: map.trailingAnchor,
-                                                  constant: -MapSide.axisFor(small))
-        let ringTop = ring.topAnchor.constraint(equalTo: map.topAnchor,
-                                                constant: MapSide.columnFor(small) + 8)
-        context.coordinator.ringX = ringX
-        context.coordinator.ringTop = ringTop
+        ring.isHidden = small
+        compass.isHidden = small
+        context.coordinator.controls = [ring, compass]
+        context.coordinator.small = small
         NSLayoutConstraint.activate([
             // Справа сверху, под уголком с тремя точками (P228).
             // Середина — на одной линии с шестерёнкой и кнопками над ней (P1016).
-            ringX,
+            ring.centerXAnchor.constraint(equalTo: map.trailingAnchor, constant: -MapSide.axis),
             ring.widthAnchor.constraint(equalToConstant: MapSide.button),
             ring.heightAnchor.constraint(equalToConstant: MapSide.button),
             track.centerXAnchor.constraint(equalTo: ring.centerXAnchor),
@@ -155,7 +151,7 @@ struct NativeMap: UIViewRepresentable {
             // Под всем столбиком — и под «Все места» (P1148, автор: «кнопки
             // одна под другой, под списком видна стрелочка»: прежде отступ
             // считался без «Все места», P632, и «где я» лежала под ней).
-            ringTop,
+            ring.topAnchor.constraint(equalTo: map.topAnchor, constant: MapSide.column + 8),
             compass.centerXAnchor.constraint(equalTo: ring.centerXAnchor),
             compass.topAnchor.constraint(equalTo: ring.bottomAnchor, constant: 10),
         ])
@@ -166,11 +162,7 @@ struct NativeMap: UIViewRepresentable {
         let keeper = context.coordinator
         keeper.parent = self
         if map.layoutMargins.bottom != 4 + under { map.layoutMargins.bottom = 4 + under }
-        // Карта стала маленькой или большой (обмен частей) — «где я» за
-        // столбиком кнопок (P1282).
-        let x = -MapSide.axisFor(small), top = MapSide.columnFor(small) + 8
-        if let c = keeper.ringX, c.constant != x { c.constant = x }
-        if let c = keeper.ringTop, c.constant != top { c.constant = top }
+        if keeper.small != small { keeper.resize(map, small: small) }
         let kind: MKMapType = satellite ? .hybrid : .standard
         if map.mapType != kind {
             map.mapType = kind
@@ -181,6 +173,7 @@ struct NativeMap: UIViewRepresentable {
         keeper.sync(map)
         if let focus, focus != keeper.focused {
             keeper.focused = focus
+            keeper.wide = nil
             let region = MKCoordinateRegion(center: focus.center,
                                             latitudinalMeters: focus.meters,
                                             longitudinalMeters: focus.meters)
@@ -198,9 +191,28 @@ struct NativeMap: UIViewRepresentable {
         weak var press: UILongPressGestureRecognizer?
         /// Когда карты коснулись коротко (P1441).
         private var touched = Date.distantPast
-        /// Где стоит «где я» (P1282): меняется вместе с размером карты.
-        var ringX: NSLayoutConstraint?
-        var ringTop: NSLayoutConstraint?
+        /// «Где я» и компас: у маленькой карты их нет (P1439).
+        var controls: [UIView] = []
+        var small = false
+        /// Что было видно на большой карте, пока она маленькая (P1439).
+        /// Карту за это время повели к точке — пусто.
+        var wide: MKMapRect?
+
+        /// Карта стала маленькой — то же место целиком; снова большой —
+        /// ровно то, что на ней оставили (P1439). Ставится, когда у карты уже
+        /// новый размер.
+        func resize(_ map: MKMapView, small now: Bool) {
+            small = now
+            controls.forEach { $0.isHidden = now }
+            guard shown else { return }
+            let rect = now ? map.visibleMapRect : wide
+            wide = now ? rect : nil
+            guard let rect, !rect.isNull, rect.width > 0 else { return }
+            DispatchQueue.main.async { [weak self, weak map] in
+                guard let self, let map, self.small == now, !now || self.wide != nil else { return }
+                map.setVisibleMapRect(rect, animated: false)
+            }
+        }
         /// Что сейчас стоит на карте — по метке на каждую: чтобы не
         /// переставлять метки зря.
         private var drawn: [String: MKAnnotation] = [:]
@@ -519,14 +531,6 @@ enum MapSide {
     /// спутник», «все места». Полоска возврата к «Дневнику» у правого края
     /// начинается ниже (P1103).
     static var column: CGFloat { top + 2 * segment + 1 + 8 + button + 8 + button }
-    /// У маленькой карты трёх частей столбик — в 8 точках от угла (P1274).
-    static let smallEdge: CGFloat = 8
-    /// Середина столбика от правого края — для большой и маленькой карты.
-    static func axisFor(_ small: Bool) -> CGFloat { small ? smallEdge + button / 2 : axis }
-    /// Низ столбика — для большой и маленькой карты (P1282).
-    static func columnFor(_ small: Bool) -> CGFloat {
-        small ? smallEdge + 2 * segment + 1 + 8 + button + 8 + button : column
-    }
 }
 
 /// День на карте «Записи» — на одном из своих мест (P451).

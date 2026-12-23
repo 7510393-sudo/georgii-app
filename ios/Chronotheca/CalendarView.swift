@@ -116,6 +116,7 @@ struct CalendarView: View {
         .onAppear {
             DayEvents.forgetCache()
             if top == nil { top = period(shown) }
+            if mode == .small { selected = Vault.stamp(store.date) }
         }
         .onChange(of: shell.screen) { _, now in
             guard now == .calendar, let start = CalendarView.previewStart else { return }
@@ -140,6 +141,15 @@ struct CalendarView: View {
                     switching = false
                 }
             }
+        }
+        // Маленький календарь отмечает день, открытый на большом экране
+        // (P1439, автор: «открываю лист какого-то дня в картотеке —
+        // автоматически в маленьком экране на календаре отмечается этот день»).
+        .onChange(of: store.date) { _, date in
+            guard mode == .small else { return }
+            withAnimation(.easeOut(duration: Motion.change)) { selected = Vault.stamp(date) }
+            let steps = periods(to: date)
+            if steps != 0 { lead(to: date, steps: steps) }
         }
         // Просьба из меню календаря: та же дорога домой, что у кнопки вида.
         .onChange(of: shell.calendarHome) { _, want in
@@ -435,10 +445,7 @@ struct CalendarView: View {
 
     /// Вернуться к нынешнему месяцу или году — лента едет к нему (P784).
     private func goHome(asked: Bool = false) {
-        let unit: Calendar.Component = kind == .year ? .year : .month
-        let c = cal.dateComponents([unit], from: period(shown),
-                                   to: period(DayStore.today()))
-        let steps = (kind == .year ? c.year : c.month) ?? 0
+        let steps = periods(to: DayStore.today())
         // Мы и так дома — двигать нечего: ничто не должно шевелиться зря.
         // Но если просили из меню, молчать нельзя: человек решит, что
         // кнопка не сработала.
@@ -449,15 +456,26 @@ struct CalendarView: View {
             }
             return
         }
+        lead(to: DayStore.today(), steps: steps)
+        shell.say(kind == .year ? T("Вернулись на этот год", "Back to this year")
+                                : T("Вернулись на этот месяц", "Back to this month"))
+    }
+
+    /// Сколько месяцев (лет) от того, что стоит, до этого дня.
+    private func periods(to date: Date) -> Int {
+        let unit: Calendar.Component = kind == .year ? .year : .month
+        let c = cal.dateComponents([unit], from: period(shown), to: period(date))
+        return (kind == .year ? c.year : c.month) ?? 0
+    }
+
+    private func lead(to date: Date, steps: Int) {
         if kind == .month {
             // Дальний месяц — полоса сперва без хода ставит соседа, потом
             // один ход: траектория та же, что у пальца (P1068).
             turn(by: steps)
         } else {
-            withAnimation(.easeInOut(duration: Motion.big)) { top = period(DayStore.today()) }
+            withAnimation(.easeInOut(duration: Motion.big)) { top = period(date) }
         }
-        shell.say(kind == .year ? T("Вернулись на этот год", "Back to this year")
-                                : T("Вернулись на этот месяц", "Back to this month"))
     }
 
     private func homeHint(_ k: Kind) -> String {
@@ -511,6 +529,8 @@ struct CalendarView: View {
             .frame(width: 40, height: 34)
             .background(lit ? Look.accent.opacity(0.1) : .clear,
                         in: RoundedRectangle(cornerRadius: 8))
+            // У маленького календаря стрелок нет (P1439): он только показывает.
+            .opacity(mode == .small ? 0 : 1)
             .contentShape(Rectangle())
             .onTapGesture {
                 if kind == .month {
@@ -877,28 +897,18 @@ struct CalendarView: View {
     private func pick(_ stamp: String, _ date: Date) {
         // Листали месяц, а не выбирали день (P1425).
         guard !move.dragging else { return }
-        // Маленький календарь (P1254): касание сразу открывает день, и
-        // корешок листка встаёт под него (P1431).
-        if selected == stamp || mode == .small {
-            selected = stamp
+        if selected == stamp {
             open(date)
         } else { selected = stamp }
     }
 
     private func open(_ date: Date) {
-        // Маленький календарь при открытой картотеке (P1273, автор по 418:
-        // «если на большом экране картотека, нажатый день не возникает»;
-        // «лист „Сегодня“ поднят — перескакивает вниз, а вокруг остаётся
-        // будущее»): картотека закрывается, день встаёт на место.
-        if mode == .small, shell.deck.isLive || shell.screen == .search { shell.dayFromCalendar += 1 }
         store.go(to: date)
         shell.tab = .plan
         // Из календаря — всегда на план (P424).
         shell.asks.landOnDiary = false
         shell.asks.landing += 1
-        // Маленький календарь в трёх частях (P1256): день открывается на
-        // своём месте; большим его делает только нижняя строка.
-        if mode != .small { shell.screen = .today }
+        shell.screen = .today
     }
 }
 

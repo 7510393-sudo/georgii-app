@@ -168,6 +168,23 @@ final class Ribbon: ObservableObject {
         seatStep()
     }
 
+    /// Карточка, на которой картотеку оставили при обмене экранов (P1439), —
+    /// верхняя из видимых. Прежние рамки больше не верны: лента соберётся
+    /// заново.
+    private var held: (id: String, top: CGFloat)?
+
+    func hold() {
+        held = frames.filter { ids.contains($0.key) && $0.value.maxY > 60 && $0.value.minY < height }
+            .min { $0.value.minY < $1.value.minY }
+            .map { ($0.key, max(0, $0.value.minY)) }
+        frames = [:]
+    }
+
+    func takeHeld() -> (id: String, top: CGFloat)? {
+        defer { held = nil }
+        return held
+    }
+
     /// Наведение больше не нужно.
     func unseat() {
         seatLink?.invalidate()

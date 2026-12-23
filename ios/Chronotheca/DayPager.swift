@@ -313,13 +313,16 @@ struct DayPage: View {
         // (`DayTabHead`, P1319).
         DayTabHead(title: live ? store.title : DayPage.title(for: date), date: date,
                    width: titleWidth) {
-            if live {
-                Menu { dayActions } label: { DayDots(ribbon: shell.ribbon, live: live) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("Действия дня", "Day actions"))
-            } else {
-                DayDots(ribbon: shell.ribbon, live: live)
+            Group {
+                if live {
+                    Menu { dayActions } label: { DayDots(ribbon: shell.ribbon, live: live) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("Действия дня", "Day actions"))
+                } else {
+                    DayDots(ribbon: shell.ribbon, live: live)
+                }
             }
+            .opacity(shell.daySmall ? 0 : 1)
         }
     }
 
@@ -415,7 +418,6 @@ struct DayPage: View {
                          // записанные дни после него. В сегодня — повторное
                          // касание «Дневника».
                          let ribbon = shell.ribbon
-                         shell.dayInHand()
                          guard shell.screen == .today, shell.overlays.movingTask == nil, shell.deck.isPulled else {
                              if ribbon.inHand {
                                  // Лист несли рукой (P923) — он просто на место.
@@ -492,7 +494,6 @@ struct DayPage: View {
                          }
                      },
                      onPullMove: { [shell, store] amount, dir in
-                         shell.dayInHand()
                          guard shell.screen == .today, shell.overlays.movingTask == nil else { return }
                          let ribbon = shell.ribbon
                          // Не сегодняшний лист несут рукой (P923): он идёт
@@ -667,6 +668,8 @@ struct AttachBar: View {
             PlusMenu(id: "strip.plus")
         }
         .padding(.horizontal, 12)
+        // У маленького «Дня» iPad лёжа кнопок нет (P1439).
+        .opacity(shell.daySmall ? 0 : 1)
         // Где полоска на экране — сюда возвращают снимок из текста (P547).
         // Уходящая страница не стирает место: новая открытая уже сообщила своё.
         .reportsY { [live] y in if live, let y { KeyboardBar.pillTarget = y } }
