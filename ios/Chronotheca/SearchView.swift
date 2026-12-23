@@ -65,8 +65,11 @@ struct SearchView: View {
             .task(id: plainPast) {
                 try? await Task.sleep(for: .seconds(8))
                 let w = AppWindow.page.width - 2 * (10 + Search.cardInset)
-                let h = Search.tabHeight + 8 + Search.body + Search.overlap + 6
                 for light in [false, true] {
+                    // Точная высота карточки (P1434): прошлой и будущей — своя,
+                    // по отступам `SearchCard`.
+                    let h = Search.tabHeight + Search.overlap
+                        + (light ? 4 + Search.futureBody + 2 : 8 + Search.body + 6)
                     for v in 0..<PageTexture.cardKinds where !Task.isCancelled {
                         let order = PageTexture.agedOrder(size: CGSize(width: w, height: h), band: 12,
                                                           seed: v, openBottom: true, light: light,
@@ -1289,7 +1292,8 @@ private struct EmptyTabs: View {
 /// Будущий день — новая карточка, без износа (P859, автор по 259: «состарены
 /// должны быть в прошлом»). Износ идёт по всему контуру одним способом —
 /// корешок, вырез, плечо и бока (P859, вместо отдельного затёртого выреза
-/// `EdgeWear` P854 на картинке, затёртой только по прямоугольнику).
+/// P854 на картинке, затёртой только по прямоугольнику; с P1434 — тем же
+/// рисунком, что у листа «Дня», `PaperEdge.swift`).
 private struct CardPaper: View {
     let seed: Int
     let past: Bool
@@ -1304,7 +1308,7 @@ private struct CardPaper: View {
         GeometryReader { geo in
             let order = PageTexture.agedOrder(size: geo.size, band: 12, seed: seed, openBottom: true,
                                               light: !past, tab: Search.tabHeight, share: Search.tabShare)
-            let ready = plainPast || (fresh && !Scheme.current.swapped) ? nil : (art ?? PageTexture.agedReady(order))
+            let ready = plainPast || (fresh && !Scheme.current.swapped) ? nil : (PageTexture.agedReady(order) ?? art)
             ZStack {
                 paper.clipShape(folder)
                 if let ready {
@@ -1332,6 +1336,9 @@ private struct CardPaper: View {
             // и карточка о новой бумаге не узнавала, оставалась ровной.
             .task(id: "\(order.key)|\(plainPast)") {
                 guard !plainPast, !fresh || Scheme.current.swapped else { return }
+                // Окно тянут — рисуется тот размер, на котором встали (P1434).
+                if art != nil { try? await Task.sleep(for: .milliseconds(150)) }
+                guard !Task.isCancelled else { return }
                 art = await PageTexture.aged(order)
             }
         }
@@ -1352,54 +1359,6 @@ private struct CardPaper: View {
                 .resizable(resizingMode: .tile)
                 .opacity(scheme == .dark ? 0.2 : 0.3)
         }
-    }
-}
-
-/// Затёртый край по самому контуру (P854): охра, к краю гуще, и неровная
-/// тёмная кромка. Повторяет форму как есть — дугу выреза корешка, плечо,
-/// скруглённые углы, — где картинки края, нарисованные прямоугольником, не
-/// повторяли. Видна только внутренняя половина — снаружи листа ничего.
-struct EdgeWear<S: Shape>: View {
-    let shape: S
-    var depth: CGFloat = 10
-
-    var body: some View {
-        ZStack {
-            shape.stroke(PageTexture.wearAmber.opacity(0.5), lineWidth: depth * 2)
-                .blur(radius: depth * 0.45)
-            shape.stroke(PageTexture.wearAmber.opacity(0.45), lineWidth: depth * 0.8)
-                .blur(radius: depth * 0.2)
-            shape.stroke(PageTexture.wearBurnt.opacity(0.7),
-                         style: StrokeStyle(lineWidth: 3.5, lineCap: .round, dash: [9, 2, 4, 3, 13, 2, 6, 4]))
-                .blur(radius: 0.7)
-        }
-        .clipShape(shape)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Где виден затёртый край выреза корешка (P854).
-enum WearNotch {
-    /// Где виден затёртый вырез корешка: бок корешка и дуга до плеча. Плечо
-    /// дальше — та же рваная полоса, что по верху корешка (P1211, автор по
-    /// 405: «верхняя кромка справа отличается характером потёртости»):
-    /// прежде по плечу шёл гладкий износ по контуру.
-    static func region(width: CGFloat, tab: CGFloat, shoulder: CGFloat, tabHeight: CGFloat,
-                       depth: CGFloat) -> some View {
-        let from = max(0, tab - depth * 2.5)
-        let span = max(1, min(width, shoulder + PageSides.blend) - from)
-        // Слева износ проступает мягко (P1190): ровный левый край давал на
-        // корешке вертикальный шов поперёк полосы верха; справа тает на
-        // плече, уступая полосе.
-        let soft = min(0.4, PageSides.blend / span)
-        return LinearGradient(stops: [.init(color: .clear, location: 0),
-                                      .init(color: .black, location: soft),
-                                      .init(color: .black, location: max(soft, 1 - PageSides.blend / span)),
-                                      .init(color: .clear, location: 1)],
-                              startPoint: .leading, endPoint: .trailing)
-            .frame(width: span, height: tabHeight + depth * 2.5)
-            .offset(x: from)
     }
 }
 
@@ -1426,7 +1385,7 @@ struct FoldSchema: View {
                     .opacity(scheme == .dark ? 0.2 : 0.3)
                     .clipShape(shape)
                 // Затёртый край — без размытия (P1000): схема меняет размер
-                // на каждом кадре, и три размытые обводки `EdgeWear`
+                // на каждом кадре, и три размытые обводки
                 // пересчитывались каждый кадр — у прошлого рост и сжатие шли
                 // рывками (замер: кадры до 0,5 с), у будущего, без края, —
                 // ровно. Две полосы, обрезанные по контуру, на ходу не

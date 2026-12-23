@@ -153,7 +153,7 @@ struct DayPage: View {
         .overlay(alignment: .top) {
             GeometryReader { g in
                 SheetPaper(page: g.size.height, fixed: paper?.short) { _ in
-                    DayPage.folder.stroke(DayPage.edge, lineWidth: 1)
+                    SheetLine(aged: Ru.aged(date))
                 }
             }
             .allowsHitTesting(false)

@@ -12,7 +12,7 @@ import UIKit
 /// Листы рисуются по нескольку сразу и по важности (P1429, автор: «включил
 /// старую бумагу, и она загружалась чуть ли не минуту»): прежде — по одному,
 /// в самой неспешной очереди, и края страниц ждали за десятками карточек.
-final class PaperShop: ObservableObject {
+final class PaperShop {
     static let shared = PaperShop()
 
     /// Кто раньше (P1429): края страниц и листки на экране, потом мелкие
@@ -30,12 +30,8 @@ final class PaperShop: ObservableObject {
         }
     }
 
-    /// Растёт, когда готов очередной край страницы дня (их всего три): на
-    /// него подписаны только страницы.
-    @Published private(set) var stock = 0
-
     /// Меняется, когда меняется рисунок бумаги, — старые заготовки не берутся.
-    private static let version = "p1430"  // P1430: кромка карточки — по самому рваному краю
+    private static let version = "p1434"  // P1434: край один на всё, под точный размер
 
     private let desk: OperationQueue = {
         let queue = OperationQueue()
@@ -56,6 +52,7 @@ final class PaperShop: ObservableObject {
     }
 
     private let lock = NSLock()
+    private let pins = NSLock()
     private var jobs: [String: Job] = [:]
     /// Для «Замеров» (P1429): сколько листов в этой пачке и с какого мига.
     private var batch: (since: Date, count: Int)?
@@ -65,11 +62,11 @@ final class PaperShop: ObservableObject {
         cache.countLimit = 400
         return cache
     }()
-    /// Края страницы дня — всегда в памяти (P1189, автор: «после мульта в
-    /// настройках пропала фактура краёв страниц, вернулась только после
-    /// перезагрузки»): их три, они небольшие, а из запаса, который система
-    /// чистит при нехватке памяти (мультфильм тяжёлый), они пропадали.
-    private var pictures: [String: UIImage] = [:]
+    /// Края листа «Дня» и листки на экране — всегда в памяти (P1189, автор:
+    /// «после мульта в настройках пропала фактура краёв страниц»): запас,
+    /// который система чистит при нехватке памяти, их терял. Последние
+    /// двенадцать — чтобы размеры, оставшиеся от поворота, не копились.
+    private var pinned: [(key: String, art: PageTexture.AgedArt)] = []
 
     private let folder: URL?
 
@@ -91,6 +88,15 @@ final class PaperShop: ObservableObject {
             for file in files where !file.lastPathComponent.hasPrefix(Self.version + "-") {
                 try? FileManager.default.removeItem(at: file)
             }
+            // Окно Mac тянут как угодно, и размеров набирается много
+            // (P1434): остаются последние триста картинок.
+            let kept = files.filter { $0.lastPathComponent.hasPrefix(Self.version + "-") }
+            guard kept.count > 300 else { return }
+            func age(_ f: URL) -> Date {
+                (try? f.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+            }
+            let dated = kept.map { ($0, age($0)) }.sorted { $0.1 < $1.1 }
+            for (file, _) in dated.prefix(kept.count - 300) { try? FileManager.default.removeItem(at: file) }
         }
     }
 
@@ -98,7 +104,10 @@ final class PaperShop: ObservableObject {
 
     /// Готовый лист из памяти — сразу, без ожидания; нет — `nil`.
     func readyArt(_ key: String) -> PageTexture.AgedArt? {
-        arts.object(forKey: key as NSString)
+        if let art = arts.object(forKey: key as NSString) { return art }
+        pins.lock()
+        defer { pins.unlock() }
+        return pinned.last { $0.key == key }?.art
     }
 
     /// Лист износа (края и маска рваного края) по ключу: из памяти, из
@@ -117,6 +126,13 @@ final class PaperShop: ObservableObject {
                 self.save([(art.frame, key + "-f"), (art.cut, key + "-c")])
             }
             self.arts.setObject(art, forKey: key as NSString)
+            if turn == .front {
+                self.pins.lock()
+                self.pinned.removeAll { $0.key == key }
+                self.pinned.append((key, art))
+                if self.pinned.count > 12 { self.pinned.removeFirst() }
+                self.pins.unlock()
+            }
             return art
         }
     }
@@ -159,29 +175,6 @@ final class PaperShop: ObservableObject {
             self.cells.setObject(made, forKey: name as NSString)
             return made
         }
-    }
-
-    /// Одна картинка (края страницы дня) по имени.
-    func picture(_ name: String, build: @escaping () -> UIImage) -> UIImage? {
-        lock.lock()
-        defer { lock.unlock() }
-        if let made = pictures[name] { return made }
-        guard jobs[name] == nil else { return nil }
-        start(name, turn: .front) {
-            let image: UIImage
-            if let saved = self.load(name) {
-                image = saved
-            } else {
-                image = build()
-                self.save([(image, name)])
-            }
-            self.lock.lock()
-            self.pictures[name] = image
-            self.lock.unlock()
-            DispatchQueue.main.async { self.stock += 1 }
-            return image
-        }
-        return nil
     }
 
     // MARK: - Очередь
@@ -250,7 +243,7 @@ final class PaperShop: ObservableObject {
     /// экран, в миг первого показа.
     private func load(_ name: String) -> UIImage? {
         guard let url = file(name), let data = try? Data(contentsOf: url),
-              let image = UIImage(data: data, scale: 3) else { return nil }
+              let image = UIImage(data: data, scale: CGFloat(PageTexture.px)) else { return nil }
         return image.preparingForDisplay() ?? image
     }
 
