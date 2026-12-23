@@ -145,6 +145,19 @@ struct CalendarView: View {
         // Маленький календарь отмечает день, открытый на большом экране
         // (P1439, автор: «открываю лист какого-то дня в картотеке —
         // автоматически в маленьком экране на календаре отмечается этот день»).
+        // Календарь стал маленьким, а день уже открыт, — отмечает его тоже:
+        // iPad повернули или экраны поменялись местами (P1442). Листали
+        // большой к другому месяцу — он там и останется.
+        .onChange(of: mode) { _, now in
+            guard now == .small else { return }
+            let day = period(store.date)
+            guard period(shown) == day || period(shown) == period(DayStore.today()) else { return }
+            selected = Vault.stamp(store.date)
+            if period(shown) != day {
+                shown = day
+                top = day
+            }
+        }
         .onChange(of: store.date) { _, date in
             guard mode == .small else { return }
             withAnimation(.easeOut(duration: Motion.change)) { selected = Vault.stamp(date) }

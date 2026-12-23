@@ -30,6 +30,8 @@ struct MapScreen: View {
     @EnvironmentObject private var mapState: MapState
 
     @State private var places: [Place] = []
+    /// Маленькая карта уже встала на свои места (P1442).
+    @State private var settled = false
     /// Выбранная точка: поставленная долгим нажатием, нажатое место или
     /// точка из текста. Её и запомнит кнопка внизу.
     @State private var selected: Place?
@@ -189,7 +191,11 @@ struct MapScreen: View {
         }
         // Карта собрана заранее и ждёт на плашке (P581): о месте и о своих
         // местах — только когда её открыли, а не когда собрали.
-        .onAppear { if shell.screen == .map { opened() } }
+        .onAppear {
+            if shell.screen == .map { opened() }
+            settle()
+        }
+        .onChange(of: small) { _, _ in settle() }
         // Снимок CI «плашка точки» (P813): записанное место с открытой плашкой.
         .onChange(of: mapState.previewPoint) { _, _ in
             choose(Place(name: "Café on the corner",
@@ -201,6 +207,7 @@ struct MapScreen: View {
         // берёт их без нового открытия раздела.
         .onReceive(NotificationCenter.default.publisher(for: Places.changed)) { _ in
             places = Places.known
+            settle()
         }
         // Карта ещё не ушла с экрана, а человек уже коснулся точки в
         // тексте, — плашка открывается и тогда.
@@ -622,6 +629,20 @@ struct MapScreen: View {
         me = nil
         selected = Place(name: pin.name, coordinate: pin.at)
         withAnimation(.easeOut(duration: Motion.tap)) { panel = .naming }
+    }
+
+    /// Маленькая карта iPad на виду с самого начала (P1442): до первого
+    /// открытия на ней все свои места, а не пол-Америки. Где человек сейчас —
+    /// не спрашивает: разрешение просит только открытая карта (P281).
+    private func settle() {
+        guard small, !begun, !settled else { return }
+        Places.loadSoon(vault) { found in
+            settled = true
+            places = found
+            // Пока места читались, карту открыли или повели к точке.
+            guard small, !begun, focus == nil, !found.isEmpty else { return }
+            fit(found.map(\.coordinate))
+        }
     }
 
     /// Отдалить карту так, чтобы все свои места были видны разом.
