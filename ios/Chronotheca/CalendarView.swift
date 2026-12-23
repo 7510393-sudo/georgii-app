@@ -222,32 +222,34 @@ struct CalendarView: View {
                     // Маленький календарь iPad — тот же листок с корешком
                     // (P1431): дела — по одной строке (P1266), без выбора —
                     // сегодняшние; лишние — прокруткой.
+                    // Листок есть всегда (P1438): у соседних месяцев — свои,
+                    // пустые, и въезжают вместе с ними.
                     let home = listMonth
                     ZStack(alignment: .top) {
-                        ScrollView {
-                            // По ширине сетки (P1411): корешок листка
-                            // стоит под столбцом своего дня.
-                            CalendarDayList(stamp: selected ?? (small ? Vault.stamp(DayStore.today()) : nil),
-                                            open: open, compact: small,
-                                            cell: (gridWidth - 6 - 6) / 7, names: header)
-                                .frame(width: gridWidth)
-                                .frame(maxWidth: .infinity)
-                                .padding(.bottom, small ? 12 : 12 + below)
+                        ForEach(sheetMonths, id: \.self) { month in
+                            ScrollView {
+                                // По ширине сетки (P1411): корешок листка
+                                // стоит под столбцом своего дня.
+                                CalendarDayList(stamp: month == home
+                                                ? selected ?? (small ? Vault.stamp(DayStore.today()) : nil) : nil,
+                                                open: open, compact: small,
+                                                cell: (gridWidth - 6 - 6) / 7, names: header)
+                                    .frame(width: gridWidth)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.bottom, small ? 12 : 12 + below)
+                            }
+                            .scrollBounceBehavior(.basedOnSize)
+                            .modifier(SheetRide(move: move, home: month, shown: period(shown),
+                                                height: strip, cal: cal))
+                            // Листок — вплотную под последней неделей (P1407,
+                            // автор: «сразу видеть две области»): полоса держит
+                            // шесть недель, у месяца в пять — лист встаёт на
+                            // место пустой недели.
+                            .padding(.top, -lift(month, width: gridWidth, small: small))
                         }
-                        .scrollBounceBehavior(.basedOnSize)
-                        .modifier(SheetRide(move: move, home: home, shown: period(shown),
-                                            height: strip, cal: cal))
-                        // Листок — вплотную под последней неделей (P1407,
-                        // автор: «сразу видеть две области»): полоса держит
-                        // шесть недель, у месяца в пять — лист встаёт на
-                        // место пустой недели.
-                        .padding(.top, -lift(home, width: gridWidth, small: small))
-                        .id(home)
-                        .transition(.opacity)
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
                     .padding(.bottom, small ? 0 : -below)
-                    .animation(.easeOut(duration: Motion.change), value: home)
                 }
             }
             // Ширина колонки — корню, под место дел справа (P1228); цифры
@@ -411,8 +413,12 @@ struct CalendarView: View {
         .clipped()
     }
 
-    /// Чей листок дел — месяц выбранного дня; ничего не выбрано — нынешний,
-    /// под ним подсказка.
+    /// Месяцы, чьи листки сейчас нужны: тот, что на экране, и соседние (P1438).
+    private var sheetMonths: [Date] {
+        (-1...1).compactMap { cal.date(byAdding: .month, value: $0, to: period(shown)) }
+    }
+
+    /// Чьи дела на листке — месяц выбранного дня; ничего не выбрано — нынешний.
     private var listMonth: Date {
         period(selected.flatMap { Vault.date(from: $0) } ?? DayStore.today())
     }
@@ -1395,27 +1401,18 @@ struct CalendarDayList: View {
             .animation(.easeOut(duration: Motion.change), value: stamp)
     }
 
-    @ViewBuilder private var inside: some View {
-        // Прошедший день — без надписей (P1276, автор по 418: «надписи
-        // внизу календаря касаются только будущих дел»).
-        if let stamp, let date = Vault.date(from: stamp), !Ru.isPast(date) {
-            let tasks = CalendarDayList.entries(stamp, date, archive)
-            if tasks.isEmpty {
-                // Свободный день — пусто (P1402, автор: «надпись „на этот
-                // день дел нет“ ничего не несёт»; вместо неё P1214).
-                Color.clear.frame(height: 1)
-            } else {
-                sheet(tasks, date)
-                    .transition(.opacity)
-            }
-        } else if stamp != nil {
-            Color.clear.frame(height: 1)
+    /// Листок стоит всегда (P1438, автор: «чтобы внизу плашка была всегда;
+    /// нет записей — ровная, без корешка и пустая»): свободный и прошедший
+    /// день (о нём дела не показываются, P1276), день не выбран.
+    private var inside: some View {
+        let date = stamp.flatMap(Vault.date(from:))
+        let tasks: [PlanRow]
+        if let stamp, let date, !Ru.isPast(date) {
+            tasks = CalendarDayList.entries(stamp, date, archive)
         } else {
-            Text(T("Нажмите дату, чтобы увидеть дела этого дня.", "Tap a date to see its tasks."))
-                .font(Look.sans(13))
-                .foregroundStyle(Look.inkFaint)
-                .padding(.horizontal, 20)
+            tasks = []
         }
+        return sheet(tasks, date)
     }
 
     /// Дела — на своём листке (P1402, автор: «чтобы не шарить глазами по
@@ -1427,20 +1424,32 @@ struct CalendarDayList: View {
     /// повторяет ширину квадратика с датой и перемещается вправо и влево»):
     /// день недели и число на корешке, контур — тот же синий, что у
     /// выбранной клетки.
-    private func sheet(_ tasks: [PlanRow], _ date: Date) -> some View {
+    private func sheet(_ tasks: [PlanRow], _ date: Date?) -> some View {
         let cal = Prefs.calendar
-        let column = (cal.component(.weekday, from: date) - cal.firstWeekday + 7) % 7
+        let flat = tasks.isEmpty
+        let column = date.map { (cal.component(.weekday, from: $0) - cal.firstWeekday + 7) % 7 } ?? 3
+        let name = names.indices.contains(column) ? names[column] : ""
+        let number = date.map { String(cal.component(.day, from: $0)) } ?? ""
         let left = CGFloat(column) * (cell + 1)
         let high = Self.tabHeight
-        let shape = TabSheet(left: left, tab: cell, high: high)
+        let day = name + " " + number
+        let lines: [String] = tasks.map { task in
+            let time = task.time.map { Clock.show($0) + " " } ?? ""
+            return time + task.text
+        }
+        var tapped: (() -> Void)?
+        if let date { tapped = { open(date) } }
+        let shape = TabSheet(left: left, rise: flat ? 0 : 1, tab: cell, high: high)
         return rows(tasks)
+            // Пустой — высотой с пару строк.
+            .frame(minHeight: (compact ? 40 : 60) * Look.grow, alignment: .top)
             .padding(.top, high)
             .overlay(alignment: .topLeading) {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text((names.indices.contains(column) ? names[column] : "").uppercased())
+                    Text(name.uppercased())
                         .font(Look.sans(10, weight: .semibold))
-                        .foregroundStyle(Ru.dayColor(date))
-                    Text("\(cal.component(.day, from: date))")
+                        .foregroundStyle(date.map(Ru.dayColor) ?? Look.inkSoft)
+                    Text(number)
                         .font(Look.sans(14.5, weight: .bold))
                         .foregroundStyle(Look.accent)
                 }
@@ -1449,24 +1458,31 @@ struct CalendarDayList: View {
                 .padding(.horizontal, 5)
                 .frame(width: cell, height: high)
                 .offset(x: left, y: 2)
+                .opacity(flat ? 0 : 1)
             }
-            .background { FreshPaper(base: Ru.tint(date), corner: 0) }
+            .background { FreshPaper(base: Ru.tint(date ?? .distantFuture), corner: 0) }
             .overlay { shape.stroke(Look.accent, lineWidth: 5).allowsHitTesting(false) }
             .clipShape(shape)
             .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
             .contentShape(shape)
-            .modifier(OpensDay { open(date) })
-            .accessibilityIdentifier("calendar.sheet")
+            .modifier(OpensDay(open: tapped, spoken: ([day] + lines).joined(separator: ", ")))
+            .accessibilityIdentifier(flat ? "calendar.sheet.empty" : "calendar.sheet")
+            .accessibilityHidden(date == nil)
             .padding(.horizontal, 3)
     }
 
     /// Касание листка открывает день (P1402).
     private struct OpensDay: ViewModifier {
-        let open: () -> Void
+        /// Пусто — день не выбран, открывать нечего.
+        let open: (() -> Void)?
+        /// Что прочесть вслух: день и его дела (у пустого — только день).
+        let spoken: String
+
         func body(content: Content) -> some View {
             content
-                .onTapGesture { open() }
-                .accessibilityElement(children: .combine)
+                .onTapGesture { open?() }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint(T("Открыть день", "Open day"))
         }
@@ -1499,34 +1515,49 @@ struct CalendarDayList: View {
 
 /// Контур листка дел с корешком сверху (P1424). У крайних столбцов бок
 /// корешка сливается с боком листка: скругления плеча сходят на нет.
+/// Корешок вырастает из ровного края и уходит в него (P1438): `rise` —
+/// от нуля (листок ровный) до единицы.
 private struct TabSheet: Shape {
     var left: CGFloat
+    var rise: CGFloat
     let tab: CGFloat
     let high: CGFloat
 
-    var animatableData: CGFloat {
-        get { left }
-        set { left = newValue }
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(left, rise) }
+        set {
+            left = newValue.first
+            rise = newValue.second
+        }
     }
 
     func path(in rect: CGRect) -> Path {
         let w = rect.width, h = rect.height, r: CGFloat = 8
-        let a = max(0, min(left, w - tab)), b = min(w, a + tab)
-        let near = min(r, a / 2), far = min(r, (w - b) / 2)
+        let up = max(0, min(1, rise))
+        // Углы самого листка: под корешком крайнего столбца их нет, у
+        // ровного листка — обычные.
+        let from = max(0, min(left, w - tab)), to = min(w, from + tab)
+        let nearCorner = max(min(r, from / 2), r * (1 - up))
+        let farCorner = max(min(r, (w - to) / 2), r * (1 - up))
+        // Плечи и верх корешка — не круче, чем он успел подняться.
+        let bend = high * up / 2
+        let near = min(r, from / 2, bend), far = min(r, (w - to) / 2, bend), crown = min(r, bend)
+        let a = max(from, nearCorner + near), b = min(to, w - farCorner - far)
+        let top = high * (1 - up)
         func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x, y: rect.minY + y) }
         var p = Path()
-        p.move(to: at(0, high + near))
-        p.addQuadCurve(to: at(near, high), control: at(0, high))
+        p.move(to: at(0, high + nearCorner))
+        p.addQuadCurve(to: at(nearCorner, high), control: at(0, high))
         p.addLine(to: at(a - near, high))
         p.addQuadCurve(to: at(a, high - near), control: at(a, high))
-        p.addLine(to: at(a, r))
-        p.addQuadCurve(to: at(a + r, 0), control: at(a, 0))
-        p.addLine(to: at(b - r, 0))
-        p.addQuadCurve(to: at(b, r), control: at(b, 0))
+        p.addLine(to: at(a, top + crown))
+        p.addQuadCurve(to: at(a + crown, top), control: at(a, top))
+        p.addLine(to: at(b - crown, top))
+        p.addQuadCurve(to: at(b, top + crown), control: at(b, top))
         p.addLine(to: at(b, high - far))
         p.addQuadCurve(to: at(b + far, high), control: at(b, high))
-        p.addLine(to: at(w - far, high))
-        p.addQuadCurve(to: at(w, high + far), control: at(w, high))
+        p.addLine(to: at(w - farCorner, high))
+        p.addQuadCurve(to: at(w, high + farCorner), control: at(w, high))
         p.addLine(to: at(w, h - r))
         p.addQuadCurve(to: at(w - r, h), control: at(w, h))
         p.addLine(to: at(r, h))
