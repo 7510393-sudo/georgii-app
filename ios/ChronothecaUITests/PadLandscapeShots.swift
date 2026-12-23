@@ -78,6 +78,32 @@ final class PadLandscapeShots: XCTestCase {
         app.terminate()
     }
 
+    /// Картотека открыта, iPad повернули лёжа и обратно (P1437): карточки —
+    /// у «Сегодня», а не в конце ленты и не за ним.
+    func testCardFileAfterTurn() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let dir = env["PAD_SHOTS_DIR"], !dir.isEmpty else {
+            throw XCTSkip("снимки лёжа — только в прогоне «Снимки экрана»")
+        }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("не iPad") }
+        for (name, screen) in [("прошлое", "search"), ("будущее", "filefuture")] {
+            XCUIDevice.shared.orientation = .portrait
+            let app = XCUIApplication()
+            app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
+            app.launchEnvironment["CHRONOTHECA_SCREEN"] = screen
+            app.launch()
+            RunLoop.current.run(until: Date().addingTimeInterval(9))
+            save("48-\(name)-1-стоя", in: dir)
+            XCUIDevice.shared.orientation = .landscapeLeft
+            RunLoop.current.run(until: Date().addingTimeInterval(5))
+            save("48-\(name)-2-лёжа", in: dir)
+            XCUIDevice.shared.orientation = .portrait
+            RunLoop.current.run(until: Date().addingTimeInterval(5))
+            save("48-\(name)-3-снова-стоя", in: dir)
+            app.terminate()
+        }
+    }
+
     private func report(_ app: XCUIApplication, _ file: String) {
         let open = app.staticTexts["openScreen"].firstMatch
         let page = app.staticTexts["pageAt"].firstMatch
