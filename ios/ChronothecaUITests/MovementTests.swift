@@ -226,7 +226,7 @@ final class MovementTests: XCTestCase {
         XCTAssertEqual(openScreen, "search", "день выехал без порога")
         save("08-лента-у-стены")
         for card in stood {
-            XCTAssertEqual(top(of: card.label), card.top, accuracy: 1,
+            XCTAssertEqual(self.top(of: card.label), card.top, accuracy: 1,
                            "карточка \(card.label) сдвинулась, хотя картотека дошла до конца")
         }
         low.press(forDuration: 0.05,
