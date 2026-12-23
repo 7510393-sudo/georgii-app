@@ -841,6 +841,7 @@ final class MovementTests: XCTestCase {
         XCTAssertTrue(wait(6) { openScreen == "calendar" }, "календарь не открылся")
         sleep(2)
         let sheet = app.descendants(matching: .any)["calendar.sheet"].firstMatch
+        let empty = app.descendants(matching: .any)["calendar.sheet.empty"].firstMatch
         XCTAssertTrue(sheet.waitForExistence(timeout: 5), "у сегодня нет листка дел")
         save("17-листок-сегодня")
         let f = DateFormatter()
@@ -855,8 +856,18 @@ final class MovementTests: XCTestCase {
             guard cell.exists, cell.isHittable else { continue }
             cell.tap()
             sleep(1)
-            seen.append("+\(ahead): листок \(sheet.exists ? "есть" : "нет")")
+            seen.append("+\(ahead): листок \(sheet.exists ? "есть" : empty.exists ? "ровный" : "нет")")
+            XCTAssertTrue(sheet.exists || empty.exists, "+\(ahead): листка нет вовсе (P1438)")
             save("17-листок-плюс-\(ahead)")
+        }
+        // Прошедший день — листок ровный и пустой (P1438).
+        let before = Calendar.current.date(byAdding: .day, value: -1, to: Date())!
+        let past = app.buttons["cell." + f.string(from: before)].firstMatch
+        if past.exists, past.isHittable {
+            past.tap()
+            sleep(1)
+            XCTAssertTrue(empty.exists, "у прошедшего дня нет пустого листка")
+            save("17-листок-вчера")
         }
         note("листок дел", seen.joined(separator: " · "))
         let today = app.buttons["cell." + f.string(from: Date())].firstMatch
