@@ -60,8 +60,8 @@ final class Shell: ObservableObject {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                         to: nil, from: nil, for: nil)
         map.focus = point
-        // В трёх частях iPad (P1256) карта показывает точку там, где стоит:
-        // большой её делает только нижняя строка.
+        // iPad лёжа (P1439): точку показывает маленькая карта; нужна крупнее
+        // — касаются самой карты.
         if !spread { screen = .map }
     }
 
@@ -97,16 +97,6 @@ final class Shell: ObservableObject {
     /// напоминание, возвращение после паузы. Человек должен сразу увидеть
     /// «День», а не прежний экран, на который потом наезжает плашка.
     var instant = false
-
-    /// Маленький «День» трёх частей взяли в руку (P1279, автор: «на
-    /// маленьком экране сегодняшний день — нет возможности листать
-    /// картотеку»): открытым становится «Дневник» — тяга листа и картотека
-    /// проверяют именно его. Большое при этом не меняется: его ставит только
-    /// нижняя строка (P1261).
-    func dayInHand() {
-        guard spread, screen == .map || screen == .calendar else { return }
-        screen = .today
-    }
 
     func startOver(_ store: DayStore) {
         if screen != .today { instant = true }
@@ -210,9 +200,8 @@ final class Shell: ObservableObject {
 
     /// Просьба календарю вернуться к нынешнему месяцу или году. Поднимается из меню календаря; выполняет сам календарь.
     @Published var calendarHome = false
-    /// Маленький календарь трёх частей открыл день (P1273): открытая
-    /// картотека закрывается, на большом — этот день.
-    @Published var dayFromCalendar = 0
+    /// «Дневник» — маленький экран iPad лёжа (P1439): без «＋», пера и «⋯».
+    @Published var daySmall = false
     /// Широкий iPad (P1212, P1214): приложение — колонкой, а дела дня
     /// календаря — справа от неё.
     @Published var spread = false

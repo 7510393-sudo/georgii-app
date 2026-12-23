@@ -17,9 +17,8 @@ struct MapScreen: View {
 
     /// Ширина своей части окна в трёх частях iPad (P1254); во весь экран — нет.
     var pane: CGFloat? = nil
-    /// Маленькая часть трёх частей (P1274, автор: «у маленькой карты кнопки
-    /// — к правому верхнему углу, лупу — к правому нижнему, надпись карты —
-    /// к левому нижнему»): над ней нет уголка шестерёнки и нижней строки.
+    /// Маленькая карта iPad лёжа (P1439): без кнопок, строки поиска и плашки
+    /// — их место у большой.
     var small = false
 
     @EnvironmentObject private var vault: Vault
@@ -112,7 +111,9 @@ struct MapScreen: View {
             // (отменяет «пока плашка открыта, их нет» P461).
             side
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .opacity(small ? 0 : 1)
             areaButton
+                .opacity(small ? 0 : 1)
             if let selected, panel == .naming {
                 // Новая булавка — новая панель: поля не должны
                 // остаться от прежней точки.
@@ -128,6 +129,9 @@ struct MapScreen: View {
                     .frame(width: UIDevice.current.userInterfaceIdiom == .pad
                            ? min(pane ?? AppWindow.bounds.width, max(396, AppWindow.bounds.width * 1.1 / 3)) : nil)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    // У маленькой карты — сама точка, без плашки; сделали
+                    // карту большой — плашка на месте (P1439).
+                    .opacity(small ? 0 : 1)
                     .id(selected.id)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -137,7 +141,7 @@ struct MapScreen: View {
         .animation(.easeOut(duration: Motion.tap), value: panel)
         // Плашка точки открыта — строки поиска нет, а лупа на месте (P1435,
         // автор: «надо, чтобы лупа всегда была на экране, но в виде кнопки»).
-        .overlay(alignment: .bottom) { bar }
+        .overlay(alignment: .bottom) { bar.opacity(small ? 0 : 1) }
         .onChange(of: panel) { _, now in
             // Плашку открыли, пока искали, — поиск закрывается. Найденное
             // стоит метками (P1427) — поиск ждёт под плашкой: закрыли её —
@@ -341,8 +345,8 @@ struct MapScreen: View {
                                                    : T("Показать спутник", "Show satellite"))
 
         }
-        .padding(.trailing, small ? MapSide.smallEdge : MapSide.trailing)
-        .padding(.top, small ? MapSide.smallEdge : MapSide.top)
+        .padding(.trailing, MapSide.trailing)
+        .padding(.top, MapSide.top)
     }
 
     private func sideMode(entries on: Bool, icon: String, label: String) -> some View {
@@ -424,7 +428,7 @@ struct MapScreen: View {
             barRow
                 .padding(.bottom, ownKeyboard
                          ? max(6, g.frame(in: .global).maxY - (AppWindow.bounds.height - keyboard))
-                         : small ? 8 : 6)
+                         : 6)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
         // Над клавиатурой — её же ходом (P1287, как поиск картотеки P1286):
@@ -444,10 +448,7 @@ struct MapScreen: View {
     /// с дневника, из которого коснулись места в записи, — кнопки не
     /// поднимает: прежде они оставались посреди карты (снимок автора 25.10).
     private var ownKeyboard: Bool {
-        // Маленькая карта в трёх частях (P1258): ищут и пишут в ней, не
-        // открывая её большой, — строка поиска встаёт над клавиатурой, если
-        // та до неё достаёт.
-        keyboard > 0 && (shell.screen == .map || pane != nil) && (searching || panel != nil)
+        keyboard > 0 && shell.screen == .map && (searching || panel != nil)
     }
 
     /// Ищут — на месте лупы строка поиска, над клавиатурой (P803). Открыта
@@ -501,9 +502,8 @@ struct MapScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("Поиск на карте", "Search the map"))
-        // Правее — полоска возврата к «Дневнику» (P805); у маленькой
-        // карты её нет — лупа в самом углу (P1274).
-        .padding(.trailing, small ? 8 : 22)
+        // Правее — полоска возврата к «Дневнику» (P805).
+        .padding(.trailing, 22)
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
@@ -810,9 +810,7 @@ struct MapScreen: View {
     private func openDay(_ date: Date) {
         store.go(to: date)
         shell.tab = .diary
-        // Маленькая карта в трёх частях (P1256): день открывается на своём
-        // месте, большим его делает только нижняя строка.
-        if pane == nil || shell.screen == .map { shell.screen = .today }
+        shell.screen = .today
     }
 }
 
