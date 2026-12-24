@@ -178,7 +178,7 @@ final class PadLandscapeShots: XCTestCase {
         guard let dir = env["PAD_SHOTS_DIR"], !dir.isEmpty else { throw XCTSkip("только в прогоне") }
         guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("не iPad") }
         continueAfterFailure = true
-        for n in 0..<8 {
+        for n in 0..<10 {
             XCUIDevice.shared.orientation = .portrait
             let app = XCUIApplication()
             app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
@@ -193,14 +193,19 @@ final class PadLandscapeShots: XCTestCase {
                            withVelocity: .fast, thenHoldForDuration: 0.2)
                 RunLoop.current.run(until: Date().addingTimeInterval(1.5))
             }
-            _ = cards(app)
-            print("ЛЁЖА hang \(n) turn \(Date())")
+            let first = cards(app)
+            save("hang-\(n)-1", in: dir)
+            print("ЛЁЖА hang \(n) turn \(Date()) карточек \(first.count)")
             XCUIDevice.shared.orientation = .landscapeLeft
-            // Робот спрашивает экран, пока лента ещё встаёт, — в разный миг.
-            RunLoop.current.run(until: Date().addingTimeInterval([5, 4, 3, 2, 6, 3.5, 4.5, 2.5][n]))
+            RunLoop.current.run(until: Date().addingTimeInterval([5, 5, 4, 4, 3, 3, 5, 5, 4, 3][n]))
             print("ЛЁЖА hang \(n) ask \(Date())")
-            let seen = cards(app)
-            print("ЛЁЖА hang \(n) end \(Date()) карточек \(seen.count)")
+            let lying = cards(app)
+            print("ЛЁЖА hang \(n) lying \(Date()) карточек \(lying.count)")
+            save("hang-\(n)-2", in: dir)
+            XCUIDevice.shared.orientation = .portrait
+            RunLoop.current.run(until: Date().addingTimeInterval(5))
+            let again = cards(app)
+            print("ЛЁЖА hang \(n) end \(Date()) карточек \(again.count)")
             app.terminate()
         }
     }

@@ -37,7 +37,7 @@ jobs:
         run: ./gen.sh
 
       - name: Hang
-        timeout-minutes: 50
+        timeout-minutes: 60
         working-directory: ios
         run: |
           set +e +o pipefail
@@ -46,18 +46,16 @@ jobs:
           xcrun simctl boot "$PAD"; xcrun simctl bootstatus "$PAD" -b
           xcodebuild build-for-testing -workspace Chronotheca.xcworkspace -scheme Movement \
             -destination "id=$PAD" -derivedDataPath build-pad CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5
-          (yes > /dev/null) & (yes > /dev/null) &
-          ( n=0; while [ $n -lt 500 ]; do sleep 4; n=$((n+1))
+          ( n=0; while [ $n -lt 800 ]; do sleep 4; n=$((n+1))
               pid=$(pgrep -f "Chronotheca.app/Chronotheca" | head -1); [ -n "$pid" ] || continue
               cpu=$(ps -o %cpu= -p "$pid" | cut -d. -f1 | tr -d " ")
               echo "$(date -u +%T) pid $pid cpu $cpu" >> /tmp/smp/cpu.log
-              [ $((n % 4)) -eq 0 ] && sample "$pid" 1 -file "/tmp/smp/$(date -u +%H%M%S).txt" > /dev/null 2>&1
+              [ $((n % 5)) -eq 0 ] && sample "$pid" 1 -file "/tmp/smp/$(date -u +%H%M%S).txt" > /dev/null 2>&1
             done ) &
           TEST_RUNNER_PAD_SHOTS_DIR=/tmp/pad xcodebuild test-without-building \
               -workspace Chronotheca.xcworkspace -scheme Movement -destination "id=$PAD" \
               -derivedDataPath build-pad -only-testing:ChronothecaUITests/PadLandscapeShots/testTurnHang \
               CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|Test Case|error|skipped"
-          pkill yes
           cat /tmp/smp/cpu.log
           for f in /tmp/pad/hang-*.txt; do echo "=== $f"; tail -14 "$f"; done
           for f in /tmp/smp/[0-9]*.txt; do echo "##### $f"
