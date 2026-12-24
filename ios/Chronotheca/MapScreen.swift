@@ -47,6 +47,8 @@ struct MapScreen: View {
     /// убрать ли точку и оттуда.
     @State private var linked: [Date] = []
     @State private var searching = false
+    /// В какой день искали (P1454): на новый день строка пустая.
+    @State private var searchDay = Date()
     /// Найденное поиском — метки на карте (P1427, вместо списка).
     @State private var pins: [FoundPin] = []
     /// «Искать в этом районе» (P1426): слова в строке есть, карту после
@@ -144,6 +146,13 @@ struct MapScreen: View {
         // Плашка точки открыта — строки поиска нет, а лупа на месте (P1435,
         // автор: «надо, чтобы лупа всегда была на экране, но в виде кнопки»).
         .overlay(alignment: .bottom) { bar.opacity(small ? 0 : 1) }
+        // Вернулись в приложение на другой день — вчерашний поиск убран; в тот
+        // же день слова и метки ждут (P1454). Возвращение на «Сегодня» после
+        // паузы — для iPad на подставке, который в фон не уходит (P1408).
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            dropOldSearch()
+        }
+        .onChange(of: shell.homeAsk) { _, _ in dropOldSearch() }
         .onChange(of: panel) { _, now in
             // Плашку открыли, пока искали, — поиск закрывается. Найденное
             // стоит метками (P1427) — поиск ждёт под плашкой: закрыли её —
@@ -490,8 +499,19 @@ struct MapScreen: View {
         // Строка ждёт клавиатуру (P1287); внешняя клавиатура iPad
         // экранной не поднимет — тогда ждёт недолго.
         rising = keyboard == 0
+        searchDay = Date()
         withAnimation(.easeOut(duration: Motion.change)) { searching = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { rising = false }
+    }
+
+    /// Искали не сегодня — строка закрывается, метки найденного уходят
+    /// (P1454). Свои точки остаются. На экран в этот миг ещё не смотрят —
+    /// без хода.
+    private func dropOldSearch() {
+        guard searching, !Calendar.current.isDateInToday(searchDay) else { return }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { searching = false }
     }
 
     private var buttons: some View {
@@ -612,6 +632,7 @@ struct MapScreen: View {
     /// оставил бы как раз метки на карте»). Есть хоть одно на экране — карта
     /// стоит; иначе едет к первому и тем, что в шестидесяти километрах от него.
     private func showPins(_ found: [MapSearch.Found], inArea: Bool) {
+        if !found.isEmpty { searchDay = Date() }
         if found.isEmpty && pins.isEmpty { return }
         pins = found.prefix(40).map { FoundPin(name: $0.title, about: $0.subtitle, at: $0.at) }
         guard !inArea, let first = found.first else { return }

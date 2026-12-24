@@ -135,6 +135,14 @@ struct MapSearch: View {
                 .autocorrectionDisabled()
                 .onSubmit(search)
                 .onChange(of: query) { _, _ in ownOnly() }
+                // Коснулись строки с прежним запросом — он выделен целиком:
+                // новый пишется сразу поверх (P1454).
+                .onChange(of: typing) { _, now in
+                    guard now, !query.isEmpty else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                        UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
+                    }
+                }
             Button {
                 query = ""
                 results = []

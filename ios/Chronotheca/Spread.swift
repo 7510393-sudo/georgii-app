@@ -39,7 +39,7 @@ struct WideWatch: ViewModifier {
     @Binding var size: CGSize
 
     func body(content: Content) -> some View {
-        content.modifier(TurnQuiet()).background { TurnCatch().allowsHitTesting(false) }.background {
+        content.background {
             GeometryReader { g in
                 Color.clear
                     .onAppear {
@@ -82,13 +82,9 @@ final class TurnStill: NSObject {
 
     static func hold() {
         guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        quiet()
         let one = running ?? TurnStill()
         one.until = CACurrentMediaTime() + 0.7
-        TurnTry.count("hold, лента \(strip == nil ? "нет" : "есть")")
-        if TurnTry.kind == "hold" {
-            UIView.setAnimationsEnabled(false)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { UIView.setAnimationsEnabled(true) }
-        }
         guard one.link == nil else { return }
         running = one
         let made = CADisplayLink(target: one, selector: #selector(tick))
@@ -97,8 +93,21 @@ final class TurnStill: NSObject {
         one.tick()
     }
 
+    /// Новую раскладку система ведёт ходом поворота: около тысячи ходов
+    /// места и размера разом (P1453, видео робота: лист и куски календаря
+    /// летели через экран). Снимать их на следующем кадре поздно — пока
+    /// приложение собирает лист, они уже играют. Здесь они не заводятся
+    /// вовсе; те, что внешние рамки успели получить, — снимаются, а под
+    /// ними стол, не белое. Сам поворот рисует iPad, не приложение.
+    private static func quiet() {
+        UIView.setAnimationsEnabled(false)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { UIView.setAnimationsEnabled(true) }
+        guard let window = AppWindow.current else { return }
+        window.backgroundColor = UIColor(Scheme.current.today)
+        still(window.layer)
+    }
+
     @objc private func tick() {
-        TurnTry.count("tick")
         if let strip = Self.strip { Self.still(strip.layer) }
         guard CACurrentMediaTime() >= until else { return }
         link?.invalidate()
@@ -112,86 +121,6 @@ final class TurnStill: NSObject {
             layer.removeAnimation(forKey: key)
         }
         for sub in layer.sublayers ?? [] { still(sub) }
-    }
-}
-
-/// Поворот iPad без хода раскладки (P1453, видео робота: после поворота
-/// лист на миг уезжал за край, календарь крупными кусками летел через
-/// экран). Новый размер окна приходит вместе с ходом самого поворота, и
-/// раскладка вела по нему каждую часть от прежнего места к новому. Здесь
-/// этот ход снимается у всего приложения разом, пока размер окна новый;
-/// плавность даёт сам поворот.
-struct TurnQuiet: ViewModifier {
-    private static var last: CGSize?
-    private static var until: CFTimeInterval = 0
-
-    private static var turning: Bool {
-        guard UIDevice.current.userInterfaceIdiom == .pad,
-              let size = AppWindow.current?.bounds.size else { return false }
-        let now = CACurrentMediaTime()
-        if let last, last != size { until = now + 0.25 }
-        last = size
-        return now < until
-    }
-
-    func body(content: Content) -> some View {
-        content.transaction { t in
-            guard Self.turning else { return }
-            t.animation = nil
-            t.disablesAnimations = true
-        }
-    }
-}
-
-/// Проба (P1453): кто двигает части после поворота и как это снять.
-enum TurnTry {
-    static let kind = ProcessInfo.processInfo.environment["CHRONOTHECA_TURN"] ?? ""
-
-    /// Сколько слоёв сейчас едет: во всём окне и какие ходы.
-    static func count(_ at: String) {
-        guard !kind.isEmpty, let root = AppWindow.current?.layer else { return }
-        var n = 0
-        var names: [String: Int] = [:]
-        func walk(_ l: CALayer) {
-            for k in l.animationKeys() ?? [] { n += 1; names[k, default: 0] += 1 }
-            for s in l.sublayers ?? [] { walk(s) }
-        }
-        walk(root)
-        let top = names.sorted { $0.value > $1.value }.prefix(6).map { "\($0.key)×\($0.value)" }.joined(separator: " ")
-        DeckTrail.mark("проба \(kind) \(at): ходов \(n), вкл \(UIView.areAnimationsEnabled), \(top)")
-    }
-
-    static func strip(_ layer: CALayer) {
-        for key in layer.animationKeys() ?? [] where key.hasPrefix("position") || key.hasPrefix("bounds") {
-            layer.removeAnimation(forKey: key)
-        }
-        for sub in layer.sublayers ?? [] { strip(sub) }
-    }
-}
-
-struct TurnCatch: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> Catcher { Catcher() }
-    func updateUIViewController(_ c: Catcher, context: Context) {}
-
-    final class Catcher: UIViewController {
-        override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
-            super.viewWillTransition(to: size, with: coordinator)
-            TurnTry.count("will")
-            if TurnTry.kind == "before" { UIView.setAnimationsEnabled(false) }
-            coordinator.animate(alongsideTransition: { _ in
-                TurnTry.count("along-1")
-                if TurnTry.kind == "inside" { UIView.setAnimationsEnabled(false) }
-                if TurnTry.kind == "strip", let window = AppWindow.current {
-                    window.layoutIfNeeded()
-                    TurnTry.count("along-2")
-                    for sub in window.rootViewController?.view.layer.sublayers ?? [] { TurnTry.strip(sub) }
-                    TurnTry.count("along-3")
-                }
-            }, completion: { _ in
-                UIView.setAnimationsEnabled(true)
-                TurnTry.count("done")
-            })
-        }
     }
 }
 

@@ -56,10 +56,10 @@ jobs:
               CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|Test Case|error|skipped"
             kill -INT $rec; wait $rec
           }
-          for k in before inside strip hold; do film $k; done
+          for k in new; do film $k; done
           ls -la /tmp/pad; cat /tmp/pad/video-*.txt
           mkdir -p ../video; cp /tmp/pad/video-*.txt ../video/
-          for k in before inside strip hold; do avconvert --preset Preset960x540 --source /tmp/pad/turn-$k.mp4 --output ../video/turn-$k.mp4 --replace; done
+          for k in new; do avconvert --preset Preset960x540 --source /tmp/pad/turn-$k.mp4 --output ../video/turn-$k.mp4 --replace; done
           ls -la ../video
           cd ..; git config user.name ci; git config user.email ci@users.noreply.github.com
           git add video; git commit -qm "video [skip ci]"; git push origin HEAD:${{ github.ref_name }}
