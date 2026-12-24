@@ -37,7 +37,7 @@ jobs:
         run: ./gen.sh
 
       - name: Hang
-        timeout-minutes: 75
+        timeout-minutes: 125
         working-directory: ios
         run: |
           set +e +o pipefail
@@ -46,7 +46,7 @@ jobs:
           xcrun simctl boot "$PAD"; xcrun simctl bootstatus "$PAD" -b
           xcodebuild build-for-testing -workspace Chronotheca.xcworkspace -scheme Movement \
             -destination "id=$PAD" -derivedDataPath build-pad CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5
-          ( n=0; while [ $n -lt 1000 ]; do sleep 4; n=$((n+1))
+          ( n=0; while [ $n -lt 1700 ]; do sleep 4; n=$((n+1))
               pid=$(pgrep -f "Chronotheca.app/Chronotheca" | head -1); [ -n "$pid" ] || continue
               cpu=$(ps -o %cpu= -p "$pid" | cut -d. -f1 | tr -d " ")
               echo "$(date -u +%T) pid $pid cpu $cpu" >> /tmp/smp/cpu.log
