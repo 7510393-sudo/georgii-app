@@ -97,14 +97,15 @@ final class TurnStill: NSObject {
     /// места и размера разом (P1453, видео робота: лист и куски календаря
     /// летели через экран). Снимать их на следующем кадре поздно — пока
     /// приложение собирает лист, они уже играют. Здесь они не заводятся
-    /// вовсе; те, что внешние рамки успели получить, — снимаются, а под
-    /// ними стол, не белое. Сам поворот рисует iPad, не приложение.
+    /// вовсе. Ход внешних рамок остаётся: окно едет вместе с поворотом, и
+    /// без него у края чёрная полоса; под рамками — стол, не белое.
     private static func quiet() {
         UIView.setAnimationsEnabled(false)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { UIView.setAnimationsEnabled(true) }
         guard let window = AppWindow.current else { return }
-        window.backgroundColor = UIColor(Scheme.current.today)
-        still(window.layer)
+        let desk = UIColor(Scheme.current.today)
+        window.backgroundColor = desk
+        window.rootViewController?.view.backgroundColor = desk
     }
 
     @objc private func tick() {
