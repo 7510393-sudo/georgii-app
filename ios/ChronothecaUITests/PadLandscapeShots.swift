@@ -220,7 +220,14 @@ final class PadLandscapeShots: XCTestCase {
         print("ЛЁЖА video launch \(Date())")
         app.launch()
         pause(8)
-        for _ in 0..<3 {
+        for turn in 0..<4 {
+            // Третий и четвёртый раз — с открытой картотекой прошлого.
+            if turn == 2 {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.2))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.7)),
+                           withVelocity: .slow, thenHoldForDuration: 0.1)
+                pause(4)
+            }
             XCUIDevice.shared.orientation = .portrait
             print("ЛЁЖА video portrait \(Date())")
             pause(6)

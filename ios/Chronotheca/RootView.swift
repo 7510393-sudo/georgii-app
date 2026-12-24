@@ -48,10 +48,6 @@ struct RootView: View {
     /// Размер картотеки (P1450): на повороте — прежний, пока страница не
     /// соберётся заново.
     @State private var deckSize: CGSize = .zero
-    /// Прежний вид листа поверх нового, пока новый не готов (P1453).
-    @State private var turnShot: UIView?
-    @State private var turnShotT: Double = 0
-    @State private var turnShotID = 0
     /// Ждёт, пока размер окна устоится (P1197).
     @State private var pageSettle: Task<Void, Never>?
     /// Три части (P1254, P1259): что сейчас большое, и что растёт на большое
@@ -788,20 +784,13 @@ struct RootView: View {
                     // поворачивается, потом моргает, пропадает и пересобирается»;
                     // «движения дискретные»): прежде после поворота заново
                     // собирался весь экран, с картой, — разом. Теперь заново
-                    // только страницы, что меряют окно. Новая встаёт сразу,
-                    // под снимком прежней, и снимок тает (P1453): прежде
-                    // новая проступала поверх прежней, но та пропадала в тот
-                    // же миг, и лист моргал серым.
+                    // только страницы, что меряют окно, и сразу, пока iPad ещё
+                    // поворачивается (P1453): прежде новая проступала поверх
+                    // прежней, но та пропадала в тот же миг, и лист бледнел.
                     dayPage(slots.day.size)
                         .id(windowStamp)
                         .transition(.identity)
                         .frame(width: slots.day.width, height: slots.day.height)
-                        .overlay {
-                            if let turnShot {
-                                Frozen(view: turnShot).opacity(turnShotT).allowsHitTesting(false)
-                                    .transition(.identity)
-                            }
-                        }
                         .modifier(small(.today, trio && !big(.today)))
                         .environment(\.barBelow, trio && !big(.today) ? 0 : barBelowHere)
                         // Черта между разделами (P818): на ходу видно, где
@@ -1056,67 +1045,41 @@ struct RootView: View {
                 // Меняется расположение, а не место (P1446): картотека и
                 // запись дня потом встанут, где стояли.
                 keepPlace()
-                // Приложение открывается (P1452, видео автора: «моргает экран,
-                // когда открываешь заново приложение»): лист собирается по
-                // верной мерке сразу, до первого кадра. Прежде он гас и
-                // проступал заново через полсекунды.
-                if Spread.opening {
-                    var still = Transaction()
-                    still.disablesAnimations = true
-                    withTransaction(still) {
-                        rebuildDay(now)
-                        deckSize = now
-                    }
-                    DeckTrail.mark("лист: собран сразу")
+                // Повернули или приложение открывается (P1452, P1453; автор:
+                // «моргает экран», «моргает, когда перестраивается»): лист
+                // собирается по верной мерке сразу, под ходом самого
+                // поворота. Прежде он через четверть секунды бледнел и
+                // проступал заново. Раскладка ещё меняется (три части
+                // встают следом за размером) — ждём её, чтобы не собирать
+                // дважды.
+                // Свёрнутое iPad примеряет стоя и лёжа подряд — там ждём.
+                let jump = abs(now.width - old.width) > 80
+                    && UIApplication.shared.applicationState != .background
+                if Spread.wide(geo.size) == trio, jump || Spread.opening {
+                    settleDay(now)
                     return
                 }
-                // Повернули ещё раз, пока снимок таял, — он уже не того размера.
-                turnShotID &+= 1
-                turnShot = nil
+                // Окно тянут за уголок — когда остановится (P1197).
                 pageSettle = Task { @MainActor in
-                    // Поворот iPad кончился — потом лист (P1280).
                     try? await Task.sleep(for: .milliseconds(400))
                     guard !Task.isCancelled else { return }
-                    guard AppWindow.notePage(now) else { deckSize = now; return }
-                    let seen = !Spread.unseen && (trio || current == .today)
-                    let origin = geo.frame(in: .global).origin
-                    let place = trio ? slots.rect(.today) : CGRect(origin: .zero, size: now)
-                    settleDay(now, over: seen ? place.offsetBy(dx: origin.x, dy: origin.y) : nil)
+                    settleDay(now)
                 }
             }
         }
     }
 
-    /// Лист собирается по новой мерке после поворота (P1453, автор: «моргает,
-    /// когда перестраивается из горизонтального в вертикальное и обратно»):
-    /// прежний вид лежит сверху целым, пока новый не нарисован, и тает.
-    private func settleDay(_ size: CGSize, over place: CGRect?) {
-        var shot: UIView?
-        // Поверх открыт чужой лист или снимок — он попал бы в вид страницы.
-        if let place, let window = AppWindow.current,
-           window.rootViewController?.presentedViewController == nil {
-            shot = window.resizableSnapshotView(from: place, afterScreenUpdates: false, withCapInsets: .zero)
-        }
-        DeckTrail.mark("лист: собран заново, \(shot == nil ? "сразу" : "проступает")")
-        turnShotID &+= 1
-        let id = turnShotID
+    /// Лист собирается по новой мерке без хода (P1453). Место в нём и в
+    /// картотеке к этому мигу уже запомнено (`keepPlace`).
+    private func settleDay(_ size: CGSize) {
+        let wider = AppWindow.notePage(size)
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) {
-            turnShot = shot
-            turnShotT = 1
             deckSize = size
-            windowStamp &+= 1
+            if wider { windowStamp &+= 1 }
         }
-        guard shot != nil else { return }
-        // Поля и бумага новой страницы доходят на кадр-другой позже её самой.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-            guard id == turnShotID else { return }
-            withAnimation(.easeInOut(duration: Motion.big)) { turnShotT = 0 } completion: {
-                guard id == turnShotID else { return }
-                turnShot = nil
-            }
-        }
+        if wider { DeckTrail.mark("лист: собран сразу") }
     }
 
     /// «День» сменил мерку при обмене — собирается по новой; картотека
