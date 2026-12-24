@@ -815,7 +815,12 @@ final class MovementTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "нет строки поиска")
         sleep(1)
         field.typeText("Tesco\n")
-        sleep(8)
+        sleep(3)
+        // Карты Apple в прогоне отвечают и по пятнадцать секунд; пока ищут,
+        // кнопки и не должно быть.
+        let looking = app.staticTexts.matching(NSPredicate(format: "label IN {'Searching…', 'Ищу…'}")).firstMatch
+        XCTAssertTrue(wait(40) { !looking.exists }, "Карты Apple не ответили за 40 секунд")
+        sleep(3)
         let area = app.buttons["map.searchArea"].firstMatch
         XCTAssertFalse(area.exists, "кнопка есть, хотя карту не двигали")
         let found = app.descendants(matching: .any).matching(identifier: "map.found")
