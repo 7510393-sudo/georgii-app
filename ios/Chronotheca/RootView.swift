@@ -77,9 +77,6 @@ struct RootView: View {
     /// Встаёт в маленькое окно — проступает (P893), а не появляется разом.
     @State private var arriveScreen: Shell.Screen?
     @State private var arriveT: Double = 1
-    /// Маленькие части и перемычки при повороте в три части (P1309): пока
-    /// идёт поворот, на их месте стол; проступают, когда он кончился.
-    @State private var sideShown: Double = 1
     /// Номер обмена: поздний конец прежнего хода не трогает новый.
     @State private var swapID = 0
     /// Окно широкое — слева оглавление (iPad лёжа, P1199).
@@ -220,27 +217,13 @@ struct RootView: View {
             }
         }
         .modifier(WideWatch(size: $windowSize))
-        .onChange(of: Spread.wide(windowSize), initial: true) { was, wide in
-            // При повороте — без хода частей (P1278).
+        .onChange(of: Spread.wide(windowSize), initial: true) { _, wide in
+            // При повороте — без хода частей (P1278): все три части сразу,
+            // под тающим прежним видом (`TurnCover`, P1456).
             var quiet = Transaction()
             quiet.disablesAnimations = true
-            // Одно движение за раз (P1280, P1309; автор по 428: «очень резко
-            // появляются перемычки и экраны, когда поворачиваешь из
-            // вертикального в горизонтальный»): поворачивается один «День»
-            // на столе, маленькие части и перемычки проступают после.
-            // Открылись уже лёжа или свёрнуты — это не поворот (P1452): все
-            // три части сразу.
-            let veil = wide && !was && !Spread.unseen
-            DeckTrail.mark("три части: \(wide ? "да" : "нет"), \(veil ? "проступают" : "сразу")")
-            withTransaction(quiet) {
-                shell.spread = wide
-                sideShown = veil ? 0 : 1
-            }
-            guard veil else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.turnTime) {
-                guard shell.spread else { return }
-                withAnimation(.easeOut(duration: Motion.big)) { sideShown = 1 }
-            }
+            DeckTrail.mark("три части: \(wide ? "да" : "нет"), сразу")
+            withTransaction(quiet) { shell.spread = wide }
         }
         // Мультфильм первого запуска (P1057) — самым первым, до папки;
         // кончился — тает, под ним выбор папки или день.
@@ -846,17 +829,11 @@ struct RootView: View {
                 .background(alignment: .topLeading) {
                     if trio {
                         ZStack(alignment: .topLeading) {
-                            // Под перемычками — стол: на нём проступают части
-                            // после поворота (P1309).
-                            if sideShown < 1 {
-                                Desk().frame(width: geo.size.width, height: geo.size.height + barBelowHere)
-                            }
                             ZStack(alignment: .topLeading) {
                                 Self.gutter.frame(width: geo.size.width, height: geo.size.height)
                                 Self.gutter.frame(width: Self.gap, height: geo.size.height + barBelowHere)
                                     .offset(x: Self.trioSide(geo.size.width))
                             }
-                            .opacity(sideShown)
                             if let waiting {
                                 Desk().frame(width: waiting.width, height: waiting.height)
                                     .offset(x: waiting.minX, y: waiting.minY)
@@ -1132,14 +1109,8 @@ struct RootView: View {
 
     /// Проступает ли часть в своём маленьком окне (P1266).
     private func arriving(_ screen: Shell.Screen) -> Double {
-        let side = shell.spread && screen != shownMain ? sideShown : 1
-        return (arriveScreen == screen ? arriveT : 1) * side
+        arriveScreen == screen ? arriveT : 1
     }
-
-    /// Сколько идёт поворот iPad — после него проступают маленькие части
-    /// (P1309).
-    static let turnTime: Double = 0.45
-
 
     /// Цвет перемычек между частями (P1259).
     static let gutter = Color(light: 0x3A342C, dark: 0x0E0D0B)
