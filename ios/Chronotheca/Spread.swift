@@ -39,7 +39,7 @@ struct WideWatch: ViewModifier {
     @Binding var size: CGSize
 
     func body(content: Content) -> some View {
-        content.modifier(TurnQuiet()).background {
+        content.modifier(TurnQuiet()).background { TurnCatch().allowsHitTesting(false) }.background {
             GeometryReader { g in
                 Color.clear
                     .onAppear {
@@ -84,6 +84,11 @@ final class TurnStill: NSObject {
         guard UIDevice.current.userInterfaceIdiom == .pad else { return }
         let one = running ?? TurnStill()
         one.until = CACurrentMediaTime() + 0.7
+        TurnTry.count("hold, лента \(strip == nil ? "нет" : "есть")")
+        if TurnTry.kind == "hold" {
+            UIView.setAnimationsEnabled(false)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { UIView.setAnimationsEnabled(true) }
+        }
         guard one.link == nil else { return }
         running = one
         let made = CADisplayLink(target: one, selector: #selector(tick))
@@ -93,6 +98,7 @@ final class TurnStill: NSObject {
     }
 
     @objc private func tick() {
+        TurnTry.count("tick")
         if let strip = Self.strip { Self.still(strip.layer) }
         guard CACurrentMediaTime() >= until else { return }
         link?.invalidate()
@@ -133,6 +139,58 @@ struct TurnQuiet: ViewModifier {
             guard Self.turning else { return }
             t.animation = nil
             t.disablesAnimations = true
+        }
+    }
+}
+
+/// Проба (P1453): кто двигает части после поворота и как это снять.
+enum TurnTry {
+    static let kind = ProcessInfo.processInfo.environment["CHRONOTHECA_TURN"] ?? ""
+
+    /// Сколько слоёв сейчас едет: во всём окне и какие ходы.
+    static func count(_ at: String) {
+        guard !kind.isEmpty, let root = AppWindow.current?.layer else { return }
+        var n = 0
+        var names: [String: Int] = [:]
+        func walk(_ l: CALayer) {
+            for k in l.animationKeys() ?? [] { n += 1; names[k, default: 0] += 1 }
+            for s in l.sublayers ?? [] { walk(s) }
+        }
+        walk(root)
+        let top = names.sorted { $0.value > $1.value }.prefix(6).map { "\($0.key)×\($0.value)" }.joined(separator: " ")
+        DeckTrail.mark("проба \(kind) \(at): ходов \(n), вкл \(UIView.areAnimationsEnabled), \(top)")
+    }
+
+    static func strip(_ layer: CALayer) {
+        for key in layer.animationKeys() ?? [] where key.hasPrefix("position") || key.hasPrefix("bounds") {
+            layer.removeAnimation(forKey: key)
+        }
+        for sub in layer.sublayers ?? [] { strip(sub) }
+    }
+}
+
+struct TurnCatch: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Catcher { Catcher() }
+    func updateUIViewController(_ c: Catcher, context: Context) {}
+
+    final class Catcher: UIViewController {
+        override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+            super.viewWillTransition(to: size, with: coordinator)
+            TurnTry.count("will")
+            if TurnTry.kind == "before" { UIView.setAnimationsEnabled(false) }
+            coordinator.animate(alongsideTransition: { _ in
+                TurnTry.count("along-1")
+                if TurnTry.kind == "inside" { UIView.setAnimationsEnabled(false) }
+                if TurnTry.kind == "strip", let window = AppWindow.current {
+                    window.layoutIfNeeded()
+                    TurnTry.count("along-2")
+                    for sub in window.rootViewController?.view.layer.sublayers ?? [] { TurnTry.strip(sub) }
+                    TurnTry.count("along-3")
+                }
+            }, completion: { _ in
+                UIView.setAnimationsEnabled(true)
+                TurnTry.count("done")
+            })
         }
     }
 }

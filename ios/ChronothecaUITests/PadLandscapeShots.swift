@@ -217,10 +217,11 @@ final class PadLandscapeShots: XCTestCase {
         app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
         app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
         app.launchEnvironment["CHRONOTHECA_TRACE"] = dir + "/video-\(kind).txt"
+        app.launchEnvironment["CHRONOTHECA_TURN"] = kind
         print("ЛЁЖА video launch \(Date())")
         app.launch()
         pause(8)
-        for turn in 0..<4 {
+        for turn in 1..<3 {
             // Третий и четвёртый раз — с открытой картотекой прошлого.
             if turn == 2 {
                 app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.2))

@@ -44,9 +44,9 @@ jobs:
           PAD=$(xcrun simctl list devices available | grep -E "iPad Pro.*13" | tail -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot "$PAD"; xcrun simctl bootstatus "$PAD" -b
           mkdir -p /tmp/pad
+          xcodebuild build-for-testing -workspace Chronotheca.xcworkspace -scheme Movement \
+            -destination "id=$PAD" -derivedDataPath build-pad CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|TEST BUILD" | head -20
           film () {
-            xcodebuild build-for-testing -workspace Chronotheca.xcworkspace -scheme Movement \
-              -destination "id=$PAD" -derivedDataPath build-pad CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|TEST BUILD" | head -20
             xcrun simctl io "$PAD" recordVideo --codec h264 --force "/tmp/pad/turn-$1.mp4" &
             rec=$!
             sleep 3; date -u +"rec $1 %T"
@@ -56,10 +56,10 @@ jobs:
               CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|Test Case|error|skipped"
             kill -INT $rec; wait $rec
           }
-          film new
+          for k in before inside strip hold; do film $k; done
           ls -la /tmp/pad; cat /tmp/pad/video-*.txt
           mkdir -p ../video; cp /tmp/pad/video-*.txt ../video/
-          for k in new; do avconvert --preset Preset960x540 --source /tmp/pad/turn-$k.mp4 --output ../video/turn-$k.mp4 --replace; done
+          for k in before inside strip hold; do avconvert --preset Preset960x540 --source /tmp/pad/turn-$k.mp4 --output ../video/turn-$k.mp4 --replace; done
           ls -la ../video
           cd ..; git config user.name ci; git config user.email ci@users.noreply.github.com
           git add video; git commit -qm "video [skip ci]"; git push origin HEAD:${{ github.ref_name }}
