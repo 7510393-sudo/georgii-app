@@ -6,10 +6,6 @@ name: Снимки экрана
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'ios/**'
-      - '.github/workflows/screenshots.yml'
 
 permissions:
   contents: write
@@ -40,318 +36,32 @@ jobs:
         working-directory: ios
         run: ./gen.sh
 
-      - name: Выбрать симулятор
-        id: sim
-        run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
-          runtimes = json.load(sys.stdin)['devices']
-          best = None
-          for runtime in sorted(runtimes, reverse=True):
-              for device in runtimes[runtime]:
-                  if device.get('isAvailable') and device['name'].startswith('iPhone'):
-                      best = (device['udid'], device['name'], runtime)
-                      break
-              if best:
-                  break
-          if not best:
-              sys.exit('нет доступного симулятора iPhone')
-          print(best[0])
-          print(best[1], best[2], file=sys.stderr)
-          ")
-          echo "udid=$udid" >> "$GITHUB_OUTPUT"
-          echo "Симулятор: $udid"
-
-      - name: Собрать приложение
+      - name: Video
+        timeout-minutes: 80
         working-directory: ios
         run: |
-          set -o pipefail
-          xcodebuild build \
-            -workspace Chronotheca.xcworkspace \
-            -scheme Chronotheca \
-            -destination "id=${{ steps.sim.outputs.udid }}" \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO
-
-      - name: Снять экраны
-        working-directory: ios
-        env:
-          UDID: ${{ steps.sim.outputs.udid }}
-          APP_ID: com.kobiashvili.diary
-        run: |
-          set -e
-          mkdir -p ../docs/screens
-
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-
-          # Чистая строка состояния, как на снимках Apple
-          xcrun simctl status_bar "$UDID" override \
-            --time "9:41" --batteryState charged --batteryLevel 100 \
-            --cellularBars 4 --wifiBars 3 || true
-
-          # Симулятор после запуска показывает своё системное уведомление
-          # («Ready for Apple Intelligence») — оно закрывает шапку на первых
-          # снимках. Даём ему показаться и уйти.
-          sleep 20
-
-          xcrun simctl install "$UDID" \
-            build/Build/Products/Debug-iphonesimulator/Chronotheca.app
-          # Погода просит место (P280): на снимках окна-вопроса быть не
-          # должно — место заранее запрещено, погода просто не берётся.
-          xcrun simctl privacy "$UDID" revoke location "$APP_ID" || true
-
-          # 2…N. По снимку на каждый основной экран.
-          #
-          # Один снимок на сборку — это разговор об интерфейсе по памяти,
-          # а память врёт. Поэтому каждый экран открывается переменной
-          # окружения и снимается отдельно.
-          # Пустой снимок — это либо упавшее приложение, либо недоснятый кадр.
-          # Различать их на глаз нельзя, поэтому: снимаем, и если кадр вышел
-          # подозрительно лёгким (то есть почти одноцветным), пробуем ещё раз
-          # с большей выдержкой. Если и тогда пусто — отчёт о падении покажет
-          # причину, а сборка пометится предупреждением.
-          snap () {
-            local file="$1" screen="$2" try size
-            for try in 1 2; do
-              xcrun simctl terminate "$UDID" "$APP_ID" >/dev/null 2>&1 || true
-              sleep 1
-              SIMCTL_CHILD_CHRONOTHECA_PREVIEW=1 \
-              SIMCTL_CHILD_CHRONOTHECA_PHOTOS="$GITHUB_WORKSPACE/docs/appstore/photos" \
-              SIMCTL_CHILD_CHRONOTHECA_SCREEN="$screen" \
-                xcrun simctl launch "$UDID" "$APP_ID" || true
-              sleep $((6 + try * 3))
-              xcrun simctl io "$UDID" screenshot "../docs/screens/$file"
-              size=$(stat -f%z "../docs/screens/$file")
-              if [ "$size" -gt 100000 ]; then return 0; fi
-              echo "::warning::экран «$screen»: кадр $size байт — похоже на пустой, попытка $try"
-            done
-            echo "::error::экран «$screen» не нарисовался"
-            BLANK="$BLANK $screen"
+          set +e +o pipefail
+          PAD=$(xcrun simctl list devices available | grep -E "iPad Pro.*13" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$PAD"; xcrun simctl bootstatus "$PAD" -b
+          mkdir -p /tmp/pad
+          film () {
+            xcodebuild build-for-testing -workspace Chronotheca.xcworkspace -scheme Movement \
+              -destination "id=$PAD" -derivedDataPath build-pad CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|TEST BUILD" | head -20
+            xcrun simctl io "$PAD" recordVideo --codec h264 --force "/tmp/pad/turn-$1.mp4" &
+            rec=$!
+            sleep 3; date -u +"rec $1 %T"
+            TEST_RUNNER_PAD_SHOTS_DIR=/tmp/pad TEST_RUNNER_PAD_KIND=$1 xcodebuild test-without-building \
+              -workspace Chronotheca.xcworkspace -scheme Movement -destination "id=$PAD" \
+              -derivedDataPath build-pad -only-testing:ChronothecaUITests/PadLandscapeShots/testTurnVideo \
+              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|Test Case|error|skipped"
+            kill -INT $rec; wait $rec
           }
-          BLANK=""
-
-          # 1. Первый запуск — «Начать» и «Где хранить записи» (P1072):
-          # прежний снимок голого запуска показывал окно покупки.
-          snap 01-выбор-папки.png     welcome
-          snap 02-план.png            ""
-          snap 03-дневник.png         diary
-          snap 04-календарь.png       calendar
-          snap 05-поиск.png           search
-          # Лента поиска пролистанной — сличать с рисунком автора (P717).
-          snap 05-поиск-лента.png     searchdeep
-          snap 11-настройки.png       settings
-          snap 12-помнишь.png         remember
-          snap 08-прошедший-день.png  past
-          snap 09-режим-изменений.png editing
-          snap 10-будущий-дневник.png future
-          # Тот же день, нарисованный соседским способом. Нужен, чтобы
-          # сличить две росписи пиксель в пиксель: если они совпадают,
-          # причина мерцания при повороте — не в них.
-          snap 13-соседская-роспись.png side
-          # «План» ещё раз — для сличения (P1197): вторым снимком после
-          # первого запуска края страницы ещё не готовы (картинки краёв
-          # пишутся в запас), а у соседской росписи — уже есть.
-          snap 02-план.png            ""
-          snap 15-картотека-будущее.png filefuture
-          # Начало подъёма листа «Сегодня» вверх, лист держат (P1341).
-          snap 47-подъём-6.png          lift6
-          snap 47-подъём-20.png         lift20
-          snap 47-подъём-60.png         lift60
-          snap 47-подъём-160.png        lift160
-          # Вчерашний лист подняли — у него свой низ (P1352).
-          snap 47-подъём-прошлое-120.png pastlift120
-          snap 18-мультфильм.png        intro
-          # Плашка точки на карте (P813): кнопки одного вида.
-          snap 19-плашка-точки.png      mappoint
-          # Окно «Время» (P874): ролик, повтор слева, напоминание справа.
-          snap 23-окно-время.png        roller
-          # Окно покупки — снимок для проверки покупок Apple (P1144).
-          snap 24-окно-покупки.png      purchase
-
-          # Тёмная тема (P466): цвета для неё заданы, но глазами их никто
-          # не видел. Три главных экрана — в тёмном виде телефона.
-          xcrun simctl ui "$UDID" appearance dark || true
-          snap 20-тёмная-план.png       ""
-          snap 21-тёмная-дневник.png    diary
-          snap 22-тёмная-настройки.png  settings
-          xcrun simctl ui "$UDID" appearance light || true
-
-          # Крупный текст (P1290): «Универсальный доступ» → «Крупный текст»,
-          # самый большой из обычных шагов, где записи уже вдвое крупнее.
-          xcrun simctl ui "$UDID" content_size accessibility-extra-large || true
-          snap 25-крупный-план.png      ""
-          snap 26-крупный-дневник.png   diary
-          snap 27-крупный-настройки.png settings
-          xcrun simctl ui "$UDID" content_size large || true
-
-          xcrun simctl terminate "$UDID" "$APP_ID" || true
-
-          # Отчёты о падении — единственный способ узнать причину пустого кадра.
-          crashes=~/Library/Logs/DiagnosticReports
-          found=$(ls -t "$crashes"/Chronotheca*.ips 2>/dev/null | head -3 || true)
-          if [ -n "$found" ]; then
-            echo "::group::Отчёты о падении"
-            for f in $found; do
-              echo "--- $f"
-              head -c 4000 "$f"
-              echo
-            done
-            echo "::endgroup::"
-          else
-            echo "Отчётов о падении нет."
-          fi
-
-          xcrun simctl shutdown "$UDID" || true
-
-          ls -la ../docs/screens
-          if [ -n "$BLANK" ]; then
-            echo "::error::пустые экраны:$BLANK"
-            exit 1
-          fi
-
-          # Открытая страница и соседняя обязаны выглядеть одинаково: при
-          # повороте они сменяют друг друга, и всякое расхождение человек
-          # видит как мерцание (P114, P130). Сличаем снимки сами: на глаз
-          # такое ловится через раз, а тремя сборками позже.
-          #
-          # Последним делом, чтобы снимки успели лечь в репозиторий даже
-          # тогда, когда страницы разошлись, — по ним и разбираться.
-          python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true
-          python3 ../.github/сличить-страницы.py
-
-      - name: Снять экраны на iPad
-        # iPad (P1194): те же экраны на симуляторе iPad, стоя, — в
-        # docs/screens/ipad/. Свой шаг: и тогда, когда iPhone нашёл
-        # расхождение, снимки iPad нужны.
-        if: always()
-        working-directory: ios
-        env:
-          APP_ID: com.kobiashvili.diary
-        run: |
-          set -e
-          mkdir -p ../docs/screens/ipad
-          PAD=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
-          runtimes = json.load(sys.stdin)['devices']
-          for runtime in sorted(runtimes, reverse=True):
-              pads = [d for d in runtimes[runtime] if d.get('isAvailable') and d['name'].startswith('iPad Pro 13')]
-              pads = pads or [d for d in runtimes[runtime] if d.get('isAvailable') and d['name'].startswith('iPad')]
-              if pads:
-                  print(pads[0]['udid']); print(pads[0]['name'], runtime, file=sys.stderr); break
-          ")
-          if [ -z "$PAD" ]; then echo "::warning::нет симулятора iPad"; exit 0; fi
-          xcrun simctl boot "$PAD" || true
-          xcrun simctl bootstatus "$PAD" -b
-          xcrun simctl status_bar "$PAD" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
-          sleep 20
-          xcrun simctl install "$PAD" build/Build/Products/Debug-iphonesimulator/Chronotheca.app
-          xcrun simctl privacy "$PAD" revoke location "$APP_ID" || true
-          shot () {
-            xcrun simctl terminate "$PAD" "$APP_ID" >/dev/null 2>&1 || true
-            sleep 1
-            SIMCTL_CHILD_CHRONOTHECA_PREVIEW=1 \
-            SIMCTL_CHILD_CHRONOTHECA_PHOTOS="$GITHUB_WORKSPACE/docs/appstore/photos" \
-            SIMCTL_CHILD_CHRONOTHECA_SCREEN="$2" \
-              xcrun simctl launch "$PAD" "$APP_ID" || true
-            sleep 12
-            xcrun simctl io "$PAD" screenshot "../docs/screens/ipad/$1" || true
-            # Пустой кадр (белое окно покупки, 402): живо ли приложение,
-            # что оно писало, и второй кадр через 15 секунд.
-            size=$(stat -f%z "../docs/screens/ipad/$1" 2>/dev/null || echo 0)
-            if [ "$size" -lt 300000 ]; then
-              echo "::warning::iPad, экран «$2»: кадр $size байт — пустой?"
-              xcrun simctl spawn "$PAD" launchctl list | grep -i diary || echo "приложение не запущено"
-              xcrun simctl spawn "$PAD" log show --last 40s --style compact \
-                --predicate 'process == "Chronotheca" AND (messageType == error OR messageType == fault)' | tail -40 || true
-              sleep 15
-              xcrun simctl io "$PAD" screenshot "../docs/screens/ipad/${1%.png}-повтор.png" || true
-            fi
-          }
-          shot 01-выбор-папки.png     welcome
-          shot 02-план.png            ""
-          shot 03-дневник.png         diary
-          shot 04-календарь.png       calendar
-          shot 05-поиск.png           search
-          shot 08-прошедший-день.png  past
-          shot 10-будущий-дневник.png future
-          shot 11-настройки.png       settings
-          shot 15-картотека-будущее.png filefuture
-          # Начало подъёма листа «Сегодня» вверх, лист держат (P1341).
-          shot 47-подъём-6.png        lift6
-          shot 47-подъём-20.png       lift20
-          shot 47-подъём-60.png       lift60
-          shot 47-подъём-160.png      lift160
-          shot 18-мультфильм.png      intro
-          shot 19-плашка-точки.png    mappoint
-          shot 24-окно-покупки.png    purchase
-          xcrun simctl terminate "$PAD" "$APP_ID" || true
-          found=$(ls -t ~/Library/Logs/DiagnosticReports/Chronotheca*.ips 2>/dev/null | head -3 || true)
-          for f in $found; do echo "--- $f"; head -c 4000 "$f"; echo; done
-          # Лёжа (P1199, P1204): симулятор поворачивает робот — просьба
-          # приложения повернуть экран на iPad не исполнялась.
-          xcodebuild build-for-testing \
-            -workspace Chronotheca.xcworkspace \
-            -scheme Movement \
-            -destination "id=$PAD" \
-            -derivedDataPath build-pad \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5 || true
-          TEST_RUNNER_PAD_SHOTS_DIR="$GITHUB_WORKSPACE/docs/screens/ipad" \
-          TEST_RUNNER_PAD_PHOTOS="$GITHUB_WORKSPACE/docs/appstore/photos" \
-            xcodebuild test-without-building \
-              -workspace Chronotheca.xcworkspace \
-              -scheme Movement \
-              -destination "id=$PAD" \
-              -derivedDataPath build-pad \
-              -only-testing:ChronothecaUITests/PadLandscapeShots \
-              -only-testing:ChronothecaUITests/PadDragTrace \
-              -only-testing:ChronothecaUITests/PadTodayStrip \
-              -only-testing:ChronothecaUITests/PadSpineTrace \
-              -only-testing:ChronothecaUITests/PadPenShots \
-              CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "ЛЁЖА|ПЕРЕНОС|СЕГОДНЯ|КОРЕШОК|Test Case|error|skipped" || true
-          # Корешок «Сегодня» у картотеки (P1312).
-          cat ../docs/screens/ipad/след-корешок.txt 2>/dev/null | head -150 || true
-          # Касание полоски «Сегодня» у нижней строки (P1291).
-          cat ../docs/screens/ipad/след-сегодня.txt 2>/dev/null || true
-          # Перенос дела и снимка роботом (P1247): след — в снимках iPad.
-          cat ../docs/screens/ipad/след-перенос.txt 2>/dev/null | head -150 || true
-          xcrun simctl shutdown "$PAD" || true
-          ls -la ../docs/screens/ipad
-
-      - name: Положить снимки в репозиторий
-        # И тогда, когда съёмка нашла пустой экран или расхождение: по
-        # самим снимкам и разбираться (P408).
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Пока шла съёмка, в ветку могли записать что-то ещё — например,
-          # отправку сборки. Тогда встаём поверх нового конца ветки и кладём
-          # свои снимки заново.
-          #
-          # Не перебазированием: картинки — двоичные файлы, и слить две
-          # версии одного снимка нельзя в принципе, rebase на них встаёт
-          # намертво. Правило простое и верное: последняя съёмка побеждает,
-          # она и есть самая свежая.
-          # Снимки откладываем в сторону: на них мы будем ставить заново.
-          FRESH=$(mktemp -d)   # имя латиницей: кириллицу bash в именах не принимает
-          cp -R docs/screens/. "$FRESH"/
-
-          for try in 1 2 3 4; do
-            git add docs/screens
-            if git diff --cached --quiet; then
-              echo "снимки не изменились"
-              exit 0
-            fi
-            git commit -m "docs: снимки экрана из симулятора"
-            if git push; then exit 0; fi
-
-            echo "отправка не прошла, попытка $try"
-            sleep $((try * 3))
-            git fetch origin "$GITHUB_REF_NAME" || exit 1
-            # Встаём ровно на чужой конец ветки — со всем, что там появилось,
-            # — и кладём свои снимки поверх. Ничего чужого не теряется.
-            git reset --hard "origin/$GITHUB_REF_NAME" || exit 1
-            cp -R "$FRESH"/. docs/screens/
-          done
-          echo "::warning::снимки не удалось отправить в репозиторий"
+          film new
+          git fetch -q --depth 1 origin d38b8963af14417263c96905d62c8e28c2535334
+          git checkout -q FETCH_HEAD -- Chronotheca && ./gen.sh > /dev/null
+          film old
+          git checkout -q HEAD -- Chronotheca
+          ls -la /tmp/pad; cat /tmp/pad/video-*.txt
+          mkdir -p ../video; cp /tmp/pad/turn-*.mp4 /tmp/pad/video-*.txt ../video/
+          cd ..; git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add video; git commit -qm "video [skip ci]"; git push origin HEAD:${{ github.ref_name }}

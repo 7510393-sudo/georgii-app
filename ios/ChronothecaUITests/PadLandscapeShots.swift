@@ -207,6 +207,35 @@ final class PadLandscapeShots: XCTestCase {
         app.terminate()
     }
 
+    func testTurnVideo() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let dir = env["PAD_SHOTS_DIR"], let kind = env["PAD_KIND"] else { throw XCTSkip("только в прогоне") }
+        func pause(_ s: Double) { RunLoop.current.run(until: Date().addingTimeInterval(s)) }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        pause(3)
+        let app = XCUIApplication()
+        app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
+        app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
+        app.launchEnvironment["CHRONOTHECA_TRACE"] = dir + "/video-\(kind).txt"
+        print("ЛЁЖА video launch \(Date())")
+        app.launch()
+        pause(8)
+        for _ in 0..<3 {
+            XCUIDevice.shared.orientation = .portrait
+            print("ЛЁЖА video portrait \(Date())")
+            pause(6)
+            XCUIDevice.shared.orientation = .landscapeLeft
+            print("ЛЁЖА video landscape \(Date())")
+            pause(6)
+        }
+        XCUIDevice.shared.press(.home)
+        print("ЛЁЖА video home \(Date())")
+        pause(5)
+        app.activate()
+        print("ЛЁЖА video back \(Date())")
+        pause(5)
+    }
+
     /// Корешки карточек, что на экране, — сверху вниз.
     private func cards(_ app: XCUIApplication) -> [String] {
         let height = app.windows.firstMatch.frame.height
