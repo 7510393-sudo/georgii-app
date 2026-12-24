@@ -133,7 +133,10 @@ final class PadLandscapeShots: XCTestCase {
         let cases: [(name: String, screen: String, act: (XCUIApplication) -> Void)] = [
             ("прошлое", "search", { app in for _ in 0..<3 { drag(app, from: up, to: down) } }),
             ("будущее", "filefuture", { app in for _ in 0..<3 { drag(app, from: down, to: up) } }),
-            ("запись", "", { app in drag(app, from: down, to: CGVector(dx: 0.6, dy: 0.6)) }),
+            // Картотеку открыли пальцем из дня (P1449): именно так после
+            // поворота вместо будущего вставало прошлое.
+            ("из-дня-будущее", "", { app in drag(app, from: down, to: up) }),
+            ("из-дня-прошлое", "", { app in drag(app, from: up, to: down) }),
             ("карта", "map", { app in drag(app, from: up, to: CGVector(dx: 0.3, dy: 0.5)) }),
             ("месяц", "calendar", { app in drag(app, from: CGVector(dx: 0.5, dy: 0.5), to: CGVector(dx: 0.5, dy: 0.2)) }),
         ]
@@ -142,6 +145,8 @@ final class PadLandscapeShots: XCTestCase {
             let app = XCUIApplication()
             app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
             if !one.screen.isEmpty { app.launchEnvironment["CHRONOTHECA_SCREEN"] = one.screen }
+            app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
+            app.launchEnvironment["CHRONOTHECA_TRACE"] = dir + "/след-поворот-\(one.name).txt"
             app.launch()
             RunLoop.current.run(until: Date().addingTimeInterval(8))
             one.act(app)
@@ -156,11 +161,12 @@ final class PadLandscapeShots: XCTestCase {
             let again = cards(app)
             save("50-\(one.name)-3-снова-стоя", in: dir)
             print("ЛЁЖА поворот \(one.name): стоя \(first) | лёжа \(lying) | снова \(again)")
-            if one.screen == "search" || one.screen == "filefuture" {
-                let edge = one.screen == "search" ? first.last : first.first
-                XCTAssertNotNil(edge, "карточек не видно")
-                XCTAssertEqual(one.screen == "search" ? lying.last : lying.first, edge, "после поворота другое место")
-                XCTAssertEqual(again, first, "после двух поворотов другое место")
+            if one.name.hasSuffix("прошлое") || one.name.hasSuffix("будущее") {
+                let past = one.name.hasSuffix("прошлое")
+                let edge = past ? first.last : first.first
+                XCTAssertNotNil(edge, "\(one.name): карточек не видно")
+                XCTAssertEqual(past ? lying.last : lying.first, edge, "\(one.name): после поворота другое место")
+                XCTAssertEqual(again, first, "\(one.name): после двух поворотов другое место")
             }
             app.terminate()
         }

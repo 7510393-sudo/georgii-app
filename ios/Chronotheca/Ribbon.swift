@@ -700,7 +700,10 @@ final class Ribbon: ObservableObject {
         if abs(moved) > 20, !scroll.isTracking, !scroll.isDecelerating, !driving {
             Trace.note(String(format: "лента: сама на %.0f (стена %@)", moved, walls() ? "да" : "нет"))
         }
-        guard walls(), !driving, link == nil, known, height > 0 else {
+        // Стена — только по месту дня, замеренному в этой же ленте (P1449):
+        // iPad повернули, и по замеру прежней новую, пока она подходила к
+        // «Сегодня», отбрасывало к чужой стене — в прошлое.
+        guard walls(), !driving, link == nil, known, slotWindow === scroll, height > 0 else {
             if scroll.isTracking {
                 Trace.note("лента: стены нет — открыта \(walls()) ведёт \(driving) ход \(link != nil) "
                     + "мерена \(known) высота \(Int(height))")
