@@ -87,6 +87,11 @@ final class Ribbon: ObservableObject {
     /// Чья лента сейчас на экране: у каждой собранной заново номер больше.
     private var owner = 0
 
+    /// Чьей прокруткой пользовалась лента при последнем замере.
+    private var scrollBy = 0
+    /// Замер места дня, снятый раньше, чем нашлась прокрутка новой ленты.
+    private var pending: CGFloat?
+
     /// iPad повернули — новая лента проступает поверх прежней, а та ещё
     /// отдаёт свои замеры, а уходя, стирает их. Верим только новой (P1446,
     /// P1449): по рамке карточки из прежней ленты новая считала, что уже
@@ -98,6 +103,16 @@ final class Ribbon: ObservableObject {
             slots = 0
             seen = false
             slotWindow = nil
+            pending = nil
+            // Прокрутка в коробке — ещё прежней ленты: отпустить её и ждать
+            // свою. Иначе новая «вставала на место», двигая прежнюю, а сама
+            // оставалась в начале архива (след робота, P1449).
+            if box.by == scrollBy { box.drop() }
+            box.changed = { [weak self] in
+                guard let self, let value = self.pending else { return }
+                self.pending = nil
+                self.measured(value, list: self.owner)
+            }
         }
         return list == owner
     }
@@ -617,7 +632,13 @@ final class Ribbon: ObservableObject {
 
     /// Замер места дня лентой: узнаём, где оно в содержимом.
     func measured(_ value: CGFloat, list: Int) {
-        guard owns(list), let scroll = box.view else { return }
+        guard owns(list) else { return }
+        guard let scroll = box.view else {
+            pending = value
+            return
+        }
+        pending = nil
+        scrollBy = box.by
         watchScroll(scroll)
         // Место в содержимом ленты — по прокрутке в миг замера: в проверке
         // с медленной лентой замер доходит позже (P921).
@@ -656,8 +677,10 @@ final class Ribbon: ObservableObject {
         if windows > 1 { Trace.note("лента: новое окно прокрутки, \(windows)-е") }
         watched = scroll
         watch = scroll.observe(\.contentOffset, options: [.new]) { [weak self] view, _ in
-            self?.scrolled(view)
-            self?.stir()
+            // Прежняя лента, пока гаснет, ничего не решает (P1449).
+            guard let self, self.box.view === view else { return }
+            self.scrolled(view)
+            self.stir()
         }
         scroll.panGestureRecognizer.addTarget(self, action: #selector(panned(_:)))
     }

@@ -457,7 +457,24 @@ struct GridSnap: Layout {
 final class SheetScroller {
     weak var view: UIScrollView?
     /// Кто записал прокрутку последним: у собранного позже номер больше.
-    fileprivate var by = 0
+    private(set) var by = 0
+    /// Прокрутка нашлась или сменилась.
+    var changed: (() -> Void)?
+
+    fileprivate func found(_ scroll: UIScrollView, by finder: Int) {
+        guard finder >= by else { return }
+        by = finder
+        guard view !== scroll else { return }
+        view = scroll
+        changed?()
+    }
+
+    /// Страница собирается заново: прежняя прокрутка больше не своя, даже
+    /// если её вид ещё гаснет на экране (P1449).
+    func drop() {
+        by += 1
+        view = nil
+    }
 }
 
 /// Место, на котором стоит открытая запись (P1446, автор: «при повороте
@@ -628,10 +645,7 @@ struct NoBounce: UIViewRepresentable {
                         // забирало листание разделов вбок. Оттяжки нет — её
                         // держит `bounces`.
                         scroll.alwaysBounceVertical = true
-                        if let self, let box = self.box, self.born >= box.by {
-                            box.by = self.born
-                            box.view = scroll
-                        }
+                        if let self { self.box?.found(scroll, by: self.born) }
                         self?.pull?.attach(to: scroll)
                         return
                     }
