@@ -219,7 +219,6 @@ struct RootView: View {
                     .modifier(WindowWatch())
             }
         }
-        .modifier(TurnQuiet())
         .modifier(WideWatch(size: $windowSize))
         .onChange(of: Spread.wide(windowSize), initial: true) { was, wide in
             // При повороте — без хода частей (P1278).

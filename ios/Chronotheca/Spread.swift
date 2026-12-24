@@ -39,7 +39,7 @@ struct WideWatch: ViewModifier {
     @Binding var size: CGSize
 
     func body(content: Content) -> some View {
-        content.background {
+        content.modifier(TurnQuiet()).background {
             GeometryReader { g in
                 Color.clear
                     .onAppear {
