@@ -67,17 +67,11 @@ final class Ribbon: ObservableObject {
     /// себя сама. Снятый до последнего сдвига решений не принимает — по
     /// таким лента прежде поправляла себя дважды и уезжала мимо.
     func saw(_ id: String, _ frame: CGRect?, list: Int) {
-        // iPad повернули — новая лента проступает поверх прежней, и та ещё
-        // отдаёт свои рамки, а уходя, стирает их. Верим только новой (P1446).
-        guard list >= owner else { return }
-        if list > owner {
-            owner = list
-            frames = [:]
-        }
+        guard owns(list) else { return }
         let at = box.view?.contentOffset.y ?? 0
         let mark = moves
         Slow.late(Slow.card) { [weak self] in
-            guard let self else { return }
+            guard let self, self.owns(list) else { return }
             var frame = frame
             if Slow.on, let was = frame, let now = self.box.view?.contentOffset.y {
                 frame = was.offsetBy(dx: 0, dy: at - now)
@@ -92,6 +86,22 @@ final class Ribbon: ObservableObject {
 
     /// Чья лента сейчас на экране: у каждой собранной заново номер больше.
     private var owner = 0
+
+    /// iPad повернули — новая лента проступает поверх прежней, а та ещё
+    /// отдаёт свои замеры, а уходя, стирает их. Верим только новой (P1446,
+    /// P1449): по рамке карточки из прежней ленты новая считала, что уже
+    /// встала, и оставалась в самом начале архива.
+    private func owns(_ list: Int) -> Bool {
+        if list > owner {
+            owner = list
+            frames = [:]
+            slots = 0
+            seen = false
+            slotWindow = nil
+        }
+        return list == owner
+    }
+
     private static var lists = 0
     static func nextList() -> Int {
         lists += 1
@@ -210,7 +220,9 @@ final class Ribbon: ObservableObject {
     private func standSoon() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             guard let self else { return }
+            // Лента ещё встаёт после поворота — помнить прежнее место.
             let busy = self.driving || self.inHand || self.restWant != nil || self.seatWant != nil
+                || self.fresh || CACurrentMediaTime() - self.heldAt < 0.6
             if busy || CACurrentMediaTime() - self.stirred < 0.14 { return self.standSoon() }
             self.standWaits = false
             self.takeStand()
@@ -220,8 +232,15 @@ final class Ribbon: ObservableObject {
     private func takeStand() {
         stand = nil
         guard case .file(let side) = deck, let scroll = box.view, height > 0 else { return }
-        if trusted, abs(slotTop - scroll.contentOffset.y - restY(side.rawValue)) < 2 { return }
-        let seen = frames.filter { ids.contains($0.key) }
+        // Место дня в этой ленте мерили — хватит и того, что оно за краем.
+        if known, slotWindow === scroll,
+           abs(slotTop - scroll.contentOffset.y - restY(side.rawValue)) < 2 { return }
+        // Карточки только своей стороны от «Сегодня».
+        let today = Vault.stamp(DayStore.today())
+        let seen = frames.filter {
+            ids.contains($0.key) && Vault.date(from: $0.key) != nil
+                && (side == .past ? $0.key < today : $0.key > today)
+        }
         if side == .past {
             let low = height - FollowRibbon.peekBottom - 20
             guard let card = seen.filter({ $0.value.minY < low && $0.value.maxY > 0 })
@@ -244,13 +263,19 @@ final class Ribbon: ObservableObject {
         Trace.note("лента: место до смены размера — \(stand.map { "\($0.id), до края \(Int($0.gap))" } ?? "у «Сегодня»")")
     }
 
-    func takeHeld(_ side: Deck.Side) -> (id: String, top: CGFloat)? {
-        defer {
-            held = nil
-            heldAt = 0
-        }
-        guard let held, held.side == side, ids.contains(held.id) else { return nil }
+    /// Куда вернуть ленту после поворота. Высота экрана доходит в несколько
+    /// шагов, и лента встаёт заново на каждом: место помнится, пока она
+    /// встаёт или пока её не тронули пальцем (P1449).
+    func heldPlace(_ side: Deck.Side) -> (id: String, top: CGFloat)? {
+        guard let held, held.side == side, ids.contains(held.id),
+              CACurrentMediaTime() - heldAt < 5 else { return nil }
         return (held.id, side == .past ? height - held.gap : held.gap)
+    }
+
+    /// Картотеку открыли заново, ищут или листают — прежнего места нет.
+    func forgetHeld(stand gone: Bool = false) {
+        held = nil
+        if gone { stand = nil }
     }
 
     /// Наведение больше не нужно.
@@ -531,7 +556,8 @@ final class Ribbon: ObservableObject {
     }
 
     /// Лента собрана заново: прежний замер места дня — не её.
-    func rebuilt() {
+    func rebuilt(list: Int) {
+        guard owns(list) else { return }
         slotWindow = nil
         pinned = nil
         if anchor != nil {
@@ -590,13 +616,16 @@ final class Ribbon: ObservableObject {
     var busy: Bool { driving }
 
     /// Замер места дня лентой: узнаём, где оно в содержимом.
-    func measured(_ value: CGFloat) {
-        guard let scroll = box.view else { return }
+    func measured(_ value: CGFloat, list: Int) {
+        guard owns(list), let scroll = box.view else { return }
         watchScroll(scroll)
         // Место в содержимом ленты — по прокрутке в миг замера: в проверке
         // с медленной лентой замер доходит позже (P921).
         let top = value + scroll.contentOffset.y
-        Slow.late(Slow.slot) { [weak self] in self?.took(top) }
+        Slow.late(Slow.slot) { [weak self] in
+            guard let self, self.owns(list) else { return }
+            self.took(top)
+        }
     }
 
     private func took(_ top: CGFloat) {
@@ -739,6 +768,8 @@ final class Ribbon: ObservableObject {
     }
 
     @objc private func panned(_ pan: UIPanGestureRecognizer) {
+        // Листают сами — прежнее место больше не нужно.
+        if pan.state == .began { forgetHeld() }
         guard pan.state == .ended || pan.state == .cancelled || pan.state == .failed else { return }
         if let a = anchor, let view = box.view {
             anchor = nil
@@ -793,9 +824,10 @@ final class Ribbon: ObservableObject {
     /// лист не закрывается свайпом»; та же беда — замечание 91).
     private var slots = 0
 
-    func appeared() {
+    func appeared(list: Int) {
+        guard owns(list) else { return }
         Slow.late(Slow.slot) { [weak self] in
-            guard let self else { return }
+            guard let self, self.owns(list) else { return }
             self.slots += 1
             self.seen = true
         }
@@ -812,8 +844,12 @@ final class Ribbon: ObservableObject {
         return past >= ahead ? 1 : -1
     }
 
-    func lost() {
-        Slow.late(Slow.slot) { [weak self] in self?.gone() }
+    func lost(list: Int) {
+        guard owns(list) else { return }
+        Slow.late(Slow.slot) { [weak self] in
+            guard let self, self.owns(list) else { return }
+            self.gone()
+        }
     }
 
     private func gone() {

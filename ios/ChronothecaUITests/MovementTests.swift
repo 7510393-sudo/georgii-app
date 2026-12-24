@@ -76,8 +76,17 @@ final class MovementTests: XCTestCase {
     }
 
     private func raiseKeyboard() -> Bool {
-        let text = app.textViews["diaryText"].firstMatch
-        guard text.waitForExistence(timeout: 5) else { return false }
+        // Под открытым днём лежит и лист «Сегодня» со своей записью, за
+        // нижним краем: нужна та запись, что на экране (P1449).
+        let all = app.textViews.matching(identifier: "diaryText")
+        let window = app.windows.firstMatch.frame
+        func seen() -> XCUIElement? {
+            all.allElementsBoundByIndex.first { $0.frame.minY < window.height - 120 && $0.frame.maxY > 60 }
+        }
+        guard wait(6, until: { seen() != nil }), let text = seen() else {
+            print("ЗАМЕР записи на экране нет: \(all.allElementsBoundByIndex.map(\.frame))")
+            return false
+        }
         text.tap()
         guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else { return false }
         sleep(2)
@@ -441,7 +450,8 @@ final class MovementTests: XCTestCase {
             sleep(2)
             note("пометка", app.keyboards.firstMatch.exists ? "клавиатура осталась" : "клавиатура ушла")
         } else {
-            note("пометка", "клавиатура не поднялась")
+            save("15-карточка-без-клавиатуры")
+            XCTFail("клавиатура в записи прошлого дня не поднялась")
         }
         save("15-карточка-с-пометкой")
         // Движение, убравшее клавиатуру, карточку не закрыло (P897).

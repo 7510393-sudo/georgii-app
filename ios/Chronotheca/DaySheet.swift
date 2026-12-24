@@ -456,6 +456,8 @@ struct GridSnap: Layout {
 /// Прокрутка листа, найденная по месту (P457).
 final class SheetScroller {
     weak var view: UIScrollView?
+    /// Кто записал прокрутку последним: у собранного позже номер больше.
+    fileprivate var by = 0
 }
 
 /// Место, на котором стоит открытая запись (P1446, автор: «при повороте
@@ -595,6 +597,13 @@ struct NoBounce: UIViewRepresentable {
     }
 
     final class Finder: UIView {
+        private static var made = 0
+        /// Прежняя страница, уходя с экрана, не возвращает на своё место
+        /// свою прокрутку, если новая уже записала свою (P1449).
+        private let born: Int = {
+            Finder.made += 1
+            return Finder.made
+        }()
         var box: SheetScroller?
         var pull: EdgePull?
 
@@ -619,7 +628,10 @@ struct NoBounce: UIViewRepresentable {
                         // забирало листание разделов вбок. Оттяжки нет — её
                         // держит `bounces`.
                         scroll.alwaysBounceVertical = true
-                        self?.box?.view = scroll
+                        if let self, let box = self.box, self.born >= box.by {
+                            box.by = self.born
+                            box.view = scroll
+                        }
                         self?.pull?.attach(to: scroll)
                         return
                     }

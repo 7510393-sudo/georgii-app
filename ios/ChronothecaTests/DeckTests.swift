@@ -160,4 +160,20 @@ final class DeckTests: XCTestCase {
         ribbon.reset()
         XCTAssertEqual(seated, 1)
     }
+
+    /// iPad повернули (P1449): прежняя лента ещё гаснет и отдаёт свои рамки,
+    /// но верят только новой — и рамки прежней разом забыты.
+    func testПрежняяЛентаМолчитПослеПоворота() {
+        let ribbon = Ribbon()
+        let old = Ribbon.nextList(), new = Ribbon.nextList()
+        ribbon.saw("2026-12-25", CGRect(x: 0, y: 60, width: 300, height: 90), list: old)
+        XCTAssertNotNil(ribbon.frames["2026-12-25"])
+        ribbon.rebuilt(list: new)
+        XCTAssertNil(ribbon.frames["2026-12-25"])
+        ribbon.saw("2026-12-25", CGRect(x: 0, y: 60, width: 300, height: 90), list: old)
+        XCTAssertNil(ribbon.frames["2026-12-25"])
+        ribbon.saw("2026-12-25", CGRect(x: 0, y: 900, width: 300, height: 90), list: new)
+        ribbon.saw("2026-12-25", nil, list: old)
+        XCTAssertEqual(ribbon.frames["2026-12-25"]?.minY, 900)
+    }
 }

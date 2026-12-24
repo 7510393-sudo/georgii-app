@@ -360,7 +360,7 @@ struct SearchView: View {
         .clipShape(TopCut(cut: above))
         .offset(y: -above)
         .onAppear {
-            ribbon.rebuilt()
+            ribbon.rebuilt(list: list)
             // Место дня — на верх экрана, а не на верх окна ленты: окно выше
             // экрана на запас (P861).
             ribbon.home = { proxy.scrollTo(Ribbon.slotID, anchor: Afar.screenTop(height)) }
@@ -378,7 +378,7 @@ struct SearchView: View {
                 // Ленивая стопка ставит дальнее со второго раза — это ждёт
                 // сам покой ленты, по замеру места дня (P928; прежде —
                 // второй раз через 0,3 с).
-                if shell.deck.isOpen { settle(back: true) } else { ribbon.park() }
+                if shell.deck.isOpen { settle() } else { ribbon.park() }
                 // Снимок «лента поиска»: список пролистан, как у человека.
                 if Search.deep {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -414,12 +414,14 @@ struct SearchView: View {
         }
         // Ленту открыли не тягой (снимок, запуск на картотеке) — в покой.
         .onChange(of: shell.deck.isOpen) { _, open in
+            ribbon.forgetHeld(stand: true)
             guard open else { return }
             DispatchQueue.main.async { settle() }
         }
         // Набрали слово — к ближайшей находке: в прошлом она над днём, в
         // будущем под ним. Стёрли — лента снова в покое у дня.
         .onChange(of: query) { _, _ in
+            ribbon.forgetHeld(stand: true)
             DispatchQueue.main.async { settle() }
         }
         // День закрывают в карточку (P834, P875) — посадка по событиям (P923).
@@ -758,18 +760,14 @@ struct SearchView: View {
     }
 
     /// Лента в покое: вчера над нижней строкой или завтра под строкой поиска.
-    /// `back` — лента собрана заново: вернуться к карточке, на которой её
-    /// оставили при обмене экранов iPad (P1439) или повороте (P1446).
-    private func settle(back: Bool = false) {
+    /// Лента собрана заново — вернуться к карточке, на которой её оставили
+    /// при обмене экранов iPad (P1439) или повороте (P1446).
+    private func settle() {
         guard case .file(let side) = shell.deck, !shell.ribbon.busy else { return }
         shell.ribbon.opened()
         let ribbon = shell.ribbon
-        let held = back ? ribbon.takeHeld(side) : nil
         ribbon.settle(side.rawValue) {
-            guard let held else { return }
-            // Лента на своём месте: опись, перечитанная следом, не вернёт
-            // её к «Сегодня».
-            ribbon.settledHere()
+            guard let held = ribbon.heldPlace(side) else { return }
             ribbon.seat(held.id, top: held.top) { _ in }
         }
     }
@@ -906,12 +904,12 @@ struct SearchView: View {
             }
             .onGeometryChange(for: CGFloat.self) { proxy in
                 proxy.frame(in: .named(Ribbon.space)).minY
-            } action: { [height] y in
+            } action: { [height, list] y in
                 // От верха экрана, а не окна ленты (P861).
-                ribbon.measured(y - Afar.above(height))
+                ribbon.measured(y - Afar.above(height), list: list)
             }
-            .onAppear { ribbon.appeared() }
-            .onDisappear { ribbon.lost() }
+            .onAppear { ribbon.appeared(list: list) }
+            .onDisappear { ribbon.lost(list: list) }
             .accessibilityLabel(T("Вернуться в день", "Back to the day"))
             .accessibilityAddTraits(.isButton)
     }
