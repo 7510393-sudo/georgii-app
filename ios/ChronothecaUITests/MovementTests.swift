@@ -815,7 +815,12 @@ final class MovementTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "нет строки поиска")
         sleep(1)
         field.typeText("Tesco\n")
-        sleep(8)
+        sleep(3)
+        // Карты Apple в прогоне отвечают и по пятнадцать секунд; пока ищут,
+        // кнопки и не должно быть.
+        let looking = app.staticTexts.matching(NSPredicate(format: "label IN {'Searching…', 'Ищу…'}")).firstMatch
+        XCTAssertTrue(wait(40) { !looking.exists }, "Карты Apple не ответили за 40 секунд")
+        sleep(3)
         let area = app.buttons["map.searchArea"].firstMatch
         XCTAssertFalse(area.exists, "кнопка есть, хотя карту не двигали")
         let found = app.descendants(matching: .any).matching(identifier: "map.found")
@@ -832,6 +837,19 @@ final class MovementTests: XCTestCase {
         sleep(6)
         save("18-район-найдено")
         note("метки поиска", "сразу \(first) · в районе \(found.count)")
+        // Ушли и вернулись в тот же день — запрос на месте; коснулись его —
+        // новый пишется поверх (P1454).
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        sleep(2)
+        XCTAssertEqual(field.value as? String, "Tesco", "запрос пропал, хотя день тот же")
+        field.tap()
+        sleep(1)
+        field.typeText("Asda\n")
+        XCTAssertEqual(field.value as? String, "Asda", "прежний запрос не заменился")
+        sleep(8)
+        save("18-район-поверх")
         if let pin = found.allElementsBoundByIndex.first(where: { $0.isHittable }) {
             pin.tap()
             sleep(2)
