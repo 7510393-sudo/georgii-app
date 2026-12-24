@@ -178,34 +178,38 @@ final class PadLandscapeShots: XCTestCase {
         guard let dir = env["PAD_SHOTS_DIR"], !dir.isEmpty else { throw XCTSkip("только в прогоне") }
         guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("не iPad") }
         continueAfterFailure = true
-        for n in 0..<10 {
+        func size(_ path: String) -> Int {
+            ((try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? Int) ?? 0
+        }
+        var count = ["old": 0, "new": 0], hung = ["old": 0, "new": 0]
+        for n in 0..<20 {
+            let kind = n % 2 == 0 ? "old" : "new"
             XCUIDevice.shared.orientation = .portrait
             let app = XCUIApplication()
+            let trace = dir + "/hang-\(n)-\(kind).txt"
             app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
-            if n % 2 == 0 { app.launchEnvironment["CHRONOTHECA_SCREEN"] = "filefuture" }
+            app.launchEnvironment["CHRONOTHECA_SCREEN"] = "filefuture"
             app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
-            app.launchEnvironment["CHRONOTHECA_TRACE"] = dir + "/hang-\(n).txt"
+            app.launchEnvironment["CHRONOTHECA_TRACE"] = trace
+            if kind == "old" { app.launchEnvironment["CHRONOTHECA_OLDTURN"] = "1" }
             app.launch()
             RunLoop.current.run(until: Date().addingTimeInterval(7))
-            for _ in 0..<(n % 2 == 0 ? 3 : 1) {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.75))
-                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)),
-                           withVelocity: .fast, thenHoldForDuration: 0.2)
-                RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+            for turn in 0..<5 {
+                XCUIDevice.shared.orientation = .landscapeLeft
+                RunLoop.current.run(until: Date().addingTimeInterval(6))
+                let lying = size(trace)
+                if n < 2, turn == 0 { save("turn-\(kind)", in: dir) }
+                XCUIDevice.shared.orientation = .portrait
+                RunLoop.current.run(until: Date().addingTimeInterval(6))
+                count[kind]! += 1
+                // Зависшее приложение в след больше не пишет.
+                if size(trace) == lying {
+                    hung[kind]! += 1
+                    print("ЛЁЖА HANG \(kind) \(n).\(turn) \(Date())")
+                    break
+                }
             }
-            let first = cards(app)
-            save("hang-\(n)-1", in: dir)
-            print("ЛЁЖА hang \(n) turn \(Date()) карточек \(first.count)")
-            XCUIDevice.shared.orientation = .landscapeLeft
-            RunLoop.current.run(until: Date().addingTimeInterval([5, 5, 4, 4, 3, 3, 5, 5, 4, 3][n]))
-            print("ЛЁЖА hang \(n) ask \(Date())")
-            let lying = cards(app)
-            print("ЛЁЖА hang \(n) lying \(Date()) карточек \(lying.count)")
-            save("hang-\(n)-2", in: dir)
-            XCUIDevice.shared.orientation = .portrait
-            RunLoop.current.run(until: Date().addingTimeInterval(5))
-            let again = cards(app)
-            print("ЛЁЖА hang \(n) end \(Date()) карточек \(again.count)")
+            print("ЛЁЖА so far \(n) turns \(count) hung \(hung) \(Date())")
             app.terminate()
         }
     }

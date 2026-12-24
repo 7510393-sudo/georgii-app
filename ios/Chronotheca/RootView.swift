@@ -45,6 +45,9 @@ struct RootView: View {
     /// Сменилась мерка «Дня» (iPad: поворот, обмен местами в трёх частях,
     /// P1197, P1254) — страницы собираются заново.
     @State private var windowStamp = 0
+    /// Размер картотеки (P1450): на повороте — прежний, пока страница не
+    /// соберётся заново.
+    @State private var deckSize: CGSize = .zero
     /// Ждёт, пока размер окна устоится (P1197).
     @State private var pageSettle: Task<Void, Never>?
     /// Три части (P1254, P1259): что сейчас большое, и что растёт на большое
@@ -1035,8 +1038,15 @@ struct RootView: View {
                 if old == now {
                     // Первый замер — до первого кадра, без хода.
                     if AppWindow.notePage(now) { windowStamp &+= 1 }
+                    deckSize = now
                     return
                 }
+                // Картотеку на повороте не перекладывать (P1450): через миг
+                // её сменит новая. Перекладка стояла три секунды, а изредка
+                // не кончалась вовсе — приложение зависало. Сменилась одна
+                // высота — страница та же, и картотека меняется сразу.
+                if now.width == deckSize.width || ProcessInfo.processInfo.environment["CHRONOTHECA_OLDTURN"] != nil { deckSize = now }
+                shell.ribbon.height = now.height
                 // Меняется расположение, а не место (P1446): картотека и
                 // запись дня потом встанут, где стояли.
                 keepPlace()
@@ -1044,7 +1054,12 @@ struct RootView: View {
                     try? await Task.sleep(for: .milliseconds(250))
                     guard !Task.isCancelled else { return }
                     if AppWindow.notePage(now) {
-                        withAnimation(.easeInOut(duration: Motion.big)) { windowStamp &+= 1 }
+                        withAnimation(.easeInOut(duration: Motion.big)) {
+                            deckSize = now
+                            windowStamp &+= 1
+                        }
+                    } else {
+                        deckSize = now
                     }
                 }
             }
@@ -1056,6 +1071,7 @@ struct RootView: View {
     private func rebuildDay(_ size: CGSize) {
         guard AppWindow.notePage(size) else { return }
         keepPlace()
+        deckSize = size
         windowStamp &+= 1
     }
 
@@ -1191,11 +1207,16 @@ struct RootView: View {
 
     /// Страница «Дневника»: лист дня, под ним — лента картотеки (P777).
     private func dayPage(_ size: CGSize) -> some View {
-        ZStack {
+        // Прежняя картотека стоит у своего края «Сегодня» (P1450).
+        let deck = deckSize == .zero ? size : deckSize
+        var past = false
+        if case .file(.past) = shell.deck { past = true }
+        return ZStack {
             // Стол — под всей страницей, не под лентой (P831): лист «Дня»
             // уходит под картотеку будущего, и стол ленты закрыл бы его.
-            SearchView(height: size.height)
-                .frame(width: size.width, height: size.height)
+            SearchView(height: deck.height)
+                .frame(width: deck.width, height: deck.height)
+                .frame(width: size.width, height: size.height, alignment: past ? .bottom : .top)
                 // Лупа — на картотеке, под листом «Сегодня» (P1354): лист
                 // со своим «＋» накрывает её, а не сменяет.
                 .overlay(alignment: .bottomTrailing) { SearchLoupe().opacity(shell.daySmall ? 0 : 1) }
