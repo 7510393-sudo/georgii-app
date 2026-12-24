@@ -47,11 +47,11 @@ jobs:
           xcodebuild build-for-testing -workspace Chronotheca.xcworkspace -scheme Movement \
             -destination "id=$PAD" -derivedDataPath build-pad CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5
           (yes > /dev/null) & (yes > /dev/null) &
-          ( n=0; while [ $n -lt 200 ]; do sleep 5; n=$((n+1))
+          ( n=0; while [ $n -lt 500 ]; do sleep 4; n=$((n+1))
               pid=$(pgrep -f "Chronotheca.app/Chronotheca" | head -1); [ -n "$pid" ] || continue
               cpu=$(ps -o %cpu= -p "$pid" | cut -d. -f1 | tr -d " ")
               echo "$(date -u +%T) pid $pid cpu $cpu" >> /tmp/smp/cpu.log
-              [ "${cpu:-0}" -ge 60 ] && sample "$pid" 1 -file "/tmp/smp/$(date -u +%H%M%S).txt" > /dev/null 2>&1
+              [ $((n % 4)) -eq 0 ] && sample "$pid" 1 -file "/tmp/smp/$(date -u +%H%M%S).txt" > /dev/null 2>&1
             done ) &
           TEST_RUNNER_PAD_SHOTS_DIR=/tmp/pad xcodebuild test-without-building \
               -workspace Chronotheca.xcworkspace -scheme Movement -destination "id=$PAD" \
@@ -61,4 +61,4 @@ jobs:
           cat /tmp/smp/cpu.log
           for f in /tmp/pad/hang-*.txt; do echo "=== $f"; tail -14 "$f"; done
           for f in /tmp/smp/[0-9]*.txt; do echo "##### $f"
-            awk '/com.apple.main-thread/{on=1} on&&/^    [0-9]+ Thread_/&&!/main-thread/{exit} on{print}' "$f" | cut -c1-230 | head -260; done
+            awk '/com.apple.main-thread/{on=1} on&&/^    [0-9]+ Thread_/&&!/main-thread/{exit} on{print}' "$f" | cut -c1-230 | head -170; done

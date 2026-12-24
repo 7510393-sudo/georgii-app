@@ -193,10 +193,14 @@ final class PadLandscapeShots: XCTestCase {
                            withVelocity: .fast, thenHoldForDuration: 0.2)
                 RunLoop.current.run(until: Date().addingTimeInterval(1.5))
             }
+            _ = cards(app)
             print("ЛЁЖА hang \(n) turn \(Date())")
             XCUIDevice.shared.orientation = .landscapeLeft
-            RunLoop.current.run(until: Date().addingTimeInterval(20))
-            print("ЛЁЖА hang \(n) end \(Date())")
+            // Робот спрашивает экран, пока лента ещё встаёт, — в разный миг.
+            RunLoop.current.run(until: Date().addingTimeInterval([5, 4, 3, 2, 6, 3.5, 4.5, 2.5][n]))
+            print("ЛЁЖА hang \(n) ask \(Date())")
+            let seen = cards(app)
+            print("ЛЁЖА hang \(n) end \(Date()) карточек \(seen.count)")
             app.terminate()
         }
     }
