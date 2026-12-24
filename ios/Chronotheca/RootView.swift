@@ -219,6 +219,7 @@ struct RootView: View {
                     .modifier(WindowWatch())
             }
         }
+        .modifier(TurnQuiet())
         .modifier(WideWatch(size: $windowSize))
         .onChange(of: Spread.wide(windowSize), initial: true) { was, wide in
             // При повороте — без хода частей (P1278).
@@ -1073,8 +1074,6 @@ struct RootView: View {
     /// картотеке к этому мигу уже запомнено (`keepPlace`).
     private func settleDay(_ size: CGSize) {
         let wider = AppWindow.notePage(size)
-        // Новый лист — тоже без перелёта (P1295).
-        TurnStill.hold()
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) {

@@ -72,18 +72,12 @@ struct WideWatch: ViewModifier {
 /// ход самих частей, но не сдвиг ленты. Теперь, пока идёт поворот, у ленты
 /// и у всего, что в ней, снимаются ходы места и размера — части сразу на
 /// своих местах, плавность даёт сам поворот окна.
-///
-/// Ходы снимаются до того, как кадр уйдёт на экран (P1453, видео робота:
-/// после поворота лист на миг пропадал, а календарь крупными кусками летел
-/// через экран). Прежде — лишь на следующем кадре, а он приходит не скоро:
-/// приложение в это время собирает новый лист, и ход успевал сыграть.
 final class TurnStill: NSObject {
     /// Лента разделов — её отмечает `TurnProbe` внутри неё.
     static weak var strip: UIScrollView?
     private static var running: TurnStill?
 
     private var link: CADisplayLink?
-    private var early: CFRunLoopObserver?
     private var until: CFTimeInterval = 0
 
     static func hold() {
@@ -95,18 +89,6 @@ final class TurnStill: NSObject {
         let made = CADisplayLink(target: one, selector: #selector(tick))
         made.add(to: .main, forMode: .common)
         one.link = made
-        // Своя очередь — перед самой отправкой кадра: у системы она
-        // 2 000 000. Раскладку, что ждёт этого кадра, — сделать сейчас,
-        // иначе её ходы появятся уже после.
-        let early = CFRunLoopObserverCreateWithHandler(
-            nil, CFRunLoopActivity([.beforeWaiting, .exit]).rawValue, true, 1_999_000
-        ) { _, _ in
-            guard let strip = Self.strip else { return }
-            strip.window?.layoutIfNeeded()
-            Self.still(strip.layer)
-        }
-        CFRunLoopAddObserver(CFRunLoopGetMain(), early, .commonModes)
-        one.early = early
         one.tick()
     }
 
@@ -115,8 +97,6 @@ final class TurnStill: NSObject {
         guard CACurrentMediaTime() >= until else { return }
         link?.invalidate()
         link = nil
-        if let early { CFRunLoopObserverInvalidate(early) }
-        early = nil
         Self.running = nil
     }
 
@@ -126,6 +106,34 @@ final class TurnStill: NSObject {
             layer.removeAnimation(forKey: key)
         }
         for sub in layer.sublayers ?? [] { still(sub) }
+    }
+}
+
+/// Поворот iPad без хода раскладки (P1453, видео робота: после поворота
+/// лист на миг уезжал за край, календарь крупными кусками летел через
+/// экран). Новый размер окна приходит вместе с ходом самого поворота, и
+/// раскладка вела по нему каждую часть от прежнего места к новому. Здесь
+/// этот ход снимается у всего приложения разом, пока размер окна новый;
+/// плавность даёт сам поворот.
+struct TurnQuiet: ViewModifier {
+    private static var last: CGSize?
+    private static var until: CFTimeInterval = 0
+
+    private static var turning: Bool {
+        guard UIDevice.current.userInterfaceIdiom == .pad,
+              let size = AppWindow.current?.bounds.size else { return false }
+        let now = CACurrentMediaTime()
+        if let last, last != size { until = now + 0.25 }
+        last = size
+        return now < until
+    }
+
+    func body(content: Content) -> some View {
+        content.transaction { t in
+            guard Self.turning else { return }
+            t.animation = nil
+            t.disablesAnimations = true
+        }
     }
 }
 
