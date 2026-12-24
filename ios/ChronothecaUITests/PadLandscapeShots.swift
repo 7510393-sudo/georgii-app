@@ -172,6 +172,35 @@ final class PadLandscapeShots: XCTestCase {
         }
     }
 
+    /// Поиск зависания: картотека будущего, поворот — много раз подряд.
+    func testTurnHang() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let dir = env["PAD_SHOTS_DIR"], !dir.isEmpty else { throw XCTSkip("только в прогоне") }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("не iPad") }
+        continueAfterFailure = true
+        for n in 0..<8 {
+            XCUIDevice.shared.orientation = .portrait
+            let app = XCUIApplication()
+            app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
+            if n % 2 == 0 { app.launchEnvironment["CHRONOTHECA_SCREEN"] = "filefuture" }
+            app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
+            app.launchEnvironment["CHRONOTHECA_TRACE"] = dir + "/hang-\(n).txt"
+            app.launch()
+            RunLoop.current.run(until: Date().addingTimeInterval(7))
+            for _ in 0..<(n % 2 == 0 ? 3 : 1) {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.75))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)),
+                           withVelocity: .fast, thenHoldForDuration: 0.2)
+                RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+            }
+            print("ЛЁЖА hang \(n) turn \(Date())")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            RunLoop.current.run(until: Date().addingTimeInterval(20))
+            print("ЛЁЖА hang \(n) end \(Date())")
+            app.terminate()
+        }
+    }
+
     /// Корешки карточек, что на экране, — сверху вниз.
     private func cards(_ app: XCUIApplication) -> [String] {
         let height = app.windows.firstMatch.frame.height
