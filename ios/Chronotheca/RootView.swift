@@ -228,10 +228,13 @@ struct RootView: View {
             // появляются перемычки и экраны, когда поворачиваешь из
             // вертикального в горизонтальный»): поворачивается один «День»
             // на столе, маленькие части и перемычки проступают после.
-            let veil = wide && !was
+            // Открылись уже лёжа или свёрнуты — это не поворот (P1452): все
+            // три части сразу.
+            let veil = wide && !was && !Spread.unseen
+            DeckTrail.mark("три части: \(wide ? "да" : "нет"), \(veil ? "проступают" : "сразу")")
             withTransaction(quiet) {
                 shell.spread = wide
-                if veil { sideShown = 0 }
+                sideShown = veil ? 0 : 1
             }
             guard veil else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.turnTime) {
@@ -1050,11 +1053,27 @@ struct RootView: View {
                 // Меняется расположение, а не место (P1446): картотека и
                 // запись дня потом встанут, где стояли.
                 keepPlace()
+                // Приложение открывается (P1452, видео автора: «моргает экран,
+                // когда открываешь заново приложение»): лист собирается по
+                // верной мерке сразу, до первого кадра. Прежде он гас и
+                // проступал заново через полсекунды.
+                if Spread.opening {
+                    var still = Transaction()
+                    still.disablesAnimations = true
+                    withTransaction(still) {
+                        rebuildDay(now)
+                        deckSize = now
+                    }
+                    DeckTrail.mark("лист: собран сразу")
+                    return
+                }
                 pageSettle = Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(250))
                     guard !Task.isCancelled else { return }
+                    let unseen = Spread.unseen
                     if AppWindow.notePage(now) {
-                        withAnimation(.easeInOut(duration: Motion.big)) {
+                        DeckTrail.mark("лист: собран заново, \(unseen ? "сразу" : "проступает")")
+                        withAnimation(unseen ? nil : .easeInOut(duration: Motion.big)) {
                             deckSize = now
                             windowStamp &+= 1
                         }

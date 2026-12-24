@@ -172,6 +172,41 @@ final class PadLandscapeShots: XCTestCase {
         }
     }
 
+    /// Открыли приложение, когда iPad уже лежит (P1452, видео автора:
+    /// «моргает экран»): лист и маленькие экраны — сразу, без хода; ушли из
+    /// приложения и вернулись — ничего не проступает заново.
+    func testOpensLyingAtOnce() throws {
+        guard let dir = ProcessInfo.processInfo.environment["PAD_SHOTS_DIR"], !dir.isEmpty else {
+            throw XCTSkip("только в прогоне «Снимки экрана»")
+        }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("не iPad") }
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let trace = dir + "/след-открытие.txt"
+        try? FileManager.default.removeItem(atPath: trace)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        let app = XCUIApplication()
+        app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
+        app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
+        app.launchEnvironment["CHRONOTHECA_TRACE"] = trace
+        app.launch()
+        RunLoop.current.run(until: Date().addingTimeInterval(8))
+        save("51-открытие-1-лёжа", in: dir)
+        let text = { (try? String(contentsOfFile: trace, encoding: .utf8)) ?? "" }
+        XCTAssertTrue(text().contains("три части: да, сразу"), "лёжа части не встали сразу")
+        XCTAssertFalse(text().contains("проступа"), "при открытии что-то проступало заново")
+        XCUIDevice.shared.press(.home)
+        RunLoop.current.run(until: Date().addingTimeInterval(6))
+        app.activate()
+        RunLoop.current.run(until: Date().addingTimeInterval(4))
+        save("51-открытие-2-вернулись", in: dir)
+        XCTAssertFalse(text().contains("проступа"), "после возвращения что-то проступало заново")
+        for line in text().split(separator: "\n") where line.contains("части") || line.contains("лист: собран") {
+            print("ЛЁЖА открытие: \(line)")
+        }
+        app.terminate()
+    }
+
     /// Корешки карточек, что на экране, — сверху вниз.
     private func cards(_ app: XCUIApplication) -> [String] {
         let height = app.windows.firstMatch.frame.height

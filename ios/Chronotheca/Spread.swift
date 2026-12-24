@@ -11,6 +11,27 @@ enum Spread {
         UIDevice.current.userInterfaceIdiom == .pad
             && size.width > size.height && size.width >= 900
     }
+
+    /// Когда экран появился впервые.
+    private static var shownAt: CFTimeInterval?
+
+    static func shown() {
+        if shownAt == nil { shownAt = CACurrentMediaTime() }
+    }
+
+    /// Приложение только открывается (P1452): размеры окна доходят в
+    /// несколько шагов, и это не поворот — всё встаёт сразу, без хода.
+    static var opening: Bool {
+        guard let shownAt else { return true }
+        return CACurrentMediaTime() - shownAt < 1.5
+    }
+
+    /// Размер сменился не на глазах (P1452): приложение открывается или
+    /// свёрнуто — iPad сам примеряет свёрнутое стоя и лёжа, для списка
+    /// приложений. Поворот в руках — только когда приложение на экране.
+    static var unseen: Bool {
+        opening || UIApplication.shared.applicationState == .background
+    }
 }
 
 /// Следит за размером всего окна у корня (P1212).
@@ -21,7 +42,10 @@ struct WideWatch: ViewModifier {
         content.background {
             GeometryReader { g in
                 Color.clear
-                    .onAppear { size = g.size }
+                    .onAppear {
+                        Spread.shown()
+                        size = g.size
+                    }
                     .onChange(of: g.size) { _, now in
                         // Поворот (P1278, автор по 418: «через весь экран
                         // возникает календарь и летит в другой угол»): части
