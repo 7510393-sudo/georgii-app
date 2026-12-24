@@ -377,11 +377,23 @@ final class MovementTests: XCTestCase {
     /// Карточки картотеки на экране: подпись корешка (дата и день недели) и
     /// где верх корешка.
     private func cards() -> [(label: String, top: CGFloat)] {
-        let height = app.windows.firstMatch.frame.height
-        return app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^[0-9]{4} .*"))
-            .allElementsBoundByIndex
-            .map { (label: $0.label, top: $0.frame.minY) }
-            .filter { $0.top > 0 && $0.top < height - 60 }
+        // Одним снимком: перебор по одной идёт полминуты, а ленивая лента
+        // тем временем убирает дальние карточки — робот сбивался.
+        guard let root = (try? app.snapshot()) ?? (try? app.snapshot()) else {
+            XCTFail("экран не прочитался")
+            return []
+        }
+        let height = root.frame.height
+        var found: [(label: String, top: CGFloat)] = []
+        var queue: [XCUIElementSnapshot] = [root]
+        while let next = queue.popLast() {
+            queue.append(contentsOf: next.children.reversed())
+            guard next.elementType == .staticText,
+                  next.label.range(of: "^[0-9]{4} ", options: .regularExpression) != nil,
+                  next.frame.minY > 0, next.frame.minY < height - 60 else { continue }
+            found.append((label: next.label, top: next.frame.minY))
+        }
+        return found
     }
 
     /// Где сейчас карточка с этой подписью (или −1, если её не видно).
