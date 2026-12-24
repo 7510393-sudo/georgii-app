@@ -39,7 +39,7 @@ struct WideWatch: ViewModifier {
     @Binding var size: CGSize
 
     func body(content: Content) -> some View {
-        content.modifier(TurnQuiet()).background {
+        content.background {
             GeometryReader { g in
                 Color.clear
                     .onAppear {
@@ -82,6 +82,7 @@ final class TurnStill: NSObject {
 
     static func hold() {
         guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        quiet()
         let one = running ?? TurnStill()
         one.until = CACurrentMediaTime() + 0.7
         guard one.link == nil else { return }
@@ -90,6 +91,27 @@ final class TurnStill: NSObject {
         made.add(to: .main, forMode: .common)
         one.link = made
         one.tick()
+    }
+
+    /// Новую раскладку система ведёт ходом поворота: около тысячи ходов
+    /// места и размера разом (P1453, видео робота: лист и куски календаря
+    /// летели через экран). Снимать их на следующем кадре поздно — пока
+    /// приложение собирает лист, они уже играют. Здесь они не заводятся
+    /// вовсе. Ход внешних рамок остаётся: окно едет вместе с поворотом, и
+    /// без него у края чёрная полоса; под рамками — стол, не белое.
+    private static func quiet() {
+        UIView.setAnimationsEnabled(false)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { UIView.setAnimationsEnabled(true) }
+        guard let window = AppWindow.current else { return }
+        // Тот же стол, что `Desk`: лист, затемнённый на 5%.
+        let sheet = UIColor(Scheme.current.today)
+        let desk = UIColor { traits in
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            sheet.resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return UIColor(red: r * 0.95, green: g * 0.95, blue: b * 0.95, alpha: 1)
+        }
+        window.backgroundColor = desk
+        window.rootViewController?.view.backgroundColor = desk
     }
 
     @objc private func tick() {
@@ -106,34 +128,6 @@ final class TurnStill: NSObject {
             layer.removeAnimation(forKey: key)
         }
         for sub in layer.sublayers ?? [] { still(sub) }
-    }
-}
-
-/// Поворот iPad без хода раскладки (P1453, видео робота: после поворота
-/// лист на миг уезжал за край, календарь крупными кусками летел через
-/// экран). Новый размер окна приходит вместе с ходом самого поворота, и
-/// раскладка вела по нему каждую часть от прежнего места к новому. Здесь
-/// этот ход снимается у всего приложения разом, пока размер окна новый;
-/// плавность даёт сам поворот.
-struct TurnQuiet: ViewModifier {
-    private static var last: CGSize?
-    private static var until: CFTimeInterval = 0
-
-    private static var turning: Bool {
-        guard UIDevice.current.userInterfaceIdiom == .pad,
-              let size = AppWindow.current?.bounds.size else { return false }
-        let now = CACurrentMediaTime()
-        if let last, last != size { until = now + 0.25 }
-        last = size
-        return now < until
-    }
-
-    func body(content: Content) -> some View {
-        content.transaction { t in
-            guard Self.turning else { return }
-            t.animation = nil
-            t.disablesAnimations = true
-        }
     }
 }
 
