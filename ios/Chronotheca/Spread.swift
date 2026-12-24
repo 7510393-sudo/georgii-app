@@ -61,6 +61,58 @@ struct WideWatch: ViewModifier {
             }
             .ignoresSafeArea()
         }
+        .background { TurnCover().ignoresSafeArea().allowsHitTesting(false) }
+    }
+}
+
+/// Поворот iPad одним плавным переходом (P1456, автор по 489, видео: «в
+/// начале поворота как-то перестраивается прыжком экран»). На самом iPad
+/// новая раскладка встаёт в первом же кадре, ещё до хода поворота, — экран
+/// прыгает и только потом поворачивается. Поэтому прежний вид снимается до
+/// поворота (`viewWillTransition` приходит раньше раскладки), лежит поверх
+/// нового и тает, пока iPad поворачивается.
+struct TurnCover: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Watcher { Watcher() }
+    func updateUIViewController(_ controller: Watcher, context: Context) {}
+
+    final class Watcher: UIViewController {
+        private weak var shot: UIView?
+
+        override func viewWillTransition(to size: CGSize,
+                                         with coordinator: UIViewControllerTransitionCoordinator) {
+            super.viewWillTransition(to: size, with: coordinator)
+            cover(coordinator)
+        }
+
+        private func cover(_ coordinator: UIViewControllerTransitionCoordinator) {
+            // Только поворот в руках: у окна, которое тянут за уголок, и у
+            // свёрнутого приложения хода поворота нет.
+            guard UIDevice.current.userInterfaceIdiom == .pad, !Spread.unseen,
+                  !coordinator.targetTransform.isIdentity,
+                  let window = view.window else { return }
+            shot?.removeFromSuperview()
+            guard let old = window.snapshotView(afterScreenUpdates: false) else {
+                DeckTrail.mark("поворот: снимка нет")
+                return
+            }
+            old.isUserInteractionEnabled = false
+            window.addSubview(old)
+            shot = old
+            // Ход — свой, у слоя: `TurnStill` на время поворота выключает
+            // ходы видов.
+            let time = max(coordinator.transitionDuration, 0.3)
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 1
+            fade.toValue = 0
+            fade.duration = time
+            fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            old.layer.opacity = 0
+            CATransaction.begin()
+            CATransaction.setCompletionBlock { [weak old] in old?.removeFromSuperview() }
+            old.layer.add(fade, forKey: "turn")
+            CATransaction.commit()
+            DeckTrail.mark("поворот: прежний вид тает \(String(format: "%.2f", time)) с")
+        }
     }
 }
 
