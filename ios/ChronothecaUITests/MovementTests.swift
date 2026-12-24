@@ -832,6 +832,19 @@ final class MovementTests: XCTestCase {
         sleep(6)
         save("18-район-найдено")
         note("метки поиска", "сразу \(first) · в районе \(found.count)")
+        // Ушли и вернулись в тот же день — запрос на месте; коснулись его —
+        // новый пишется поверх (P1454).
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        sleep(2)
+        XCTAssertEqual(field.value as? String, "Tesco", "запрос пропал, хотя день тот же")
+        field.tap()
+        sleep(1)
+        field.typeText("Asda\n")
+        XCTAssertEqual(field.value as? String, "Asda", "прежний запрос не заменился")
+        sleep(8)
+        save("18-район-поверх")
         if let pin = found.allElementsBoundByIndex.first(where: { $0.isHittable }) {
             pin.tap()
             sleep(2)
