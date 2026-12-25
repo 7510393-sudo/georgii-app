@@ -1,6 +1,6 @@
 # Ждёт четыре проверки коммита: wait-checks.sh <полный sha>. Не дали машину Apple — перезапускает сам. Запускать в фоне.
 R=repos/7510393-sudo/georgii-app/actions/runs; sleep 60
-L=$(gh api "$R?head_sha=$1&per_page=30" --jq '.workflow_runs[] | select(.name|test("Сборка iOS|Проверки движения|Снимки|Мёртвый")) | .id')
+L=$(gh api "$R?head_sha=$1&per_page=30" --jq '.workflow_runs[] | select(.name|test("Сборка iOS|Проверки движения|Снимки экрана|Мёртвый")) | .id')
 declare -A T
 for i in $(seq 1 115); do all=1
  for r in $L; do s=$(gh api $R/$r --jq '"\(.status) \(.conclusion)"')
