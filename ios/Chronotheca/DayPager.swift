@@ -404,7 +404,6 @@ struct DayPage: View {
         } else if live {
             // План сверху, дневник ниже — одним листом (P408).
             DaySheet(date: date, home: asks.freshStart,
-                     diaryOpen: !store.isFuture,
                      land: asks.landing, landDiary: asks.landOnDiary,
                      onDiary: { [shell] in shell.lookingAtDiary = $0 },
                      diaryMark: AnyView(cloud),
@@ -750,7 +749,7 @@ struct AttachBar: View {
     /// Вложение кладётся в ряд внизу страницы, в файл дневника — и в
     /// будущем дне тоже (P961). В закрытый день — нельзя, и об этом говорится.
     private func open(_ show: () -> Void) {
-        guard store.canEditStrip else { return shell.closed(store.closedReason) }
+        guard store.canEditDiary else { return shell.closed(store.closedReason) }
         // Бесплатная часть (P1134): одно вложение в сутки — второе открывает
         // окно пробы и покупки.
         guard store.canAttach else { return Purchase.shared.open() }
@@ -792,7 +791,7 @@ struct AttachBar: View {
     /// и в будущем дне тоже (P615, P961). Место узнаётся только по этому
     /// нажатию (A9).
     private func notePlaceHere() {
-        guard store.canEditStrip else { return shell.closed(store.closedReason) }
+        guard store.canEditDiary else { return shell.closed(store.closedReason) }
         Feel.light()
         Locator.shared.current { location in
             DispatchQueue.main.async {
@@ -929,7 +928,7 @@ struct SideDay: View {
         // (P114, P408).
         // Вчерашняя страница, пока её тянут, стоит там же, где встанет
         // открытой: на дневнике, если смотрели в дневник (P424, P114).
-        DaySheet(date: date, diaryOpen: date <= DayStore.today(),
+        DaySheet(date: date,
                  landDiary: shell.lookingAtDiary,
                  diaryMark: AnyView(DayCloud(date: date, live: false)),
                  // Полоска вложений — конец страницы и у соседней (P502, P114).

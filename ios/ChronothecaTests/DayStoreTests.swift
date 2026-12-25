@@ -66,7 +66,6 @@ final class DayStoreTests: XCTestCase {
         defer { UserDefaults.standard.removeObject(forKey: Plus.key) }
         let сегодня = store(0)
         XCTAssertTrue(сегодня.canEditDiary)
-        XCTAssertTrue(сегодня.canEditStrip)
         XCTAssertTrue(сегодня.canEditPlan)
         for n in 1...3 {
             guard let id = сегодня.addTask(), let i = сегодня.index(of: id) else {
@@ -95,10 +94,20 @@ final class DayStoreTests: XCTestCase {
         XCTAssertTrue(сегодня.canAddTask)
     }
 
-    func testДневникБудущегоДняЗакрыт() {
+    /// Дневник будущего дня открыт (P1459): запись ложится в файл своего
+    /// дня, план не трогает и читается снова.
+    func testДневникБудущегоДняПишется() {
         let завтра = store(1)
-        XCTAssertFalse(завтра.canEditDiary)
-        XCTAssertTrue(завтра.closedReason.contains(T("ещё впереди", "still ahead")))
+        XCTAssertTrue(завтра.canEditDiary)
+        завтра.planRows = [.task("Поезд")]
+        завтра.diaryTitle = "Перед дорогой"
+        завтра.diaryText = "Письмо себе"
+        завтра.save()
+        let снова = store(1)
+        XCTAssertEqual(снова.diaryTitle, "Перед дорогой")
+        XCTAssertEqual(снова.diaryText.trimmingCharacters(in: .whitespacesAndNewlines), "Письмо себе")
+        XCTAssertEqual(снова.tasks.map(\.text), ["Поезд"])
+        XCTAssertTrue(store(0).diaryText.isEmpty, "запись попала в сегодня")
     }
 
     func testЗаголовкиБлижнихДней() {
@@ -349,13 +358,12 @@ extension DayStoreTests {
     }
 
     /// В день, который ещё не наступил, вложение ложится в ряд внизу
-    /// страницы — в файл дневника, а не в конец плана (P961). Текст
-    /// дневника там по-прежнему не правится; план не трогается.
+    /// страницы — в файл дневника, а не в конец плана (P961);
+    /// план не трогается.
     func testВБудущийДеньВложениеВФайлДневника() throws {
         let день = store(2)
         XCTAssertTrue(день.isFuture)
-        XCTAssertFalse(день.canEditDiary)
-        XCTAssertTrue(день.canEditStrip)
+        XCTAssertTrue(день.canEditDiary)
         день.planRows = [.task("Первое"), .task("Второе")]
         день.save()
         let c = CLLocationCoordinate2D(latitude: 1, longitude: 2)

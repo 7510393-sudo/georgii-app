@@ -249,7 +249,7 @@ struct SearchView: View {
             return []
         }
         for day in future {
-            if !asked && plan(day).isEmpty {
+            if !asked && plan(day).isEmpty && written(day).isEmpty {
                 if day.date <= month {
                     _ = folded(under: false)
                     add(Vault.stamp(day.date), .blank(day.date))
@@ -923,6 +923,15 @@ struct SearchView: View {
         return events + archive.tasks(day.stamp)
     }
 
+    /// Что написано в дневнике будущего дня (P1459): заголовок и начало
+    /// записи одной строкой. Пусто — ничего.
+    private func written(_ day: Archive.Day) -> String {
+        [Geo.stripped(day.title), day.text.isEmpty ? "" : day.preview]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }.joined(separator: " — ")
+            .replacingOccurrences(of: "\n", with: " ")
+    }
+
     /// Карточка будущего дня (P771): та же карточка картотеки, но ниже —
     /// четыре строки, чтобы на экран входила неделя. Строки — как в «Списке»
     /// календаря: время своим столбцом, дело одной строкой. Больше четырёх
@@ -930,7 +939,10 @@ struct SearchView: View {
     /// пятую строку закрывает корешок следующей карточки, справа место есть.
     private func futureRow(_ day: Archive.Day, sample: String?) -> some View {
         let tasks = plan(day)
-        let shown = Array(tasks.prefix(4))
+        // Есть запись — ей последняя из четырёх строк; дел меньше — запись
+        // занимает и их место (P1459).
+        let words = written(day)
+        let shown = Array(tasks.prefix(words.isEmpty ? 4 : 3))
         return Button {
             openCard(day.date, tab: .plan)
         } label: {
@@ -955,14 +967,21 @@ struct SearchView: View {
                     .foregroundStyle(Look.ink)
                     .opacity(task.done ? 0.45 : 1)
                 }
+                if !words.isEmpty {
+                    Text(words)
+                        .font(Look.serif(12))
+                        .foregroundStyle(Look.inkSoft)
+                        .lineLimit(min(3, 4 - shown.count))
+                        .multilineTextAlignment(.leading)
+                }
             }
             .frame(height: Search.futureBody, alignment: .top)
             .frame(maxWidth: .infinity, alignment: .leading)
             // Пятая строка — под четырьмя, в полосе, которую справа от своего
             // корешка оставляет открытой следующая карточка.
             .overlay(alignment: .bottomTrailing) {
-                if tasks.count > 4 {
-                    Text(T("ещё \(tasks.count - 4)", "\(tasks.count - 4) more"))
+                if tasks.count > shown.count {
+                    Text(T("ещё \(tasks.count - shown.count)", "\(tasks.count - shown.count) more"))
                         .font(Look.sans(11))
                         .foregroundStyle(Look.inkFaint)
                         .offset(y: Search.tabHeight - 2)

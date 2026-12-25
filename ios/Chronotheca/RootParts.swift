@@ -138,7 +138,7 @@ struct VoiceSheet: View {
     var body: some View {
         AttachmentViewer(
             url: url,
-            onRemove: opened.url == nil && store.canEditStrip ? { remove($0) } : nil,
+            onRemove: opened.url == nil && store.canEditDiary ? { remove($0) } : nil,
             close: { shell.overlays.openedPhoto = nil },
             // Под делом плана голос открыт по месту (`url`) — расшифровка
             // ложится в запись только у голоса из ряда или из текста.

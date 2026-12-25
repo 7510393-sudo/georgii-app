@@ -402,7 +402,7 @@ final class HandDesk: ObservableObject {
         flush()
         guard let store, let day, let root = store.handRoot,
               Calendar.current.isDate(day, inSameDayAs: store.date),
-              store.canEditStrip, dirty || PenDraft.has(day) else { return }
+              store.canEditDiary, dirty || PenDraft.has(day) else { return }
         forgetIfRemoved()
         if drawing.strokes.isEmpty {
             if let pair, let at = store.photos.firstIndex(of: pair.link) {

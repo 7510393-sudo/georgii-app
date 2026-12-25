@@ -190,11 +190,11 @@ final class MovementTests: XCTestCase {
         }
     }
 
-    /// Курсор — только там, куда его ставят; касание в другом месте его
-    /// убирает (P1457, P1458, автор по 490). Будущий день, под делом —
-    /// точка: касание заголовка «Дневник» и места под ним убирает курсор и
-    /// пустое дело, а когда ничего не пишут — ничего не заводит. Заодно —
-    /// что ряд вложений не сдвигает касания строк под ним.
+    /// Курсор — только там, куда его ставят (P1457–P1459, автор по 490).
+    /// Будущий день, под делом — точка: касание заголовка «Дневник» убирает
+    /// курсор и пустое дело, касание дневника ставит курсор в дневник —
+    /// написанное ложится туда, а не в план. Заодно — что ряд вложений не
+    /// сдвигает касания строк под ним.
     func testLeaveEmptyTaskByDiary() {
         launch("futurepoint")
         let point = app.descendants(matching: .any)
@@ -217,20 +217,31 @@ final class MovementTests: XCTestCase {
             tap((square.maxY + head.minY) / 2)
             return keys.waitForExistence(timeout: 5)
         }
-        for (name, below) in [("заголовок", CGFloat(0)), ("место под заголовком", CGFloat(60))] {
-            XCTAssertTrue(openRow(), "\(name): касание под вложением не открыло новое дело")
-            sleep(1)
-            save("31-пустое-дело-под-точкой")
-            guard let head = heading() else { return XCTFail("заголовка «Дневник» не видно") }
-            XCTAssertLessThan(head.midY + below, keys.frame.minY, "дневник под клавиатурой")
-            tap(head.midY + below)
-            XCTAssertTrue(wait(4) { !keys.exists }, "\(name): курсор остался в пустом деле")
-            sleep(1)
-        }
-        save("32-пустое-дело-ушло")
-        guard let head = heading() else { return XCTFail("заголовка «Дневник» не видно") }
-        tap(head.midY + 60)
-        XCTAssertFalse(keys.waitForExistence(timeout: 2), "касание дневника будущего дня завело дело")
+        XCTAssertTrue(openRow(), "касание под вложением не открыло новое дело")
+        sleep(1)
+        save("31-пустое-дело-под-точкой")
+        guard let first = heading() else { return XCTFail("заголовка «Дневник» не видно") }
+        XCTAssertLessThan(first.midY, keys.frame.minY, "заголовок под клавиатурой")
+        tap(first.midY)
+        XCTAssertTrue(wait(4) { !keys.exists }, "касание заголовка оставило курсор в пустом деле")
+        sleep(1)
+
+        XCTAssertTrue(openRow(), "второй раз новое дело не открылось")
+        sleep(1)
+        guard let second = heading() else { return XCTFail("заголовка «Дневник» не видно") }
+        XCTAssertLessThan(second.midY + 60, keys.frame.minY, "дневник под клавиатурой")
+        tap(second.midY + 60)
+        sleep(2)
+        XCTAssertTrue(keys.exists, "касание дневника будущего дня не поставило курсор")
+        guard keys.exists else { return }
+        app.typeText("Zebra")
+        sleep(1)
+        save("32-дневник-будущего-дня")
+        let plan = app.textViews.matching(identifier: "planTitle").allElementsBoundByIndex
+            .map { ($0.value as? String) ?? "" }
+        XCTAssertFalse(plan.contains { $0.contains("Zebra") }, "написанное ушло в план: \(plan)")
+        let all = app.textViews.allElementsBoundByIndex.map { ($0.value as? String) ?? "" }
+        XCTAssertTrue(all.contains { $0.contains("Zebra") }, "написанного в дневнике нет")
     }
 
     /// С клавиатурой над ней только «＋» (P615, P799: строки разделов нет).

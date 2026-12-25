@@ -50,14 +50,9 @@ final class DayStore: ObservableObject {
     }
 
     /// Дневник живёт назад: вчерашнее дописывают и через неделю (решение P63).
-    /// А вот дня, который ещё не наступил, в дневнике не бывает.
-    var canEditDiary: Bool { !isFuture && !away.contains(.diary) && !Vault.newer }
-
-    /// Ряд вложений внизу страницы — один на день и лежит в файле дневника
-    /// (P961). Правится и в день, который ещё не наступил: текста дневника
-    /// там нет, а вложения уже кладутся в его файл. Прежде в будущем дне они
-    /// ложились рядом в конец файла плана (P203).
-    var canEditStrip: Bool { !away.contains(.diary) && !Vault.newer }
+    /// И вперёд (P1459): письмо себе, мысли к поездке. Ряд вложений внизу
+    /// страницы лежит в том же файле (P961) и правится вместе с записью.
+    var canEditDiary: Bool { !away.contains(.diary) && !Vault.newer }
 
     /// Файлов-вложений у дня: ряд внизу и вложения в тексте, без точек
     /// (P1134) — считается по самому файлу дня, без своих счётчиков.
@@ -71,7 +66,7 @@ final class DayStore: ObservableObject {
 
     /// Можно положить ещё одно вложение: в полной части — сколько угодно, в
     /// бесплатной — одно в сутки (P1134).
-    var canAttach: Bool { canEditStrip && (Plus.open || fileCount == 0) }
+    var canAttach: Bool { canEditDiary && (Plus.open || fileCount == 0) }
 
     /// Файлы дня, которые лежат, но не прочитались — чаще всего ещё не
     /// скачаны из iCloud. Писать в такой день нельзя: пустая страница на
@@ -99,15 +94,9 @@ final class DayStore: ObservableObject {
 
     /// Почему в этот день писать нельзя.
     var closedReason: String {
-        if !away.isEmpty {
-            return T("Запись ещё едет из iCloud — как только доедет, можно писать.",
-                     "This entry is still on its way from iCloud — you can write as soon as it arrives.")
-        }
-        // Прежде любая другая причина звучала как «день не наступил» —
-        // и на сегодняшнем дне тоже (P1105).
-        if Vault.newer { return Vault.newerReason }
-        return T("Этот день ещё впереди — дневник откроется, когда он наступит. А дела на него можно писать уже сейчас.",
-                 "This day is still ahead — the diary opens when it comes. Tasks for it can be written now.")
+        if away.isEmpty, Vault.newer { return Vault.newerReason }
+        return T("Запись ещё едет из iCloud — как только доедет, можно писать.",
+                 "This entry is still on its way from iCloud — you can write as soon as it arrives.")
     }
 
     /// Заголовок дня: ближние дни зовутся по имени, дальние — днём недели.
@@ -776,7 +765,7 @@ final class DayStore: ObservableObject {
 
     /// Рукопись пера — в ряд вложений дня, раз (P1363).
     func attachHand(_ link: String) {
-        guard canEditStrip, !photos.contains(link) else { return }
+        guard canEditDiary, !photos.contains(link) else { return }
         attach(link)
     }
 
@@ -796,7 +785,7 @@ final class DayStore: ObservableObject {
     /// Удалить файл — `removeAttachment(delete: true)`: в корзину на 30 дней
     /// (P371).
     func removePhoto(at index: Int) {
-        guard canEditStrip, photos.indices.contains(index) else { return }
+        guard canEditDiary, photos.indices.contains(index) else { return }
         photos.remove(at: index)
         save()
     }
@@ -804,7 +793,7 @@ final class DayStore: ObservableObject {
     /// Убрать вложение со страницы и, если просят, удалить сам файл — в
     /// корзину на 30 дней (P371). Возвращает, что сказать человеку.
     func removeAttachment(at index: Int, delete: Bool) -> String {
-        guard canEditStrip, photos.indices.contains(index) else { return closedReason }
+        guard canEditDiary, photos.indices.contains(index) else { return closedReason }
         let link = photos[index]
         removePhoto(at: index)
         // У точки нет файла — она просто уходит со страницы (P588).
@@ -868,7 +857,7 @@ final class DayStore: ObservableObject {
     /// на место курсора — в текст, в дело, в ответ (P213, P240, P276, P407).
     @discardableResult
     func writePoint(_ point: GeoPoint) -> Bool {
-        guard canEditStrip else { return false }
+        guard canEditDiary else { return false }
         attach(Geo.pointLine(point))
         return true
     }
@@ -880,7 +869,7 @@ final class DayStore: ObservableObject {
     func removePoints(at spot: CLLocationCoordinate2D) -> Int {
         let here: (GeoPoint) -> Bool = { Geo.same($0.at, spot) }
         var count = 0
-        if canEditStrip {
+        if canEditDiary {
             let kept = photos.filter { link in
                 guard Diary.isPoint(link), let point = Geo.point(in: link) else { return true }
                 return !here(point)
@@ -1084,7 +1073,7 @@ final class DayStore: ObservableObject {
     /// Снимок из полоски внизу страницы — под дело плана (P408): полоска
     /// одна, в неё ложится всё новое, а под дело снимок переносят пальцем.
     func stripPhotoToPlan(_ link: String, under id: UUID) {
-        guard canEditPlan, canEditStrip, index(of: id) != nil,
+        guard canEditPlan, canEditDiary, index(of: id) != nil,
               let k = photos.firstIndex(of: link) else { return }
         photos.remove(at: k)
         place(link, under: id)
@@ -1092,7 +1081,7 @@ final class DayStore: ObservableObject {
 
     /// Вложение снизу страницы — под событие Календаря (P647), как под дело.
     func stripToEvent(_ link: String, underEvent mark: DayEvents.Mark) {
-        guard canEditPlan, canEditStrip, let k = photos.firstIndex(of: link) else { return }
+        guard canEditPlan, canEditDiary, let k = photos.firstIndex(of: link) else { return }
         photos.remove(at: k)
         place(link, underEvent: mark)
     }
@@ -1100,7 +1089,7 @@ final class DayStore: ObservableObject {
     /// Точка из ленты — своей строкой под дело (P588): после самого дела и
     /// того, что уже стоит под ним.
     func stripPointToPlan(_ link: String, under id: UUID) {
-        guard canEditPlan, canEditStrip, index(of: id) != nil,
+        guard canEditPlan, canEditDiary, index(of: id) != nil,
               let k = photos.firstIndex(of: link) else { return }
         photos.remove(at: k)
         addToPhotoRow(Diary.line(link), under: id)
@@ -1110,7 +1099,7 @@ final class DayStore: ObservableObject {
     /// Снимок из-под дела — вниз: в ряд внизу страницы, в файл дневника, как
     /// всякое новое вложение (P623) — и в будущем дне тоже (P961).
     func returnPlanPhoto(_ link: String) {
-        guard canEditPlan, canEditStrip, !photos.contains(link), takeOutPlanPhoto(link) else { return }
+        guard canEditPlan, canEditDiary, !photos.contains(link), takeOutPlanPhoto(link) else { return }
         photos.append(link)
         save()
     }
@@ -1262,7 +1251,7 @@ final class DayStore: ObservableObject {
     /// Переставить вложение в полоске — перетаскиванием вбок в режиме
     /// изменений (P210).
     func movePhoto(from: Int, to: Int) {
-        guard canEditStrip, from != to,
+        guard canEditDiary, from != to,
               photos.indices.contains(from), photos.indices.contains(to) else { return }
         photos.insert(photos.remove(at: from), at: to)
         save()
@@ -1683,7 +1672,7 @@ final class DayStore: ObservableObject {
     /// когда папка вернётся. `false` — оставить не вышло или день закрыт
     /// для правки.
     func keepForLater(_ data: Data, kind: Vault.Folder, name: String) -> Bool {
-        guard canEditStrip, let root = vault.root,
+        guard canEditDiary, let root = vault.root,
               PendingMedia.keep(data, kind: kind, name: name, date: date,
                                 tab: "diary", root: root)
         else { return false }

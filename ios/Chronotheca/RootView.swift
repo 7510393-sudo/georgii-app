@@ -533,7 +533,7 @@ struct RootView: View {
                 StripViewer(count: all.count, start: start,
                             url: { store.photoURL(all[$0]) },
                             remove: { i in
-                                guard let k = store.photos.firstIndex(of: all[i]), store.canEditStrip
+                                guard let k = store.photos.firstIndex(of: all[i]), store.canEditDiary
                                 else { return nil }
                                 return { delete in
                                     overlays.openedPhoto = nil
@@ -555,7 +555,7 @@ struct RootView: View {
                 StripViewer(count: links.count, start: opened.index,
                             url: { store.photoURL(links[$0]) },
                             remove: { i in
-                                guard store.canEditStrip else { return nil }
+                                guard store.canEditDiary else { return nil }
                                 return { delete in
                                     overlays.openedPhoto = nil
                                     shell.say(store.removeAttachment(at: i, delete: delete))
@@ -566,7 +566,7 @@ struct RootView: View {
             AttachmentViewer(
                 url: opened.url ?? (links.indices.contains(opened.index)
                     ? store.photoURL(links[opened.index]) : nil),
-                onRemove: opened.url == nil && store.canEditStrip ? { delete in
+                onRemove: opened.url == nil && store.canEditDiary ? { delete in
                     overlays.openedPhoto = nil
                     shell.say(store.removeAttachment(at: opened.index, delete: delete))
                 } : nil,

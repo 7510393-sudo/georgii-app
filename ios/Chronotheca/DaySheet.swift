@@ -26,8 +26,6 @@ struct DaySheet<Plan: View, Diary: View>: View {
     /// Приложение открыли заново или вернулись после паузы (P346):
     /// меняется — страница встаёт на своё место. У соседних не меняется.
     var home = 0
-    /// Дневника у этого дня ещё нет — будущий день: заголовок бледный.
-    var diaryOpen = true
     /// Просьба встать на план или на дневник (P424): меняется — страница
     /// встаёт. Перелистнули назад, глядя в дневник, — новая страница
     /// открывается на дневнике; вперёд и из календаря — на плане.
@@ -97,7 +95,7 @@ struct DaySheet<Plan: View, Diary: View>: View {
                         // дневника, лежащую под всей страницей.
                         .background(Ru.tint(date).overlay(PageTexture(tab: .plan, space: Self.space, aged: Ru.aged(date))))
                         VStack(alignment: .leading, spacing: 0) {
-                            SheetHeading(title: T("Дневник", "Diary"), faint: !diaryOpen)
+                            SheetHeading(title: T("Дневник", "Diary"))
                                 .id(Self.diaryTop)
                                 .background(DiaryTopMark())
                                 // Облачко «…помнишь?» сидит над заголовком,
@@ -374,7 +372,9 @@ struct DaySheet<Plan: View, Diary: View>: View {
             }
         }
         if land > 0 { SheetMemory.landed = key }
-        let target = landDiary && diaryOpen ? Self.diaryTop : Self.top
+        // Будущий день — всегда с плана (P443): вперёд чаще планируют, хотя
+        // дневник открыт и там (P1459).
+        let target = landDiary && date <= DayStore.today() ? Self.diaryTop : Self.top
         // Ещё раз, когда страница нового дня уже разложена: первая прокрутка
         // могла прийтись на прежнюю раскладку.
         DispatchQueue.main.async { proxy.scrollTo(target, anchor: .top) }
@@ -406,7 +406,6 @@ private enum SheetMemory {
 /// (P413).
 struct SheetHeading: View {
     let title: String
-    var faint = false
     /// Насколько буквы ниже середины полосы; сама полоса той же высоты —
     /// строки плана остаются на линиях клетки (P413, P441).
     var drop: CGFloat = 0
@@ -415,7 +414,7 @@ struct SheetHeading: View {
         Text(title.uppercased())
             .font(Look.sans(22.4, weight: .semibold))
             .tracking(1.8)
-            .foregroundStyle(faint ? Look.inkFaint : Look.inkSoft)
+            .foregroundStyle(Look.inkSoft)
             .lineLimit(1)
             .offset(y: drop)
             .padding(.horizontal, 16)
