@@ -38,6 +38,11 @@ enum Spread {
 struct WideWatch: ViewModifier {
     @Binding var size: CGSize
 
+    /// Как на самом iPad (P1462): страница узнаёт новый размер раньше, чем
+    /// убраны три части. У робота порядок обратный — только для проверки.
+    private static let late = Vault.isUITest
+        && ProcessInfo.processInfo.environment["CHRONOTHECA_LATE_TURN"] == "1"
+
     func body(content: Content) -> some View {
         content.background {
             GeometryReader { g in
@@ -54,7 +59,11 @@ struct WideWatch: ViewModifier {
                         // Прежде части перетекали 0,3 с поверх поворота.
                         var quiet = Transaction()
                         quiet.disablesAnimations = true
-                        withTransaction(quiet) { size = now }
+                        if Self.late {
+                            DispatchQueue.main.async { withTransaction(quiet) { size = now } }
+                        } else {
+                            withTransaction(quiet) { size = now }
+                        }
                         // И сдвиг ленты разделов — сразу (P1295).
                         TurnStill.hold()
                     }

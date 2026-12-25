@@ -48,6 +48,10 @@ struct RootView: View {
     /// Размер картотеки (P1450): на повороте — прежний, пока страница не
     /// соберётся заново.
     @State private var deckSize: CGSize = .zero
+    /// Размер «Дня» на сейчас (P1462) — его спрашивают в миг сборки: о
+    /// второй смене размера за один кадр система не сообщает.
+    @State private var pageNow = PageNow()
+    private final class PageNow { var size: CGSize = .zero }
     /// Ждёт, пока размер окна устоится (P1197).
     @State private var pageSettle: Task<Void, Never>?
     /// Три части (P1254, P1259): что сейчас большое, и что растёт на большое
@@ -733,6 +737,7 @@ struct RootView: View {
             let placed = trio ? Self.trio(geo.size, main: main, below: barBelowHere)
                               : Self.strip(geo.size)
             let slots = placed
+            let _ = (pageNow.size = slots.day.size)
             let big: (Shell.Screen) -> Bool = { $0 == main }
             // Окно, где проступает ушедшая: под ней стол, а не тёмная
             // подложка (P1266).
@@ -979,6 +984,21 @@ struct RootView: View {
                     arriveT = 1
                     shownMain = current
                 }
+                // Поворот iPad (P1462, видео автора по 491: стоя картотека
+                // узкая, вверху пусто, карточки скачут). Окно уже стоя, а
+                // три части ещё не убраны: ширина «Дня» на миг — новая без
+                // боковой колонки. Верная приходит в том же кадре, и о ней
+                // система не сообщает: через 0,4 с картотека собиралась по
+                // той, промежуточной. Части встали — собрать сразу.
+                guard deckSize != .zero, deckSize != slots.day.size,
+                      Spread.wide(geo.size) == trio else { return }
+                pageSettle?.cancel()
+                keepPlace()
+                guard UIApplication.shared.applicationState != .background else {
+                    settleSoon()
+                    return
+                }
+                settleDay(slots.day.size)
             }
             // После паузы и в новых сутках — большим «Сегодня» (P1408, автор
             // по 465: «после получасовой паузы должен открываться экран
@@ -1037,12 +1057,19 @@ struct RootView: View {
                     return
                 }
                 // Окно тянут за уголок — когда остановится (P1197).
-                pageSettle = Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(400))
-                    guard !Task.isCancelled else { return }
-                    settleDay(now)
-                }
+                settleSoon()
             }
+        }
+    }
+
+    /// Собрать, когда размер устоится, — по тому, какой он будет тогда
+    /// (P1462), а не по тому, с которого начали ждать.
+    private func settleSoon() {
+        pageSettle?.cancel()
+        pageSettle = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            settleDay(pageNow.size)
         }
     }
 
@@ -1054,7 +1081,10 @@ struct RootView: View {
         still.disablesAnimations = true
         withTransaction(still) {
             deckSize = size
-            if wider { windowStamp &+= 1 }
+            if wider {
+                shell.ribbon.turn()
+                windowStamp &+= 1
+            }
         }
         if wider { DeckTrail.mark("лист: собран сразу") }
     }

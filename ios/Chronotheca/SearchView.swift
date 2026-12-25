@@ -767,8 +767,11 @@ struct SearchView: View {
         shell.ribbon.opened()
         let ribbon = shell.ribbon
         ribbon.settle(side.rawValue) {
-            guard let held = ribbon.heldPlace(side) else { return }
-            ribbon.seat(held.id, top: held.top) { _ in }
+            guard let held = ribbon.heldPlace(side) else {
+                ribbon.turned()
+                return
+            }
+            ribbon.seat(held.id, top: held.top) { _ in ribbon.turned() }
         }
     }
 

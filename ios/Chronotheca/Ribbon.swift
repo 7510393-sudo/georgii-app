@@ -40,6 +40,29 @@ final class Ribbon: ObservableObject {
     /// стоит, и картотека остаётся видна.
     @Published private(set) var restless = false
 
+    /// iPad повернули, и открытая картотека собирается заново (P1462, видео
+    /// автора по 491): новая лента начинается с начала архива и сама едет к
+    /// прежнему месту — мелькали 1994 год, потом будущее. Пока едет, над
+    /// ней стол; встала — проступает.
+    @Published private(set) var turning = false
+    private var turns = 0
+
+    func turn() {
+        guard deck.isFile else { return }
+        turns += 1
+        turning = true
+        let mine = turns
+        // Предохранитель: картотека не остаётся под столом, что бы ни было.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let self, self.turns == mine else { return }
+            self.turned()
+        }
+    }
+
+    func turned() {
+        if turning { turning = false }
+    }
+
     /// Прокрутка ленты.
     let box = SheetScroller()
 

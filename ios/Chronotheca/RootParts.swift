@@ -371,6 +371,11 @@ struct RibbonFade: ViewModifier {
             .opacity(shown > 0 ? 1 : 0)
             .overlay { Desk().opacity(1 - shown).allowsHitTesting(false) }
             .animation(.easeOut(duration: Motion.tap), value: calm)
+            // После поворота iPad — когда лента встала на место (P1462).
+            .overlay {
+                Desk().opacity(ribbon.turning ? 1 : 0).allowsHitTesting(false)
+                    .animation(ribbon.turning ? nil : .easeOut(duration: Motion.change), value: ribbon.turning)
+            }
             // Под садящейся карточкой проступает, когда лента встала (P913,
             // P923): ступени посадки «летит» и «ждёт ленту». Лента стоит на
             // месте (P1028) — ей проступать незачем, она и не уходила.

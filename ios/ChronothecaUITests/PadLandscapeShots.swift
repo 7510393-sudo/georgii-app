@@ -137,6 +137,8 @@ final class PadLandscapeShots: XCTestCase {
             // поворота вместо будущего вставало прошлое.
             ("из-дня-будущее", "", { app in drag(app, from: down, to: up) }),
             ("из-дня-прошлое", "", { app in drag(app, from: up, to: down) }),
+            // Порядок поворота как на самом iPad (P1462).
+            ("поздно-прошлое", "search", { app in for _ in 0..<3 { drag(app, from: up, to: down) } }),
             ("карта", "map", { app in drag(app, from: up, to: CGVector(dx: 0.3, dy: 0.5)) }),
             ("месяц", "calendar", { app in drag(app, from: CGVector(dx: 0.5, dy: 0.5), to: CGVector(dx: 0.5, dy: 0.2)) }),
         ]
@@ -147,10 +149,12 @@ final class PadLandscapeShots: XCTestCase {
             if !one.screen.isEmpty { app.launchEnvironment["CHRONOTHECA_SCREEN"] = one.screen }
             app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
             app.launchEnvironment["CHRONOTHECA_TRACE"] = dir + "/след-поворот-\(one.name).txt"
+            if one.name.hasPrefix("поздно") { app.launchEnvironment["CHRONOTHECA_LATE_TURN"] = "1" }
             app.launch()
             RunLoop.current.run(until: Date().addingTimeInterval(8))
             one.act(app)
             let first = cards(app)
+            let edgeWas = cardEdge(app)
             save("50-\(one.name)-1-стоя", in: dir)
             XCUIDevice.shared.orientation = .landscapeLeft
             RunLoop.current.run(until: Date().addingTimeInterval(5))
@@ -167,6 +171,8 @@ final class PadLandscapeShots: XCTestCase {
                 XCTAssertNotNil(edge, "\(one.name): карточек не видно")
                 XCTAssertEqual(past ? lying.last : lying.first, edge, "\(one.name): после поворота другое место")
                 XCTAssertEqual(again, first, "\(one.name): после двух поворотов другое место")
+                // Карточки снова во всю ширину, а не узким столбцом (P1462).
+                XCTAssertEqual(cardEdge(app), edgeWas, accuracy: 2, "\(one.name): карточки другой ширины")
             }
             app.terminate()
         }
@@ -208,6 +214,12 @@ final class PadLandscapeShots: XCTestCase {
     }
 
     /// Корешки карточек, что на экране, — сверху вниз.
+    /// Левый край надписей на карточках: у узкого столбца он дальше от края.
+    private func cardEdge(_ app: XCUIApplication) -> CGFloat {
+        app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^[0-9]{4} .*"))
+            .allElementsBoundByIndex.map(\.frame.minX).min() ?? 0
+    }
+
     private func cards(_ app: XCUIApplication) -> [String] {
         let height = app.windows.firstMatch.frame.height
         return app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^[0-9]{4} .*"))
