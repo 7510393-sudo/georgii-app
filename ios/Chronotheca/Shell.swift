@@ -248,19 +248,6 @@ final class Shell: ObservableObject {
         say(reason)
     }
 
-    /// Коснулись дневника мимо его текста — пустого места или заголовка
-    /// (P1457). Будущий день — дневника ещё нет: касание уходит в план
-    /// (P1063). Иначе — курсор в конец записи (P1110).
-    func touchDiary(_ store: DayStore) {
-        if store.isFuture {
-            guard store.canEditPlan else { return closed(store.closedReason) }
-            asks.newTask += 1
-        } else {
-            guard store.canEditDiary else { return closed(store.closedReason) }
-            DiaryEditor.active?.focusEnd()
-        }
-    }
-
     /// Открыть экран, названный в переменной окружения, — для снимков.
     ///
     /// Нужно, чтобы у каждой сборки был снимок каждого экрана, а не одного.

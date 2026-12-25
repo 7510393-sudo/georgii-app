@@ -41,9 +41,6 @@ struct DaySheet<Plan: View, Diary: View>: View {
     /// Полоска вложений — конец самой страницы, под погодой, в самом низу
     /// (P502): едет со страницей, а не стоит у нижней строки.
     var strip: AnyView? = nil
-    /// Коснулись заголовка «Дневник» (P1457) — то же, что пустое место
-    /// дневника под ним. У соседних страниц нет.
-    var onDiaryHead: (() -> Void)? = nil
     /// Тянут страницу дальше её края (P769): 1 — вниз за верх, -1 — вверх
     /// за низ. Только у открытого дня; у соседних нет.
     var onPull: ((Int) -> Void)? = nil
@@ -94,10 +91,6 @@ struct DaySheet<Plan: View, Diary: View>: View {
                             // попадать в эту дымку (P441).
                             SheetHeading(title: T("План", "Plan"), drop: 6)
                                 .id(Self.top)
-                                // Касание заголовка убирает курсор, как
-                                // свободное место плана (P652, P1457).
-                                .contentShape(Rectangle())
-                                .onTapGesture { hideKeyboard() }
                             plan()
                         }
                         // Под планом — клетка, она закрывает гладкую бумагу
@@ -106,10 +99,6 @@ struct DaySheet<Plan: View, Diary: View>: View {
                         VStack(alignment: .leading, spacing: 0) {
                             SheetHeading(title: T("Дневник", "Diary"), faint: !diaryOpen)
                                 .id(Self.diaryTop)
-                                // Прежде заголовок касания не слышал, и
-                                // курсор оставался в деле (P1457).
-                                .contentShape(Rectangle())
-                                .onTapGesture { onDiaryHead?() }
                                 .background(DiaryTopMark())
                                 // Облачко «…помнишь?» сидит над заголовком,
                                 // у правого края (P436): низом на его верху.
@@ -195,6 +184,9 @@ struct DaySheet<Plan: View, Diary: View>: View {
                     // из места под клавиатуру, а не из листа: когда
                     // клавиатура уходит, длина листа та же — ничто не прыгает.
                     .padding(.bottom, max(covered(outer, keyboard), hold))
+                    // Касание, которого никто на странице не взял, убирает
+                    // курсор (P1458).
+                    .background(Color.clear.contentShape(Rectangle()).onTapGesture { hideKeyboard() })
                     // Бумага листа — и под местом для клавиатуры (P744): прежде
                     // оно было пустым, и страница, вытянутая до конца при
                     // открытой клавиатуре, открывала под собой нижнюю строку
@@ -429,6 +421,10 @@ struct SheetHeading: View {
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
             .frame(height: GridSnap.cell * 2)
+            // Писать в заголовке негде — касание убирает курсор (P1458);
+            // прежде заголовок касания не слышал.
+            .contentShape(Rectangle())
+            .onTapGesture { hideKeyboard() }
             .accessibilityAddTraits(.isHeader)
     }
 }

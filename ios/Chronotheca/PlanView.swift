@@ -250,23 +250,6 @@ struct PlanView: View {
         // События Календаря (P376): при появлении, после правки в
         // Календаре и при возвращении в приложение.
         .onAppear(perform: startEvents)
-        // Коснулись дневника будущего дня (P1063): курсор — в пустое дело,
-        // если оно уже есть, иначе в новое.
-        .onReceive(shell.asks.$newTask.dropFirst()) { _ in
-            // Уже пишут дело — касание дневника значит «закончил» (P1457):
-            // курсор уходит, пустое дело убирается (P1410). Прежде курсор
-            // тут же возвращался в ту же пустую строку, и выйти было нельзя.
-            guard typingIn == nil else {
-                hideKeyboard()
-                typingIn = nil
-                return
-            }
-            if let blank = store.tasks.first(where: PlanRow.blank) {
-                typingIn = blank.id
-            } else {
-                add()
-            }
-        }
         .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in
             reloadEvents()
         }

@@ -38,11 +38,14 @@ struct DiaryView: View {
             // Будущий день: текста дневника ещё нет, а нижняя строка живёт —
             // вложения с неё несут в план (P994).
             stripEditable: store.canEditStrip,
-            // Касание по тексту будущего дня — новое дело в плане, с курсором
-            // (P1063, вместо слов «день не наступил», P424: тестировщик решил,
-            // что и план не пишется). Нижнюю строку оно не закрывает (P994).
-            onClosedTap: store.isFuture ? { shell.touchDiary(store) } : nil,
-            onEmptyTap: !store.isFuture ? { shell.touchDiary(store) } : nil,
+            // Будущий день: дневника ещё нет, касание только убирает курсор
+            // (P1458, вместо нового дела в плане P1063). Нижнюю строку оно
+            // не закрывает (P994).
+            onClosedTap: store.isFuture ? { hideKeyboard() } : nil,
+            onEmptyTap: !store.isFuture ? {
+                guard store.canEditDiary else { return shell.closed(store.closedReason) }
+                DiaryEditor.active?.focusEnd()
+            } : nil,
             inCloud: store.away.contains(.diary),
             weather: store.weather,
             // Полоска одна на всю страницу (P408) и лежит в файле дневника
@@ -465,11 +468,9 @@ struct DiaryPage: View {
         
             }
         }
-        // И пустое место под текстом будущего дня (P1090, автор по 363:
-        // «дела пишутся, только если нажать ближе к заголовку дня; внизу и
-        // посередине экран не реагирует») — прежде касание ловила только
-        // полоса заголовка и строк записи. Снизу, под вложениями и «＋»:
-        // их касания остаются их.
+        // Пустое место под текстом: в будущем дне касание убирает курсор
+        // (P1458), иначе ставит его в конец записи (P1110). Снизу, под
+        // вложениями и «＋»: их касания остаются их.
         .background {
             if let onClosedTap {
                 Color.black.opacity(0.001).onTapGesture(perform: onClosedTap)
