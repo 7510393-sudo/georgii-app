@@ -197,17 +197,22 @@ final class MovementTests: XCTestCase {
     /// сдвигает касания строк под ним.
     func testLeaveEmptyTaskByDiary() {
         launch("futurepoint")
-        // Для робота точка — «strip.item», имени места в ней нет.
+        // Точка — по месту на экране, а не по `isHittable`: поверх неё слой
+        // долгого нажатия (`ThumbCarry`), и для робота она «не нажимается».
+        func onScreen(_ f: CGRect) -> Bool {
+            f.width > 0 && f.midX > 0 && f.midX < app.frame.width && f.midY > 0 && f.midY < app.frame.height
+        }
         let places = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier == 'strip.item' AND label == 'Place on the map'"))
+            .matching(NSPredicate(format: "label BEGINSWITH 'Place on the map: Boston Manor'"))
         _ = places.firstMatch.waitForExistence(timeout: 8)
-        let point = places.allElementsBoundByIndex.first { $0.isHittable }
-        guard let point else { return XCTFail("точки под делом нет") }
+        let point = places.allElementsBoundByIndex.first { onScreen($0.frame) }
+        save("31-точка-под-делом")
+        guard let point else { return XCTFail("точки под делом нет, всего похожих: \(places.count)") }
         let keys = app.keyboards.firstMatch
         let square = point.frame
         func heading() -> CGRect? {
             app.staticTexts.matching(NSPredicate(format: "label ==[c] 'diary'")).allElementsBoundByIndex
-                .map(\.frame).first { $0.width > 60 && $0.minY > square.maxY && $0.maxY < app.frame.height }
+                .map(\.frame).first { $0.width > 60 && $0.minY > square.maxY && onScreen($0) }
         }
         func tap(_ y: CGFloat) {
             app.coordinate(withNormalizedOffset: .zero)
@@ -216,7 +221,9 @@ final class MovementTests: XCTestCase {
         // Строка следующего дела — между рядом вложений и заголовком.
         func openRow() -> Bool {
             guard let head = heading() else { return false }
-            tap((square.maxY + head.minY) / 2)
+            note("точка", "низ \(square.maxY), заголовок дневника \(head)")
+            // Плашка нового дела — сразу под рядом вложений, а не посередине.
+            tap(square.maxY + (head.minY - square.maxY) * 0.35)
             return keys.waitForExistence(timeout: 5)
         }
         XCTAssertTrue(openRow(), "касание под вложением не открыло новое дело")
