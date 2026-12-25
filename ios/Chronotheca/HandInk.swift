@@ -32,6 +32,43 @@ enum HandInk {
         /// она начата с отступом. Иначе это перенос внутри абзаца — в записи
         /// строки идут через пробел, а не с новой строки.
         var paragraph = false
+        /// Метки штрихов и края каждого — по порядку `strokes` (P1460).
+        var seeds: [UInt32] = []
+        var lefts: [CGFloat] = []
+        var rights: [CGFloat] = []
+
+        var left: CGFloat { lefts.min() ?? .infinity }
+
+        /// Правый край штрихов с такими метками.
+        func right(where fits: (UInt32) -> Bool) -> CGFloat {
+            zip(seeds, rights).filter { fits($0.0) }.map(\.1).max() ?? -.infinity
+        }
+
+        /// Та же строка, но только из этих штрихов.
+        func only(_ fits: (UInt32) -> Bool) -> Row {
+            var out = Row(paragraph: paragraph)
+            for i in strokes.indices where fits(seeds[i]) {
+                out.strokes.append(strokes[i])
+                out.seeds.append(seeds[i])
+                out.lefts.append(lefts[i])
+                out.rights.append(rights[i])
+            }
+            return out
+        }
+    }
+
+    /// Строка, которую надо прочитать, и что о ней известно (P1460).
+    struct Ask: Sendable {
+        var row: Row
+        /// Запись перед строкой; `nil` — строка идёт следом за прежней.
+        // periphery:ignore
+        var before: String?
+        /// Строкой кончается запись.
+        // periphery:ignore
+        var ends = true
+        /// Прежде читалась с большой буквы — с неё и остаётся.
+        // periphery:ignore
+        var capital = false
     }
 
     static var on: Bool { UserDefaults.standard.bool(forKey: Prefs.inkGoogle) }
@@ -67,7 +104,12 @@ enum HandInk {
                 return Dot(x: Float(at.x), y: Float(at.y - top),
                            t: Int((start + point.timeOffset) * 1000))
             }
-            if !dots.isEmpty { rows[of[i]].strokes.append(dots) }
+            if !dots.isEmpty {
+                rows[of[i]].strokes.append(dots)
+                rows[of[i]].seeds.append(stroke.randomSeed)
+                rows[of[i]].lefts.append(stroke.renderBounds.minX)
+                rows[of[i]].rights.append(stroke.renderBounds.maxX)
+            }
         }
         // Абзацы (P1413, снимок автора по 470: перенос строки рукописи
         // становился переносом в записи — «…для айфона и / Алкада»): новый
@@ -171,23 +213,25 @@ enum HandInk {
         return ModelManager.modelManager().isModelDownloaded(model)
     }
 
-    /// Текст по строкам; nil — выключено, словаря нет или ничего не прочлось.
-    /// `width` — ширина листа, `before` — запись дневника перед рукописью:
-    /// конец уже написанного помогает угадать строку, как подсказки
-    /// клавиатуры (P1380, по описанию ML Kit — до 20 знаков).
-    @MainActor static func read(_ rows: [Row], width: CGFloat, before: String) async -> String? {
-        guard on, !rows.isEmpty, let model,
-              ModelManager.modelManager().isModelDownloaded(model) else { return nil }
+    /// Прочитанное — по порядку строк, пустое — не прочлось; пусто вовсе —
+    /// выключено или словаря нет. `width` — ширина листа, `diary` — запись
+    /// дневника перед рукописью: конец уже написанного помогает угадать
+    /// строку, как подсказки клавиатуры (P1380, по описанию ML Kit — до 20
+    /// знаков).
+    @MainActor static func read(_ asks: [Ask], width: CGFloat, diary: String) async -> [String] {
+        guard on, !asks.isEmpty, let model,
+              ModelManager.modelManager().isModelDownloaded(model) else { return [] }
         let recognizer = DigitalInkRecognizer.digitalInkRecognizer(
             options: DigitalInkRecognizerOptions(model: model))
-        var lines: [String] = []
-        var text = ""
+        var out: [String] = []
+        var tail = diary
         let area = WritingArea(width: Float(max(width, 100)), height: Float(Pen.line))
-        for row in rows {
+        for ask in asks {
+            let row = ask.row
             let ink = Ink(strokes: row.strokes.map { dots in
                 Stroke(points: dots.map { StrokePoint(x: $0.x, y: $0.y, t: $0.t) })
             })
-            let said = ([before] + lines).joined(separator: " ")
+            let said = ask.before ?? tail
             let context = DigitalInkRecognitionContext(preContext: String(said.suffix(20)), writingArea: area)
             let options: [String] = await withCheckedContinuation { done in
                 recognizer.recognize(ink: ink, context: context) { result, _ in
@@ -197,28 +241,26 @@ enum HandInk {
             // Не первая догадка Google, а та, где больше настоящих и своих
             // слов, со своими исправлениями (P1415).
             let marks = HandMarks.find(row.strokes, line: Float(Pen.line))
-            let found = HandWords.choose(options, marks: marks.count)
-            if let found {
-                let bare = found.trimmingCharacters(in: .whitespaces)
-                if !bare.isEmpty {
-                    // Точки, запятые и «!» — как нарисованы, после них —
-                    // большая буква (P1433).
-                    let clean = HandMarks.apply(marks, to: bare,
-                                                fresh: HandMarks.ended(text.isEmpty ? before : text))
-                    // Строки одного абзаца — через пробел (P1413).
-                    if !text.isEmpty { text += row.paragraph ? "\n" : " " }
-                    text += clean
-                    lines.append(clean)
-                }
+            let bare = (HandWords.choose(options, marks: marks.count) ?? "").trimmingCharacters(in: .whitespaces)
+            guard !bare.isEmpty else {
+                out.append("")
+                continue
             }
+            // Точки и запятые, которых Google не увидел, — между своими
+            // словами (P1461); остальные — как нарисованы, после них —
+            // большая буква (P1433).
+            let full = HandMarks.insert(row.strokes, line: Float(Pen.line), into: bare)
+            let clean = HandMarks.apply(marks, to: full, fresh: ask.capital || HandMarks.ended(said))
+            out.append(clean)
+            if ask.ends { tail = said + " " + clean }
         }
         // Распознаватель жив до конца всех строк (P1378).
         withExtendedLifetime(recognizer) {}
-        return text.isEmpty ? nil : text
+        return out
     }
 #else
     static func fetch() {}
     @MainActor static var ready: Bool { false }
-    @MainActor static func read(_: [Row], width _: CGFloat, before _: String) async -> String? { nil }
+    @MainActor static func read(_: [Ask], width _: CGFloat, diary _: String) async -> [String] { [] }
 #endif
 }

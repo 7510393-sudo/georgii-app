@@ -12,7 +12,7 @@ final class HandMarksTests: XCTestCase {
 
     /// Слово скорописью: волна высотой 16 вокруг середины строки.
     private func word(_ a: Float, _ b: Float) -> [HandInk.Dot] {
-        stroke(stride(from: a, through: b, by: 3).enumerated().map { i, x in (x, [13, 21, 29, 21][i % 4]) })
+        stroke(stride(from: a, through: b, by: 3).enumerated().map { i, x in (x, [13, 17, 21, 25, 29, 25, 21, 17][i % 8]) })
     }
 
     private func dot(_ x: Float) -> [HandInk.Dot] { stroke([(x, 29), (x + 1, 31)]) }
@@ -68,5 +68,60 @@ final class HandMarksTests: XCTestCase {
         XCTAssertTrue(HandMarks.ended("Готово.»"))
         XCTAssertFalse(HandMarks.ended("ещё не"))
         XCTAssertTrue(HandMarks.ended(""))
+    }
+
+    /// Слова по 10 точек на букву с промежутком 25 — и знаки между ними.
+    private func written(_ sizes: [Int], signs: [Int: Character], scale: Float = 1) -> [[HandInk.Dot]] {
+        var out: [[HandInk.Dot]] = []
+        var x: Float = 0
+        for (i, n) in sizes.enumerated() {
+            let end = x + Float(n) * 10
+            out.append(word(x, end))
+            if signs[i] == "." { out.append(dot(end + 6)) }
+            if signs[i] == "," { out.append(comma(end + 8)) }
+            x = end + 25
+        }
+        return out.map { dots in
+            var big = dots.map { HandInk.Dot(x: $0.x * scale, y: $0.y * scale, t: $0.t) }
+            // Крупное письмо — та же частота точек, что у пера.
+            if scale > 1 {
+                for (a, b) in zip(big, big.dropFirst()).reversed() {
+                    let at = big.firstIndex { $0.x == b.x && $0.y == b.y } ?? 0
+                    big.insert(HandInk.Dot(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: a.t), at: at)
+                }
+            }
+            return big
+        }
+    }
+
+    /// Снимок автора (P1461): «смыслов. Интересно, что он» Google прочёл
+    /// без знаков.
+    func testMissedMarksInside() {
+        let ink = written([7, 9, 3, 2], signs: [0: ".", 1: ","])
+        let text = HandMarks.insert(ink, line: line, into: "смыслов интересно что он")
+        XCTAssertEqual(text, "смыслов. интересно, что он")
+        XCTAssertEqual(HandMarks.apply(HandMarks.find(ink, line: line), to: text, fresh: false),
+                       "смыслов. Интересно, что он")
+        // Один знак Google увидел — второй раз он не ставится.
+        XCTAssertEqual(HandMarks.insert(ink, line: line, into: "смыслов интересно, что он"),
+                       "смыслов. интересно, что он")
+    }
+
+    /// Мельче и крупнее — те же знаки: размеры считаются от букв.
+    func testSmallAndLargeHand() {
+        for scale: Float in [0.6, 1.6] {
+            let ink = written([7, 9, 3, 2], signs: [0: ".", 1: ","], scale: scale)
+            XCTAssertEqual(HandMarks.find(ink, line: line).map(\.kind), [.dot, .comma], "масштаб \(scale)")
+            XCTAssertEqual(HandMarks.insert(ink, line: line, into: "смыслов интересно что он"),
+                           "смыслов. интересно, что он", "масштаб \(scale)")
+        }
+    }
+
+    /// Слов прочитано не столько, сколько написано, — ничего не вставляется.
+    func testUnsureStaysAsRead() {
+        let ink = written([7, 9, 3, 2], signs: [0: ".", 1: ","])
+        for text in ["смыслов инте ресно что он", "смыслов интересночто он"] {
+            XCTAssertEqual(HandMarks.insert(ink, line: line, into: text), text)
+        }
     }
 }

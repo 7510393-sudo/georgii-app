@@ -163,6 +163,9 @@ final class HandDesk: ObservableObject {
     /// Расшифрованные штрихи — по их меткам: рукопись остаётся на листе,
     /// а второй раз то же не расшифровывается (P1361).
     private var read: Set<UInt32> = []
+    /// Прочитанные строки: из каких штрихов и каким текстом легли в запись
+    /// (P1460) — дописали в строку, и она читается заново на своём месте.
+    private var known: [HandLines.Known] = []
 
     /// Лист поднимается не выше `HandDesk.room` — столько строк (P1349).
     var top: CGFloat { max(CGFloat(Pen.empty), (Self.room / cell).rounded(.down)) }
@@ -289,6 +292,7 @@ final class HandDesk: ObservableObject {
         // — новее пары: с ним и пишут дальше, уберут лист — ляжет в папку.
         if let draft = PenDraft.load(store.date) { drawing = draft }
         read = PenDraft.read(store.date)
+        known = HandLines.load(store.date)
         HandWords.study(store.diaryText, day: store.date)
         measure()
         // Новый день — пером не пишут, пока не включат (P1337).
@@ -437,6 +441,8 @@ final class HandDesk: ObservableObject {
         dirty = false
         read = []
         PenDraft.keep(read: [], for: day)
+        known = []
+        HandLines.keep([], for: day)
         PenDraft.drop(day)
     }
 
@@ -457,7 +463,8 @@ final class HandDesk: ObservableObject {
         return data
     }
 
-    /// Расшифровать ещё не читанное и дописать в конец записи дня.
+    /// Расшифровать ещё не читанное и дописать в конец записи дня; строка,
+    /// в которую дописали, — читается заново и встаёт на своё место (P1460).
     /// Рукопись остаётся на листе (P1361, автор по 449: «текст должен
     /// оставаться там, где его написал пользователь; захочет удалить часть
     /// — ластиком»; отменяет таяние штрихов P1346).
@@ -478,33 +485,50 @@ final class HandDesk: ObservableObject {
         }
         guard let image else { return }
         // По штрихам — ML Kit, если включён (P1366); иначе по картинке.
-        let rows = HandInk.on ? HandInk.rows(fresh) : []
+        // Строки ищутся по всему листу: новый штрих — в своей строке (P1460).
+        let jobs = !HandInk.on ? [] : HandLines.plan(
+            HandInk.rows(drawing.strokes), read: read, known: known,
+            drawn: Set(drawing.strokes.map(\.randomSeed)), diary: store.diaryText)
+        let asks = jobs.map(\.ask)
         let wide = width / max(scale, 0.01)
-        let before = store.diaryText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let diary = store.diaryText
         // Что человек поправил в прошлых расшифровках дня (P1415).
         HandWords.study(store.diaryText, day: day)
         reading = true
-        Task.detached(priority: .userInitiated) {
-            var text = ""
-            if !rows.isEmpty, let ink = await HandInk.read(rows, width: wide, before: before) { text = ink }
-            if text.isEmpty { text = await Self.recognize(image) }
-            await MainActor.run {
-                self.reading = false
-                guard !text.isEmpty, store.canEditDiary else { return }
+        Task { @MainActor in
+            let said = await HandInk.read(asks, width: wide, diary: diary)
+            let ink = said.contains { !$0.isEmpty }
+            let text = ink ? "" : await Self.recognize(image)
+            self.reading = false
+            // Пока читали, открыли другой день — туда не пишем.
+            guard ink || !text.isEmpty, store.canEditDiary, self.day == day,
+                  Calendar.current.isDate(store.date, inSameDayAs: day) else { return }
+            var left: Set<UInt32> = []
+            var grew = true
+            if ink {
+                // Отметка времени — по тем же правилам, что у набранного (P1331).
+                let out = HandLines.write(jobs, said: said, diary: store.diaryText,
+                                          known: self.known, stamp: { store.takeStamp() })
+                HandWords.heard(said.filter { !$0.isEmpty }.joined(separator: " "), day: day)
+                store.diaryText = out.diary
+                self.known = out.known
+                left = out.left
+                grew = out.grew
+                HandLines.keep(out.known, for: day)
+            } else {
                 // Свои исправления — и у расшифровки Apple (P1415).
                 let mended = HandWords.mend(text)
                 HandWords.heard(mended, day: day)
-                // Отметка времени — по тем же правилам, что у набранного (P1331).
                 let line = (store.takeStamp() ?? "") + mended
                 let old = store.diaryText
                 store.diaryText = old.isEmpty ? line
                     : old + (old.hasSuffix("\n") ? "" : "\n") + line
-                self.read.formUnion(seeds)
-                PenDraft.keep(read: self.read, for: day)
-                Feel.light()
-                NotificationCenter.default.post(name: Pen.grew, object: nil)
-                self.offerGoogle()
             }
+            self.read.formUnion(seeds.subtracting(left))
+            PenDraft.keep(read: self.read, for: day)
+            Feel.light()
+            if grew { NotificationCenter.default.post(name: Pen.grew, object: nil) }
+            self.offerGoogle()
         }
     }
 
