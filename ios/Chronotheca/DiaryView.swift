@@ -41,14 +41,8 @@ struct DiaryView: View {
             // Касание по тексту будущего дня — новое дело в плане, с курсором
             // (P1063, вместо слов «день не наступил», P424: тестировщик решил,
             // что и план не пишется). Нижнюю строку оно не закрывает (P994).
-            onClosedTap: store.isFuture ? {
-                guard store.canEditPlan else { return shell.closed(store.closedReason) }
-                shell.asks.newTask += 1
-            } : nil,
-            onEmptyTap: !store.isFuture ? {
-                guard store.canEditDiary else { return shell.closed(store.closedReason) }
-                DiaryEditor.active?.focusEnd()
-            } : nil,
+            onClosedTap: store.isFuture ? { shell.touchDiary(store) } : nil,
+            onEmptyTap: !store.isFuture ? { shell.touchDiary(store) } : nil,
             inCloud: store.away.contains(.diary),
             weather: store.weather,
             // Полоска одна на всю страницу (P408) и лежит в файле дневника

@@ -248,6 +248,19 @@ final class Shell: ObservableObject {
         say(reason)
     }
 
+    /// Коснулись дневника мимо его текста — пустого места или заголовка
+    /// (P1457). Будущий день — дневника ещё нет: касание уходит в план
+    /// (P1063). Иначе — курсор в конец записи (P1110).
+    func touchDiary(_ store: DayStore) {
+        if store.isFuture {
+            guard store.canEditPlan else { return closed(store.closedReason) }
+            asks.newTask += 1
+        } else {
+            guard store.canEditDiary else { return closed(store.closedReason) }
+            DiaryEditor.active?.focusEnd()
+        }
+    }
+
     /// Открыть экран, названный в переменной окружения, — для снимков.
     ///
     /// Нужно, чтобы у каждой сборки был снимок каждого экрана, а не одного.
@@ -305,6 +318,13 @@ final class Shell: ObservableObject {
         case "future":
             if store.date != day(1) { store.go(to: day(1)) }
             tab = .diary
+        // Будущий день с точкой под делом — проверке касаний (P1457).
+        case "futurepoint":
+            if store.date != day(1) { store.go(to: day(1)) }
+            if let i = store.planRows.firstIndex(where: \.isTask),
+               !store.planRows.contains(where: { $0.verbatim?.contains("geo:") == true }) {
+                store.planRows.insert(.verbatim("[Boston Manor](geo:51.49520,-0.32460)"), at: i + 1)
+            }
         case "side":      probingSide = true
         case "intro":     Intro.shared.showStillForPreview()
         // Первый запуск — «Начать» и «Где хранить записи» (P1072): прежний

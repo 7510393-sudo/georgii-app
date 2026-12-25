@@ -409,6 +409,7 @@ struct DayPage: View {
                      onDiary: { [shell] in shell.lookingAtDiary = $0 },
                      diaryMark: AnyView(cloud),
                      strip: AnyView(AttachBar(live: live)),
+                     onDiaryHead: { [shell, store] in shell.touchDiary(store) },
                      onPull: { [shell, store] dir in
                          // Дотянули до порога и отпустили — лента картотеки
                          // открыта (P769, P777): доезжает, пока вчера не встанет
