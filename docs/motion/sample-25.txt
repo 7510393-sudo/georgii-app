@@ -1,318 +1,59 @@
-    1046 Thread_128874   DispatchQueue_1: com.apple.main-thread  (serial)
-    + 1046 start  (in dyld) + 6992  [0x104be04e4]
-    +   1046 start_sim  (in dyld_sim) + 20  [0x1049d30e4]
-    +     1046 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x10729c324]  ChronothecaApp.swift:0
-    +       1046 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x10729c278]  /<compiler-generated>:0
-    +         1046 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
-    +           1046 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
-    +             1046 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
-    +               1046 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
-    +                 1046 -[UIApplication _run]  (in UIKitCore) + 100  [0x1864a5228]
-    +                   982 -[UIApplication(UIKitApplicationAccessibility) _accessibilityInit]  (in UIKitCore) + 104  [0x18576eee0]
-    +                   ! 982 +[UIApplication(UIKitApplicationAccessibility) _updateAccessibilitySettingsLoader]  (in UIKitCore) + 16  [0x18576ea74]
-    +                   !   982 +[UIApplication(UIKitApplicationAccessibility) _accessibilitySettingsBundle]  (in UIKitCore) + 80  [0x18576e988]
-    +                   !     937 -[NSBundle loadAndReturnError:]  (in Foundation) + 164  [0x18103c770]
-    +                   !     : 937 -[NSBundle _cfBundle]  (in Foundation) + 72  [0x18103b734]
-    +                   !     :   571 _CFBundleCreate  (in CoreFoundation) + 372  [0x1803afd70]
-    +                   !     :   | 571 _CFBundleGetBundleVersionForURL  (in CoreFoundation) + 376  [0x1803b38a0]
-    +                   !     :   |   571 _CFIterateDirectory  (in CoreFoundation) + 96  [0x1803def78]
-    +                   !     :   |     571 readdir  (in libsystem_c.dylib) + 36  [0x1801303a4]
-    +                   !     :   |       571 _readdir_unlocked  (in libsystem_c.dylib) + 220  [0x1801302b0]
-    +                   !     :   |         571 __getdirentries64  (in libsystem_kernel.dylib) + 8  [0x10488a670]
-    +                   !     :   366 _CFBundleCreate  (in CoreFoundation) + 652  [0x1803afe88]
-    +                   !     :     366 CFBundleGetInfoDictionary  (in CoreFoundation) + 44  [0x180537d8c]
-    +                   !     :       366 _CFBundleRefreshInfoDictionaryAlreadyLocked  (in CoreFoundation) + 148  [0x180537e6c]
-    +                   !     :         366 _CFBundleCopyInfoDictionaryInDirectoryWithVersion  (in CoreFoundation) + 1528  [0x180537220]
-    +                   !     :           366 _CFDataCreateFromURL  (in CoreFoundation) + 80  [0x180491428]
-    +                   !     :             366 _CFReadBytesFromFile  (in CoreFoundation) + 360  [0x1803ddda4]
-    +                   !     :               366 read  (in libsystem_kernel.dylib) + 8  [0x1048896cc]
-    +                   !     44 -[NSBundle loadAndReturnError:]  (in Foundation) + 248  [0x18103c7c4]
-    +                   !     : 44 _CFBundleLoadExecutableAndReturnError  (in CoreFoundation) + 460  [0x1803b117c]
-    +                   !     :   44 _CFBundleDlfcnLoadFramework  (in CoreFoundation) + 152  [0x1803e4180]
-    +                   !     :     44 dyld4::APIs::dlopen_from(char const*, int, void*)  (in dyld_sim) + 344  [0x1049cbb1c]
-    +                   !     :       39 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 184  [0x1049d0390]
-    +                   !     :       | 38 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 1884  [0x1049d1204]
-    +                   !     :       | + 38 dyld4::RuntimeState::notifyDebuggerLoad(std::span<dyld4::Loader const*, 18446744073709551615ul> const&)  (in dyld_sim) + 408  [0x1049dd7b4]
-    +                   !     :       | +   38 dyld4::ExternallyViewableState::addImages(lsl::Allocator&, lsl::Allocator&, std::span<dyld4::ExternallyViewableState::ImageInfo, 18446744073709551615ul> const&)  (in dyld_sim) + 496  [0x1049e0154]
-    +                   !     :       | +     38 dyld4::ExternallyViewableState::triggerNotifications(dyld_image_mode, unsigned int, dyld_image_info const*)  (in dyld_sim) + 532  [0x1049dfea0]
-    +                   !     :       | +       38 dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld) + 792  [0x104bfa36c]
-    +                   !     :       | +         36 invocation function for block in dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld) + 2852  [0x104bfdef0]
-    +                   !     :       | +         ! 36 dyld4::ExternallyViewableState::triggerNotifications(dyld_image_mode, unsigned int, dyld_image_info const*)  (in dyld) + 296  [0x104bfb524]
-    +                   !     :       | +         !   36 dyld4::RemoteNotificationResponder::blockOnSynchronousEvent(unsigned int)  (in dyld) + 48  [0x104c41c90]
-    +                   !     :       | +         !     36 dyld4::RemoteNotificationResponder::sendMessage(int, unsigned int, mach_msg_header_t*)  (in dyld) + 244  [0x104c41904]
-    +                   !     :       | +         !       36 mach_msg_overwrite  (in dyld) + 244  [0x104c5b18c]
-    +                   !     :       | +         !         36 mach_msg2_internal  (in dyld) + 76  [0x104c5afe4]
-    +                   !     :       | +         !           36 mach_msg2_trap  (in dyld) + 8  [0x104bc172c]
-    +                   !     :       | +         1 invocation function for block in dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld) + 1148  [0x104bfd848]
-    +                   !     :       | +         ! 1 dyld4::Atlas::ProcessSnapshot::serialize()  (in dyld) + 56  [0x104c2a4a0]
-    +                   !     :       | +         !   1 dyld4::Atlas::ProcessSnapshot::Serializer::serialize()  (in dyld) + 520  [0x104c2a7a0]
-    +                   !     :       | +         !     1 lsl::OrderedSet<char const*, lsl::ConstCharStarCompare>::insert(char const* const&)  (in dyld) + 72  [0x104c29db0]
-    +                   !     :       | +         !       1 lsl::BTree<char const*, lsl::ConstCharStarCompare, false>::const_iterator::const_iterator(lsl::BTree<char const*, lsl::ConstCharStarCompare, false> const*, char const* const&, lsl::ConstCharStarCompare)  (in dyld) + 136  [0x104c2c8d8]
-    +                   !     :       | +         !         1 <deduplicated_symbol>  (in dyld) + 52  [0x104c2ba3c]
-    +                   !     :       | +         1 invocation function for block in dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld) + 3024  [0x104bfdf9c]
-    +                   !     :       | +           1 PropertyList::~PropertyList()  (in dyld) + 364  [0x104c2f948]
-    +                   !     :       | +             1 PropertyList::Object::deallocate()  (in dyld) + 228  [0x104c2fb34]
-    +                   !     :       | +               1 PropertyList::Dictionary::~Dictionary()  (in dyld) + 116  [0x104c2f610]
-    +                   !     :       | +                 1 <deduplicated_symbol>  (in dyld) + 308  [0x104bda340]
-    +                   !     :       | +                   1 lsl::Allocator::free(void*)  (in dyld) + 100  [0x104c401c4]
-    +                   !     :       | +                     1 lsl::Allocator::AllocationMetadata::coalesce(lsl::Allocator::Pool*)  (in dyld) + 128  [0x104c40a08]
-    +                   !     :       | +                       1 lsl::Allocator::AllocationMetadata::setPoolHint(lsl::Allocator::Pool*)  (in dyld) + 52  [0x104c408fc]
-    +                   !     :       | 1 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 280  [0x1049d0bc0]
-    +                   !     :       |   1 dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 828  [0x1049e5a70]
-    +                   !     :       |     1 dyld4::Loader::forEachPath(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 236  [0x1049e5378]
-    +                   !     :       |       1 dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 356  [0x1049d85d0]
-    +                   !     :       |         1 dyld4::ProcessConfig::PathOverrides::forEachInColonList(char const*, char const*, bool&, void (char const*, bool&) block_pointer)  (in dyld_sim) + 224  [0x1049d7860]
-    +                   !     :       |           1 invocation function for block in dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 164  [0x1049d8ed4]
-    +                   !     :       |             1 dyld4::Loader::forEachResolvedAtPathVar(dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, dyld4::ProcessConfig::PathOverrides::Type, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 468  [0x1049e56f4]
-    +                   !     :       |               1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 252  [0x1049e5f00]
-    +                   !     :       |                 1 dyld4::JustInTimeLoader::matchesPath(dyld4::RuntimeState const&, char const*) const  (in dyld_sim) + 56  [0x1049e1168]
-    +                   !     :       |                   1 mach_o::UnsafeHeader::installName() const  (in dyld_sim) + 40  [0x104a06d70]
-    +                   !     :       |                     1 mach_o::UnsafeHeader::getDylibInstallName(char const**, mach_o::Version32*, mach_o::Version32*) const  (in dyld_sim) + 104  [0x104a08170]
-    +                   !     :       |                       1 mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 44  [0x104a06980]
-    +                   !     :       5 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 1032  [0x1049d06e0]
-    +                   !     :         5 dyld4::RuntimeState::notifyLoad(std::span<dyld4::Loader const*, 18446744073709551615ul> const&)  (in dyld_sim) + 852  [0x1049ddd6c]
-    +                   !     :           5 map_images  (in libobjc.A.dylib) + 72  [0x1800492fc]
-    +                   !     :             5 map_images_nolock  (in libobjc.A.dylib) + 3232  [0x18005c0c0]
-    +                   !     :               5 __sel_registerName(char const*, bool, bool)  (in libobjc.A.dylib) + 44  [0x180059580]
-    +                   !     :                 5 dyld4::APIs::_dyld_get_objc_selector(char const*)  (in dyld_sim) + 52  [0x1049cd9b0]
-    +                   !     :                   4 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 148  [0x1049cfee4]
-    +                   !     :                   + 4 strcmp  (in dyld_sim) + 4  [0x1049fef98]
-    +                   !     :                   1 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 128  [0x1049cfed0]
-    +                   !     1 -[NSBundle loadAndReturnError:]  (in Foundation) + 980  [0x18103caa0]
-    +                   !       1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                   !         1 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
-    +                   !           1 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  (in libobjc.A.dylib) + 216  [0x1800410e0]
-    +                   !             1 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
-    +                   !               1 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
-    +                   !                 1 +[AccessibilitySettingsLoader initialize]  (in AccessibilitySettingsLoader) + 136  [0x1057068f4]
-    +                   !                   1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                   !                     1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                   !                       1 __41+[AccessibilitySettingsLoader initialize]_block_invoke  (in AccessibilitySettingsLoader) + 24  [0x105706910]
-    +                   !                         1 -[AccessibilitySettingsLoader init]  (in AccessibilitySettingsLoader) + 100  [0x10570683c]
-    +                   !                           1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                   !                             1 lookUpImpOrForward  (in libobjc.A.dylib) + 312  [0x18005340c]
-    +                   !                               1 getMethodFromRelativeList(relative_list_list_t<method_list_t>*, objc_selector*)  (in libobjc.A.dylib) + 492  [0x1800475cc]
-    +                   64 -[UIApplication(UIKitApplicationAccessibility) _accessibilityInit]  (in UIKitCore) + 112  [0x18576eee8]
-    +                     61 -[UIApplication(UIKitApplicationAccessibility) _updateApplicationAccessibility]  (in UIKitCore) + 76  [0x18576ecc4]
-    +                     : 61 -[UIApplication(UIKitApplicationAccessibility) _accessibilityBundlePrincipalClass]  (in UIKitCore) + 96  [0x18576eb34]
-    +                     :   54 -[NSBundle loadAndReturnError:]  (in Foundation) + 248  [0x18103c7c4]
-    +                     :   | 51 _CFBundleLoadExecutableAndReturnError  (in CoreFoundation) + 460  [0x1803b117c]
-    +                     :   | + 51 _CFBundleDlfcnLoadFramework  (in CoreFoundation) + 152  [0x1803e4180]
-    +                     :   | +   51 dyld4::APIs::dlopen_from(char const*, int, void*)  (in dyld_sim) + 344  [0x1049cbb1c]
-    +                     :   | +     46 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 184  [0x1049d0390]
-    +                     :   | +     ! 42 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 1884  [0x1049d1204]
-    +                     :   | +     ! : 42 dyld4::RuntimeState::notifyDebuggerLoad(std::span<dyld4::Loader const*, 18446744073709551615ul> const&)  (in dyld_sim) + 408  [0x1049dd7b4]
-    +                     :   | +     ! :   42 dyld4::ExternallyViewableState::addImages(lsl::Allocator&, lsl::Allocator&, std::span<dyld4::ExternallyViewableState::ImageInfo, 18446744073709551615ul> const&)  (in dyld_sim) + 496  [0x1049e0154]
-    +                     :   | +     ! :     42 dyld4::ExternallyViewableState::triggerNotifications(dyld_image_mode, unsigned int, dyld_image_info const*)  (in dyld_sim) + 532  [0x1049dfea0]
-    +                     :   | +     ! :       42 dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld) + 792  [0x104bfa36c]
-    +                     :   | +     ! :         42 invocation function for block in dyld4::ExternallyViewableState::notifyMonitorOfImageListChangesSim(bool, unsigned int, mach_header const**, char const**)  (in dyld) + 2852  [0x104bfdef0]
-    +                     :   | +     ! :           42 dyld4::ExternallyViewableState::triggerNotifications(dyld_image_mode, unsigned int, dyld_image_info const*)  (in dyld) + 296  [0x104bfb524]
-    +                     :   | +     ! :             42 dyld4::RemoteNotificationResponder::blockOnSynchronousEvent(unsigned int)  (in dyld) + 48  [0x104c41c90]
-    +                     :   | +     ! :               42 dyld4::RemoteNotificationResponder::sendMessage(int, unsigned int, mach_msg_header_t*)  (in dyld) + 244  [0x104c41904]
-    +                     :   | +     ! :                 42 mach_msg_overwrite  (in dyld) + 244  [0x104c5b18c]
-    +                     :   | +     ! :                   42 mach_msg2_internal  (in dyld) + 76  [0x104c5afe4]
-    +                     :   | +     ! :                     42 mach_msg2_trap  (in dyld) + 8  [0x104bc172c]
-    +                     :   | +     ! 3 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 280  [0x1049d0bc0]
-    +                     :   | +     ! : 3 dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 828  [0x1049e5a70]
-    +                     :   | +     ! :   3 dyld4::Loader::forEachPath(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 236  [0x1049e5378]
-    +                     :   | +     ! :     2 dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 884  [0x1049d87e0]
-    +                     :   | +     ! :     | 2 dyld4::Loader::forEachResolvedAtPathVar(dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, dyld4::ProcessConfig::PathOverrides::Type, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 468  [0x1049e56f4]
-    +                     :   | +     ! :     |   1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 252  [0x1049e5f00]
-    +                     :   | +     ! :     |   + 1 dyld4::JustInTimeLoader::matchesPath(dyld4::RuntimeState const&, char const*) const  (in dyld_sim) + 40  [0x1049e1158]
-    +                     :   | +     ! :     |   +   1 strcmp  (in dyld_sim) + 16  [0x1049fefa4]
-    +                     :   | +     ! :     |   1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 2420  [0x1049e6778]
-    +                     :   | +     ! :     |     1 dyld4::SyscallDelegate::realpath(char const*, char*) const  (in dyld_sim) + 64  [0x1049d26c8]
-    +                     :   | +     ! :     |       1 dyld3::open(char const*, int, int)  (in dyld_sim) + 48  [0x1049f4714]
-    +                     :   | +     ! :     |         1 open_with_subsystem  (in dyld_sim) + 56  [0x1049fd188]
-    +                     :   | +     ! :     |           1 open  (in dyld_sim) + 52  [0x1049e0930]
-    +                     :   | +     ! :     |             1 open  (in dyld) + 40  [0x104bc2664]
-    +                     :   | +     ! :     |               1 __open  (in dyld) + 8  [0x104bc5f70]
-    +                     :   | +     ! :     1 dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 356  [0x1049d85d0]
-    +                     :   | +     ! :       1 dyld4::ProcessConfig::PathOverrides::forEachInColonList(char const*, char const*, bool&, void (char const*, bool&) block_pointer)  (in dyld_sim) + 224  [0x1049d7860]
-    +                     :   | +     ! :         1 invocation function for block in dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 164  [0x1049d8ed4]
-    +                     :   | +     ! :           1 dyld4::Loader::forEachResolvedAtPathVar(dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, dyld4::ProcessConfig::PathOverrides::Type, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 468  [0x1049e56f4]
-    +                     :   | +     ! :             1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 252  [0x1049e5f00]
-    +                     :   | +     ! :               1 dyld4::JustInTimeLoader::matchesPath(dyld4::RuntimeState const&, char const*) const  (in dyld_sim) + 56  [0x1049e1168]
-    +                     :   | +     ! :                 1 mach_o::UnsafeHeader::installName() const  (in dyld_sim) + 40  [0x104a06d70]
-    +                     :   | +     ! :                   1 mach_o::UnsafeHeader::getDylibInstallName(char const**, mach_o::Version32*, mach_o::Version32*) const  (in dyld_sim) + 104  [0x104a08170]
-    +                     :   | +     ! :                     1 mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 88  [0x104a069ac]
-    +                     :   | +     ! 1 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 656  [0x1049d0d38]
-    +                     :   | +     !   1 dyld4::JustInTimeLoader::loadDependents(Diagnostics&, dyld4::RuntimeState&, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 136  [0x1049e1bec]
-    +                     :   | +     !     1 mach_o::UnsafeHeader::forEachLinkedDylib(void (char const*, mach_o::LinkedDylibAttributes, mach_o::Version32, mach_o::Version32, bool, bool&) block_pointer) const  (in dyld_sim) + 144  [0x104a083f4]
-    +                     :   | +     !       1 mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 200  [0x104a06a1c]
-    +                     :   | +     !         1 invocation function for block in mach_o::UnsafeHeader::forEachLinkedDylib(void (char const*, mach_o::LinkedDylibAttributes, mach_o::Version32, mach_o::Version32, bool, bool&) block_pointer) const  (in dyld_sim) + 128  [0x104a086a8]
-    +                     :   | +     !           1 invocation function for block in dyld4::JustInTimeLoader::loadDependents(Diagnostics&, dyld4::RuntimeState&, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 232  [0x1049e1dd8]
-    +                     :   | +     !             1 dyld4::JustInTimeLoader::matchesPath(dyld4::RuntimeState const&, char const*) const  (in dyld_sim) + 68  [0x1049e1174]
-    +                     :   | +     !               1 strcmp  (in dyld_sim) + 24  [0x1049fefac]
-    +                     :   | +     5 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 1032  [0x1049d06e0]
-    +                     :   | +       5 dyld4::RuntimeState::notifyLoad(std::span<dyld4::Loader const*, 18446744073709551615ul> const&)  (in dyld_sim) + 852  [0x1049ddd6c]
-    +                     :   | +         5 map_images  (in libobjc.A.dylib) + 72  [0x1800492fc]
-    +                     :   | +           3 map_images_nolock  (in libobjc.A.dylib) + 3232  [0x18005c0c0]
-    +                     :   | +           : 3 __sel_registerName(char const*, bool, bool)  (in libobjc.A.dylib) + 44  [0x180059580]
-    +                     :   | +           :   3 dyld4::APIs::_dyld_get_objc_selector(char const*)  (in dyld_sim) + 52  [0x1049cd9b0]
-    +                     :   | +           :     3 objc::StringHashTable::tryGetIndex(char const*) const  (in dyld_sim) + 148  [0x1049cfee4]
-    +                     :   | +           :       3 strcmp  (in dyld_sim) + 4  [0x1049fef98]
-    +                     :   | +           1 map_images_nolock  (in libobjc.A.dylib) + 3488  [0x18005c1c0]
-    +                     :   | +           : 1 readClass(objc_class*, bool, bool)  (in libobjc.A.dylib) + 784  [0x1800489c4]
-    +                     :   | +           :   1 addNamedClass(objc_class*, char const*, objc_class*)  (in libobjc.A.dylib) + 136  [0x1800419d4]
-    +                     :   | +           1 map_images_nolock  (in libobjc.A.dylib) + 4340  [0x18005c514]
-    +                     :   | 2 _CFBundleLoadExecutableAndReturnError  (in CoreFoundation) + 120  [0x1803b1028]
-    +                     :   | + 2 _CFBundleDlfcnCheckLoaded  (in CoreFoundation) + 104  [0x1803e3a78]
-    +                     :   | +   2 dyld4::APIs::dlopen_from(char const*, int, void*)  (in dyld_sim) + 344  [0x1049cbb1c]
-    +                     :   | +     2 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 184  [0x1049d0390]
-    +                     :   | +       2 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 280  [0x1049d0bc0]
-    +                     :   | +         2 dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 828  [0x1049e5a70]
-    +                     :   | +           2 dyld4::Loader::forEachPath(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 236  [0x1049e5378]
-    +                     :   | +             1 dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 356  [0x1049d85d0]
-    +                     :   | +             ! 1 dyld4::ProcessConfig::PathOverrides::forEachInColonList(char const*, char const*, bool&, void (char const*, bool&) block_pointer)  (in dyld_sim) + 224  [0x1049d7860]
-    +                     :   | +             !   1 invocation function for block in dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 164  [0x1049d8ed4]
-    +                     :   | +             !     1 dyld4::Loader::forEachResolvedAtPathVar(dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, dyld4::ProcessConfig::PathOverrides::Type, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 468  [0x1049e56f4]
-    +                     :   | +             !       1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 252  [0x1049e5f00]
-    +                     :   | +             !         1 dyld4::JustInTimeLoader::matchesPath(dyld4::RuntimeState const&, char const*) const  (in dyld_sim) + 56  [0x1049e1168]
-    +                     :   | +             !           1 mach_o::UnsafeHeader::installName() const  (in dyld_sim) + 40  [0x104a06d70]
-    +                     :   | +             !             1 mach_o::UnsafeHeader::getDylibInstallName(char const**, mach_o::Version32*, mach_o::Version32*) const  (in dyld_sim) + 104  [0x104a08170]
-    +                     :   | +             !               1 mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 168  [0x104a069fc]
-    +                     :   | +             1 dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 508  [0x1049d8668]
-    +                     :   | +               1 dyld4::Loader::forEachResolvedAtPathVar(dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, dyld4::ProcessConfig::PathOverrides::Type, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 468  [0x1049e56f4]
-    +                     :   | +                 1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 252  [0x1049e5f00]
-    +                     :   | +                   1 dyld4::JustInTimeLoader::matchesPath(dyld4::RuntimeState const&, char const*) const  (in dyld_sim) + 56  [0x1049e1168]
-    +                     :   | +                     1 mach_o::UnsafeHeader::installName() const  (in dyld_sim) + 40  [0x104a06d70]
-    +                     :   | +                       1 mach_o::UnsafeHeader::getDylibInstallName(char const**, mach_o::Version32*, mach_o::Version32*) const  (in dyld_sim) + 104  [0x104a08170]
-    +                     :   | +                         1 mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim) + 200  [0x104a06a1c]
-    +                     :   | +                           1 invocation function for block in mach_o::UnsafeHeader::getDylibInstallName(char const**, mach_o::Version32*, mach_o::Version32*) const  (in dyld_sim) + 72  [0x104a081e8]
-    +                     :   | 1 _CFBundleLoadExecutableAndReturnError  (in CoreFoundation) + 228  [0x1803b1094]
-    +                     :   |   1 _CFBundleGrokBinaryType  (in CoreFoundation) + 84  [0x180498a00]
-    +                     :   |     1 _CFBundleGrokFileType  (in CoreFoundation) + 188  [0x1804967fc]
-    +                     :   |       1 stat  (in libsystem_kernel.dylib) + 8  [0x104893928]
-    +                     :   5 -[NSBundle loadAndReturnError:]  (in Foundation) + 164  [0x18103c770]
-    +                     :   | 5 -[NSBundle _cfBundle]  (in Foundation) + 72  [0x18103b734]
-    +                     :   |   3 _CFBundleCreate  (in CoreFoundation) + 372  [0x1803afd70]
-    +                     :   |   + 3 _CFBundleGetBundleVersionForURL  (in CoreFoundation) + 376  [0x1803b38a0]
-    +                     :   |   +   3 _CFIterateDirectory  (in CoreFoundation) + 96  [0x1803def78]
-    +                     :   |   +     3 readdir  (in libsystem_c.dylib) + 36  [0x1801303a4]
-    +                     :   |   +       3 _readdir_unlocked  (in libsystem_c.dylib) + 220  [0x1801302b0]
-    +                     :   |   +         3 __getdirentries64  (in libsystem_kernel.dylib) + 8  [0x10488a670]
-    +                     :   |   2 _CFBundleCreate  (in CoreFoundation) + 652  [0x1803afe88]
-    +                     :   |     2 CFBundleGetInfoDictionary  (in CoreFoundation) + 44  [0x180537d8c]
-    +                     :   |       2 _CFBundleRefreshInfoDictionaryAlreadyLocked  (in CoreFoundation) + 148  [0x180537e6c]
-    +                     :   |         2 _CFBundleCopyInfoDictionaryInDirectoryWithVersion  (in CoreFoundation) + 1528  [0x180537220]
-    +                     :   |           2 _CFDataCreateFromURL  (in CoreFoundation) + 80  [0x180491428]
-    +                     :   |             2 _CFReadBytesFromFile  (in CoreFoundation) + 360  [0x1803ddda4]
-    +                     :   |               2 read  (in libsystem_kernel.dylib) + 8  [0x1048896cc]
-    +                     :   1 -[NSBundle loadAndReturnError:]  (in Foundation) + 332  [0x18103c818]
-    +                     :   | 1 _NSFileSystemRepresentationString  (in Foundation) + 32  [0x181103a20]
-    +                     :   |   1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                     :   |     1 lookUpImpOrForward  (in libobjc.A.dylib) + 312  [0x18005340c]
-    +                     :   |       1 getMethodFromRelativeList(relative_list_list_t<method_list_t>*, objc_selector*)  (in libobjc.A.dylib) + 464  [0x1800475b0]
-    +                     :   1 -[NSBundle loadAndReturnError:]  (in Foundation) + 340  [0x18103c820]
-    +                     :     1 _NSFrameworkPathFromLibraryPath  (in Foundation) + 48  [0x18103c3a0]
-    +                     :       1 -[NSString(NSPathUtilities) _stringByResolvingSymlinksInPathUsingCache:]  (in Foundation) + 124  [0x1811011bc]
-    +                     :         1 _NSResolveSymlinksInPathUsingCache  (in Foundation) + 664  [0x1810fd3e8]
-    +                     :           1 lstat  (in libsystem_kernel.dylib) + 8  [0x104893900]
-    +                     3 -[UIApplication(UIKitApplicationAccessibility) _updateApplicationAccessibility]  (in UIKitCore) + 132  [0x18576ecfc]
-    +                       2 +[UIAccessibilityLoader _accessibilityStartServer]  (in UIAccessibility) + 344  [0x195264fdc]
-    +                       | 2 AXPerformBlockOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b20]
-    +                       |   2 __50+[UIAccessibilityLoader _accessibilityStartServer]_block_invoke  (in UIAccessibility) + 116  [0x195265054]
-    +                       |     2 +[UIAccessibilityLoader _accessibilityStartMiniServer]  (in UIAccessibility) + 524  [0x195265420]
-    +                       |       2 +[UIAccessibilityLoader _accessibilityInitializeRuntimeOverrides]  (in UIAccessibility) + 228  [0x19526585c]
-    +                       |         2 +[UIAccessibilityLoader _accessibilityInitializeRuntimeOverrides].cold.1  (in UIAccessibility) + 28  [0x1952c4244]
-    +                       |           2 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                       |             2 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                       |               2 __65+[UIAccessibilityLoader _accessibilityInitializeRuntimeOverrides]_block_invoke  (in UIAccessibility) + 72  [0x1952658a8]
-    +                       |                 2 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilities) + 280  [0x192ac0a10]
-    +                       |                   2 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
-    +                       |                     2 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
-    +                       |                       2 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_invoke  (in AXCoreUtilities) + 52  [0x192ac0a94]
-    +                       |                         2 -[AXValidationManager _resetState]  (in AXCoreUtilities) + 28  [0x192ac10c8]
-    +                       |                           2 AXPerformValidationChecks  (in AXCoreUtilities) + 40  [0x192aafbcc]
-    +                       |                             2 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                       |                               2 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                       |                                 1 __AXPerformValidationChecks_block_invoke  (in AXCoreUtilities) + 20  [0x192aafbe8]
-    +                       |                                 + 1 getAXSettingsClass  (in AXCoreUtilities) + 108  [0x192aafce4]
-    +                       |                                 +   1 __getAXSettingsClass_block_invoke  (in AXCoreUtilities) + 104  [0x192aafddc]
-    +                       |                                 +     1 _sl_dlopen  (in SoftLinking) + 88  [0x23206b550]
-    +                       |                                 +       1 dyld4::APIs::dlopen_from(char const*, int, void*)  (in dyld_sim) + 344  [0x1049cbb1c]
-    +                       |                                 +         1 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const  (in dyld_sim) + 184  [0x1049d0390]
-    +                       |                                 +           1 dyld4::APIs::dlopen_from(char const*, int, void*)::$_0::operator()() const::'lambda'()::operator()() const  (in dyld_sim) + 280  [0x1049d0bc0]
-    +                       |                                 +             1 dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 828  [0x1049e5a70]
-    +                       |                                 +               1 dyld4::Loader::forEachPath(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 236  [0x1049e5378]
-    +                       |                                 +                 1 dyld4::ProcessConfig::PathOverrides::forEachPathVariant(char const*, mach_o::Platform, bool, bool, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer) const  (in dyld_sim) + 884  [0x1049d87e0]
-    +                       |                                 +                   1 dyld4::Loader::forEachResolvedAtPathVar(dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&, dyld4::ProcessConfig::PathOverrides::Type, bool&, void (char const*, dyld4::ProcessConfig::PathOverrides::Type, bool&) block_pointer)  (in dyld_sim) + 468  [0x1049e56f4]
-    +                       |                                 +                     1 invocation function for block in dyld4::Loader::getLoader(Diagnostics&, dyld4::RuntimeState&, char const*, dyld4::Loader::LoadOptions const&)  (in dyld_sim) + 252  [0x1049e5f00]
-    +                       |                                 +                       1 dyld4::JustInTimeLoader::matchesPath(dyld4::RuntimeState const&, char const*) const  (in dyld_sim) + 40  [0x1049e1158]
-    +                       |                                 +                         1 strcmp  (in dyld_sim) + 4  [0x1049fef98]
-    +                       |                                 1 __AXPerformValidationChecks_block_invoke  (in AXCoreUtilities) + 24  [0x192aafbec]
-    +                       |                                   1 ???  (in AccessibilityUtilities)  load address 0x19335f000 + 0xf2cd4  [0x193451cd4]
-    +                       |                                     1 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
-    +                       |                                       1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
-    +                       |                                         1 ???  (in AccessibilityUtilities)  load address 0x19335f000 + 0xf2b60  [0x193451b60]
-    +                       |                                           1 ???  (in AccessibilityUtilities)  load address 0x19335f000 + 0xf5f60  [0x193454f60]
-    +                       |                                             1 ???  (in AccessibilityUtilities)  load address 0x19335f000 + 0xf5da4  [0x193454da4]
-    +                       |                                               1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0x4c370  [0x192af1370]
-    +                       |                                                 1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0xa288c  [0x192b4788c]
-    +                       |                                                   1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0xa2810  [0x192b47810]
-    +                       |                                                     1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0x8ae58  [0x192b2fe58]
-    +                       |                                                       1 swift_dynamicCast  (in libswiftCore.dylib) + 92  [0x19818405c]
-    +                       |                                                         1 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 796  [0x1981845fc]
-    +                       |                                                           1 tryCastToConstrainedOpaqueExistential(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool)  (in libswiftCore.dylib) + 56  [0x198185874]
-    +                       |                                                             1 _conformsToProtocols(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetExistentialTypeMetadata<swift::InProcess> const*, swift::TargetWitnessTable<swift::InProcess> const**, bool)  (in libswiftCore.dylib) + 172  [0x198186838]
-    +                       |                                                               1 swift::_conformsToProtocolInContext(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, bool)  (in libswiftCore.dylib) + 36  [0x19817f2b0]
-    +                       |                                                                 1 swift::_conformsToProtocol(swift::OpaqueValue const*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptorRef<swift::InProcess>, swift::TargetWitnessTable<swift::InProcess> const**, swift::ConformanceExecutionContext*)  (in libswiftCore.dylib) + 48  [0x19817f170]
-    +                       |                                                                   1 swift_conformsToProtocolWithExecutionContext  (in libswiftCore.dylib) + 68  [0x1981d1b30]
-    +                       |                                                                     1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)  (in libswiftCore.dylib) + 3292  [0x1981d3cbc]
-    +                       |                                                                       1 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)::$_2::operator()((anonymous namespace)::ConformanceSection const&) const::'lambda'(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&)::operator()(swift::TargetProtocolConformanceDescriptor<swift::InProcess> const&) const  (in libswiftCore.dylib) + 32  [0x1981d4e64]
-    +                       1 +[UIAccessibilityLoader _accessibilityStartServer]  (in UIAccessibility) + 92  [0x195264ee0]
-    +                         1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
-    +                           1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
-    +                             1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9820  [0x1800b68f4]
-    +                               1 _os_log_impl_stream  (in libsystem_trace.dylib) + 524  [0x1800b6e94]
-    +                                 1 _os_activity_stream_reflect  (in libsystem_trace.dylib) + 480  [0x1800a60ec]
-    +                                   1 _os_activity_stream_entry_encode  (in libsystem_trace.dylib) + 624  [0x1800a646c]
-    +                                     1 _os_activity_stream_entry_encode_v2  (in libsystem_trace.dylib) + 1224  [0x1800a6db8]
-    +                                       1 xpc_dictionary_set_data  (in libxpc.dylib) + 36  [0x1800d664c]
-    +                                         1 xpc_data_create  (in libxpc.dylib) + 224  [0x1800d29ec]
-    +                                           1 xpc_data_create_with_dispatch_data  (in libxpc.dylib) + 104  [0x1800d2acc]
-    +                                             1 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
-    +                                               1 lookUpImpOrForward  (in libobjc.A.dylib) + 312  [0x18005340c]
-    +                                                 1 getMethodFromRelativeList(relative_list_list_t<method_list_t>*, objc_selector*)  (in libobjc.A.dylib) + 164  [0x180047484]
+    697 Thread_146697   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 697 start  (in dyld) + 6992  [0x1041a04e4]
+    +   697 start_sim  (in dyld_sim) + 20  [0x1044270e4]
+    +     697 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x106a60324]  ChronothecaApp.swift:0
+    +       697 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x106a60278]  /<compiler-generated>:0
+    +         697 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           697 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             697 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               697 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 697 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   697 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     697 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       697 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                         697 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                           697 mach_msg  (in libsystem_kernel.dylib) + 20  [0x1042d8ef0]
+    +                             697 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1042e0c44]
+    +                               697 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1042e9e84]
+    +                                 697 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1042d8b70]
 
 Sort by top of stack, same collapsed (when >= 5):
-        __workq_kernreturn  (in libsystem_kernel.dylib)        4720
-        mach_msg2_trap  (in libsystem_kernel.dylib)        1046
-        read  (in libsystem_kernel.dylib)        1002
-        __getdirentries64  (in libsystem_kernel.dylib)        575
-        __open  (in libsystem_kernel.dylib)        303
-        mach_msg2_trap  (in dyld)        78
-        __ulock_wait2  (in libsystem_kernel.dylib)        42
-        strcmp  (in dyld_sim)        10
-        mach_o::UnsafeHeader::forEachLoadCommand(void (load_command const*, bool&) block_pointer) const  (in dyld_sim)        7
-        getMethodFromRelativeList(relative_list_list_t<method_list_t>*, objc_selector*)  (in libobjc.A.dylib)        5
+        __workq_kernreturn  (in libsystem_kernel.dylib)        3485
+        mach_msg2_trap  (in libsystem_kernel.dylib)        1985
+        __semwait_signal  (in libsystem_kernel.dylib)        694
 
 Binary Images:
-       0x104874000 -        0x104877507 +com.kobiashvili.diary (4 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/3C2FAC38-9C7C-4CBA-A163-67A38297A262/Chronotheca.app/Chronotheca
-       0x104888000 -        0x1048c2ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
-       0x104908000 -        0x1049103d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
-       0x1049c8000 -        0x104a16e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
-       0x104a84000 -        0x104a9010b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
-       0x104b98000 -        0x104ba003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
-       0x104bc0000 -        0x104c73523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
-       0x104d18000 -        0x104d5b65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
-       0x104e6c000 -        0x104f052af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
-       0x105668000 -        0x10566adff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
-       0x105684000 -        0x105684b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
-       0x105694000 -        0x10569f39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
-       0x1056b8000 -        0x1056bbe5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
-       0x1056d8000 -        0x1056e149f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
-       0x105700000 -        0x10571927f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
-       0x105b14000 -        0x105b1ab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
-       0x105d8c000 -        0x105fe7bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
-       0x107190000 -        0x107c5a10f +Chronotheca.debug.dylib (0) <5154CF01-0AD6-3521-A35F-B4321494F31C> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/3C2FAC38-9C7C-4CBA-A163-67A38297A262/Chronotheca.app/Chronotheca.debug.dylib
-       0x11522c000 -        0x11541fd3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
-       0x180038000 -        0x180074943 +libobjc.A.dylib (951.7) <727C4040-5E6D-3DAE-B22C-9A337D46C34F> /Volumes/*/libobjc.A.dylib
-       0x180075000 -        0x1800a01d2 +libdyld.dylib (1378) <2B7568E6-5EEE-33E0-B471-2FDAAE4FF448> /Volumes/*/libdyld.dylib
-       0x1800a1000 -        0x1800bf01f +libsystem_trace.dylib (1861.120.4) <4138F7EF-2588-38B1-9977-1502A60E2E36> /Volumes/*/libsystem_trace.dylib
-       0x1800c0000 -        0x18010481f +libxpc.dylib (3102.120.13) <FF603B08-461E-35C4-82E6-3AD8E5D12848> /Volumes/*/libxpc.dylib
-       0x180105000 -        0x180107da8 +libsystem_blocks.dylib (96) <A5FDF1FF-B793-3574-8903-D24571EACD25> /Volumes/*/libsystem_blocks.dylib
-       0x180108000 -        0x1801842b7 +libsystem_c.dylib (1752.120.2) <05F4B01B-E685-39FA-93F3-DE10CD9B511A> /Volumes/*/libsystem_c.dylib
-       0x180185000 -        0x1801ca3bf +libdispatch.dylib (1542.100.32) <42B50931-38D5-3A5D-90EF-0FD7239C408D> /Volumes/*/libdispatch.dylib
-       0x1801cb000 -        0x18021213f +libsystem_malloc.dylib (812.100.31) <F71AEB05-0D59-37BA-B0F2-457432BB09B5> /Volumes/*/libsystem_malloc.dylib
+       0x104128000 -        0x10412b507 +com.kobiashvili.diary (4 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/FAB9B18B-A550-419C-965E-1D93315C0A58/Chronotheca.app/Chronotheca
+       0x10413c000 -        0x1041443d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x104180000 -        0x104233523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x1042d8000 -        0x104312ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x1043c0000 -        0x1043cc10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x104408000 -        0x10441003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x10441c000 -        0x10446ae9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x1044d8000 -        0x10451b65f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x10462c000 -        0x1046c52af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x104f18000 -        0x104f1adff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x104f34000 -        0x104f34b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x104f44000 -        0x104f4f39f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x104f68000 -        0x104f6be5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x104f88000 -        0x104f9149f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x104fb0000 -        0x104fc927f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x105000000 -        0x105005407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x1054c4000 -        0x1054cab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x1054e4000 -        0x1054e86ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x105520000 -        0x1055272df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x10554c000 -        0x1057a7bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x105dec000 -        0x105def1ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x105ef8000 -        0x105f4b7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x105fac000 -        0x105fd2f5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x106800000 -        0x10683a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x106954000 -        0x10741e17f +Chronotheca.debug.dylib (0) <AD2B8088-40FF-3BF5-95F5-A4B40965C8D9> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/FAB9B18B-A550-419C-965E-1D93315C0A58/Chronotheca.app/Chronotheca.debug.dylib
+       0x1086ec000 -        0x1086edf7f  com.apple.RealityFoundation.axbundle (1.0 - 1.0) <6C245B7D-6C04-31D7-9CA0-27091B29C32E> /Volumes/*/RealityFoundation
+       0x108708000 -        0x10872acff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x10ae40000 -        0x10ae4143f  com.apple.IntentsUI.axbundle (1.0 - 1.0) <2CEAAC55-35DD-3814-93AD-6A5B4C7FA2DE> /Volumes/*/IntentsUI
+       0x10d0e0000 -        0x10d14fcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x113e20000 -        0x114013d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x114784000 -        0x11478541f  com.apple.SearchFoundation.axbundle (1.0 - 1.0) <9E05692B-6173-3F48-A416-8E3DDA1F97A5> /Volumes/*/SearchFoundation
+       0x1147d0000 -        0x1147d129f  com.apple.DocumentManager.axbundle (1.0 - 1.0) <58EF3BA3-E06C-3BD1-ACBE-35B08C6967F7> /Volumes/*/DocumentManager
+       0x114dc8000 -        0x114dd833f  com.apple.PDFKit.axbundle (1.0 - 1) <28C3836E-26BF-33E8-B314-C410734F7B1A> /Volumes/*/PDFKit
+       0x114e00000 -        0x114e0585f  com.apple.TelephonyUIFramework.axbundle (1.0 - 1.0) <3B6B5DA7-09A6-3441-8C4B-A04351314E29> /Volumes/*/TelephonyUIFramework
