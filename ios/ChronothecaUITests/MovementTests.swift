@@ -197,9 +197,11 @@ final class MovementTests: XCTestCase {
     /// сдвигает касания строк под ним.
     func testLeaveEmptyTaskByDiary() {
         launch("futurepoint")
-        let point = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Boston Manor'")).allElementsBoundByIndex
-            .first { $0.isHittable }
+        // Для робота точка — «strip.item», имени места в ней нет.
+        let places = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == 'strip.item' AND label == 'Place on the map'"))
+        _ = places.firstMatch.waitForExistence(timeout: 8)
+        let point = places.allElementsBoundByIndex.first { $0.isHittable }
         guard let point else { return XCTFail("точки под делом нет") }
         let keys = app.keyboards.firstMatch
         let square = point.frame
