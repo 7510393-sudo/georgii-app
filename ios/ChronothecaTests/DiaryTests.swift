@@ -155,6 +155,33 @@ final class DiaryTests: XCTestCase {
         XCTAssertEqual(back.body(order: ["Отвезти документы"]), body)
     }
 
+    /// Вложение перенесли под последнюю запись и больше ничего не писали:
+    /// при следующем открытии оно там же, а не внизу страницы (P1463).
+    func testПеренесённоеПодЗаписьОстаётсяПодНей() {
+        let a = "![](a.jpg)", голос = "[b](b.m4a)"
+        let text = DiaryEditor.putting(a, at: 9, into: "Утро.\nВечер.").0
+        XCTAssertEqual(text, "Утро.\nВечер.\n" + a)
+        // Одно, и вместе с нижним рядом, и рядом из двух.
+        let дни: [(String, [String])] = [(text, []), (text, ["c.jpg", "d.jpg"]), (text + " " + голос, ["c.jpg"]),
+                                         (text + "\n" + голос, [])]
+        for (своё, ряд) in дни {
+            let d = Diary(answers: ["Дело": "да"], text: своё, photos: ряд)
+            let back = Diary(body: d.body(order: ["Дело"]), known: ["Дело"])
+            XCTAssertEqual(back, d)
+        }
+        // Поставили на пустую строку ниже — тоже остаётся под записью.
+        for пусто in ["Вечер.\n\n" + a, "Вечер.\n\n\n" + a + "\n", "Вечер.\n" + a + "\n\n" + a] {
+            let back = Diary(body: Diary(text: пусто, photos: ["c.jpg"]).body(order: []))
+            XCTAssertEqual(back.photos, ["c.jpg"], пусто)
+            XCTAssertTrue(back.text.hasPrefix("Вечер.\n" + a), пусто)
+        }
+        // Текста нет вовсе — вложения внизу, как прежде.
+        XCTAssertEqual(Diary(body: a + "\n\n" + голос).photos, ["a.jpg", "b.m4a"])
+        // Пустые строки посреди записи никто не трогает.
+        let посреди = "Утро.\n\n" + a + "\n\nВечер."
+        XCTAssertEqual(Diary(text: посреди).body(order: []), посреди)
+    }
+
     func testСсылкаПосредиФразыОстаётсяТекстом() {
         let body = "Вот снимок ![](a.jpg) — смотри."
         let d = Diary(body: body)
@@ -252,8 +279,9 @@ final class DiaryTests: XCTestCase {
                        ["../../Фотографии/2026/a.jpg", "../../Фотографии/2026/b c.jpg"])
         XCTAssertTrue(Diary.links(in: "Смотри ![](a.jpg) вот").isEmpty)
         XCTAssertEqual(Diary.links(in: "![](a.jpg)"), ["a.jpg"])
-        // Ряд в конце записи — ряд вложений внизу страницы (P665).
-        let d = Diary(body: "Текст\n" + row)
+        // Ряд в конце записи после пустой строки — ряд вложений внизу
+        // страницы (P665).
+        let d = Diary(body: "Текст\n\n" + row)
         XCTAssertEqual(d.photos, ["../../Фотографии/2026/a.jpg", "../../Фотографии/2026/b c.jpg"])
         XCTAssertEqual(d.text, "Текст")
     }

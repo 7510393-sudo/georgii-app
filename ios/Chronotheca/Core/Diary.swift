@@ -82,7 +82,9 @@ struct Diary: Equatable {
     }
 
     /// Вложения, которыми кончается запись (строки только из вложений,
-    /// пустые между ними не в счёт), — отдельно от текста (P665).
+    /// пустые между ними не в счёт), — отдельно от текста (P665). Стоящие
+    /// сразу под текстом, без пустой строки, — его часть (P1463): их
+    /// перенёс туда человек. Нижний ряд — после пустой строки.
     static func splitTail(_ text: String) -> (String, [String]) {
         var lines = text.components(separatedBy: "\n")
         var tail: [[String]] = []
@@ -98,10 +100,41 @@ struct Diary: Equatable {
             cut = k
             k -= 1
         }
+        if k >= 0, cut == k + 1 {
+            while !tail.isEmpty, cut < lines.count,
+                  !lines[cut].trimmingCharacters(in: .whitespaces).isEmpty {
+                tail.removeFirst()
+                cut += 1
+            }
+        }
         guard !tail.isEmpty else { return (text, []) }
         lines.removeSubrange(cut...)
         let rest = lines.joined(separator: "\n").trimmingCharacters(in: .newlines)
         return (rest, tail.flatMap { $0 })
+    }
+
+    /// Вложения в конце текста — вплотную под последней его строкой (P1463).
+    /// Перенесли на пустую строку ниже — в файле это не отличить от нижнего
+    /// ряда, и при следующем открытии вложение уходило бы вниз. Нет таких
+    /// вложений или стоят вплотную — текст как есть.
+    static func tucked(_ text: String) -> String {
+        let lines = text.components(separatedBy: "\n")
+        var tail: [String] = []
+        var gap = false
+        var k = lines.count - 1
+        while k >= 0 {
+            let line = lines[k]
+            if line.trimmingCharacters(in: .whitespaces).isEmpty {
+                if !tail.isEmpty { gap = true }
+            } else if !objects(in: line).isEmpty || picture(in: line) != nil {
+                tail.insert(line, at: 0)
+            } else {
+                break
+            }
+            k -= 1
+        }
+        guard k >= 0, gap else { return text }
+        return (lines[...k] + tail).joined(separator: "\n")
     }
 
     private static let pictureLine = try! NSRegularExpression(
@@ -245,7 +278,7 @@ struct Diary: Equatable {
             for task in kept { out += "- \(task): \(answers[task] ?? "")\n" }
             out += "\n"
         }
-        out += text
+        out += Diary.tucked(text)
         if !photos.isEmpty {
             if !out.trimmingCharacters(in: .newlines).isEmpty { out += "\n\n" }
             // Рядами по четыре, как они стоят на экране (P665).

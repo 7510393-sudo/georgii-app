@@ -59,14 +59,14 @@ final class PlaceTests: XCTestCase {
         // Посреди записи — остаётся в тексте.
         let посреди = Diary(body: "Гуляли.\n" + строка + "\nВечер.")
         XCTAssertEqual(посреди.photos, [])
-        // Последней строкой сразу под текстом — тоже в ряд (P665).
+        // Последней строкой сразу под текстом — в тексте (P1463).
         let вКонце = Diary(body: "Гуляли.\n" + строка)
-        XCTAssertEqual(вКонце.photos, [строка])
-        XCTAssertEqual(вКонце.text, "Гуляли.")
-        // И снимок за ней после пустой строки — в тот же ряд.
+        XCTAssertEqual(вКонце.photos, [])
+        XCTAssertEqual(вКонце.text, "Гуляли.\n" + строка)
+        // А снимок за ней после пустой строки — в ряду внизу.
         let сЛентой = Diary(body: "Гуляли.\n" + строка + "\n\n![](a.jpg)")
-        XCTAssertEqual(сЛентой.photos, [строка, "a.jpg"])
-        XCTAssertEqual(сЛентой.text, "Гуляли.")
+        XCTAssertEqual(сЛентой.photos, ["a.jpg"])
+        XCTAssertEqual(сЛентой.text, "Гуляли.\n" + строка)
     }
 
     /// Точка с карты встаёт своей строкой — следующей за абзацем, где

@@ -310,8 +310,9 @@ extension DayStoreTests {
         let до = vault.reading(.diary, for: вчера).text
         let день = DayStore(vault: vault, date: вчера)
         XCTAssertTrue(день.diaryText.contains([a, b, p, a].joined(separator: " ")))
-        // Последнее вложение после «Вечер.» — в ряду внизу (P665).
-        XCTAssertEqual(день.photos, ["a.jpg"])
+        // Последнее вложение сразу под «Вечер.» — там и стоит (P1463).
+        XCTAssertTrue(день.diaryText.hasSuffix("Вечер.\n" + a))
+        XCTAssertTrue(день.photos.isEmpty)
         день.save()
         XCTAssertEqual(vault.reading(.diary, for: вчера).text, до, "файл переписан без правки")
     }
