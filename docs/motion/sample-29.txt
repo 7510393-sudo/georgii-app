@@ -1,0 +1,172 @@
+    1002 Thread_167291   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 1002 start  (in dyld) + 6992  [0x10423c4e4]
+    +   1002 start_sim  (in dyld_sim) + 20  [0x1044c30e4]
+    +     1002 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x106b1c324]  ChronothecaApp.swift:0
+    +       1002 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x106b1c278]  /<compiler-generated>:0
+    +         1002 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    +           1002 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    +             1002 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    +               1002 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    +                 1002 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    +                   1002 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    +                     1002 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    +                       993 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    +                       ! 993 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    +                       !   993 mach_msg  (in libsystem_kernel.dylib) + 20  [0x104168ef0]
+    +                       !     993 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x104170c44]
+    +                       !       993 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x104179e84]
+    +                       !         993 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x104168b70]
+    +                       5 __CFRunLoopRun  (in CoreFoundation) + 760  [0x180421808]
+    +                       ! 5 __CFRunLoopDoSources0  (in CoreFoundation) + 220  [0x180422634]
+    +                       !   5 __CFRunLoopDoSource0  (in CoreFoundation) + 168  [0x180422ea4]
+    +                       !     5 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 24  [0x180422f5c]
+    +                       !       5 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
+    +                       !         5 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
+    +                       !           5 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
+    +                       !             5 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 372  [0x1863b5c0c]
+    +                       !               5 _UIApplicationFlushCATransaction  (in UIKitCore) + 48  [0x1864a3b50]
+    +                       !                 4 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 68  [0x18cefa1a4]
+    +                       !                 : 4 CA::Transaction::commit()  (in QuartzCore) + 632  [0x18cef88f0]
+    +                       !                 :   4 CA::Context::commit_transaction(CA::Transaction*, double, double*)  (in QuartzCore) + 560  [0x18cecacc8]
+    +                       !                 :     3 CA::Layer::layout_and_display_if_needed(CA::Transaction*)  (in QuartzCore) + 156  [0x18cfb2978]
+    +                       !                 :     | 3 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore) + 600  [0x18cfa6d94]
+    +                       !                 :     |   3 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReason, CA::Transaction*)  (in QuartzCore) + 456  [0x18cfa7548]
+    +                       !                 :     |     3 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 2648  [0x186ab0548]
+    +                       !                 :     |       3 ???  (in UIKitCore)  load address 0x185289000 + 0x3c511c  [0x18564e11c]
+    +                       !                 :     |         3 ???  (in UIKitCore)  load address 0x185289000 + 0x3c4d74  [0x18564dd74]
+    +                       !                 :     |           3 @objc _UIHostingView.layoutSubviews()  (in SwiftUI) + 32  [0x1d3474ac0]
+    +                       !                 :     |             3 _UIHostingView.layoutSubviews()  (in SwiftUI) + 80  [0x1d3474a8c]
+    +                       !                 :     |               3 ???  (in UIKitCore)  load address 0x185289000 + 0x14c250  [0x1853d5250]
+    +                       !                 :     |                 3 ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 460  [0x1d43be2c0]
+    +                       !                 :     |                   3 closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 2356  [0x1d43c022c]
+    +                       !                 :     |                     3 protocol witness for ViewGraphRenderHost.renderDisplayList(_:asynchronously:time:nextTime:targetTimestamp:version:maxVersion:) in conformance ViewGraph  (in SwiftUICore) + 20  [0x1d3df51a4]
+    +                       !                 :     |                       3 ViewGraph.renderDisplayList(_:asynchronously:time:nextTime:targetTimestamp:version:maxVersion:)  (in SwiftUICore) + 1520  [0x1d3df4bd0]
+    +                       !                 :     |                         3 ???  (in UIKitCore)  load address 0x185289000 + 0x152430  [0x1853db430]
+    +                       !                 :     |                           3 +[UIView(Animation) performWithoutAnimation:]  (in UIKitCore) + 68  [0x186aa608c]
+    +                       !                 :     |                             3 ???  (in UIKitCore)  load address 0x185289000 + 0xac284  [0x185335284]
+    +                       !                 :     |                               3 ???  (in UIKitCore)  load address 0x185289000 + 0xac264  [0x185335264]
+    +                       !                 :     |                                 3 ???  (in UIKitCore)  load address 0x185289000 + 0x152500  [0x1853db500]
+    +                       !                 :     |                                   3 closure #1 in renderOnMainThread #1 () in ViewGraph.renderDisplayList(_:asynchronously:time:nextTime:targetTimestamp:version:maxVersion:)  (in SwiftUICore) + 232  [0x1d3df4e78]
+    +                       !                 :     |                                     2 DisplayList.ViewUpdater.render(rootView:from:time:version:maxVersion:environment:)  (in SwiftUICore) + 3320  [0x1d3eab9f0]
+    +                       !                 :     |                                     + 2 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +   2 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +     2 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +       2 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +         2 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 2676  [0x1d3eb379c]
+    +                       !                 :     |                                     +           2 DisplayList.ViewUpdater.updateItemView(container:from:localState:)  (in SwiftUICore) + 768  [0x1d3eb43d0]
+    +                       !                 :     |                                     +             2 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +               2 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +                 2 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +                   2 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +                     2 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +                       2 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +                         2 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +                           2 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +                             2 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +                               2 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +                                 1 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +                                 ! 1 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +                                 !   1 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +                                 !     1 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +                                 !       1 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1796  [0x1d3eb342c]
+    +                       !                 :     |                                     +                                 !         1 DisplayList.ViewUpdater.update(container:from:parentState:)  (in SwiftUICore) + 328  [0x1d3eabe48]
+    +                       !                 :     |                                     +                                 !           1 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 2620  [0x1d3eb3764]
+    +                       !                 :     |                                     +                                 !             1 DisplayList.ViewUpdater.updateItemView(container:from:localState:)  (in SwiftUICore) + 160  [0x1d3eb4170]
+    +                       !                 :     |                                     +                                 !               1 DisplayList.ViewUpdater.ViewCache.update(item:platform:state:tag:in:)  (in SwiftUICore) + 1112  [0x1d3f1daac]
+    +                       !                 :     |                                     +                                 !                 1 DisplayList.ViewUpdater.Platform.updateItemView(_:index:item:state:)  (in SwiftUICore) + 10968  [0x1d3f0e118]
+    +                       !                 :     |                                     +                                 !                   1 outlined init with copy of DisplayList.Item  (in SwiftUICore) + 60  [0x1d390f51c]
+    +                       !                 :     |                                     +                                 !                     1 outlined copy of DisplayList.Content.Value  (in SwiftUICore) + 24  [0x1d3915e04]
+    +                       !                 :     |                                     +                                 1 DisplayList.ViewUpdater.updateInheritedView(container:from:parentState:)  (in SwiftUICore) + 1856  [0x1d3eb3468]
+    +                       !                 :     |                                     +                                   1 DisplayList.ViewUpdater.ViewCache.update(item:platform:state:tag:in:)  (in SwiftUICore) + 3812  [0x1d3f1e538]
+    +                       !                 :     |                                     +                                     1 DisplayList.ViewUpdater.Platform.updateState(_:item:size:state:)  (in SwiftUICore) + 1320  [0x1d3f09928]
+    +                       !                 :     |                                     +                                       1 DisplayList.ViewUpdater.Platform.updateGeometry(_:item:size:state:clipRectChanged:)  (in SwiftUICore) + 1012  [0x1d3f13c8c]
+    +                       !                 :     |                                     +                                         1 CoreViewSetGeometry  (in SwiftUICore) + 268  [0x1d38bff58]
+    +                       !                 :     |                                     +                                           1 -[UIView setCenter:]  (in UIKitCore) + 768  [0x186a9283c]
+    +                       !                 :     |                                     +                                             1 -[UIView _updateEmbeddedViewControllerContentOverlayInsetsIfNecessary]  (in UIKitCore) + 520  [0x186a92c3c]
+    +                       !                 :     |                                     +                                               1 -[UIViewController _updateContentOverlayInsetsFromParentIfNecessary]  (in UIKitCore) + 832  [0x185c3f734]
+    +                       !                 :     |                                     +                                                 1 -[UIViewController __updateContentOverlayInsetsWithOurRect:inBoundsOfAncestorViewController:viaImmediateChildOfAncestor:]  (in UIKitCore) + 1000  [0x185c3e938]
+    +                       !                 :     |                                     +                                                   1 -[UIView _screen]  (in UIKitCore) + 36  [0x186a83f64]
+    +                       !                 :     |                                     +                                                     1 -[UIWindow screen]  (in UIKitCore) + 28  [0x1864eca04]
+    +                       !                 :     |                                     +                                                       1 -[UIWindowScene screen]  (in UIKitCore) + 0  [0x186764984]
+    +                       !                 :     |                                     1 DisplayList.ViewUpdater.render(rootView:from:time:version:maxVersion:environment:)  (in SwiftUICore) + 1272  [0x1d3eab1f0]
+    +                       !                 :     |                                       1 CA::Layer::set_bit(unsigned int, unsigned int, unsigned int, bool, void (CA::Layer::*)(CA::Transaction*))  (in QuartzCore) + 112  [0x18cfa23c4]
+    +                       !                 :     |                                         1 os_unfair_lock_lock  (in libsystem_platform.dylib) + 12  [0x1041e8ab8]
+    +                       !                 :     1 CA::Layer::layout_and_display_if_needed(CA::Transaction*)  (in QuartzCore) + 464  [0x18cfb2aac]
+    +                       !                 :       1 -[CALayer _display]  (in QuartzCore) + 1648  [0x18cf9e8e4]
+    +                       !                 :         1 invocation function for block in CA::Layer::display_()  (in QuartzCore) + 60  [0x18cfa9280]
+    +                       !                 :           1 CABackingStoreUpdate_  (in QuartzCore) + 228  [0x18cdfec50]
+    +                       !                 :             1 @objc CGDrawingLayer.draw(in:)  (in SwiftUICore) + 216  [0x1d398cac0]
+    +                       !                 :               1 PlatformDrawableContent.draw(in:size:contentsScale:state:)  (in SwiftUICore) + 152  [0x1d3ef981c]
+    +                       !                 :                 1 closure #1 in DisplayList.ViewUpdater.Platform.updateItemView(_:index:item:state:)  (in SwiftUICore) + 148  [0x1d3f0f024]
+    +                       !                 :                   1 ResolvedStyledText.StringDrawing.draw(in:with:applyingMarginOffsets:containsResolvable:context:renderer:)  (in SwiftUICore) + 1312  [0x1d3df9a90]
+    +                       !                 :                     1 -[NSAttributedString(NSExtendedStringDrawing) drawWithRect:options:context:]  (in UIFoundation) + 136  [0x1851bc954]
+    +                       !                 :                       1 __NSStringDrawingEngine  (in UIFoundation) + 1736  [0x1851bbdd0]
+    +                       !                 :                         1 -[NSCoreTypesetterAccessibility__UIKit__UIFoundation _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOptions:drawingContext:stringDrawingInterface:]  (in UIKit) + 292  [0x113e51718]
+    +                       !                 :                           1 -[NSCoreTypesetter _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOptions:drawingContext:stringDrawingInterface:]  (in UIFoundation) + 5344  [0x1851c2a4c]
+    +                       !                 :                             1 __NSCoreTypesetterRenderLineAndAttachments  (in UIFoundation) + 136  [0x1851c52d0]
+    +                       !                 :                               1 _NSCoreTypesetterRenderLine  (in UIFoundation) + 556  [0x1851be4e0]
+    +                       !                 :                                 1 TLine::DrawGlyphs(CGContext*) const  (in CoreText) + 200  [0x181ede8ec]
+    +                       !                 :                                   1 TRun::DrawGlyphs(CGContext*, CFRange) const  (in CoreText) + 976  [0x181ec7afc]
+    +                       !                 :                                     1 TAttributes::SetContextAttributes(CGContext*, bool) const  (in CoreText) + 60  [0x181f6024c]
+    +                       !                 :                                       1 TFont::SetInContext(CGContext*) const  (in CoreText) + 28  [0x181f039a0]
+    +                       !                 :                                         1 TBaseFont::GetInitializedGraphicsFont() const  (in CoreText) + 32  [0x181eb96bc]
+    +                       !                 :                                           1 TTenuousComponentFont::GetGraphicsFont() const  (in CoreText) + 0  [0x181fba498]
+    +                       !                 1 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 96  [0x18cefa1c0]
+    +                       !                   1 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x1041e9258]
+    +                       !                     1 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x104175b04]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 864  [0x180421870]
+    +                       ! 1 __CFRunLoopDoObservers  (in CoreFoundation) + 556  [0x180421430]
+    +                       !   1 __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__  (in CoreFoundation) + 32  [0x180421f4c]
+    +                       !     1 CA::Transaction::observer_callback(__CFRunLoopObserver*, unsigned long, void*)  (in QuartzCore) + 0  [0x18cefa11c]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 924  [0x1804218ac]
+    +                       ! 1 mach_port_insert_member  (in libsystem_kernel.dylib) + 32  [0x10416abc4]
+    +                       !   1 _kernelrpc_mach_port_insert_member_trap  (in libsystem_kernel.dylib) + 8  [0x104168a50]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 1812  [0x180421c24]
+    +                       ! 1 _pthread_mutex_firstfit_unlock_slow  (in libsystem_pthread.dylib) + 184  [0x1043f198c]
+    +                       1 __CFRunLoopRun  (in CoreFoundation) + 2100  [0x180421d44]
+    +                         1 __CFRunLoopDoSource1  (in CoreFoundation) + 476  [0x180422c78]
+    +                           1 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__  (in CoreFoundation) + 56  [0x180423628]
+    +                             1 __CFMachPortPerform  (in CoreFoundation) + 164  [0x1803e6c50]
+    +                               1 display_timer_callback(__CFMachPort*, void*, long, void*)  (in QuartzCore) + 364  [0x18cefdf50]
+    +                                 1 mk_timer_cancel  (in libsystem_kernel.dylib) + 8  [0x104168c78]
+
+Sort by top of stack, same collapsed (when >= 5):
+        __workq_kernreturn  (in libsystem_kernel.dylib)        4006
+        mach_msg2_trap  (in libsystem_kernel.dylib)        1999
+        __semwait_signal  (in libsystem_kernel.dylib)        982
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        9
+
+Binary Images:
+       0x104154000 -        0x104157507 +com.kobiashvili.diary (4 - 1) <E9FC584A-5BFC-3F44-BE11-655633B0906C> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/C34D5C39-F260-4C0C-9AA6-524DAD2E19BF/Chronotheca.app/Chronotheca
+       0x104168000 -        0x1041a2ee7  libsystem_kernel.dylib (12377.161.15.701.48) <8FEA541A-C0CB-3E96-A6D0-19942C9B5C5D> /usr/lib/system/libsystem_kernel.dylib
+       0x1041e8000 -        0x1041f03d3  libsystem_platform.dylib (375.120.2) <BF77EE79-A9D5-3EA9-AE07-7442B40F0EE9> /usr/lib/system/libsystem_platform.dylib
+       0x10421c000 -        0x1042cf523  dyld (1.0.0 - 1387.2) <57F4E7E7-A497-38BB-A3D2-A459C622460B> /usr/lib/dyld
+       0x1043f0000 -        0x1043fc10b  libsystem_pthread.dylib (539.100.4) <83AB28F7-C547-3BAC-841D-62F58D543A57> /usr/lib/system/libsystem_pthread.dylib
+       0x1044b8000 -        0x104506e9b +dyld_sim (1378) <BA544D9A-46AB-3C59-A00F-ABA1479D2079> /Volumes/*/dyld_sim
+       0x104574000 -        0x1045b765f +libMainThreadChecker.dylib (64575.39.1) <7AF2E14E-10E0-3A05-A5DF-9775C2C6A88E> /Volumes/*/libMainThreadChecker.dylib
+       0x1046c8000 -        0x1047612af +libRPAC.dylib (103) <843AE2A4-B2F6-3BA2-992E-095C9632DF73> /Volumes/*/libRPAC.dylib
+       0x104e30000 -        0x104e30b99  com.apple.accessibility.AXAssetLoader (1.0 - 1) <F99C05FD-527C-3111-A9A3-211A079CD65A> /Volumes/*/AXGuestPassServices.framework/AXGuestPassServices
+       0x104e48000 -        0x104e5003f +libobjc-trampolines.dylib (951.7) <75FA6778-178F-394F-9C63-711780430596> /Volumes/*/libobjc-trampolines.dylib
+       0x104f5c000 -        0x104f6739f  com.apple.AXFrontBoardUtils (1.0 - 1) <95E7BFAD-DF50-32F1-9E64-1AF971F7B4A4> /Volumes/*/AXFrontBoardUtils.framework/AXFrontBoardUtils
+       0x104f80000 -        0x104f82dff  com.apple.accessibility.SpeakTypingServices (1.0 - 1) <FCA9C32B-F9D0-392D-A442-65BCDC6521E0> /Volumes/*/SpeakTypingServices.framework/SpeakTypingServices
+       0x104fa0000 -        0x104fa949f  com.apple.accessibility.AccessibilityUI (1.0 - 1) <62D9FC79-3F71-3256-A479-4221C156C030> /Volumes/*/AccessibilityUI.framework/AccessibilityUI
+       0x104fc4000 -        0x104fcab7f  com.apple.accessibility.AccessibilityUIShared (1.0 - 1) <C22EBBB2-7D2B-3377-B210-6F707509F76E> /Volumes/*/AccessibilityUIShared.framework/AccessibilityUIShared
+       0x104fe4000 -        0x104feb2df  com.apple.dt.AutomationMode (1.0 - 1) <87AC4F92-DBBE-3B84-968E-BC3FE8B019E7> /Volumes/*/AutomationMode.framework/AutomationMode
+       0x105010000 -        0x105013e5f  com.apple.SpeakThisServices (1.0 - 1) <3F7B53EF-0F58-39E9-92B9-00BC6C0F6666> /Volumes/*/SpeakThisServices.framework/SpeakThisServices
+       0x105174000 -        0x1051771ff  com.apple.icloud.drive.fileprovider.override (1.0 - 4479.122.1) <FB6099B4-4064-3395-9B8E-A8633A8683BF> /Volumes/*/FileProvider.framework/OverrideBundles/iCloudDriveFileProviderOverride.bundle/iCloudDriveFileProviderOverride
+       0x105544000 -        0x10555d27f  com.apple.AccessibilitySettingsLoader (1.0 - 1.0) <B2090025-27E4-3129-91FA-FA07DA8B138D> /Volumes/*/AccessibilitySettingsLoader.bundle/AccessibilitySettingsLoader
+       0x105594000 -        0x105599407  com.apple.dt.XCTestSupport (26.5 - 24901) <271A9F93-0E1C-3276-B809-3C747131ADE8> /Volumes/*/XCTestSupport.framework/XCTestSupport
+       0x1055e8000 -        0x105843bbf  com.apple.StoreKit.SwiftUI (1.0 - 1) <5400B057-B7FC-35F2-ADDD-38399A1BF545> /Volumes/*/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI
+       0x105f0c000 -        0x105f5f7bf  com.apple.dt.XCTAutomationSupport (26.5 - 24901) <711229F6-7A68-3A82-A27A-0439C2E1D62A> /Volumes/*/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x105fc0000 -        0x105fc46ff  com.apple.FileProviderOverride (4018.120.24 - 4018.120.24) <402BACAC-DB5A-3A76-82E4-08E8C3CB0832> /Volumes/*/FileProvider.framework/OverrideBundles/FileProviderOverride.bundle/FileProviderOverride
+       0x106800000 -        0x106822cff  com.apple.accessibility.AccessibilityPlatformTranslation (1.0 - 545.18) <D8718C84-DC1D-3FDA-807E-0A4C12A9FB1F> /Volumes/*/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation
+       0x106898000 -        0x1068bef5f  com.apple.dt.instruments.DTXConnectionServices (16.0 - 64575.73.1) <A2674411-8F4F-3D47-96EF-48502EC139F7> /Volumes/*/DTXConnectionServices.framework/DTXConnectionServices
+       0x106a10000 -        0x1074ee887 +Chronotheca.debug.dylib (0) <E0E41C17-4076-309E-82E0-88CFA88B84C2> /Users/*/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Bundle/Application/C34D5C39-F260-4C0C-9AA6-524DAD2E19BF/Chronotheca.app/Chronotheca.debug.dylib
+       0x1086bc000 -        0x10872bcbf  com.apple.UIUnderstanding (1.0 - 1) <576E64EB-8AA4-3B1E-A89D-365C4DE0C7C8> /Volumes/*/UIUnderstanding.framework/UIUnderstanding
+       0x10add0000 -        0x10ae0a15f  com.apple.accessibility.AccessibilityAudit (1.0 - 187.40) <09FA43BA-70DE-3AAD-AAD0-26359AD27945> /Volumes/*/AccessibilityAudit.framework/AccessibilityAudit
+       0x10af14000 -        0x10af15e9f  com.apple.SafariSharedUI.axbundle (1.0 - 1.0) <C7D2CBA1-9CE4-3871-B70E-AE820A7E5016> /Volumes/*/SafariSharedUI
+       0x10b800000 -        0x10b801e7f  com.apple.BaseBoardUI.axbundle (1.0 - 1.0) <D6F22E82-711E-320C-885E-212BA2C1CCD1> /Volumes/*/BaseBoardUI
+       0x10d2c4000 -        0x10d2c633f  com.apple.ProxCardKit.axbundle (1.0 - 1.0) <DF7682D0-F89F-3EE7-99D4-43C15939E707> /Volumes/*/ProxCardKit
+       0x113e20000 -        0x114013d3f  com.apple.UIKit.axbundle (1.0.0 - 1.0) <D3D808D1-AB02-3566-B2DD-1B139F8E9569> /Volumes/*/UIKit
+       0x114dc4000 -        0x114dca5ff  com.apple.SwiftUI.axbundle (1.0 - 1.0) <7AF90D5C-2D70-350D-97CA-5852C7CAD4F6> /Volumes/*/SwiftUI
+       0x114df4000 -        0x114df899f  com.apple.PhotosFramework.axbundle (1.0 - 1.0) <BB735A91-188F-3375-861E-F575CD66C934> /Volumes/*/PhotosFramework
