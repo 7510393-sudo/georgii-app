@@ -830,9 +830,14 @@ struct DiaryEditor: UIViewRepresentable {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.dictationTail + 0.2) { [weak self] in
                 guard let self else { return }
                 self.checkPending = false
-                guard let view = self.view, self.dictatedLine != nil else { return }
+                guard let view = self.view else { return }
                 if Self.dictating(view) { self.checkDictationSoon(); return }
                 self.stampDictated(view)
+                // Пока говорили, краску не трогали (P815) — докрасить сейчас,
+                // а не с первой правкой (P1464). Текст тот же, что красили
+                // прежде, — сверить всё равно: диктовка могла его переписать.
+                self.styledKey = ""
+                self.restyle(view)
             }
         }
 
@@ -2427,7 +2432,7 @@ struct DiaryEditor: UIViewRepresentable {
                 } else {
                     noteDictation(view, at: sel.location, end: NSMaxRange(sel))
                 }
-                if dictatedLine != nil { checkDictationSoon() }
+                checkDictationSoon()
             }
             let text = DiaryEditor.plain(view.attributedText)
             pushed = text
@@ -2700,6 +2705,14 @@ struct DiaryEditor: UIViewRepresentable {
                 if parent.stamped, let m = DiaryEditor.stamp.firstMatch(in: text, range: line),
                    m.numberOfRanges > 1, m.range(at: 1).location != NSNotFound {
                     stamp = m.range(at: 1)
+                }
+                // Время есть, а слов за ним ещё нет, и отметкой оно не
+                // окрашено: время назвали голосом (P1464). Подождать слов —
+                // иначе следующая фраза диктовки ложится бледной, как время.
+                if let mark = stamp, !Self.lineHasText(ns, from: NSMaxRange(mark)),
+                   (storage.attribute(DiaryEditor.paintKey, at: mark.location,
+                                      effectiveRange: nil) as? String) != look.stamp {
+                    stamp = nil
                 }
                 if !look.fits(storage, line: line, stamp: stamp, place: place) {
                     stale.append((line, stamp, place))

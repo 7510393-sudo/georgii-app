@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import XCTest
 @testable import Chronotheca
 
@@ -237,6 +239,39 @@ final class DiaryTests: XCTestCase {
         let shown = DiaryEditor.styled(text, size: 15.5, serif: true, stamped: true,
                                        resolve: { _ in nil })
         XCTAssertEqual(DiaryEditor.plain(shown), text)
+    }
+
+    /// Время назвали голосом, слов за ним ещё нет — оно не бледнеет, чтобы
+    /// следующая фраза диктовки не легла бледной; со словами — отметка, а
+    /// слова, легшие бледными, — обычные (P1464).
+    @MainActor
+    func testВремяГолосомИБледныйТекст() {
+        let editor = DiaryEditor(text: .constant(""))
+        let coordinator = DiaryEditor.Coordinator(editor)
+        let view = UITextView()
+        func paint(_ i: Int) -> String? {
+            view.textStorage.attribute(DiaryEditor.paintKey, at: i, effectiveRange: nil) as? String
+        }
+        let body = DiaryEditor.body(editor.size, serif: editor.serif)
+        let pale = DiaryEditor.stampLook(editor.size)
+        let usual = body[DiaryEditor.paintKey] as? String, faint = pale[DiaryEditor.paintKey] as? String
+        view.attributedText = NSAttributedString(string: "18:40 ", attributes: body)
+        coordinator.restyle(view)
+        XCTAssertEqual(paint(0), usual, "время без слов уже бледное")
+        // Диктовка положила всё бледным.
+        view.attributedText = NSAttributedString(string: "18:40 начал говорить", attributes: pale)
+        coordinator.restyle(view)
+        XCTAssertEqual(paint(0), faint)
+        XCTAssertEqual(paint(8), usual, "надиктованное осталось бледным")
+        // Всё обычным — время становится отметкой.
+        view.attributedText = NSAttributedString(string: "18:41 начал говорить", attributes: body)
+        coordinator.restyle(view)
+        XCTAssertEqual(paint(0), faint)
+        XCTAssertEqual(paint(8), usual)
+        // Слова стёрли — отметка вида не меняет.
+        view.textStorage.deleteCharacters(in: NSRange(location: 6, length: 14))
+        coordinator.restyle(view)
+        XCTAssertEqual(paint(0), faint)
     }
 
     func testЧужойЗаместительНеПопадаетВФайл() {
