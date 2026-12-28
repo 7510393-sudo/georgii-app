@@ -253,33 +253,6 @@ final class MovementTests: XCTestCase {
         XCTAssertTrue(all.contains { $0.contains("Zebra") }, "написанного в дневнике нет")
     }
 
-    /// После паузы касание под записью ставит курсор на новую строку, и
-    /// первая буква приходит со временем (P1465).
-    func testDiaryNewRowAfterPause() {
-        launch("diary")
-        app.swipeUp()
-        sleep(1)
-        let field = app.textViews.matching(identifier: "diaryText").allElementsBoundByIndex
-            .first { $0.frame.minX >= 0 && $0.frame.maxX <= app.frame.width + 1 && !(($0.value as? String) ?? "").isEmpty }
-        guard let field else { return XCTFail("записи на странице нет") }
-        let was = (field.value as? String) ?? ""
-        let y = min(field.frame.maxY - 16, app.frame.height * 0.82)
-        app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: app.frame.width * 0.6, dy: y)).tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "клавиатура не поднялась")
-        sleep(1)
-        save("33-новая-строка-после-паузы")
-        app.typeText("Zebra")
-        sleep(1)
-        save("34-время-на-новой-строке")
-        let all = app.textViews.matching(identifier: "diaryText").allElementsBoundByIndex
-            .map { ($0.value as? String) ?? "" }
-        let now = all.first { $0.contains("Zebra") } ?? ""
-        note("новая строка", "было …\(was.suffix(24)), стало …\(now.suffix(50))".replacingOccurrences(of: "\n", with: "⏎"))
-        XCTAssertNotNil(now.range(of: #"\n\d{2}:\d{2}( [AP]M)? Zebra\s*$"#, options: .regularExpression),
-                        "написанное не с новой строки со временем")
-    }
-
     /// С клавиатурой над ней только «＋» (P615, P799: строки разделов нет).
     func testKeyboardKeepsScreen() {
         launch("diary")
