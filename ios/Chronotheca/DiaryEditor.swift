@@ -214,6 +214,7 @@ struct DiaryEditor: UIViewRepresentable {
                                 + " · запись \((text as NSString).length)")
             }
             context.coordinator.pushed = text
+            context.coordinator.freshRow = nil
             let selection = view.selectedRange
             view.attributedText = Self.styled(text, size: size, serif: serif, stamped: stamped,
                                               resolve: resolve)
@@ -954,11 +955,85 @@ struct DiaryEditor: UIViewRepresentable {
             // заголовок дня и перешёл в запись. Тогда вестей о ней больше
             // не будет, и место надо освободить самому.
             DispatchQueue.main.async { [weak self] in self?.makeRoom(scroll: true) }
+            // Курсор по касанию система ставит чуть позже — тогда и решать,
+            // нужна ли новая строка (P1465).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+                guard let self, let view = self.view, !self.onLastWord(view) else { return }
+                self.startRow(view)
+            }
+        }
+
+        /// Куда и когда коснулись поля в последний раз.
+        private var touched: (at: CGPoint, when: Date)?
+        /// Перевод строки, поставленный под записью после паузы, — пока в
+        /// новой строке ничего не написано (P1465).
+        fileprivate(set) var freshRow: Int?
+
+        /// Коснулись самих слов последней строки, а не места за ними или под
+        /// ними: слово правят — курсор остаётся в нём.
+        private func onLastWord(_ view: UITextView) -> Bool {
+            guard let touched, Date().timeIntervalSince(touched.when) < 1.5 else { return false }
+            let end = view.caretRect(for: view.endOfDocument)
+            return touched.at.y < end.maxY && touched.at.x < end.maxX + 8
+        }
+
+        /// Нужен ли перевод строки, чтобы с курсора в конце записи начать
+        /// новую: `nil` — курсор не в конце, пусть стоит, где поставили.
+        static func rowBreak(_ text: NSString, caret: Int) -> Bool? {
+            guard text.length > 0, caret <= text.length else { return nil }
+            let rest = text.substring(from: caret)
+            guard rest.allSatisfy({ $0.isWhitespace }) else { return nil }
+            return text.character(at: text.length - 1) != 10
+        }
+
+        /// Пора ставить время, а курсор — в конце записи: он встаёт на новую
+        /// строку под ней (P1465). Само время — с первой буквой (P1042).
+        private func startRow(_ view: UITextView) {
+            guard view.isFirstResponder, parent.stamped, parent.editable, !previewing, !placing,
+                  Date() > quietUntil, !Self.dictating(view), view.selectedRange.length == 0,
+                  parent.peekStamp?() != nil,
+                  parent.text == DiaryEditor.plain(view.attributedText),
+                  let needed = Self.rowBreak(view.textStorage.string as NSString,
+                                             caret: view.selectedRange.location) else { return }
+            let storage = view.textStorage
+            if needed {
+                placing = true
+                freshRow = storage.length
+                storage.append(NSAttributedString(
+                    string: "\n", attributes: DiaryEditor.body(parent.size, serif: parent.serif)))
+                placing = false
+                push(view)
+            }
+            view.selectedRange = NSRange(location: storage.length, length: 0)
+            DispatchQueue.main.async { [weak self] in self?.showCaret(animated: true) }
+        }
+
+        /// Ушли, ничего не написав, — новой строки как не было (P1465).
+        private func dropFreshRow(_ view: UITextView) {
+            defer { freshRow = nil }
+            let storage = view.textStorage
+            // Запись уже другая (сменился день) — чужую не трогать.
+            guard let at = freshRow, at == storage.length - 1,
+                  (storage.string as NSString).character(at: at) == 10,
+                  parent.text == DiaryEditor.plain(view.attributedText) else { return }
+            placing = true
+            storage.deleteCharacters(in: NSRange(location: at, length: 1))
+            placing = false
+            push(view)
+        }
+
+        /// Своя правка поля — в запись.
+        private func push(_ view: UITextView) {
+            remember(view)
+            let now = DiaryEditor.plain(view.attributedText)
+            pushed = now
+            parent.text = now
         }
 
         func textViewDidEndEditing(_ view: UITextView) {
             parent.onEditing?(false)
             scrub()
+            dropFreshRow(view)
             stampDictated(view)
             raiseFirst(view)
             makeRoom(scroll: false)
@@ -1038,6 +1113,7 @@ struct DiaryEditor: UIViewRepresentable {
         }
 
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            if let view { touched = (touch.location(in: view), Date()) }
             if g is UILongPressGestureRecognizer {
                 guard parent.moving, let view else { return false }
                 // Только кандидат (P597): касание ещё не долгое нажатие.
@@ -2300,6 +2376,8 @@ struct DiaryEditor: UIViewRepresentable {
             guard let view, view.isEditable else { return }
             if !view.isFirstResponder { view.becomeFirstResponder() }
             view.selectedRange = NSRange(location: view.textStorage.length, length: 0)
+            // Пора ставить время — сразу на новую строку (P1465).
+            startRow(view)
             DispatchQueue.main.async { [weak self] in self?.showCaret(animated: true) }
         }
 
