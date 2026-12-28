@@ -256,7 +256,7 @@ final class MovementTests: XCTestCase {
     /// После паузы касание под записью ставит курсор на новую строку, и
     /// первая буква приходит со временем (P1465).
     func testDiaryNewRowAfterPause() {
-        launch("diary")
+        launch("diary", trace: "след-новая-строка")
         app.swipeUp()
         sleep(1)
         let field = app.textViews.matching(identifier: "diaryText").allElementsBoundByIndex
@@ -269,6 +269,10 @@ final class MovementTests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "клавиатура не поднялась")
         sleep(1)
         save("33-новая-строка-после-паузы")
+        // Новая строка — над клавиатурой, ещё до первой буквы (P1467).
+        let keys = app.keyboards.firstMatch.frame.minY
+        note("новая строка видна", "низ записи \(Int(field.frame.maxY)), клавиатура с \(Int(keys))")
+        XCTAssertLessThanOrEqual(field.frame.maxY - 16, keys, "строка с курсором — за клавиатурой")
         app.typeText("Zebra")
         sleep(1)
         save("34-время-на-новой-строке")

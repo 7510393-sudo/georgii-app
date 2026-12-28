@@ -1005,7 +1005,12 @@ struct DiaryEditor: UIViewRepresentable {
                 push(view)
             }
             view.selectedRange = NSRange(location: storage.length, length: 0)
-            DispatchQueue.main.async { [weak self] in self?.showCaret(animated: true) }
+            // Второй раз — когда страница уже выросла на новую строку (P1467).
+            for delay in [0, 0.4] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                    self?.showCaret(animated: true)
+                }
+            }
         }
 
         /// Ушли, ничего не написав, — новой строки как не было (P1465).
@@ -2394,9 +2399,20 @@ struct DiaryEditor: UIViewRepresentable {
                              + страница.adjustedContentInset.bottom
                              - страница.bounds.height)
             let куда = min(страница.contentOffset.y + ниже, предел)
+            Trace.note(String(format: "курсор под клавиатурой на %.0f, страница %.0f → %.0f, предел %.0f",
+                              ниже, страница.contentOffset.y, куда, предел))
             guard куда > страница.contentOffset.y else { return }
-            страница.setContentOffset(CGPoint(x: страница.contentOffset.x, y: куда),
-                                      animated: animated)
+            // Плавно — своим ходом, а не `setContentOffset(animated:)` (P1467):
+            // тот обрывался, когда страница в это же время получала место под
+            // клавиатуру, и строка с курсором оставалась за ней до первой буквы.
+            guard animated else {
+                страница.contentOffset.y = куда
+                return
+            }
+            UIView.animate(withDuration: Motion.change, delay: 0,
+                           options: [.curveEaseOut, .allowUserInteraction, .beginFromCurrentState]) {
+                страница.contentOffset.y = куда
+            }
         }
 
         /// Ближайшая прокрутка над полем — сама страница дневника.
