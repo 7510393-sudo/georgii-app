@@ -241,6 +241,18 @@ final class DiaryTests: XCTestCase {
         XCTAssertEqual(DiaryEditor.plain(shown), text)
     }
 
+    /// После паузы курсор из конца записи встаёт на новую строку; посреди
+    /// текста и над вложением — остаётся, где поставили (P1465).
+    func testНоваяСтрокаПослеПаузы() {
+        typealias C = DiaryEditor.Coordinator
+        XCTAssertEqual(C.rowBreak("08:15 Туман.", caret: 12), true)
+        XCTAssertEqual(C.rowBreak("08:15 Туман.\n", caret: 12), false, "чистая строка уже есть")
+        XCTAssertNil(C.rowBreak("08:15 Туман.", caret: 8))
+        XCTAssertNil(C.rowBreak("Туман.\n\u{FFFC}", caret: 6))
+        XCTAssertEqual(C.rowBreak("Туман.\n\u{FFFC}", caret: 8), true)
+        XCTAssertNil(C.rowBreak("", caret: 0))
+    }
+
     /// Время назвали голосом, слов за ним ещё нет — оно не бледнеет, чтобы
     /// следующая фраза диктовки не легла бледной; со словами — отметка, а
     /// слова, легшие бледными, — обычные (P1464).
