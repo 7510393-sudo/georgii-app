@@ -19,7 +19,6 @@ struct SearchView: View {
     @EnvironmentObject private var vault: Vault
     /// Сколько лист дня заходит под нижнюю строку (P1124): у закрываемого
     /// листа это тоже его низ (P1304).
-    @Environment(\.barBelow) private var barBelow
 
     /// Строка поиска лежит в оболочке: её очищает и меню поиска.
     private var query: String { search.query }
@@ -331,7 +330,8 @@ struct SearchView: View {
                         }
                         // Карточку разобрала ленивая стопка — её рамки больше
                         // нет: по ней видно, удался ли переход к карточке (P906).
-                        .onDisappear { ribbon.saw(entry.id, nil, list: list) }
+                        .onAppear { ribbon.came(entry.id, list: list) }
+                        .onDisappear { ribbon.left(entry.id, list: list) }
                         .padding(.top, entry.over ? -Search.overlap : 0)
                         .modifier(Distance(side: entry.depth, height: height))
                         .id(entry.id)
@@ -431,7 +431,6 @@ struct SearchView: View {
                 ribbon.landing.clear()
                 ribbon.unseat()
                 ribbon.flight.stop()
-                ribbon.foldTo = nil
                 ribbon.fold.clear()
                 return
             }
@@ -441,20 +440,15 @@ struct SearchView: View {
         .animation(.easeOut(duration: Motion.change), value: keyboard)
     }
 
-    /// Сколько летит схема из листа к гнезду (P895).
-    static let flight: Double = 0.45
-
     /// Посадка закрытой карточки — по событиям (P923, `docs/71` §3; вместо
     /// восьми отложенных шагов P890–P913: 0,2 с; 0,09; 0,03 до 24 раз; 0,3;
     /// 0,25…). Лента под листом уже стоит — она собрана вокруг сегодня и с
-    /// открытия карточки не двигалась, — поэтому проступает сразу, вместе с
-    /// тем как лист превращается в схему: пустого экрана между ними нет
-    /// (`docs/71` §8). Шаги идут друг за другом по делу, а не по часам:
-    /// схема долетела — последний кадр её хода (`Glide`, P926); лента
-    /// встала — замер карточки; карточка опустилась и надпись проступила —
-    /// последний кадр этих движений. По времени остаётся один
-    /// предохранитель: если что-то из этого не пришло, карточка считается
-    /// севшей.
+    /// открытия карточки не двигалась. Лист сменяет его же снимок, и он одним
+    /// ходом летит на место карточки (P1468): ни остановки над гнездом, ни
+    /// вставки. Шаги идут по делу, а не по часам: снимок долетел — последний
+    /// кадр его хода (`Glide`, P926); лента встала — замер карточки. По
+    /// времени остаётся один предохранитель: если что-то из этого не пришло,
+    /// карточка считается севшей.
     private func land(_ closed: String, _ at: Deck.Side) {
         let ribbon = shell.ribbon
         let landing = ribbon.landing
@@ -466,10 +460,16 @@ struct SearchView: View {
         let quiet = still
         let spot = ribbon.nest(for: closed, side: side)
         let known = ribbon.ids.contains(closed)
-        // Рамка карточки там, куда она встанет; пока её не мерили — на глаз.
+        let future = side < 0
+        // Рамка строки там, куда она встанет; пока её не мерили — на глаз.
         let about = ribbon.frames[closed].map {
             CGRect(x: $0.minX, y: spot.top, width: $0.width, height: $0.height)
         } ?? CGRect(x: 10, y: spot.top, width: AppWindow.page.width - 20, height: Ribbon.cardHeight)
+        let fold = ribbon.fold
+        // Снимки готовы с начала тяги; смахнули быстрее — снять сейчас, пока
+        // карточка ещё стоит на месте.
+        if fold.sheet == nil { fold.sheet = FoldUp.page() }
+        if fold.snapped != closed { ribbon.snap(closed, future: future) }
         DeckTrail.mark(String(format: "закрыт %@, гнездо на %.0f — %@", closed, spot.top,
                               spot.inPlace ? "стоит на месте" : known ? "навести" : "карточки нет"))
         // Гнездо карточки пустует, пока она летит (P895).
@@ -480,60 +480,41 @@ struct SearchView: View {
 
         var arrived = false
         var stood = false
-        /// Карточки в ленте не нашлось — схеме садиться некуда.
+        /// Карточки в ленте не нашлось — садиться некуда.
         var lost = false
-        /// Откуда схема летит — лист, каким его отпустили, — и куда.
+        /// Откуда летит — сам лист, каким его отпустили, целиком: утянутый
+        /// вверх начинается выше экрана, и ровного среза у него нет. Низ —
+        /// не глубже, чем бумага листа уходит под нижнюю строку.
         let lead = FollowRibbon.shown(ribbon.y, height: height, stick: ribbon.stick)
-        let under: CGFloat = side < 0 ? FollowRibbon.futureTop : 0
-        var from = CGRect(x: 0, y: lead + under, width: AppWindow.page.width, height: height - under)
-        // Лист стоит, где его отпустили, и сворачивается вверх (P1015).
-        let fold = ribbon.fold
-        withTransaction(quiet) {
-            fold.under = under
-            fold.at = lead
-            // Весь лист, с низом под нижней строкой (P1304, видео автора по
-            // 427: «одновременно со щелчком резко укорачивается низ
-            // страницы»): прежде край вставал по верх строки, и низ листа
-            // пропадал разом.
-            // До низа своей бумаги (P1352): лист, тронутый вверх, сам
-            // короче, и его скруглённый затёртый низ под нижней строкой не
-            // срезается.
-            fold.visible = height - under + max(barBelow, DayPage.under)
-        }
+        let under: CGFloat = future ? FollowRibbon.futureTop : 0
+        let from = CGRect(x: 0, y: lead + under, width: AppWindow.page.width,
+                          height: height + DayPage.under - under - max(0, lead))
+        /// Куда. Лента уточнила место в пути — ход сворачивает к нему плавно:
+        /// с доли времени `bend` от прежнего места (`was`) к новому.
         var target = CGRect.zero
+        var was = CGRect.zero
+        var bend: CGFloat = 0
+        var time: CGFloat = 0
         // Замер замирания в миг закрытия (P929): когда показан первый кадр
-        // хода схемы, какой кадр был самым долгим и сколько стоила последняя
+        // полёта, какой кадр был самым долгим и сколько стоила последняя
         // сборка списка ленты — в след, одной заметкой.
         let began = CACurrentMediaTime()
         var firstFrame: Double?
         var lastFrame = 0.0
         var worstFrame = 0.0
-        var told = false
 
         func alive() -> Bool { landing.run == run && shell.deck.isLanding }
 
-        /// Над гнездом: схема шире карточки на поля по бокам. Замер рамки
-        /// карточки — уже там, где она видна, со сближением (P927): замер
-        /// идёт сквозь сдвиг `Distance`. Прежде сближение прибавлялось к
-        /// нему ещё раз (P909), и схема вставала мимо — у будущего выше
-        /// гнезда, у прошлого ниже; карточка появлялась в стороне от неё
-        /// (след автора к 292: карточка на 430, схема летела к 340 вместо 394).
-        func hover(over frame: CGRect) -> CGRect {
-            // Над гнездом на высоту корешка (P1167, автор: «съезжается до
-            // размера маленькой карточки в точке над своим местом, а потом
-            // вставляется в гнездо»; отменяет «прямо в гнездо» P1029).
-            // Высота — видимая часть карточки, как у её снимка.
-            let card = frame.insetBy(dx: Search.cardInset, dy: 0)
+        /// Видимая часть карточки на своём месте. Замер строки — уже там, где
+        /// она видна, со сближением (P927). Что карточку закрывает снизу,
+        /// известно, только когда лента стоит; до того — по снимку.
+        func place(_ row: CGRect, measured: Bool) -> CGRect {
+            let own = ribbon.own(row, future: future)
+            if measured { return Unfold.visible(own, below: ribbon.below(own)).seen }
+            let card = own.insetBy(dx: Search.cardInset, dy: 0)
             let seen = ribbon.unfold.pictures[closed]?.size.height ?? card.height
-            // Низ — на низе гнезда (P1235, автор по 408: «когда закрывается
-            // карточка прошлого, маячит белая подложка между карточками»):
-            // гнездо пустует, и рамка над ним на корешок выше оставляла под
-            // собой полосу стола. Рамка выше гнезда только верхом.
-            return CGRect(x: card.minX, y: card.minY - Search.tabHeight,
-                          width: card.width, height: min(card.height, seen) + Search.tabHeight)
+            return CGRect(x: card.minX, y: card.minY, width: card.width, height: min(card.height, seen))
         }
-        /// Карточка над гнездом опустилась в него (P1167).
-        var dropped = false
 
         /// Картотека под карточкой проступает — если ещё не проступила:
         /// посадка доходит до ступени «встаёт» (P928; прежде — отдельный
@@ -570,28 +551,13 @@ struct SearchView: View {
             }
         }
 
-        /// Схема долетела, и лента стоит: над гнездом схема становится самой
-        /// карточкой в своём ряду, та опускается под следующую, и на ней
-        /// проступает надпись (P895). Ступени идут по кадрам экрана (P926).
+        /// Долетела, и лента стоит: летящую сменяет сама карточка — та же, на
+        /// том же месте, подмены не видно, — и вокруг неё мягко вспыхивает
+        /// синий контур (P1468).
         func sit() {
             guard alive(), arrived, stood, landing.stage == .away else { return }
-            // Сперва — вниз в гнездо на высоту корешка (P1167).
-            if !dropped {
-                dropped = true
-                // Опускается только верх: низ уже на низе гнезда (P1235).
-                let high = ribbon.foldTo ?? target
-                let low = CGRect(x: target.minX, y: target.minY + Search.tabHeight,
-                                 width: target.width, height: max(1, target.height - Search.tabHeight))
-                ribbon.flight.run(Motion.tap, step: { p in
-                    guard alive() else { return }
-                    ribbon.foldTo = CGRect(x: high.minX, y: high.minY + (low.minY - high.minY) * p,
-                                           width: high.width,
-                                           height: high.height + (low.height - high.height) * p)
-                }, then: { sit() })
-                return
-            }
             if lost {
-                // Карточки нет — схема тает у края, а не пропадает разом.
+                // Карточки нет — летящая тает у края, а не пропадает разом.
                 withAnimation(.easeOut(duration: Motion.change)) {
                     landing.stage = .lost
                     fold.fading = true
@@ -599,132 +565,95 @@ struct SearchView: View {
                 ribbon.flight.run(Motion.change, then: { finish() })
                 return
             }
-            if landing.bare {
-                // Полоса долетела той же карточкой, что стоит в гнезде (P1034):
-                // в один кадр её сменяет сама карточка — подмены не видно.
-                // Снимка карточки не было (день открыт не с неё) — на месте
-                // сменяются коротким таянием.
-                if fold.card != nil {
-                    withTransaction(quiet) {
-                        landing.stage = .done
-                        fold.fading = true
-                    }
-                    NextFrame.run { finish() }
-                } else {
-                    withAnimation(.easeOut(duration: Motion.change)) {
-                        landing.stage = .done
-                        fold.fading = true
-                    }
-                    ribbon.flight.run(Motion.change, then: { finish() })
+            ribbon.glow.show(target, notch: fold.notch, .landed)
+            if fold.card != nil {
+                withTransaction(quiet) {
+                    landing.stage = .done
+                    fold.fading = true
                 }
-                return
-            }
-            withTransaction(quiet) { landing.stage = .hover }
-            DispatchQueue.main.async {
-                guard alive() else { return }
+                NextFrame.run { finish() }
+            } else {
+                // Вида карточки не было (день открыт не с неё, а её места не
+                // было на экране) — сел чистый лист, надпись проступает.
+                withTransaction(quiet) { landing.stage = .done }
                 withAnimation(.easeOut(duration: Motion.change)) { fold.fading = true }
-                withAnimation(.easeInOut(duration: Motion.big)) { landing.stage = .down }
-                ribbon.flight.run(Motion.big, then: {
-                    guard alive() else { return }
-                    withAnimation(.easeOut(duration: Motion.change)) { landing.stage = .done }
-                    ribbon.flight.run(Motion.change, then: { finish() })
-                })
+                ribbon.flight.run(Motion.change, then: { finish() })
             }
         }
 
-        /// Схема летит от того места, где она сейчас, к гнезду. Куда — может
-        /// уточниться в пути (`target`): ход тот же, без рывка.
-        func fly(in time: Double) {
-            from = ribbon.foldTo ?? from
-            arrived = false
-            // Карточка в гнезде не проступает раньше, чем полоса до неё
-            // долетела (P1034, автор по 340: «под ней из воздуха генерируется
-            // дубль»; отменяет проступание на полпути P1023): содержание
-            // меняется на самой полосе.
-            ribbon.flight.run(time, step: { p in
+        func mix(_ a: CGFloat, _ b: CGFloat, _ p: CGFloat) -> CGFloat { a + (b - a) * p }
+
+        /// Один ход от листа до места (P1468): верх и низ продолжают движение
+        /// пальца — каждый своей кривой, — ширина и вид меняются ровно.
+        func fly() {
+            let real = FoldUp.flight / Motion.stretch
+            let push = EdgePull.speed
+            let topSlope = FoldUp.slope(push: push, way: target.minY - from.minY, time: real)
+            // Низ листа, утянутого вниз, — под нижней строкой: пальца за ним
+            // не видно, он сразу поднимается. Утянутого вверх — идёт за ним.
+            let lowSlope = lead < 0 ? FoldUp.slope(push: push, way: target.maxY - from.maxY, time: real) : 0.8
+            ribbon.flight.run(FoldUp.flight, raw: true, step: { t in
                 guard alive() else { return }
                 let now = CACurrentMediaTime()
                 if firstFrame == nil { firstFrame = now - began } else { worstFrame = max(worstFrame, now - lastFrame) }
                 lastFrame = now
-                ribbon.foldTo = CGRect(x: from.minX + (target.minX - from.minX) * p,
-                                       y: from.minY + (target.minY - from.minY) * p,
-                                       width: from.width + (target.width - from.width) * p,
-                                       height: from.height + (target.height - from.height) * p)
+                time = t
+                let turn = bend >= 1 ? 1 : FoldUp.course((t - bend) / (1 - bend), slope: 0)
+                let goalTop = mix(was.minY, target.minY, turn)
+                let goalLow = mix(was.maxY, target.maxY, turn)
+                let p = FoldUp.course(t, slope: 1)
+                let top = mix(from.minY, goalTop, FoldUp.course(t, slope: topSlope))
+                let low = mix(from.maxY, goalLow, FoldUp.course(t, slope: lowSlope))
+                fold.move = FoldUp.Move(rect: CGRect(x: mix(from.minX, target.minX, p), y: top,
+                                                     width: mix(from.width, target.width, p),
+                                                     height: max(Search.tabHeight + 8, low - top)), p: p)
             }, then: {
                 guard alive() else { return }
-                if !told {
-                    told = true
-                    DeckTrail.mark(String(format: "схема долетела: первый кадр через %.2f с, самый долгий кадр %.2f с; "
-                                          + "лента перед этим собиралась %.0f мс на %ld карточек",
-                                          firstFrame ?? -1, worstFrame,
-                                          ribbon.built.time * 1000, ribbon.built.cards))
-                }
+                DeckTrail.mark(String(format: "карточка долетела: первый кадр через %.2f с, самый долгий кадр %.2f с; "
+                                      + "лента перед этим собиралась %.0f мс на %ld карточек",
+                                      firstFrame ?? -1, worstFrame,
+                                      ribbon.built.time * 1000, ribbon.built.cards))
                 arrived = true
                 sit()
             })
         }
 
-        /// Лист съезжается в карточку (P1167, вместо шторки вверх и полёта
-        /// полосы P1015): снимок видимого листа сразу летит к месту над
-        /// гнездом — верх и низ сходятся к карточке разом, ширина сужается
-        /// до неё, на снимке проступает сама карточка; там она опускается
-        /// в гнездо (`sit`).
-        func shutUp() {
-            let width = AppWindow.page.width
-            // Карточка в ленте уже рамки на поля по бокам (P1034).
-            let cardWidth = max(1, about.width - 2 * Search.cardInset)
-            let picture = ribbon.unfold.pictures[closed]
-            // Видимый лист: утянутый вниз — от верха с шапкой дня; утянутый
-            // вверх — от верха экрана, где кончается видимое (P1096). Будущий
-            // — от низа полоски «Сегодня» (P1018).
-            let shown = side < 0 ? max(under, FollowRibbon.peekTop) : under
-            let top = max(lead, 0) + shown
-            // Низ — где кончается сам лист, не ниже верха нижней строки
-            // (P1304): у листа, утянутого вверх, под ним уже картотека и
-            // корешок «Сегодня», и снимок прихватывал их — они летели
-            // вместе с листом и сплющивались.
-            // Низ листа — свой, с краем (P1352): снимок до него, не выше.
-            let bottom = min(height, lead + height + max(barBelow, DayPage.under))
-            let band = max(Search.tabHeight + 40, bottom - top)
-            let rect = CGRect(x: 0, y: top, width: width, height: band)
-            let area = ribbon.unfold.area
-            let shot = FoldUp.picture(rect.offsetBy(dx: area.minX, dy: area.minY))
-                .map { FoldUp.shaped($0, top: lead + under - top) }
-            withTransaction(quiet) {
-                // Летит снимок — карточка под ним садится без схемы (P1018).
-                landing.bare = shot != nil
-                fold.band = shot
-                fold.card = picture
-                fold.notch = ribbon.unfold.notches[closed] ?? 0
-                fold.cardWidth = cardWidth
-                fold.lift = top - lead - under
-                // Снимка нет — летит схема с места листа.
-                if shot == nil { fold.visible = nil }
-                fold.gone = true
-                ribbon.foldTo = rect
-            }
-            from = rect
-            fly(in: FoldUp.flight)
+        /// Уже долетела, а место оказалось другим — короткий плавный доход.
+        func amend() {
+            arrived = false
+            let here = fold.move?.rect ?? was
+            ribbon.flight.run(Motion.change, step: { p in
+                guard alive() else { return }
+                fold.move = FoldUp.Move(rect: CGRect(x: mix(here.minX, target.minX, p),
+                                                     y: mix(here.minY, target.minY, p),
+                                                     width: mix(here.width, target.width, p),
+                                                     height: mix(here.height, target.height, p)), p: 1)
+            }, then: {
+                guard alive() else { return }
+                arrived = true
+                sit()
+            })
         }
 
-        /// Лента встала: картотека проступает на своём месте, схема — к
-        /// точному гнезду, если оно не там, куда она уже летит.
+        /// Лента встала: картотека проступает, карточка — к точному месту,
+        /// если оно не там, куда она уже летит.
         func stand(_ frame: CGRect?) {
             guard alive(), !stood else { return }
             stood = true
             lost = frame == nil
             unveil()
-            let place = hover(over: frame ?? about)
-            DeckTrail.mark(String(format: "лента встала, карточка на %.0f, схема к %.0f (было %.0f)",
-                                  frame?.minY ?? -1, place.minY, target.minY))
-            let moved = abs(place.minY - target.minY) > 0.5 || abs(place.height - target.height) > 0.5
-            target = place
-            // Уже долетела до прежнего места — короткий доход до точного.
-            if moved && arrived { fly(in: 0.15) } else { sit() }
+            let spot = frame.map { place($0, measured: true) } ?? target
+            DeckTrail.mark(String(format: "лента встала, карточка на %.0f, летит к %.0f (было %.0f)",
+                                  frame?.minY ?? -1, spot.minY, target.minY))
+            guard abs(spot.minY - target.minY) > 0.5 || abs(spot.height - target.height) > 0.5 else { return sit() }
+            was = target
+            bend = time
+            target = spot
+            if arrived { amend() }
         }
 
         // Единственный шаг по времени — предохранитель.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5 * Motion.stretch) {
             guard alive() else { return }
             DeckTrail.mark("посадка не дождалась своих событий — предохранитель")
             unveil()
@@ -735,12 +664,22 @@ struct SearchView: View {
             unveil()
             finish(cut: true)
         }
-        // Следующим тактом: схема уже нарисована во весь лист — оттуда и летит,
-        // сразу, с толчком в руку (P913).
+        // Лист и его снимок сменяются в одном кадре, и полёт начинается с
+        // того же мига: ждать следующего такта незачем (P1468).
+        target = place(about, measured: spot.inPlace)
+        was = target
+        withTransaction(quiet) {
+            fold.at = lead
+            fold.band = fold.sheet
+            fold.card = ribbon.unfold.pictures[closed]
+            fold.notch = ribbon.unfold.notches[closed] ?? 0
+            fold.cardWidth = target.width
+            fold.move = FoldUp.Move(rect: from, p: 0)
+            fold.gone = true
+        }
+        fly()
         DispatchQueue.main.async {
             guard alive() else { return }
-            target = hover(over: about)
-            shutUp()
             if spot.inPlace {
                 stand(ribbon.frames[closed])
             } else if known {
@@ -798,8 +737,7 @@ struct SearchView: View {
                        seed: PageTexture.seed(day.date) &+ (Search.deep ? (Int(entry.id.dropFirst()) ?? 0) * 7 : 0)) {
                 row(day)
             }
-            .modifier(Landed(landing: shell.ribbon.landing, id: entry.id, aged: Ru.aged(day.date)))
-            .modifier(UnfoldHole(unfold: shell.ribbon.unfold, id: entry.id))
+            .modifier(Nest(unfold: shell.ribbon.unfold, landing: shell.ribbon.landing, id: entry.id))
             // Касание по всей карточке, а не только по буквам (P866).
             .contentShape(Search.card)
             .onTapGesture { openPast(day) }
@@ -816,8 +754,7 @@ struct SearchView: View {
                            seed: PageTexture.seed(day.date), tight: true) {
                     futureRow(day, sample: sample)
                 }
-                .modifier(Landed(landing: shell.ribbon.landing, id: entry.id))
-                .modifier(UnfoldHole(unfold: shell.ribbon.unfold, id: entry.id))
+                .modifier(Nest(unfold: shell.ribbon.unfold, landing: shell.ribbon.landing, id: entry.id))
                 // Касание по всей карточке, а не только по буквам (P866, автор:
                 // «будущие открываются, только когда нажимаешь на текст»).
                 .contentShape(Search.card)
@@ -838,8 +775,7 @@ struct SearchView: View {
                     .frame(height: Search.futureBody)
                     .frame(maxWidth: .infinity)
             }
-            .modifier(Landed(landing: shell.ribbon.landing, id: entry.id))
-            .modifier(UnfoldHole(unfold: shell.ribbon.unfold, id: entry.id))
+            .modifier(Nest(unfold: shell.ribbon.unfold, landing: shell.ribbon.landing, id: entry.id))
             .contentShape(Search.card)
             .onTapGesture { openCard(date, tab: .plan) }
             .onLongPressGesture(minimumDuration: Search.holdTime) { unfold(nil) }
@@ -1020,16 +956,21 @@ struct SearchView: View {
             return
         }
         let future = date > DayStore.today()
-        // У будущей карточки в рамке может быть и стопка пустых дней над
-        // ней (P990): едет только сама карточка — нижняя часть рамки.
-        let tall = Search.tabHeight + 4 + Search.futureBody + Search.overlap + 2
-        let own = future && card.height > tall + 6
-            ? CGRect(x: card.minX, y: card.maxY - tall, width: card.width, height: tall) : card
-        // Где начинается карточка под ней (P1026): у верха ленты карточки
-        // сближены, и следующая закрывает больше, чем нахлёст.
-        let below = ribbon.frames.values.map(\.minY).filter { $0 > own.minY + 1 }.min()
-        ribbon.unfold.start(from: own, below: below, id: id, top: future ? FollowRibbon.futureTop : 0) {
-            open(date, tab: tab, from: from, id: id)
+        // Нажали второй раз, пока первое касание ещё в пути, — уже открывается.
+        guard !ribbon.unfold.waiting else { return }
+        let own = ribbon.own(card, future: future)
+        let below = ribbon.below(own)
+        // Синий контур (P1468): вспышку ведёт система, и она идёт, пока
+        // строится день; раскрытие её не ждёт — начинается следующим кадром.
+        let (seen, next) = Unfold.visible(own, below: below)
+        ribbon.glow.show(seen, notch: next.map { max(0, seen.height - $0) } ?? 0, .tap)
+        ribbon.unfold.waiting = true
+        NextFrame.run {
+            ribbon.unfold.waiting = false
+            ribbon.unfold.start(from: own, below: below, id: id, top: future ? FollowRibbon.futureTop : 0,
+                                scroll: ribbon.box.view) {
+                open(date, tab: tab, from: from, id: id)
+            }
         }
     }
 
@@ -1397,18 +1338,16 @@ private struct CardPaper: View {
 }
 
 /// Контур карточки с корешком на левой трети: корешок и лист — одна фигура.
-/// Схема карточки — пустой контур цвета бумаги (P886): летит из листа к
-/// гнезду и, сев, уступает место надписи карточки (P895).
-/// У прошедшего дня схема — сразу цвета своей карточки (P923, `docs/71`
-/// §8: «схема светлая, а карточки тёмные, состаренные — видна смена
-/// цвета»): тот же рельеф бумаги и затёртый по контуру край.
+/// Чистая бумага летящей карточки (P886, P1468): на ней растворяется запись
+/// и проступает карточка. У прошедшего дня — тот же рельеф бумаги и затёртый
+/// по контуру край (P923, `docs/71` §8).
 struct FoldSchema: View {
+    let shape: MorphFolder
     var aged = false
     @Environment(\.colorScheme) private var scheme
     @AppStorage(Prefs.plainPast) private var plainPast = false
 
     var body: some View {
-        let shape = Search.card
         ZStack {
             // Цвет — как у карточки этого дня (P1050): и прошлое, и будущее
             // — цвета прошлого (P1175).
@@ -1438,17 +1377,16 @@ struct FoldSchema: View {
     }
 }
 
-/// Карточка садится в своё гнездо (P895): пока схема летит, карточки нет —
-/// гнездо пустует; над гнездом она уже в своём ряду, под схемой, и
-/// опускается под следующую карточку; затем схема тает — проступает надпись.
-/// Гнездо карточки, которая едет к верху (P1011), пустует: едет её снимок.
-private struct UnfoldHole: ViewModifier {
+/// Место карточки пустует, пока её снимок в пути — раскрывается (P1011) или
+/// летит обратно (P895).
+private struct Nest: ViewModifier {
     @ObservedObject var unfold: Unfold
+    @ObservedObject var landing: Landing
     let id: String
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
-        let away = unfold.hole == id
+        let away = unfold.hole == id || (landing.id == id && landing.stage == .away)
         content
             .opacity(away ? 0 : 1)
             // Тень карточки остаётся, пока гнездо пустует (P1048, автор по
@@ -1467,37 +1405,6 @@ private struct UnfoldHole: ViewModifier {
                                     .blendMode(.destinationOut))
                                 .compositingGroup()
                         }
-                        .allowsHitTesting(false)
-                }
-            }
-    }
-}
-
-private struct Landed: ViewModifier {
-    @ObservedObject var landing: Landing
-    let id: String
-    /// Карточка прошлого — схема той же старой бумаги (P923).
-    var aged = false
-
-    func body(content: Content) -> some View {
-        let stage = landing.id == id ? landing.stage : .none
-        // Схема полупрозрачна уже на подлёте (P906, автор: «впечатление
-        // угловатости; пораньше делать вставляющуюся карточку
-        // полупрозрачной»): сквозь неё проступает сама карточка, и к концу
-        // опускания схемы почти нет — без смены одного на другое разом.
-        // Над карточкой тает снимок полосы листа (P1018) — схемы нет,
-        // карточка сразу целиком.
-        let veil: Double = landing.bare ? 0 : stage == .hover ? 0.6 : stage == .down ? 0.2 : 0
-        // Под полосой листа (P1034) — без своего хода: её сменяют в один
-        // кадр или общим таянием, которое задаёт посадка.
-        content
-            .animation(landing.bare ? nil : .easeOut(duration: Motion.change)) { $0.opacity(stage == .away ? 0 : 1) }
-            .overlay {
-                if stage == .hover || stage == .down || stage == .done {
-                    // Меняется вместе со ступенью — её ходом (P923), своего нет:
-                    // по концу этого хода посадка идёт дальше.
-                    FoldSchema(aged: aged)
-                        .opacity(veil)
                         .allowsHitTesting(false)
                 }
             }
@@ -1629,9 +1536,6 @@ struct FolderShape: Shape {
 struct MorphFolder: Shape {
     let t: CGFloat
     let grow: CGFloat
-    /// Где верх контура от верха полосы: у листа, утянутого под полоску
-    /// «Сегодня», верх выше полосы (`lift`); у карточки — ровно верх.
-    var top: CGFloat = 0
     /// Высота полосы — там, где у контура прямой низ.
     let height: CGFloat
     /// Сверху от верха вида — где полоса (у листа место дня выше полосы).
@@ -1661,7 +1565,7 @@ struct MorphFolder: Shape {
         let tabR = mix(card.corner * g, sheet.corner)
         let inner = tabR
         let bodyR = mix(card.body * g, sheet.body)
-        let minY = r.minY + at + mix(0, top)
+        let minY = r.minY + at
         let maxY = r.minY + at + height
         let edge = r.minX + FolderShape.tabWidth(r.width, share: share)
         let shoulder = minY + tabH
@@ -1737,7 +1641,6 @@ struct FlightMask: ViewModifier {
     /// Высота снимка карточки, если полоса выше него (P1165: окно растёт
     /// вниз, а снимок остаётся своей высоты); `nil` — во всю полосу.
     var picture: CGFloat? = nil
-    var top: CGFloat = 0
     /// Не летит — вид как есть: тот же набор обёрток, ничего не обрезано.
     var on = true
     /// Сила тени: в гнезде и у верха её нет, в пути — есть (не появляется
@@ -1748,7 +1651,7 @@ struct FlightMask: ViewModifier {
     var notch: CGFloat = 0
 
     func body(content: Content) -> some View {
-        let shape = MorphFolder(t: t, grow: grow, top: top, height: height, at: at, on: on,
+        let shape = MorphFolder(t: t, grow: grow, height: height, at: at, on: on,
                                 notch: notch * grow * max(0, 1 - t))
         content
             .overlay(alignment: .topLeading) {

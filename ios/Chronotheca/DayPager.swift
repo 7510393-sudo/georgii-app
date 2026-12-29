@@ -515,6 +515,7 @@ struct DayPage: View {
                              let today = store.isToday
                              ribbon.lifting.run(Motion.change, step: { p in ribbon.carry(from * (1 - p)) }) {
                                  if today { ribbon.park() }
+                                 ribbon.fold.forget()
                                  shell.go(.pullBack)
                              }
                              return
@@ -537,6 +538,7 @@ struct DayPage: View {
                              // картотека (P1422).
                              if carried {
                                  ribbon.aim(Vault.stamp(store.date), side: store.isFuture ? -1 : 1)
+                                 ribbon.prepare(Vault.stamp(store.date), future: store.isFuture)
                              } else {
                                  ribbon.stand(dir)
                              }

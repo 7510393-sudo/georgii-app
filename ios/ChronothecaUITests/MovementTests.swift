@@ -20,11 +20,13 @@ final class MovementTests: XCTestCase {
     /// `trace` — имя файла следа жестов в папке снимков (P787).
     /// `slow` — медленная лента (P921): замеры ячеек картотеки доходят с
     /// опозданием, как на телефоне.
-    private func launch(_ screen: String = "", trace: String = "", slow: Bool = false, noPaper: Bool = false) {
+    private func launch(_ screen: String = "", trace: String = "", slow: Bool = false, noPaper: Bool = false,
+                        flight: Bool = false) {
         app = XCUIApplication()
         if noPaper { app.launchEnvironment["CHRONOTHECA_NO_PAPER"] = "1" }
         app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
         app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
+        if flight { app.launchEnvironment["CHRONOTHECA_SLOW_FLIGHT"] = "1" }
         if slow { app.launchEnvironment["CHRONOTHECA_SLOW_RIBBON"] = "1" }
         if !screen.isEmpty { app.launchEnvironment["CHRONOTHECA_SCREEN"] = screen }
         if !trace.isEmpty, let dir = ProcessInfo.processInfo.environment["MOTION_DIR"], !dir.isEmpty {
@@ -596,6 +598,42 @@ final class MovementTests: XCTestCase {
         XCTAssertTrue(wait(4) { openScreen == "search" }, "свайп вверх не закрыл карточку: \(openScreen)")
         checkStays(picked.label, at: again, "закрыта вверх")
         save("17-карточка-закрыта-вверх")
+    }
+
+    /// Полёт карточки, замедленный в двенадцать раз (P1468): снимки
+    /// раскрытия и закрытия по дороге — летит одна карточка, без «Сегодня»,
+    /// лупы и шестерёнки, тексты не просвечивают друг сквозь друга, вокруг
+    /// карточки вспыхивает синий контур.
+    func testCardFlight() {
+        launch(trace: "след-полёт", flight: true)
+        XCTAssertEqual(openDay, "today")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+            .press(forDuration: 0.05,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)),
+                   withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(wait(4) { openScreen == "search" }, "лента прошлого не открылась: \(openScreen)")
+        sleep(2)
+        guard let picked = card(near: 0.5) else {
+            XCTFail("в ленте нет карточек")
+            return
+        }
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: 120, dy: picked.top + 60)).tap()
+        for i in 1...4 { save("34-раскрытие-\(i)") }
+        XCTAssertTrue(wait(8) { openScreen == "today" && openDay != "today" }, "карточка не открылась: \(openDay)")
+        sleep(6)
+        for _ in 0..<4 where openScreen != "search" {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+                .press(forDuration: 0.05,
+                       thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)),
+                       withVelocity: 900, thenHoldForDuration: 0)
+            for i in 1...9 { save("35-закрытие-\(i)") }
+            _ = wait(3) { openScreen == "search" }
+        }
+        XCTAssertTrue(wait(6) { openScreen == "search" }, "лист не закрылся: \(openScreen)")
+        sleep(8)
+        checkStays(picked.label, at: picked.top, "после полёта")
+        save("36-полёт-закончен")
     }
 
     /// Автор по 278: открыл будущий лист, вбок на карту, обратно, убрал

@@ -569,86 +569,119 @@ struct TodayCrown: View {
     }
 }
 
-/// Схема карточки (P886, автор: «не нужно рисовать карточку со всем
-/// текстом — как только смахивают открытую страницу прошлого или будущего,
-/// она после виброотклика плавно превращается в схематичное изображение
-/// карточки, уменьшается и вставляется в нужное место картотеки; это
-/// изображение для всех карточек одинаковое»; вместо сжатия самого листа
-/// P883). Пустой контур карточки цвета бумаги: в миг закрытия он во весь
-/// лист — лист над ним тает, — потом сжимается в рамку карточки в ряду и
-/// тает над ней.
+/// Закрытый день летит на место своей карточки (P1015, P1468): снимок листа
+/// в контуре, который переходит от листа к карточке. Запись растворяется в
+/// начале пути, и только потом на чистой бумаге проступает карточка: двух
+/// текстов вместе не видно (видео автора 29.12).
 struct FoldGhost: View {
-    @ObservedObject var ribbon: Ribbon
-    /// Ступени посадки: схема видна, пока летит.
-    @ObservedObject var landing: Landing
-    /// Полоса свёрнутого листа (P1015) — летит вместо схемы.
     @ObservedObject var fold: FoldUp
+    /// Старая бумага — у прошедшего дня.
+    let aged: Bool
     let size: CGSize
 
+    private static func ease(_ x: CGFloat) -> CGFloat {
+        let x = min(1, max(0, x))
+        return x * x * (3 - 2 * x)
+    }
+
     var body: some View {
-        // День закрывается в карточку — с какой он стороны от «Сегодня».
-        let side = ribbon.deck.folding
-        let folding = side != nil
-        let top = FollowRibbon.shown(ribbon.deck.isLive ? ribbon.y : 0, height: size.height, stick: ribbon.stick)
-        // Будущий лист начинается под полоской «Сегодня» — и схема с него же (P913).
-        let under: CGFloat = side == .future ? FollowRibbon.futureTop : 0
-        let start = CGRect(x: 0, y: top + under, width: size.width, height: size.height - under)
-        let r = ribbon.foldTo ?? start
-        if let band = fold.band {
-            // Полоса свёрнутого листа летит в гнездо и сужается до карточки
-            // (P1015) — одна вещь от листа до карточки (P1034): контур
-            // переходит от листа к карточке, на ней проступает снимок самой
-            // карточки, и в гнезде её сменяют в один кадр, без таяния.
-            let full = size.width
-            let cardWidth = fold.cardWidth > 0 ? fold.cardWidth : r.width
-            let span = max(1, full - cardWidth)
-            let p = min(1, max(0, (full - r.width) / span))
-            let s = r.width / max(1, full)
-            let height = band.size.height
-            // Видно окно снимка высотой с рамку (P1167): лист съезжается
-            // сверху и снизу разом, а не сжимается картинкой.
-            let window = min(height, r.height / max(s, 0.01))
-            let cardBand = fold.card.map { $0.size.height * full / cardWidth }
-            let q = min(1, max(0, (p - 0.15) / 0.7))
-            Image(uiImage: band)
-                .resizable()
+        if let move = fold.move {
+            let r = move.rect
+            let p = min(1, max(0, move.p))
+            let full = max(1, size.width)
+            let s = r.width / full
+            let grow = max(1, full / max(1, fold.cardWidth))
+            let height = r.height / max(s, 0.01)
+            FoldSchema(shape: MorphFolder(t: 1 - p, grow: grow, height: height), aged: aged)
                 .frame(width: full, height: height)
-                .modifier(FlightMask(t: 1 - p, grow: max(1, full / cardWidth), card: fold.card,
-                                     cardShown: Double(q * q * (3 - 2 * q)),
-                                     at: 0, height: window, picture: cardBand, top: -fold.lift,
+                .overlay(alignment: .topLeading) {
+                    if let band = fold.band {
+                        Image(uiImage: band)
+                            .resizable()
+                            .frame(width: full, height: band.size.height * full / max(1, band.size.width))
+                            .opacity(Double(1 - Self.ease(p / 0.35)))
+                    }
+                }
+                .modifier(FlightMask(t: 1 - p, grow: grow, card: fold.card,
+                                     cardShown: Double(Self.ease((p - 0.35) / 0.45)),
+                                     at: 0, height: height, picture: fold.card.map { $0.size.height * grow },
                                      shade: 0.16 * Double(min(1, p * 5, (1 - p) * 5)),
                                      notch: fold.notch))
                 .scaleEffect(s, anchor: .topLeading)
                 .offset(x: r.minX, y: r.minY)
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
-                .opacity(folding && !fold.fading ? 1 : 0)
+                .opacity(fold.fading ? 0 : 1)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-        } else if fold.visible == nil {
-            // Снимка полосы нет — летит схема, как прежде. Пока лист
-            // сворачивается, схемы нет: виден сам лист.
-            schema(r, folding: folding, aged: side == .past || Scheme.current.swapped)
         }
     }
+}
 
-    /// Схема карточки — если снимка полосы нет.
-    private func schema(_ r: CGRect, folding: Bool, aged: Bool) -> some View {
-        // Из листа к гнезду — одним плавным движением (P895); ход задаёт
-        // посадка (P923): по его концу она и узнаёт, что схема долетела.
-        FoldSchema(aged: aged)
-            .frame(width: r.width, height: r.height)
-            .offset(x: r.minX, y: r.minY)
-            .frame(width: size.width, height: size.height, alignment: .topLeading)
-            // Долетела — дальше садится сама карточка в своём ряду (P895):
-            // схема над лентой уходит в тот же кадр, без таяния поверх.
-            .opacity(folding && !landing.flown ? 1 : 0)
-            // В полёте схема светлеет до той же прозрачности, с какой ляжет
-            // на карточку (P906).
-            .animation(ribbon.foldTo == nil ? nil : .easeIn(duration: SearchView.flight)) {
-                $0.opacity(ribbon.foldTo == nil ? 1 : 0.6)
+/// Синяя вспышка вокруг карточки (P1468): контур её видимой части — с
+/// корешком и вырезом под корешок следующей. Ход ведёт система: пока
+/// приложение строит день, вспышка не замирает.
+struct CardGlowView: UIViewRepresentable {
+    @ObservedObject var glow: CardGlow
+
+    func makeUIView(context: Context) -> Canvas { Canvas() }
+    func updateUIView(_ view: Canvas, context: Context) { view.show(glow.spot) }
+
+    final class Canvas: UIView {
+        private var shown: Int?
+        private let lines = CardGlow.strokes.map { _ in CAShapeLayer() }
+
+        init() {
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+            isAccessibilityElement = false
+            layer.opacity = 0
+            for (line, stroke) in zip(lines, CardGlow.strokes) {
+                line.fillColor = nil
+                line.lineWidth = stroke.width
+                line.lineJoin = .round
+                layer.addSublayer(line)
             }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        func show(_ spot: CardGlow.Spot?) {
+            guard spot?.id != shown else { return }
+            shown = spot?.id
+            layer.removeAnimation(forKey: "glow")
+            guard let spot else { return }
+            let rect = spot.rect
+            var path = Search.card.path(in: rect).cgPath
+            if spot.notch > 1 {
+                let next = Search.card.path(in: CGRect(x: rect.minX, y: rect.maxY - spot.notch,
+                                                       width: rect.width, height: rect.height)).cgPath
+                path = path.subtracting(next)
+            }
+            let blue = UIColor(Look.dateBlue).resolvedColor(with: traitCollection)
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            for (line, stroke) in zip(lines, CardGlow.strokes) {
+                line.path = path
+                line.strokeColor = blue.withAlphaComponent(stroke.alpha).cgColor
+            }
+            CATransaction.commit()
+            let flash = CAKeyframeAnimation(keyPath: "opacity")
+            let ease = CAMediaTimingFunction(name: .easeInEaseOut)
+            switch spot.kind {
+            case .tap:
+                // Коротко: вспыхнул и гаснет, пока карточка трогается.
+                flash.values = [0, 1, 0]
+                flash.keyTimes = [0, 0.25, 1]
+                flash.timingFunctions = [CAMediaTimingFunction(name: .easeOut), ease]
+                flash.duration = 0.36 * Motion.stretch
+            case .landed:
+                flash.values = [0, 1, 1, 0]
+                flash.keyTimes = [0, 0.2, 0.35, 1]
+                flash.timingFunctions = [ease, ease, ease]
+                flash.duration = 0.75 * Motion.stretch
+            }
+            layer.add(flash, forKey: "glow")
+        }
     }
 }
 
@@ -732,15 +765,13 @@ struct UnfoldVeil: ViewModifier {
     }
 }
 
-/// Лист, пока закрывается (P1015): сворачивается вверх — виден только сверху
-/// полосой `fold.visible`; полетела полоса — листа нет.
+/// Лист, пока закрывается (P1015): летит его снимок — самого листа нет.
 struct FoldVeil: ViewModifier {
     @ObservedObject var fold: FoldUp
     let landing: Bool
 
     func body(content: Content) -> some View {
         content
-            .clipShape(TopBand(bottom: fold.visible.map { (fold.at ?? 0) + fold.under + $0 }))
             .opacity(landing && fold.gone ? 0 : 1)
     }
 }

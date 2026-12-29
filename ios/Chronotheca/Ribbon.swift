@@ -74,9 +74,6 @@ final class Ribbon: ObservableObject {
 
     // MARK: - Лист в своё гнездо (P883)
 
-    /// Рамка карточки закрываемого дня на экране раздела — куда сложиться. Пока её нет,
-    /// лист стоит, где его отпустили.
-    @Published var foldTo: CGRect?
     /// Где на экране карточки ленты (только видимые) — по ним лента
     /// возвращается туда, где была до открытия дня (P893).
     var frames: [String: CGRect] = [:]
@@ -107,6 +104,67 @@ final class Ribbon: ObservableObject {
         }
     }
 
+    /// Сколько раз карточка сейчас собрана в ленте. Новая её ячейка появляется
+    /// раньше, чем уходит прежняя, и уход прежней стирал свежий замер (P1468):
+    /// карточка стояла на экране, а лента о ней не знала — день открывался
+    /// без раскрытия, а закрытая карточка вставала на другое место (видео
+    /// автора 29.12, «Суббота»). То же, что счёт места дня (P913).
+    private var cells: [String: Int] = [:]
+
+    func came(_ id: String, list: Int) {
+        guard owns(list) else { return }
+        cells[id, default: 0] += 1
+    }
+
+    func left(_ id: String, list: Int) {
+        guard owns(list) else { return }
+        let rest = max(0, (cells[id] ?? 1) - 1)
+        cells[id] = rest
+        guard rest == 0 else { return }
+        cells[id] = nil
+        saw(id, nil, list: list)
+    }
+
+    // MARK: - Карточка на экране (P1468)
+
+    /// Сама карточка в рамке своей строки: у будущей над ней может лежать
+    /// стопка пустых дней (P990) — карточка в нижней части рамки.
+    func own(_ row: CGRect, future: Bool) -> CGRect {
+        let tall = Search.tabHeight + 4 + Search.futureBody + Search.overlap + 2
+        guard future, row.height > tall + 6 else { return row }
+        return CGRect(x: row.minX, y: row.maxY - tall, width: row.width, height: tall)
+    }
+
+    /// Где начинается карточка под ней (P1026): у края «Сегодня» карточки
+    /// сближены, и следующая закрывает больше, чем нахлёст.
+    func below(_ own: CGRect) -> CGFloat? {
+        frames.values.map(\.minY).filter { $0 > own.minY + 1 }.min()
+    }
+
+    /// Снять карточку, какой она стоит в ленте сейчас: если после открытия
+    /// день правили, садится уже новая.
+    func snap(_ id: String, future: Bool) {
+        guard nest(for: id, side: future ? -1 : 1).inPlace, let row = frames[id] else { return }
+        let card = own(row, future: future)
+        _ = unfold.take(id, card, below: below(card), from: box.view)
+    }
+
+    /// Лист начали тянуть (P1468): снимки листа и карточки готовятся сейчас,
+    /// по одному за кадр, — в миг отпускания карточка летит сразу, без
+    /// заминки на съёмку.
+    func prepare(_ id: String, future: Bool) {
+        fold.forget()
+        NextFrame.run { [weak self] in
+            guard let self, self.deck.isPulled else { return }
+            self.fold.sheet = FoldUp.page()
+            NextFrame.run { [weak self] in
+                guard let self, self.deck.isPulled, self.fold.sheet != nil else { return }
+                self.snap(id, future: future)
+                self.fold.snapped = id
+            }
+        }
+    }
+
     /// Чья лента сейчас на экране: у каждой собранной заново номер больше.
     private var owner = 0
 
@@ -123,6 +181,7 @@ final class Ribbon: ObservableObject {
         if list > owner {
             owner = list
             frames = [:]
+            cells = [:]
             slots = 0
             seen = false
             slotWindow = nil
@@ -551,8 +610,10 @@ final class Ribbon: ObservableObject {
     let rise = RiseMove()
     /// Карточка подскакивает и раскрывается в лист (P1165).
     let unfold = Unfold()
-    /// Лист сворачивается вверх в полосу, и та летит в гнездо (P1015).
+    /// Лист закрывается в карточку одним ходом (P1015, P1468).
     let fold = FoldUp()
+    /// Синий контур: карточку нажали или она встала на место (P1468).
+    let glow = CardGlow()
 
     /// Лента уже не «только что открыта» (P898): закрытая карточка села, и
     /// перечитанная опись больше не ставит ленту в покой у дня. Прежде,
@@ -738,6 +799,8 @@ final class Ribbon: ObservableObject {
     /// ним — день, нет — лист назад к краю. Разгон пальца останавливается
     /// у стены. Прежде за стеной лента ехала вместе с листом.
     private func scrolled(_ scroll: UIScrollView) {
+        // Контур стоит там, где была карточка: ленту повели — его нет (P1468).
+        if scroll.isTracking { glow.clear() }
         guard !fixing else { return }
         // Для проверок движения: лента сдвинулась сама — без пальца, без
         // разгона и не своим ходом (P894).
@@ -1195,7 +1258,6 @@ final class Ribbon: ObservableObject {
         landing.hurry?()
         stop()
         driving = false
-        foldTo = nil
         landing.clear()
         done = nil
         unseat()
@@ -1233,16 +1295,20 @@ final class Glide {
     /// Ход с быстрым началом и мягким концом (P1034): карточка выходит из
     /// гнезда энергично; иначе — плавное начало и конец.
     private var brisk = false
+    /// Отдавать само время, от нуля до единицы: ход считает тот, кто едет
+    /// (P1468), и первый кадр уже в счёт — движение не ждёт лишнего кадра.
+    private var raw = false
 
-    func run(_ length: CFTimeInterval, brisk: Bool = false, step: ((CGFloat) -> Void)? = nil,
+    func run(_ length: CFTimeInterval, brisk: Bool = false, raw: Bool = false, step: ((CGFloat) -> Void)? = nil,
              then: @escaping () -> Void) {
         stop()
         self.brisk = brisk
+        self.raw = raw
         self.length = max(0.01, length)
         self.step = step
         done = then
         shown = 0
-        last = 0
+        last = raw ? CACurrentMediaTime() : 0
         let made = CADisplayLink(target: self, selector: #selector(tick))
         made.add(to: .main, forMode: .common)
         link = made
@@ -1261,7 +1327,7 @@ final class Glide {
         if last > 0 { shown += min(1.0 / 30, now - last) }
         last = now
         let t = CGFloat(min(1, shown / length))
-        step?(brisk ? 1 - pow(1 - t, 3) : t * t * (3 - 2 * t))
+        step?(raw ? t : brisk ? 1 - pow(1 - t, 3) : t * t * (3 - 2 * t))
         guard t >= 1 else { return }
         let then = done
         stop()
@@ -1306,50 +1372,24 @@ final class Unfold: ObservableObject {
     private(set) var notches: [String: CGFloat] = [:]
     /// Вырез летящей сейчас карточки.
     private(set) var notch: CGFloat = 0
+    /// Карточку нажали, раскрытие — следующим кадром (P1468).
+    var waiting = false
 
     /// Всё раскрытие, с; из него подскок — первая четверть хода.
-    static let fly: Double = 0.42
+    static let fly: Double = 0.42 * Motion.stretch
     static let hop: CGFloat = 0.25
 
     /// Раскрыть: день открывается сразу, карточка подскакивает на корешок
     /// и растёт вверх и вниз до листа, на ней проступает его верх. `open`
     /// вернул `false` — открыть нельзя (картотеку уже сменили): всё
     /// убирается. Нет окна или снимка — день открывается сразу.
-    func start(from frame: CGRect, below: CGFloat? = nil, id: String, top: CGFloat,
+    func start(from frame: CGRect, below: CGFloat? = nil, id: String, top: CGFloat, scroll: UIScrollView?,
                open: @escaping () -> Bool) {
         stop()
-        // Рамка в ленте — с полями по бокам; сама карточка уже (P1034: в
-        // снимок попадал стол по бокам — полупрозрачный прямоугольник
-        // вокруг карточки).
-        let card = frame.insetBy(dx: Search.cardInset, dy: 0)
-        guard area.width > 0, card.width > 0 else { _ = open(); return }
-        // Видна карточка без низа: на нём лежит корешок следующей (P1026).
-        // Сколько карточки видно — до верха следующей, какой она стоит на
-        // экране (P1044, автор по 346: «прежде чем начать движение вверх,
-        // карточка укорачивается снизу до пятой строки; должна вылезать из
-        // гнезда ровно такой, какая есть»). Прежде видимое бралось не больше
-        // высоты без нахлёста — а у ближнего края следующая карточка стоит
-        // ниже, и снизу срезалась видимая строка. Следующей нет — вся.
-        // P1047 (автор по 347: «всё равно обрезается»): следующая
-        // закрывает карточку только корешком слева, а справа от корешка
-        // карточка видна ещё на высоту корешка — там последняя строка.
-        // Снимок берётся до верха тела следующей, а её корешок вырезается.
-        var visible = card.height
-        var next: CGFloat? = nil
-        if let below {
-            let lip = max(below - card.minY, Search.tabHeight + 8)
-            visible = min(visible, lip + Search.tabHeight)
-            if lip < visible { next = lip }
-        }
-        let seen = CGRect(x: card.minX, y: card.minY, width: card.width,
-                          height: max(Search.tabHeight + 8, visible))
-        guard let raw = FoldUp.picture(seen.offsetBy(dx: area.minX, dy: area.minY)) else {
-            _ = open(); return
-        }
-        let picture = Self.cut(raw, next: next)
-        pictures[id] = picture
-        notch = next.map { max(0, seen.height - $0) } ?? 0
-        notches[id] = notch
+        guard area.width > 0, frame.width > 2 * Search.cardInset else { _ = open(); return }
+        guard let shot = take(id, frame, below: below, from: scroll) else { _ = open(); return }
+        let (picture, seen) = shot
+        notch = notches[id] ?? 0
         self.top = top
         grow = area.width / seen.width
         height = seen.height * grow
@@ -1393,6 +1433,41 @@ final class Unfold: ObservableObject {
         }
     }
 
+    /// Что видно от карточки: рамка без полей ленты по бокам (P1034: в снимок
+    /// попадал стол) и где внутри неё начинается корешок следующей.
+    ///
+    /// Сколько карточки видно — до верха следующей, какой она стоит на экране
+    /// (P1044, автор по 346: «должна вылезать из гнезда ровно такой, какая
+    /// есть»). Следующая закрывает карточку только корешком слева, а справа
+    /// от него карточка видна ещё на высоту корешка (P1047): видимое — до
+    /// верха тела следующей, а её корешок вырезается. Следующей нет — вся.
+    static func visible(_ frame: CGRect, below: CGFloat?) -> (seen: CGRect, next: CGFloat?) {
+        let card = frame.insetBy(dx: Search.cardInset, dy: 0)
+        var visible = card.height
+        var next: CGFloat?
+        if let below {
+            let lip = max(below - card.minY, Search.tabHeight + 8)
+            visible = min(visible, lip + Search.tabHeight)
+            if lip < visible { next = lip }
+        }
+        return (CGRect(x: card.minX, y: card.minY, width: card.width,
+                       height: max(Search.tabHeight + 8, visible)), next)
+    }
+
+    /// Снять карточку — только из самой ленты (P1468): «Сегодня», лупа и
+    /// шестерёнка лежат над лентой и на снимок не попадают. Прежде снимали
+    /// кусок экрана, и они летели вместе с карточкой (видео автора 29.12).
+    func take(_ id: String, _ frame: CGRect, below: CGFloat?, from scroll: UIScrollView?) -> (UIImage, CGRect)? {
+        let (seen, next) = Self.visible(frame, below: below)
+        guard seen.width > 0, let scroll, let window = scroll.window else { return nil }
+        let rect = scroll.convert(seen.offsetBy(dx: area.minX, dy: area.minY), from: window)
+        guard let raw = FoldUp.picture(rect, of: scroll) else { return nil }
+        let picture = Self.cut(raw, next: next)
+        pictures[id] = picture
+        notches[id] = next.map { max(0, seen.height - $0) } ?? 0
+        return (picture, seen)
+    }
+
     /// Снимок карточки — по её контуру: вокруг корешка и по бокам ничего.
     /// `next` — где в снимке начинается корешок следующей карточки: он
     /// вырезается, видимое справа от него остаётся (P1047).
@@ -1431,18 +1506,29 @@ final class Unfold: ObservableObject {
     }
 }
 
-/// Закрытие — пара раскрытию (P1167, вместо шторки вверх и полёта полосы
-/// P1015): снимок видимого листа (`band`) съезжается сверху и снизу разом
-/// до карточки над её гнездом, сужаясь до её ширины, на нём проступает сама
-/// карточка; над гнездом она опускается на высоту корешка и садится. Пока
-/// летит снимок, лист скрыт (`gone`).
+/// Закрытие — пара раскрытию, одним ходом (P1468, автор: «сделай одним ходом
+/// без вставки в гнездо»; отменяет остановку над гнездом P1167): лист
+/// продолжает движение пальца, сходится сверху и снизу к карточке и мягко
+/// останавливается сразу на её месте. Запись растворяется в начале пути, на
+/// чистой бумаге проступает карточка. Летит снимок самого листа (`band`),
+/// без того, что лежит поверх; пока он летит, лист скрыт (`gone`).
 final class FoldUp: ObservableObject {
     /// Где верх листа, пока он сворачивается; `nil` — лист идёт за лентой.
     @Published var at: CGFloat?
-    /// Сколько листа видно сверху; `nil` — весь.
-    @Published var visible: CGFloat?
     /// Снимок полосы — летит вместо схемы.
     @Published var band: UIImage?
+    /// Где сейчас летящая карточка и какая доля пути пройдена. Здесь, а не у
+    /// ленты: за каждым кадром полёта следит только сам полёт.
+    struct Move: Equatable {
+        var rect: CGRect
+        var p: CGFloat
+    }
+    @Published var move: Move?
+    /// Снимок листа, готовый к полёту, — с начала тяги (P1468).
+    var sheet: UIImage?
+    /// Чья карточка уже снята за эту тягу.
+    var snapped: String?
+
     /// Лист скрыт: летит полоса.
     @Published var gone = false
     /// Полоса долетела — её сменила сама карточка (P1018, P1034).
@@ -1454,56 +1540,66 @@ final class FoldUp: ObservableObject {
     var cardWidth: CGFloat = 0
     /// Вырез под корешок следующей у снимка карточки (P1049).
     var notch: CGFloat = 0
-    /// Верх листа выше полосы — у будущего, утянутого под «Сегодня».
-    var lift: CGFloat = 0
-    /// Где верх листа от верха места: у будущего — под полоской «Сегодня».
-    var under: CGFloat = 0
-    let glide = Glide()
 
-    /// Сколько лист съезжается в карточку над гнездом (P1167).
-    static let flight: Double = 0.4
+    /// Весь полёт — от листа до места (P1468).
+    static let flight: Double = 0.42 * Motion.stretch
+
+    /// Ход без остановок: `t` — доля времени, `slope` — с какой скоростью
+    /// начать (0 — с места, 1 — с средней скоростью пути, меньше нуля — палец
+    /// вёл в другую сторону: чуть проехать туда и плавно повернуть). К концу
+    /// — всегда мягкая остановка.
+    static func course(_ t: CGFloat, slope: CGFloat) -> CGFloat {
+        let t = min(1, max(0, t))
+        return slope * t * (1 - t) * (1 - t) + t * t * (3 - 2 * t)
+    }
+
+    /// С какой скоростью начать путь `way`, если палец отпустил лист на
+    /// `push` точках в секунду. Не больше 2,6 — дальше ход перелетел бы.
+    static func slope(push: CGFloat, way: CGFloat, time: Double) -> CGFloat {
+        guard abs(way) > 1 else { return 0 }
+        return min(2.6, max(-0.25, push * CGFloat(time) / way))
+    }
+
+    /// Снимки прошлой тяги больше не нужны.
+    func forget() {
+        sheet = nil
+        snapped = nil
+    }
 
     func clear() {
-        glide.stop()
         if at != nil { at = nil }
-        if visible != nil { visible = nil }
         if band != nil { band = nil }
         if gone { gone = false }
         if fading { fading = false }
+        if move != nil { move = nil }
+        forget()
         card = nil
         cardWidth = 0
-        lift = 0
-        under = 0
+        notch = 0
     }
 
-    /// Снимок полосы — по контуру листа (P1025, автор по 336: «экран
-    /// обрезается прямоугольно и волочёт за собой кусок карточки сзади и
-    /// часть листочка с шестерёнкой»): справа от корешка — пусто, низ прямой,
-    /// как у карточки. `top` — где верх листа от верха снимка.
-    static func shaped(_ image: UIImage, top: CGFloat) -> UIImage {
-        let size = image.size
-        let outline = FolderShape(tabHeight: DayPage.headLine + 6, tabShare: 0.56, roundBottom: true, soft: true)
-            .path(in: CGRect(x: 0, y: top, width: size.width, height: max(1, size.height - top)))
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = image.scale
-        format.opaque = false
-        return UIGraphicsImageRenderer(size: size, format: format).image { context in
-            context.cgContext.addPath(outline.cgPath)
-            context.cgContext.clip()
-            image.draw(at: .zero)
-        }
+    /// Снимок листа дня целиком — только его самого (P1468), без «Сегодня»,
+    /// шестерёнки и картотеки вокруг.
+    static func page() -> UIImage? {
+        guard let view = EdgePull.page else { return nil }
+        var whole = view.bounds
+        // Вместе с бумагой под нижней строкой: у листа, утянутого вверх, она
+        // видна.
+        whole.size.height += DayPage.under
+        return picture(whole, of: view)
     }
 
-    /// Снимок места экрана — полосы верха листа.
-    static func picture(_ rect: CGRect) -> UIImage? {
-        guard let window = UIApplication.shared.connectedScenes
-                .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first,
-              rect.width > 0, rect.height > 0 else { return nil }
+    /// Снимок части вида; `rect` — в его собственных точках.
+    static func picture(_ rect: CGRect, of view: UIView) -> UIImage? {
+        guard let window = view.window, rect.width > 0, rect.height > 0 else { return nil }
         let format = UIGraphicsImageRendererFormat()
         format.scale = window.screen.scale
-        return UIGraphicsImageRenderer(bounds: rect, format: format).image { _ in
-            window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+        format.opaque = false
+        var drawn = false
+        let image = UIGraphicsImageRenderer(bounds: rect, format: format).image { _ in
+            drawn = view.drawHierarchy(in: view.bounds, afterScreenUpdates: false)
         }
+        return drawn ? image : nil
     }
 }
 
@@ -1514,29 +1610,14 @@ final class RiseMove: ObservableObject {
     let glide = Glide()
 }
 
-/// Посадка закрытой карточки (P895, автор по видео к 278: «совсем не
-/// похоже на физическое действие: карточка дёргается и не вставляется в
-/// своё место, а растворяется, наложенная на настоящую»). Пока схема
-/// летит, гнездо пустует (`away`); над гнездом схема становится самой
-/// карточкой (`hover`), та опускается в ряд под следующую (`down`), и на
-/// ней проступает надпись (`done`).
+/// Посадка закрытой карточки: пока она летит, её место пустует (`away`),
+/// долетела — на нём сама карточка (`done`). Ступени «над гнездом» и
+/// «опускается» (P895, P1167) убраны: ход один (P1468).
 final class Landing: ObservableObject {
-    /// `lost` — карточки в ленте не нашлось: схема тает у края (P928,
-    /// прежде это был отдельный флажок ленты `foldLanded`).
-    enum Stage { case none, away, hover, down, done, lost }
+    /// `lost` — карточки в ленте не нашлось: летящая тает у края (P928).
+    enum Stage { case none, away, done, lost }
     @Published var id: String?
     @Published var stage: Stage = .none
-    /// Садится под снимком полосы листа, без схемы (P1018).
-    @Published var bare = false
-
-    /// Схема своё отлетала: дальше садится сама карточка в своём ряду
-    /// (P895) — или садиться некуда.
-    var flown: Bool {
-        switch stage {
-        case .none, .away: return false
-        case .hover, .down, .done, .lost: return true
-        }
-    }
 
     /// Номер посадки (P923): шаги прежней, прерванной посадки по нему
     /// узнают, что они уже не к месту.
@@ -1555,7 +1636,6 @@ final class Landing: ObservableObject {
         hurry = nil
         if id != nil { id = nil }
         if stage != .none { stage = .none }
-        if bare { bare = false }
     }
 }
 
@@ -1676,3 +1756,34 @@ struct FollowRibbon: ViewModifier {
     }
 }
 
+/// Синий контур вокруг карточки (P1468, автор: «когда нажимается на закрытую
+/// карточку, пусть мягко вспыхивает синий контур… потом гаснет, а карточка
+/// раскрывается; не в ущерб скорости; когда закрывается — так же, чтобы глазу
+/// было видно, куда встала»). Гаснет силами системы, а не приложения: пока
+/// день под карточкой строится, вспышка не замирает.
+final class CardGlow: ObservableObject {
+    enum Kind { case tap, landed }
+    struct Spot: Equatable {
+        let id: Int
+        /// Видимая часть карточки на экране раздела.
+        let rect: CGRect
+        /// Вырез под корешок следующей карточки.
+        let notch: CGFloat
+        let kind: Kind
+    }
+    @Published private(set) var spot: Spot?
+    private var count = 0
+
+    /// Тонкая линия и два мягких ореола вокруг неё: ширина и плотность.
+    static let strokes: [(width: CGFloat, alpha: Double)] = [(11, 0.12), (6, 0.2), (1.8, 0.75)]
+
+    func show(_ rect: CGRect, notch: CGFloat, _ kind: Kind) {
+        count += 1
+        spot = Spot(id: count, rect: rect, notch: notch, kind: kind)
+        Trace.note(String(format: "контур: %@ на %.0f", kind == .tap ? "нажали" : "встала", rect.minY))
+    }
+
+    func clear() {
+        if spot != nil { spot = nil }
+    }
+}

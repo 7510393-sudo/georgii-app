@@ -718,6 +718,20 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
     var commit: ((Int) -> Void)?
     var progress: ((CGFloat, Int) -> Void)?
 
+    /// Лист, который тянут, — вся его страница: её снимок и летит (P1468).
+    private(set) static weak var page: UIView?
+    /// С какой скоростью лист отпустили: точек в секунду, вниз — больше нуля.
+    private(set) static var speed: CGFloat = 0
+
+    private static func page(of view: UIView) -> UIView? {
+        var node: UIView? = view
+        while let here = node {
+            if here.next is UIPageViewController { return here }
+            node = here.superview
+        }
+        return nil
+    }
+
     private weak var scroll: UIScrollView?
     private weak var recognizer: UIPanGestureRecognizer?
     /// Где был палец, когда лист упёрся в край.
@@ -806,6 +820,7 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
             guard let start = anchor else { return }
             let now = (t.y - start) * CGFloat(dir)
             if now <= 0 { reset(); return }
+            Self.page = Self.page(of: view)
             progress?(Self.resisted(now), dir)
             let over = now >= Self.threshold
             // Толчок в руку — «отпустишь, и закроется»; закрывается по
@@ -818,6 +833,7 @@ final class EdgePull: NSObject, ObservableObject, UIGestureRecognizerDelegate {
             // стороны: за порогом, но палец бросил лист назад — лист
             // возвращается; не дотянули, но толкнули — закрывается.
             var go = 0
+            Self.speed = pan.velocity(in: view.window ?? view).y
             if let start = anchor, dir != 0 {
                 let reach = (t.y - start) * CGFloat(dir)
                 let speed = pan.velocity(in: view.window ?? view).y * CGFloat(dir)

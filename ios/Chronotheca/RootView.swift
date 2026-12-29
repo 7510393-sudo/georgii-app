@@ -1256,10 +1256,11 @@ struct RootView: View {
             // листом: в покое стол, при тяге — картотека.
             // Будущий день — под низом листа «Сегодня» (P896, вместо кольца
             // P876): лист начинается на 8 точек под полоской и заходит под неё.
-            // Схема карточки, в которую складывается закрытый день (P886).
             // Место дня на экране — для раскрытия карточки (P1011).
             UnfoldGhost(unfold: shell.ribbon.unfold, size: size)
-            FoldGhost(ribbon: shell.ribbon, landing: shell.ribbon.landing, fold: shell.ribbon.fold, size: size)
+            // Закрытый день летит на место своей карточки (P1468).
+            FoldGhost(fold: shell.ribbon.fold,
+                      aged: shell.deck.folding == .past || Scheme.current.swapped, size: size)
                 .zIndex(0.5)
             DayPages()
                 .frame(width: size.width,
@@ -1289,6 +1290,8 @@ struct RootView: View {
                 .modifier(UnfoldVeil(unfold: shell.ribbon.unfold, flight: shell.ribbon.unfold.flight))
                 .modifier(FoldVeil(fold: shell.ribbon.fold, landing: shell.deck.isLanding))
         }
+        // Синяя вспышка вокруг карточки (P1468) — под корешком «Сегодня».
+        .overlay { CardGlowView(glow: shell.ribbon.glow).allowsHitTesting(false) }
         // Лист «Сегодня» с экрана не уходит (P860): касание по корешку внизу
         // или по полоске низа листа вверху — назад в день. Прошедший день
         // закрыт в карточку (P834) — внизу корешок «Сегодня» сам по себе.
