@@ -941,7 +941,7 @@ struct RollerSheet: View {
                 every = row.repeats?.every
             }
         }
-        .presentationDetents([.height(330)])
+        .keysHigh(least: 290)
         .sheet(isPresented: $buying) { PurchaseSheet(purchase: purchase) }
     }
 

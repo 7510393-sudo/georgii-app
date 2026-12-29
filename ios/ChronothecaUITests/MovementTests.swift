@@ -1285,6 +1285,43 @@ final class MovementTests: XCTestCase {
         XCTAssertEqual(openDay, "today", "открыт другой день: \(openDay)")
     }
 
+    /// Вложения выглядывают из-под клавиатуры (P1473), а запись голоса
+    /// встаёт ровно на место клавиатуры (P1472).
+    func testStripPeeksAndVoiceFitsKeyboard() {
+        launch("diary")
+        app.swipeUp()
+        sleep(1)
+        let field = app.textViews.matching(identifier: "diaryText").allElementsBoundByIndex
+            .first { $0.frame.minX >= 0 && $0.frame.maxX <= app.frame.width + 1 && !(($0.value as? String) ?? "").isEmpty }
+        guard let field else { return XCTFail("записи на странице нет") }
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: app.frame.width * 0.6, dy: min(field.frame.maxY - 16, app.frame.height * 0.82))).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "клавиатура не поднялась")
+        app.typeText("Zebra")
+        sleep(2)
+        save("40-вложения-из-под-клавиатуры")
+        let plus = app.buttons.matching(identifier: "keyboard.plus").firstMatch
+        let item = app.descendants(matching: .any).matching(identifier: "strip.item").allElementsBoundByIndex
+            .first { $0.frame.minX >= 0 && $0.frame.maxX <= app.frame.width + 1 }
+        guard plus.exists, let item else { return XCTFail("нет «＋» или вложений") }
+        // Клавиши начинаются сразу под «＋».
+        let keys = plus.frame.maxY + 5
+        let seen = keys - item.frame.minY
+        note("вложения над клавиатурой", "видно \(Int(seen)) из \(Int(item.frame.height))")
+        XCTAssertGreaterThan(seen, item.frame.height * 0.15, "вложения спрятаны под клавиатурой")
+        plus.tap()
+        let voice = app.buttons.matching(NSPredicate(format: "label == %@", "Voice")).firstMatch
+        XCTAssertTrue(voice.waitForExistence(timeout: 3), "в меню «＋» нет голоса")
+        voice.tap()
+        let title = app.staticTexts["voice.title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "запись голоса не открылась")
+        sleep(2)
+        save("41-запись-голоса")
+        note("запись голоса", "клавиши с \(Int(keys)), название листа с \(Int(title.frame.minY))")
+        XCTAssertGreaterThan(title.frame.minY, keys - 4, "лист голоса выше клавиатуры")
+        XCTAssertLessThan(title.frame.minY, keys + 60, "лист голоса ниже клавиатуры")
+    }
+
     func testPlusOpensMenu() {
         launch("diary")
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Photo 1")).firstMatch

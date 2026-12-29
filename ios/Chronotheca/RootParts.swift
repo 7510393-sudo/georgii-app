@@ -118,7 +118,7 @@ struct VoiceShown: ViewModifier {
     func body(content: Content) -> some View {
         content.sheet(item: shown) { opened in
             VoiceSheet(opened: opened)
-                .presentationDetents([.height(300)])
+                .keysHigh(least: 290)
                 .presentationDragIndicator(.visible)
         }
     }

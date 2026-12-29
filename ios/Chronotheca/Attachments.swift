@@ -17,71 +17,65 @@ struct Recorder: View {
     /// того, кто позвал.
     let done: (URL) -> Void
     let cancel: () -> Void
-    /// Где по ширине стоит кнопка вызова диктофона в строке вложений —
-    /// доля от 0 до 1. Кнопка записи встаёт ровно над ней (P330).
-    var align: CGFloat = 0.5
 
     @State private var recorder: AVAudioRecorder?
     @State private var started: Date?
     @State private var denied = false
 
     var body: some View {
-        VStack(spacing: 22) {
-            Text(started == nil ? T("Голосовая запись", "Voice note") : T("Идёт запись", "Recording"))
-                .font(Look.sans(17, weight: .semibold))
-                .foregroundStyle(Look.ink)
+        // Всё — в высоту клавиатуры (P1472): «Отмена» в одной строке с
+        // названием, кнопка записи — посередине оставшегося.
+        VStack(spacing: 8) {
+            ZStack {
+                Text(started == nil ? T("Голосовая запись", "Voice note") : T("Идёт запись", "Recording"))
+                    .font(Look.sans(17, weight: .semibold))
+                    .foregroundStyle(Look.ink)
+                    .accessibilityIdentifier("voice.title")
+                HStack {
+                    Button(T("Отмена", "Cancel")) {
+                        recorder?.stop()
+                        recorder?.deleteRecording()
+                        recorder = nil
+                        started = nil
+                        cancel()
+                    }
+                    .font(Look.sans(15))
+                    Spacer()
+                }
+            }
+            .padding(.horizontal, 20)
 
             TimelineView(.periodic(from: .now, by: 0.5)) { clock in
                 Text(Recorder.clock(started.map { clock.date.timeIntervalSince($0) } ?? 0))
                     .font(Look.mono(34))
                     .foregroundStyle(started == nil ? Look.inkFaint : Look.ink)
             }
-            if started != nil {
-                Text(T("Пишет и при погасшем экране. Квадрат — закончить и сохранить.",
-                       "Keeps recording with the screen off. The square stops and saves."))
-                    .font(Look.sans(12.5))
-                    .foregroundStyle(Look.inkSoft)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-            }
-
-            GeometryReader { geo in
-                Button(action: toggle) {
-                    ZStack {
-                        Circle().fill(Color.red.opacity(0.12)).frame(width: 96, height: 96)
-                        if started == nil {
-                            Circle().fill(Color.red).frame(width: 64, height: 64)
-                        } else {
-                            RoundedRectangle(cornerRadius: 6).fill(Color.red)
-                                .frame(width: 34, height: 34)
-                        }
+            Spacer(minLength: 0)
+            Button(action: toggle) {
+                ZStack {
+                    Circle().fill(Color.red.opacity(0.12)).frame(width: 96, height: 96)
+                    if started == nil {
+                        Circle().fill(Color.red).frame(width: 64, height: 64)
+                    } else {
+                        RoundedRectangle(cornerRadius: 6).fill(Color.red)
+                            .frame(width: 34, height: 34)
                     }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(started == nil ? T("Начать запись", "Start recording") : T("Закончить запись", "Stop recording"))
-                .position(x: geo.size.width * align, y: geo.size.height / 2)
             }
-            .frame(height: 96)
-
-            if denied {
-                Text(T("Приложению не разрешён микрофон. Разрешить можно в Настройках \(Device.word) → RollingDays.",
-                       "The app has no access to the microphone. Allow it in \(Device.word) Settings → RollingDays."))
-                    .font(Look.sans(13))
-                    .foregroundStyle(Look.inkSoft)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-            }
-
-            Button(T("Отмена", "Cancel")) {
-                recorder?.stop()
-                recorder?.deleteRecording()
-                recorder = nil
-                started = nil
-                cancel()
-            }
-            .font(Look.sans(15))
+            .buttonStyle(.plain)
+            .accessibilityLabel(started == nil ? T("Начать запись", "Start recording") : T("Закончить запись", "Stop recording"))
+            Spacer(minLength: 0)
+            // Место под подсказку есть всегда: началась запись — кнопка под
+            // пальцем не сдвигается.
+            Text(hint)
+                .font(Look.sans(12.5))
+                .foregroundStyle(Look.inkSoft)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 24)
+                .frame(height: 48, alignment: .top)
         }
-        .padding(.top, 28)
+        .padding(.top, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Look.chrome)
         // Пока идёт запись, панель не закрывается ни касанием мимо, ни
@@ -96,6 +90,16 @@ struct Recorder: View {
             started = nil
             done(recorder.url)
         }
+    }
+
+    private var hint: String {
+        if denied {
+            return T("Приложению не разрешён микрофон. Разрешить можно в Настройках \(Device.word) → RollingDays.",
+                     "The app has no access to the microphone. Allow it in \(Device.word) Settings → RollingDays.")
+        }
+        guard started != nil else { return "" }
+        return T("Пишет и при погасшем экране. Квадрат — закончить и сохранить.",
+                 "Keeps recording with the screen off. The square stops and saves.")
     }
 
     static func clock(_ seconds: TimeInterval) -> String {

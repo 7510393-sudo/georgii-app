@@ -51,7 +51,7 @@ enum Transcribe {
                     var pieces = Pieces()
                     running = r.recognitionTask(with: request) { result, error in
                         if let result {
-                            pieces.take(result.bestTranscription)
+                            pieces.take(result)
                             guard result.isFinal else { return }
                             running = nil
                             let text = pieces.text
@@ -73,27 +73,66 @@ enum Transcribe {
         }
     }
 
-    /// Куски распознанного: новый кусок узнаётся по тому, что его первое
-    /// слово звучит позже, чем кончилось последнее слово прежнего.
+    /// Куски распознанного (P380, P1471). iPhone шлёт одну и ту же фразу
+    /// много раз, пока она растёт, а после паузы начинает следующую заново.
+    /// Времени у растущей фразы часто ещё нет — одни нули, — и прежде каждый
+    /// её шаг ложился в текст отдельным куском: «Тра Трали Трали-вали». Теперь
+    /// без времени новый кусок узнаётся по самим словам.
     struct Pieces {
         private var done: [String] = []
         private var current = ""
         private var currentEnd: TimeInterval = 0
+        /// iPhone договорил фразу: следующий ответ — уже другая.
+        private var shut = false
 
-        mutating func take(_ t: SFTranscription) {
-            let start = t.segments.first?.timestamp ?? 0
-            if !current.isEmpty, start >= currentEnd - 0.05 {
+        mutating func take(_ result: SFSpeechRecognitionResult) {
+            let t = result.bestTranscription
+            take(t.formattedString,
+                 start: t.segments.first?.timestamp ?? 0,
+                 end: t.segments.last.map { $0.timestamp + $0.duration } ?? 0,
+                 closed: result.speechRecognitionMetadata != nil, final: result.isFinal)
+        }
+
+        mutating func take(_ piece: String, start: TimeInterval = 0, end: TimeInterval = 0,
+                           closed: Bool = false, final: Bool = false) {
+            let piece = piece.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !piece.isEmpty else { return }
+            if !current.isEmpty, isNew(piece, start: start, end: end, final: final) {
                 done.append(current)
+                currentEnd = 0
             }
-            current = t.formattedString
-            currentEnd = t.segments.last.map { $0.timestamp + $0.duration } ?? currentEnd
+            current = piece
+            if end > 0 { currentEnd = end }
+            shut = closed
         }
 
-        var text: String {
-            (done + [current]).map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
+        private func isNew(_ piece: String, start: TimeInterval, end: TimeInterval, final: Bool) -> Bool {
+            let timed = end > 0 && currentEnd > 0
+            let later = start >= currentEnd - 0.05
+            // Последний ответ повторяет уже договорённое.
+            if shut { return !(final && (Self.grown(current, piece) || timed && !later)) }
+            return timed ? later : Self.restarted(current, piece)
         }
+
+        private static func letters(_ s: String) -> String {
+            String(s.lowercased().filter { $0.isLetter || $0.isNumber })
+        }
+
+        private static func grown(_ old: String, _ new: String) -> Bool {
+            letters(new).hasPrefix(letters(old))
+        }
+
+        /// Другая фраза, а не та же подросшая или поправленная.
+        private static func restarted(_ old: String, _ new: String) -> Bool {
+            if grown(old, new) { return false }
+            let was = old.lowercased().split(separator: " "), now = new.lowercased().split(separator: " ")
+            if now.count * 2 <= was.count { return true }
+            if letters(old).commonPrefix(with: letters(new)).count >= 2 { return false }
+            let same = Set(was).intersection(now).count
+            return now.count < was.count || same * 2 < was.count
+        }
+
+        var text: String { (done + [current]).filter { !$0.isEmpty }.joined(separator: " ") }
     }
 
     /// Распознаётся ли этот язык без сети — для честной строки под кнопкой.

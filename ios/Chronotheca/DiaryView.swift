@@ -368,6 +368,9 @@ struct DiaryPage: View {
         }
     }
 
+    /// Одна пустая строка от текста до вложений (P649).
+    private var stripGap: CGFloat { size * 1.45 }
+
     /// Дневник — нижняя часть страницы дня, без своей прокрутки: страница
     /// едет целиком, план и дневник вместе (P408). Короткая запись —
     /// погода, «Здоровье» и полоска всё равно внизу экрана; длинная — под
@@ -402,7 +405,7 @@ struct DiaryPage: View {
             VStack(spacing: 0) {
                 // Лист пера раскладку не меняет (P1396; отменяет одну строку
                 // вместо пяти P1346): погода и шаги на него не отзываются.
-                Spacer(minLength: photos.isEmpty ? gapBelowText : size * 1.45)
+                Spacer(minLength: photos.isEmpty ? gapBelowText : stripGap)
                 // Вложения без дела — у низа страницы, над погодой и шагами, рядами
                 // по четыре (P649, сборка C): текст растёт — пустое место над ними
                 // сокращается, а сами они стоят; когда до них остаётся одна
@@ -431,6 +434,8 @@ struct DiaryPage: View {
                                         },
                                         gone: { if editable { StripZones.strip = nil; PlanZones.strip = nil } })
                         )
+                        // Из-под клавиатуры видна четверть первого ряда (P1473).
+                        .modifier(StripPeek(room: stripGap))
                 }
                 // Погода и шаги — вровень с «＋», слева от него, над калькой
                 // (P1174, автор по 396: «шаги и погода задраны выше, чем надо»):
@@ -444,6 +449,7 @@ struct DiaryPage: View {
                     .padding(.bottom, (weather != nil && Prefs.weatherOn) || shownHealth != nil ? -Self.footerDrop : 0)
         
             }
+            .coordinateSpace(name: PeekLine.space)
         }
         // Пустое место под записью — курсор в её конец (P1110). Снизу, под
         // вложениями и «＋»: их касания остаются их.

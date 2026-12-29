@@ -58,6 +58,12 @@ enum KeyboardBar {
             forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
             refresh()
         }
+        // Высота клавиатуры — для листов на её месте (P1472).
+        _ = NotificationCenter.default.addObserver(
+            forName: UIResponder.keyboardDidShowNotification, object: nil, queue: .main) { note in
+            guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+            KeysSize.note(frame, accessory: holder?.window == nil ? 0 : accessoryHeight)
+        }
         return box
     }
 

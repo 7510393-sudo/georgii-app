@@ -265,6 +265,8 @@ struct DaySheet<Plan: View, Diary: View>: View {
             // Клавиатуру смахивают пальцем — строка над ней едет с ней сама,
             // она часть клавиатуры (P546; P545 отменён).
             .scrollDismissesKeyboard(.interactively)
+            // Вложения выглядывают из-под клавиатуры на четверть (P1473).
+            .environment(\.peekLine, peekLine)
             // Ход плавный и один: клавиатура и страница едут вместе.
             .animation(.easeOut(duration: Motion.change), value: keyboard)
         }
@@ -326,6 +328,16 @@ struct DaySheet<Plan: View, Diary: View>: View {
             stack.append(contentsOf: v.subviews)
         }
         return best
+    }
+
+    /// Где на экране встаёт верх вложений, пока открыта клавиатура (P1473):
+    /// на четверть превью выше самих клавиш, в прозрачной строке с «＋».
+    private var peekLine: CGFloat? {
+        guard keyboard > 0 else { return nil }
+        let safe = AppWindow.current?.safeAreaInsets.bottom ?? 0
+        let keys = AppWindow.bounds.height - keyboard - safe + KeyboardBar.accessoryHeight
+        // 8 — поле ряда над самими превью (`PhotoStrip`).
+        return keys - PhotoStrip.side / 4 - 8
     }
 
     /// Сколько страницы закрыто клавиатурой вместе с полоской вложений над

@@ -705,7 +705,7 @@ struct AttachBar: View {
         }
         .sheet(isPresented: $recording) {
             Recorder(done: keepVoice, cancel: { recording = false })
-                .presentationDetents([.height(400)])
+                .keysHigh()
         }
         .fullScreenCover(isPresented: $shooting) {
             CameraPicker { data in
