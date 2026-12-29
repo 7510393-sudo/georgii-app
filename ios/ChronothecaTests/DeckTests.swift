@@ -176,4 +176,29 @@ final class DeckTests: XCTestCase {
         ribbon.saw("2026-12-25", nil, list: old)
         XCTAssertEqual(ribbon.frames["2026-12-25"]?.minY, 900)
     }
+
+    /// Медленный поворот iPad (P1470): экран меняет размер в несколько шагов
+    /// дольше секунды — верно место до первого из них, а не то, что сняли
+    /// уже с новой раскладки.
+    func testМедленныйПоворотПомнитПервоеМесто() {
+        var held = TurnPlace<String>()
+        XCTAssertTrue(held.keep("18", now: 100))
+        XCTAssertFalse(held.keep("18", now: 100.3))
+        XCTAssertFalse(held.keep("23", now: 101.5))
+        XCTAssertEqual(held.place(102), "18")
+        // Стояли у «Сегодня» — и это место второй шаг не подменяет.
+        held = TurnPlace<String>()
+        XCTAssertTrue(held.keep(nil, now: 100))
+        XCTAssertFalse(held.keep("23", now: 101.5))
+        XCTAssertNil(held.place(102))
+        // Долистали пальцем — следующий поворот помнит новое место.
+        held.forget()
+        XCTAssertNil(held.place(103))
+        XCTAssertTrue(held.keep("9", now: 103))
+        XCTAssertEqual(held.place(103.1), "9")
+        // Давно не поворачивали — место снимается заново.
+        XCTAssertNil(held.place(109))
+        XCTAssertTrue(held.keep("4", now: 109))
+        XCTAssertEqual(held.place(109.1), "4")
+    }
 }

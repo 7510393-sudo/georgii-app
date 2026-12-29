@@ -301,8 +301,7 @@ final class Ribbon: ObservableObject {
     /// Место снимается, когда лента встала, а не в миг поворота: тогда экран
     /// уже другого размера, и рамки карточек — тоже. Пусто — у «Сегодня».
     private var stand: Stand?
-    private var held: Stand?
-    private var heldAt: CFTimeInterval = 0
+    private var held = TurnPlace<Stand>()
     private var stirred: CFTimeInterval = 0
     private var standWaits = false
 
@@ -319,7 +318,7 @@ final class Ribbon: ObservableObject {
             guard let self else { return }
             // Лента ещё встаёт после поворота — помнить прежнее место.
             let busy = self.driving || self.inHand || self.restWant != nil || self.seatWant != nil
-                || self.fresh || CACurrentMediaTime() - self.heldAt < 0.6
+                || self.fresh || self.held.fresh(CACurrentMediaTime())
             if busy || CACurrentMediaTime() - self.stirred < 0.14 { return self.standSoon() }
             self.standWaits = false
             self.takeStand()
@@ -353,10 +352,7 @@ final class Ribbon: ObservableObject {
     /// Экран сейчас сменит размер: запомнить место. Размер меняется и в
     /// несколько шагов — верно место до первого из них.
     func hold() {
-        let now = CACurrentMediaTime()
-        guard now - heldAt > 0.6 else { return }
-        heldAt = now
-        held = stand
+        guard held.keep(stand, now: CACurrentMediaTime()) else { return }
         Trace.note("лента: место до смены размера — \(stand.map { "\($0.id), до края \(Int($0.gap))" } ?? "у «Сегодня»")")
     }
 
@@ -364,14 +360,14 @@ final class Ribbon: ObservableObject {
     /// шагов, и лента встаёт заново на каждом: место помнится, пока она
     /// встаёт или пока её не тронули пальцем (P1449).
     func heldPlace(_ side: Deck.Side) -> (id: String, top: CGFloat)? {
-        guard let held, held.side == side, ids.contains(held.id),
-              CACurrentMediaTime() - heldAt < 5 else { return nil }
-        return (held.id, side == .past ? height - held.gap : held.gap)
+        guard let place = held.place(CACurrentMediaTime()),
+              place.side == side, ids.contains(place.id) else { return nil }
+        return (place.id, side == .past ? height - place.gap : place.gap)
     }
 
     /// Картотеку открыли заново, ищут или листают — прежнего места нет.
     func forgetHeld(stand gone: Bool = false) {
-        held = nil
+        held.forget()
         if gone { stand = nil }
     }
 
@@ -1793,5 +1789,41 @@ final class CardGlow: ObservableObject {
 
     func clear() {
         if spot != nil { spot = nil }
+    }
+}
+
+/// Место до поворота iPad (P1470). Экран меняет размер в несколько шагов, и
+/// на занятом iPad они растягиваются на секунды: верно место до первого из
+/// них. Прежде новый поворот отличали по часам — 0,6 с, — и медленный
+/// запоминал место второй раз, уже с новой раскладки: картотека вставала на
+/// другую карточку. Теперь оно держится, пока ленту не тронули.
+struct TurnPlace<Place> {
+    private var spot: Place?
+    private var at: CFTimeInterval = -.infinity
+    private var kept = false
+
+    /// Запомнить место. `false` — тот же поворот, прежнее место в силе.
+    mutating func keep(_ place: Place?, now: CFTimeInterval) -> Bool {
+        if kept, now - at < 5 {
+            at = now
+            return false
+        }
+        guard !fresh(now) else { return false }
+        at = now
+        spot = place
+        kept = true
+        return true
+    }
+
+    /// Размер сменился только что — лента ещё встаёт.
+    func fresh(_ now: CFTimeInterval) -> Bool { now - at < 0.6 }
+
+    /// Куда вернуться; прошло пять секунд — уже никуда.
+    func place(_ now: CFTimeInterval) -> Place? { now - at < 5 ? spot : nil }
+
+    /// Ленту листают, открыли заново или ищут — места больше нет.
+    mutating func forget() {
+        spot = nil
+        kept = false
     }
 }
