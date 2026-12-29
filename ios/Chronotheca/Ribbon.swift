@@ -1774,8 +1774,16 @@ final class CardGlow: ObservableObject {
     @Published private(set) var spot: Spot?
     private var count = 0
 
-    /// Тонкая линия и два мягких ореола вокруг неё: ширина и плотность.
-    static let strokes: [(width: CGFloat, alpha: Double)] = [(11, 0.12), (6, 0.2), (1.8, 0.75)]
+    /// Тонкая линия и два мягких ореола вокруг неё: ширина и плотность
+    /// (на десятую плотнее прежнего, P1469).
+    static let strokes: [(width: CGFloat, alpha: Double)] = [(11, 0.132), (6, 0.22), (1.8, 0.825)]
+
+    /// Верхняя и боковые кромки карточки (P1469, автор по 495: «нижняя
+    /// кромка — это кромка следующей карточки»): бока кончаются там, где
+    /// начинается следующая, — слева у её корешка, справа у плеча.
+    static func rim(_ rect: CGRect, notch: CGFloat) -> Path {
+        Search.card.crest(in: rect, foot: rect.maxY - notch)
+    }
 
     func show(_ rect: CGRect, notch: CGFloat, _ kind: Kind) {
         count += 1

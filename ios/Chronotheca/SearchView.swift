@@ -1488,7 +1488,17 @@ struct FolderShape: Shape {
         (min(18, (tabHeight * 0.45).rounded()), min(wave, (tabHeight - 4) / 2), 16)
     }
 
-    private func softPath(in r: CGRect) -> Path {
+    /// Верх и бока мягкого контура, без нижней кромки (P1469): слева — от
+    /// `foot`, справа — до низа.
+    func crest(in r: CGRect, foot: CGFloat) -> Path {
+        var p = softTop(in: r, foot: foot)
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+        return p
+    }
+
+    /// Верх мягкого контура — от левого бока до правого. `foot` — откуда
+    /// ведётся левый бок; без него — сразу от верхнего угла.
+    private func softTop(in r: CGRect, foot: CGFloat? = nil) -> Path {
         let tabWidth = Self.tabWidth(r.width, share: tabShare)
         let radii = Self.softRadii(tabHeight: tabHeight)
         let tabR = radii.left, bodyR = radii.body
@@ -1496,7 +1506,8 @@ struct FolderShape: Shape {
         let shoulder = r.minY + tabHeight
         let edge = r.minX + tabWidth
         var p = Path()
-        p.move(to: CGPoint(x: r.minX, y: r.minY + tabR))
+        p.move(to: CGPoint(x: r.minX, y: max(foot ?? r.minY, r.minY + tabR)))
+        if foot != nil { p.addLine(to: CGPoint(x: r.minX, y: r.minY + tabR)) }
         p.addArc(tangent1End: CGPoint(x: r.minX, y: r.minY),
                  tangent2End: CGPoint(x: r.minX + tabR, y: r.minY), radius: tabR)
         p.addLine(to: CGPoint(x: edge - corner, y: r.minY))
@@ -1508,6 +1519,12 @@ struct FolderShape: Shape {
         p.addLine(to: CGPoint(x: r.maxX - bodyR, y: shoulder))
         p.addArc(tangent1End: CGPoint(x: r.maxX, y: shoulder),
                  tangent2End: CGPoint(x: r.maxX, y: shoulder + bodyR), radius: bodyR)
+        return p
+    }
+
+    private func softPath(in r: CGRect) -> Path {
+        let bodyR = Self.softRadii(tabHeight: tabHeight).body
+        var p = softTop(in: r)
         if roundBottom {
             p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - bodyR))
             p.addArc(tangent1End: CGPoint(x: r.maxX, y: r.maxY),

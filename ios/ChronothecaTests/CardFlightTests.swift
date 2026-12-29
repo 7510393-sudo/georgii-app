@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Chronotheca
 
@@ -45,5 +46,21 @@ final class CardFlightTests: XCTestCase {
         XCTAssertEqual(under.next, 100)
         XCTAssertEqual(under.seen.height, 100 + Search.tabHeight)
         XCTAssertEqual(under.seen.width, 300 - 2 * Search.cardInset)
+    }
+
+    /// Вспышка — верх и бока карточки: нижняя кромка принадлежит следующей
+    /// (P1469), и ни её корешок, ни плечо не подсвечены.
+    func testGlowLeavesLowerEdge() {
+        let rect = CGRect(x: 0, y: 100, width: 360, height: 150)
+        let notch = Search.tabHeight
+        let line = CardGlow.rim(rect, notch: notch).strokedPath(StrokeStyle(lineWidth: 6))
+        XCTAssertTrue(line.contains(CGPoint(x: 60, y: 100)), "верх корешка")
+        XCTAssertTrue(line.contains(CGPoint(x: 330, y: 100 + Search.tabHeight)), "плечо")
+        XCTAssertTrue(line.contains(CGPoint(x: 0, y: 180)), "левый бок")
+        XCTAssertTrue(line.contains(CGPoint(x: 360, y: 240)), "правый бок")
+        XCTAssertFalse(line.contains(CGPoint(x: 60, y: 250 - notch)), "корешок следующей")
+        XCTAssertFalse(line.contains(CGPoint(x: 0, y: 255 - notch)), "бок следующей")
+        XCTAssertFalse(line.contains(CGPoint(x: 330, y: 250)), "плечо следующей")
+        XCTAssertFalse(line.contains(CGPoint(x: 180, y: 250)), "низ")
     }
 }

@@ -617,8 +617,8 @@ struct FoldGhost: View {
     }
 }
 
-/// Синяя вспышка вокруг карточки (P1468): контур её видимой части — с
-/// корешком и вырезом под корешок следующей. Ход ведёт система: пока
+/// Синяя вспышка вокруг карточки (P1468): верх с корешком и бока, без
+/// нижней кромки (P1469). Ход ведёт система: пока
 /// приложение строит день, вспышка не замирает.
 struct CardGlowView: UIViewRepresentable {
     @ObservedObject var glow: CardGlow
@@ -650,13 +650,7 @@ struct CardGlowView: UIViewRepresentable {
             shown = spot?.id
             layer.removeAnimation(forKey: "glow")
             guard let spot else { return }
-            let rect = spot.rect
-            var path = Search.card.path(in: rect).cgPath
-            if spot.notch > 1 {
-                let next = Search.card.path(in: CGRect(x: rect.minX, y: rect.maxY - spot.notch,
-                                                       width: rect.width, height: rect.height)).cgPath
-                path = path.subtracting(next)
-            }
+            let path = CardGlow.rim(spot.rect, notch: spot.notch).cgPath
             let blue = UIColor(Look.dateBlue).resolvedColor(with: traitCollection)
             CATransaction.begin()
             CATransaction.setDisableActions(true)
