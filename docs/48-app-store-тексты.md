@@ -476,3 +476,29 @@ handwriting recognition is optional: Settings -> "Google handwriting
 recognition". It downloads a language dictionary from Google once;
 handwriting is recognised on the device and is not sent anywhere.
 ```
+
+## 15. Отправка версии 5 (сборка 497 или новее) — 30.12
+
+Заполнить нужно три вещи: номер версии, «What's New», сборку. Остальное
+переходит из версии 4 — только проверить, что на месте.
+
+1. **Distribution** → «＋» рядом с «iOS App» → версия **5**.
+2. **What's New** — текст ниже.
+3. **Build** → «＋» → последняя проверенная автором (497 или новее).
+4. Проверить: снимки и ролики iPhone и iPad, описание, обе покупки, Notes.
+5. **App Privacy** — если для версии 3 не сменили, см. раздел 14, шаг 3.
+6. **Add for Review** → **Submit for Review**.
+
+В тексте — только то, что появилось после одобрения версии 4 (сборки
+493–497). С какой сборкой ушла версия 4, здесь не записано.
+
+**What's New (5):**
+
+```
+Closing a day card is now one smooth movement, with a soft glow around the card.
+After a pause in writing, tap below your last entry and the cursor starts a new line.
+A photo or file moved below your last entry now stays there.
+Attachments peek out above the keyboard, and the voice note panel is the same height as the keyboard.
+Voice notes turn into text without repeated words.
+On iPad, the cards stay on the same day when you rotate the screen.
+```
