@@ -1322,6 +1322,34 @@ final class MovementTests: XCTestCase {
         XCTAssertLessThan(title.frame.minY, keys + 60, "лист голоса ниже клавиатуры")
     }
 
+    /// Коснулись рядом со снимком в тексте — курсор на своей строке под
+    /// ним, клавиши заглавные (P1474).
+    func testCaretBesidePicture() {
+        launch("diary", trace: "след-курсор-у-вложения")
+        app.swipeUp()
+        sleep(1)
+        let field = app.textViews.matching(identifier: "diaryText").allElementsBoundByIndex
+            .first { $0.frame.minX >= 0 && $0.frame.maxX <= app.frame.width + 1 && !(($0.value as? String) ?? "").isEmpty }
+        guard let field else { return XCTFail("записи на странице нет") }
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: app.frame.width * 0.6, dy: min(field.frame.maxY - 16, app.frame.height * 0.82))).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "клавиатура не поднялась")
+        app.typeText("Zebra")
+        sleep(2)
+        // Снимок «Тумана» — там же, где на снимке 40.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.376)).tap()
+        sleep(2)
+        save("42-курсор-под-снимком")
+        XCTAssertTrue(app.keyboards.keys["Q"].exists, "клавиши строчные")
+        app.typeText("Quagga")
+        sleep(1)
+        save("43-строка-под-снимком")
+        let now = app.textViews.matching(identifier: "diaryText").allElementsBoundByIndex
+            .map { ($0.value as? String) ?? "" }.first { $0.contains("Quagga") } ?? ""
+        note("курсор у вложения", String(now.suffix(160)).replacingOccurrences(of: "\n", with: "⏎"))
+        XCTAssertNotNil(now.range(of: "\u{FFFC}\nQuagga\n", options: .literal), "написанное не своей строкой под снимком")
+    }
+
     func testPlusOpensMenu() {
         launch("diary")
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Photo 1")).firstMatch

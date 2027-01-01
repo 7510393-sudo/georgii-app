@@ -253,6 +253,41 @@ final class DiaryTests: XCTestCase {
         XCTAssertNil(C.rowBreak("", caret: 0))
     }
 
+    /// Курсор не стоит рядом с вложением (P1474): под ним — чистая строка,
+    /// стёрли её — курсор в конце текста над ним.
+    func testКурсорНеРядомСВложением() {
+        typealias C = DiaryEditor.Coordinator
+        func field(_ s: String) -> NSAttributedString {
+            let out = NSMutableAttributedString(string: s)
+            let ns = s as NSString
+            for i in 0..<ns.length where ns.character(at: i) == 0xFFFC {
+                out.addAttribute(DiaryEditor.lineKey, value: "![](a.jpg)", range: NSRange(location: i, length: 1))
+            }
+            return out
+        }
+        let last = field("Утро.\n\u{FFFC}")
+        XCTAssertEqual(C.step(last, caret: 7, way: .tap), .open(7), "вложение последнее — строка под ним")
+        XCTAssertEqual(C.step(last, caret: 7, way: .fromAbove), .open(7))
+        XCTAssertEqual(C.step(last, caret: 7, way: .erased), .move(5), "стёрли строку под вложением")
+        XCTAssertEqual(C.step(field("Утро.\n\u{FFFC}\n"), caret: 7, way: .tap), .move(8), "чистая строка уже есть")
+        XCTAssertNil(C.step(last, caret: 3, way: .tap), "в тексте курсор стоит, где поставили")
+        let inside = field("Утро.\n\u{FFFC}\nВечер.")
+        XCTAssertEqual(C.step(inside, caret: 7, way: .tap), .open(8))
+        XCTAssertEqual(C.step(inside, caret: 7, way: .fromAbove), .move(8))
+        XCTAssertEqual(C.step(inside, caret: 6, way: .fromBelow), .move(5))
+        XCTAssertEqual(C.step(field("Утро.\n\u{FFFC} \u{FFFC}\n\nВечер."), caret: 8, way: .tap), .move(10))
+        // Запись начинается с вложения.
+        let first = field("\u{FFFC}\nВечер.")
+        XCTAssertNil(C.step(first, caret: 0, way: .tap), "над первым вложением писать можно")
+        XCTAssertEqual(C.step(first, caret: 1, way: .tap), .open(2))
+        XCTAssertEqual(C.step(field("\u{FFFC}"), caret: 1, way: .erased), .open(1))
+        // Чужую пустую строку и начатую свою не убираем.
+        XCTAssertTrue(C.stillFresh(field("Утро.\n\u{FFFC}\n\nВечер."), at: 8))
+        XCTAssertFalse(C.stillFresh(field("Утро.\n\u{FFFC}\nа\nВечер."), at: 8))
+        XCTAssertFalse(C.stillFresh(field("Утро.\n\nВечер."), at: 6))
+        XCTAssertTrue(C.stillFresh(field("Утро.\n\u{FFFC}\n"), at: 7))
+    }
+
     /// Время назвали голосом, слов за ним ещё нет — оно не бледнеет, чтобы
     /// следующая фраза диктовки не легла бледной; со словами — отметка, а
     /// слова, легшие бледными, — обычные (P1464).

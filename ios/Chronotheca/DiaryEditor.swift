@@ -254,7 +254,9 @@ struct DiaryEditor: UIViewRepresentable {
                 view.becomeFirstResponder()
             }
         }
-
+        // Вложение только что встало в запись — курсор не рядом с ним, а
+        // на строке под ним (P1474).
+        context.coordinator.leaveRowSoon()
     }
 
     /// Сколько места поле просит себе.
@@ -958,7 +960,9 @@ struct DiaryEditor: UIViewRepresentable {
             // Курсор по касанию система ставит чуть позже — тогда и решать,
             // нужна ли новая строка (P1465).
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
-                guard let self, let view = self.view, !self.onLastWord(view) else { return }
+                guard let self, let view = self.view else { return }
+                self.leaveRow(view)
+                guard !self.onLastWord(view) else { return }
                 self.startRow(view)
             }
         }
@@ -1018,13 +1022,139 @@ struct DiaryEditor: UIViewRepresentable {
             defer { freshRow = nil }
             let storage = view.textStorage
             // Запись уже другая (сменился день) — чужую не трогать.
-            guard let at = freshRow, at == storage.length - 1,
-                  (storage.string as NSString).character(at: at) == 10,
+            guard let at = freshRow, Self.stillFresh(storage, at: at),
                   parent.text == DiaryEditor.plain(view.attributedText) else { return }
+            let caret = view.selectedRange
             placing = true
             storage.deleteCharacters(in: NSRange(location: at, length: 1))
+            view.selectedRange = NSRange(location: min(caret.location > at ? caret.location - 1 : caret.location,
+                                                       storage.length), length: 0)
             placing = false
             push(view)
+        }
+
+        /// Своя новая строка всё ещё пуста: последняя в записи или чистая
+        /// строка сразу под вложением (P1474).
+        static func stillFresh(_ storage: NSAttributedString, at: Int) -> Bool {
+            let ns = storage.string as NSString
+            guard at >= 0, at < ns.length, ns.character(at: at) == 10 else { return false }
+            if at == ns.length - 1 { return true }
+            guard at > 0, ns.character(at: at - 1) == 10 else { return false }
+            return objectRow(storage, at: at - 1) != nil
+        }
+
+        // MARK: - Курсор не стоит рядом с вложением (P1474)
+
+        /// Куда уйти курсору из строки вложения.
+        enum Step: Equatable {
+            /// Готовое место: пустая строка или конец соседней.
+            case move(Int)
+            /// Под вложением чистой строки нет — поставить её здесь.
+            case open(Int)
+        }
+
+        /// Как курсор попал в строку вложения.
+        enum Way { case tap, fromAbove, fromBelow, erased }
+
+        /// Строка только из вложений, где стоит `at`, — без перевода строки.
+        static func objectRow(_ storage: NSAttributedString, at: Int) -> NSRange? {
+            let ns = storage.string as NSString
+            guard at >= 0, at <= ns.length else { return nil }
+            var row = ns.paragraphRange(for: NSRange(location: at, length: 0))
+            if row.length > 0, ns.character(at: NSMaxRange(row) - 1) == 10 { row.length -= 1 }
+            return photoRow(row, in: storage) ? row : nil
+        }
+
+        /// Вложение для поля — знак в строке, и место «за знаком» у него
+        /// есть всегда. Писать там нельзя (P392), поэтому и курсору там не
+        /// место: снизу — на строку под вложением, стёрли или идут вверх —
+        /// в конец текста над ним. `nil` — курсор стоит, где можно писать.
+        static func step(_ storage: NSAttributedString, caret: Int, way: Way) -> Step? {
+            guard let row = objectRow(storage, at: caret) else { return nil }
+            let ns = storage.string as NSString
+            // Перед вложением, с которого запись начинается, писать можно:
+            // иначе над ним ничего не вписать.
+            if caret == 0, way != .fromAbove { return nil }
+            let up = way == .erased || way == .fromBelow || (way == .tap && caret == row.location)
+            if up {
+                var start = row.location
+                while start > 0 {
+                    guard let above = objectRow(storage, at: start - 1) else { return .move(start - 1) }
+                    start = above.location
+                }
+            }
+            let end = NSMaxRange(row)
+            guard end < ns.length else { return .open(end) }
+            let next = end + 1
+            guard next < ns.length else { return .move(next) }
+            let below = ns.substring(with: ns.lineRange(for: NSRange(location: next, length: 0)))
+            if below.allSatisfy({ $0.isWhitespace }) { return .move(next) }
+            if way == .tap { return .open(next) }
+            // Идут стрелкой мимо вложений — к тексту под ними.
+            var at = next
+            while let more = objectRow(storage, at: at) {
+                at = NSMaxRange(more)
+                guard at < ns.length else { return .open(at) }
+                at += 1
+            }
+            return .move(at)
+        }
+
+        /// Где курсор стоял до строки вложения.
+        private var caretWas = 0
+        /// Последняя правка стёрла знак.
+        private var erasing = false
+        private var leaving = false
+
+        /// Уйти из строки вложения — следующим оборотом: сейчас поле ещё
+        /// занято своей правкой или перерисовкой.
+        func leaveRowSoon() {
+            guard !leaving, let view, view.isFirstResponder else { return }
+            guard Self.objectRow(view.textStorage, at: view.selectedRange.location) != nil else {
+                caretWas = view.selectedRange.location
+                erasing = false
+                return
+            }
+            leaving = true
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.leaving = false
+                if let view = self.view { self.leaveRow(view) }
+            }
+        }
+
+        private func leaveRow(_ view: UITextView) {
+            guard view.isFirstResponder, parent.editable, !previewing, !placing,
+                  !Self.dictating(view), view.markedTextRange == nil,
+                  view.selectedRange.length == 0 else { return }
+            let caret = view.selectedRange.location
+            let tapped = touched.map { Date().timeIntervalSince($0.when) < 0.8 } ?? false
+            let way: Way = erasing ? .erased : tapped ? .tap : caretWas > caret ? .fromBelow : .fromAbove
+            guard let step = Self.step(view.textStorage, caret: caret, way: way) else { return }
+            erasing = false
+            switch step {
+            case .move(let at):
+                view.selectedRange = NSRange(location: at, length: 0)
+            case .open:
+                guard parent.text == DiaryEditor.plain(view.attributedText) else { return }
+                // Прежняя такая строка осталась пустой — второй не копить.
+                dropFreshRow(view)
+                guard case .open(let at)? = Self.step(view.textStorage, caret: view.selectedRange.location,
+                                                      way: way) else { return leaveRowSoon() }
+                let last = at == view.textStorage.length
+                placing = true
+                view.textStorage.replaceCharacters(
+                    in: NSRange(location: at, length: 0),
+                    with: NSAttributedString(string: "\n",
+                                             attributes: DiaryEditor.body(parent.size, serif: parent.serif)))
+                freshRow = at
+                view.selectedRange = NSRange(location: last ? at + 1 : at, length: 0)
+                placing = false
+                push(view)
+            }
+            caretWas = view.selectedRange.location
+            setTyping(view)
+            DispatchQueue.main.async { [weak self] in self?.showCaret(animated: true) }
         }
 
         /// Своя правка поля — в запись.
@@ -2257,6 +2387,8 @@ struct DiaryEditor: UIViewRepresentable {
                 view.typingAttributes = DiaryEditor.body(parent.size, serif: parent.serif)
             }
             raiseLeftLine(view)
+            // Посреди правки поле не трогаем — спросит `textViewDidChange`.
+            if !asked, !placing { leaveRowSoon() }
         }
 
         /// Начало строки, где курсор стоял в прошлый раз (P960).
@@ -2513,6 +2645,9 @@ struct DiaryEditor: UIViewRepresentable {
                 }
             }
             asked = false
+            // Правка выше своей новой строки сдвинула её (P1474).
+            if !placing, let at = freshRow, from < at { freshRow = at + grown }
+            erasing = grown < 0
             lastLength = length
             lastText = now
             // Диктовка пишет — запомнить её строку; отпустила — время в
@@ -2551,6 +2686,7 @@ struct DiaryEditor: UIViewRepresentable {
             } else {
                 restyle(view)
             }
+            leaveRowSoon()
             // Букву за отметкой поднимает уход со строки (P960), не правка.
             // Строка прибавилась — курсор мог уйти под клавиатуру.
             DispatchQueue.main.async { [weak self] in self?.showCaret(animated: false) }
@@ -2571,7 +2707,10 @@ struct DiaryEditor: UIViewRepresentable {
                 noteDictation(view, at: range.location, end: NSMaxRange(range))
                 return true
             }
-            if let decided = keepObjectsApart(view, range, text) { return decided }
+            if let decided = keepObjectsApart(view, range, text) {
+                asked = false
+                return decided
+            }
             // Время не ставится заранее (P1042, автор: «чтобы время
             // вставлялось после первой буквы» — тогда iPhone видит начало
             // строки и сам пишет с заглавной, как в Заметках; отменяет
@@ -2627,6 +2766,7 @@ struct DiaryEditor: UIViewRepresentable {
             let now = DiaryEditor.plain(view.attributedText)
             pushed = now
             parent.text = now
+            asked = false
             restyle(view)
             return false
         }
