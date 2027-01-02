@@ -35,7 +35,6 @@ enum Reminders {
     }
 
     private struct Bell {
-        let id: String
         let when: Date
         let request: UNNotificationRequest
     }
@@ -57,7 +56,7 @@ enum Reminders {
                                                         from: when)
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
             let id = prefix + "\(n)"
-            return Bell(id: id, when: when,
+            return Bell(when: when,
                         request: UNNotificationRequest(identifier: id, content: content, trigger: trigger))
         }
     }
