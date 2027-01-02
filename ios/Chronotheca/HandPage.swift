@@ -157,6 +157,8 @@ final class HandDesk: ObservableObject {
     private var pair: Handwriting.Read?
     /// Писали или стирали с тех пор, как рукопись легла в папку.
     private var dirty = false
+    /// Черновик не записался — место на устройстве кончилось (P1484).
+    @Published private(set) var unsaved = false
 
     /// Есть нерасшифрованное: штрихи, которых ещё не читали (P1361).
     var hasNew: Bool { drawing.strokes.contains { !read.contains($0.randomSeed) } }
@@ -395,7 +397,7 @@ final class HandDesk: ObservableObject {
         saving?.cancel()
         saving = nil
         guard dirty, let day else { return }
-        PenDraft.save(drawing, for: day)
+        unsaved = !PenDraft.save(drawing, for: day)
     }
 
     /// Положить рукопись в папку дня (P1363): пара файлов — картинка
@@ -627,11 +629,12 @@ enum PenDraft {
 
     /// Черновик пишется и пустым: стёрли всё — плитка рукописи уйдёт со
     /// страницы, когда лист уберут (P1363).
-    static func save(_ drawing: PKDrawing, for date: Date) {
-        guard let url = url(date) else { return }
+    /// `false` — не записался.
+    static func save(_ drawing: PKDrawing, for date: Date) -> Bool {
+        guard let url = url(date) else { return false }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
                                                  withIntermediateDirectories: true)
-        try? drawing.dataRepresentation().write(to: url, options: .atomic)
+        return (try? drawing.dataRepresentation().write(to: url, options: .atomic)) != nil
     }
 }
 
@@ -1251,6 +1254,10 @@ struct PenLayer: View {
                         })
                         .transition(.move(edge: .bottom))
                 }
+            }
+            .onChange(of: desk.unsaved) { _, unsaved in
+                guard unsaved else { return }
+                shell.say(T("Рукопись пока не записалась — похоже, на \(Device.word) нет места.", "The handwriting isn’t saved yet — the \(Device.word) seems to be out of space."), for: 6)
             }
             .onChange(of: desk.open) { _, open in
                 if !open { shell.penRoom = 0 }

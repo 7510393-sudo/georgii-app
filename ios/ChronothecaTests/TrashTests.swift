@@ -144,13 +144,13 @@ final class TrashTests: XCTestCase {
         let earlier = cal.date(byAdding: .day, value: -2, to: day)!
         write("Туман над полем.", .diary, day)
         write("- [ ] Отвезти документы", .planner, earlier)
-        let first = try XCTUnwrap(PDFBook.make(.init(from: earlier, to: day), vault: vault))
+        let first = try XCTUnwrap(PDFBook.make(.init(from: earlier, to: day), vault: vault).url)
         let pages = CGPDFDocument(first as CFURL)?.numberOfPages
         XCTAssertEqual(pages, 3)
-        let second = try XCTUnwrap(PDFBook.make(.init(from: earlier, to: day), vault: vault))
+        let second = try XCTUnwrap(PDFBook.make(.init(from: earlier, to: day), vault: vault).url)
         XCTAssertNotEqual(first, second)
         XCTAssertTrue(FileManager.default.fileExists(atPath: first.path))
         let empty = cal.date(byAdding: .day, value: -10, to: day)!
-        XCTAssertNil(PDFBook.make(.init(from: empty, to: empty), vault: vault))
+        XCTAssertNil(PDFBook.make(.init(from: empty, to: empty), vault: vault).url)
     }
 }

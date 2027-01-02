@@ -104,6 +104,18 @@ final class TransferTests: XCTestCase {
         XCTAssertFalse(fm.fileExists(atPath: папка.appendingPathComponent("2026-09-22.md").path))
     }
 
+    /// Снимки с одним именем и размером, но разные: остаются оба (P1482).
+    func testРазныеСнимкиОдногоРазмераОстаютсяОба() throws {
+        let a = откуда.appendingPathComponent("Diary/2026/a.jpg"), b = куда.appendingPathComponent("Diary/2026/a.jpg")
+        for url in [a, b] { try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true) }
+        try Data("первый".utf8).write(to: a)
+        try Data("второй".utf8).write(to: b)
+        let report = Transfer.move(["Diary/2026/a.jpg"], from: откуда, to: куда)
+        XCTAssertEqual(report.kept, 1)
+        XCTAssertEqual(текст(a), "первый")
+        XCTAssertEqual(текст(b), "второй")
+    }
+
     // MARK: - Перенос
 
     func testЗаписиПереезжаютИИсчезаютСпрежнегоМеста() {

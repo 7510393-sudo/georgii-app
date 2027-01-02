@@ -205,12 +205,11 @@ enum Transfer {
         return Vault.folder(folder, in: root).appendingPathComponent(parts.joined(separator: "/"))
     }
 
-    /// Один ли это файл. Для записей сверяем побайтно: размер совпадает и у
-    /// разных дней, а спутать два разных дня — худшее, что тут может быть.
+    /// Один ли это файл — побайтно, и снимки тоже (P1482): имя и размер
+    /// совпадают и у разных файлов, а лишним тогда сочли бы единственный.
     private static func same(_ a: URL, _ b: URL) -> Bool {
         guard let ka = size(a), let kb = size(b), ka == kb else { return false }
-        guard a.pathExtension == "md" else { return true }
-        return (try? Data(contentsOf: a)) == (try? Data(contentsOf: b))
+        return FileManager.default.contentsEqual(atPath: a.path, andPath: b.path)
     }
 
     private static func size(_ url: URL) -> Int? {

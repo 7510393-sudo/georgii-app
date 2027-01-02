@@ -34,13 +34,16 @@ enum Reminders {
         }
     }
 
-    /// Заново расставить напоминания дня: прежние снять, по файлу завести.
-    static func sync(day: Date, rows: [PlanRow]) {
-        guard !testing else { return }
-        let center = UNUserNotificationCenter.current()
+    private struct Bell {
+        let id: String
+        let when: Date
+        let request: UNNotificationRequest
+    }
+
+    /// Звонки дня — по его плану.
+    private static func bells(day: Date, rows: [PlanRow], now: Date = Date()) -> [Bell] {
         let prefix = "bell." + Vault.stamp(day) + "."
-        let now = Date()
-        let wanted: [(String, UNNotificationRequest)] = rows.enumerated().compactMap { n, row in
+        return rows.enumerated().compactMap { n, row in
             guard row.isTask, !row.done, let bell = row.bell,
                   let when = moment(bell, on: day), when > now else { return nil }
             let content = UNMutableNotificationContent()
@@ -54,12 +57,82 @@ enum Reminders {
                                                         from: when)
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
             let id = prefix + "\(n)"
-            return (id, UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+            return Bell(id: id, when: when,
+                        request: UNNotificationRequest(identifier: id, content: content, trigger: trigger))
         }
+    }
+
+    /// Заново расставить напоминания дня: прежние снять, по файлу завести.
+    static func sync(day: Date, rows: [PlanRow]) {
+        guard !testing else { return }
+        let center = UNUserNotificationCenter.current()
+        let prefix = "bell." + Vault.stamp(day) + "."
+        let wanted = bells(day: day, rows: rows)
         center.getPendingNotificationRequests { pending in
             let old = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
             center.removePendingNotificationRequests(withIdentifiers: old)
-            for (_, request) in wanted { center.add(request) }
+            for bell in wanted { center.add(bell.request) }
+        }
+    }
+
+    /// На сколько дней вперёд расставляются звонки (P1480): приложение
+    /// могут не открывать и месяц.
+    static let ahead = 60
+    /// iPhone держит не больше 64 уведомлений приложения: семь — вечерним.
+    static let room = 57
+
+    /// Ближайшие звонки — те, что помещаются (P1480).
+    static func nearest(_ moments: [Date], room: Int = Reminders.room) -> Set<Int> {
+        Set(moments.indices.sorted { moments[$0] < moments[$1] }.prefix(room))
+    }
+
+    /// Расставить звонки всех ближайших дней разом. `away` — дни, чей план
+    /// ещё в iCloud: их прежние звонки не трогаем.
+    static func spread(_ days: [(Date, [PlanRow])], away: [Date]) {
+        guard !testing else { return }
+        let all = days.flatMap { bells(day: $0.0, rows: $0.1) }
+        let taken = nearest(all.map(\.when))
+        let wanted = all.indices.filter(taken.contains).map { all[$0].request }
+        let keep = away.map { "bell." + Vault.stamp($0) + "." }
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { pending in
+            let old = pending.map(\.identifier).filter { id in
+                id.hasPrefix("bell.") && !keep.contains { id.hasPrefix($0) }
+            }
+            center.removePendingNotificationRequests(withIdentifiers: old)
+            for request in wanted { center.add(request) }
+        }
+    }
+
+    // MARK: Звонит ли это устройство (P1480)
+
+    private static let toldKey = "reminders.told"
+
+    /// Колокольчики есть, а это устройство не зазвонит: уведомления или
+    /// звук выключены — сказать где включить. Сам по себе ответ приходит
+    /// один раз, пока ничего не изменилось; `always` — когда человек
+    /// только что поставил колокольчик.
+    static func trouble(always: Bool = false, _ say: @escaping (String) -> Void) {
+        guard !testing, !Vault.isPreview, !Vault.isUITest else { return }
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let code: String
+            switch settings.authorizationStatus {
+            case .notDetermined:
+                // Колокольчик поставили на другом устройстве — iPhone сам
+                // спросит разрешение.
+                return ask()
+            case .denied: code = "off"
+            default: code = settings.soundSetting == .disabled ? "mute" : ""
+            }
+            DispatchQueue.main.async {
+                let kept = UserDefaults.standard
+                let told = kept.string(forKey: toldKey) ?? ""
+                kept.set(code, forKey: toldKey)
+                guard !code.isEmpty, always || told != code else { return }
+                say(code == "off"
+                    ? T("Напоминания выключены: Настройки \(Device.word) → RollingDays → Уведомления", "Reminders are off: \(Device.word) Settings → RollingDays → Notifications")
+                    : T("Напоминания приходят без звука: Настройки \(Device.word) → RollingDays → Уведомления → Звуки", "Reminders come without sound: \(Device.word) Settings → RollingDays → Notifications → Sounds"))
+            }
         }
     }
 

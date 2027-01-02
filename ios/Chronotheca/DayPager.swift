@@ -289,9 +289,15 @@ struct DayPage: View {
             let vault = vault
             store.save()
             DispatchQueue.global(qos: .userInitiated).async {
-                let url = PDFBook.make(.init(from: date, to: date), vault: vault)
+                let made = PDFBook.make(.init(from: date, to: date), vault: vault, wait: 8)
                 DispatchQueue.main.async {
-                    if let url { Share.present([url]) } else { shell.say(T("В этом дне пока пусто — PDF соберётся, когда появится запись.", "This day is still empty — the PDF will come once there is an entry.")) }
+                    switch made {
+                    case .done(let url, let left):
+                        if let left { shell.say(left, for: 6) }
+                        Share.present([url])
+                    case .failed(let why): shell.say(why, for: 4)
+                    case .empty: shell.say(T("В этом дне пока пусто — PDF соберётся, когда появится запись.", "This day is still empty — the PDF will come once there is an entry."))
+                    }
                 }
             }
         } label: {

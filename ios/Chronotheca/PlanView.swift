@@ -504,6 +504,7 @@ struct PlanView: View {
             // перехода в следующее дело.
             onDone: {
                 if typingIn == id { typingIn = nil }
+                store.renamed(id)
                 store.save()
                 store.checkSeries(id)
             },

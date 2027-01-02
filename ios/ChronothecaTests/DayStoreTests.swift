@@ -46,6 +46,26 @@ final class DayStoreTests: XCTestCase {
         XCTAssertNotNil(вчера.addTask())
     }
 
+    /// Дело переименовали — ответ «Как прошло?» идёт за ним (P1484).
+    func testОтветИдётЗаПереименованнымДелом() throws {
+        vault.write("- [x] Врач", to: .planner, for: DayStore.today())
+        let day = store(0)
+        day.answers = ["Врач": "всё хорошо"]
+        let i = try XCTUnwrap(day.planRows.firstIndex { $0.text == "Врач" })
+        day.planRows[i].text = "Врач, осмотр"
+        day.renamed(day.planRows[i].id)
+        XCTAssertEqual(day.answers, ["Врач, осмотр": "всё хорошо"])
+        XCTAssertTrue(day.shareText().contains("Врач, осмотр: всё хорошо"))
+    }
+
+    /// Из сотни звонков остаются ближайшие (P1480).
+    func testБлижайшиеЗвонки() {
+        let now = Date()
+        let moments = (0..<100).map { now.addingTimeInterval(Double(100 - $0) * 60) }
+        let taken = Reminders.nearest(moments, room: 10)
+        XCTAssertEqual(taken, Set(90..<100))
+    }
+
     func testПланБудущегоДняОткрыт() {
         // Ради этого планировщик и нужен: дела заводят заранее.
         let завтра = store(1)

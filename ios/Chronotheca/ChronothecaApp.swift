@@ -134,7 +134,10 @@ struct ChronothecaApp: App {
                     Repeats.extendAll(vault: vault, open: store.date)
                     // Пролежавшее в корзине 30 дней — стереть (P371, одна корзина P954).
                     Trash.purgeOld(vault)
-                    store.syncUpcomingReminders()
+                    // Колокольчики есть, а это устройство промолчит — сказать (P1480).
+                    store.syncUpcomingReminders {
+                        Reminders.trouble { shell.say($0, for: 6) }
+                    }
                     store.fetchWeatherIfNeeded()
                     // Записи давно не уходят в iCloud — мягко сказать, раз в день (P575).
                     if vault.uploadStuck(), Vault.mayTellStuck() {

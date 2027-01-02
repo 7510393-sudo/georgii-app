@@ -1033,10 +1033,8 @@ struct RollerSheet: View {
         // (P260). Запрещено — сказать, где разрешить.
         if bellValue != nil {
             let shell = shell
-            Reminders.ask { ok in
-                if !ok {
-                    shell.say(T("Напоминания выключены: Настройки \(Device.word) → RollingDays → Уведомления", "Reminders are off: \(Device.word) Settings → RollingDays → Notifications"))
-                }
+            Reminders.ask { _ in
+                Reminders.trouble(always: true) { shell.say($0, for: 4) }
             }
         }
         shell.overlays.roller = nil

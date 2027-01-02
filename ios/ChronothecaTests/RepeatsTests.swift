@@ -52,6 +52,11 @@ final class RepeatsTests: XCTestCase {
         let годы = Repeats.dates(.year, anchor: day(2028, 2, 29), after: day(2028, 2, 29),
                                  through: day(2032, 3, 1))
         XCTAssertEqual(годы, [day(2029, 2, 28), day(2030, 2, 28), day(2031, 2, 28), day(2032, 2, 29)])
+        // Повтор не кончается и через десять лет (P1481).
+        XCTAssertEqual(Repeats.dates(.day, anchor: day(2026, 1, 1), after: day(2036, 3, 1), through: day(2036, 3, 3)),
+                       [day(2036, 3, 2), day(2036, 3, 3)])
+        XCTAssertEqual(Repeats.dates(.month, anchor: day(2026, 1, 31), after: day(2036, 2, 29), through: day(2036, 4, 30)),
+                       [day(2036, 3, 31), day(2036, 4, 30)])
     }
 
     func testПовторВписываетсяИЧужоеНеТрогается() {

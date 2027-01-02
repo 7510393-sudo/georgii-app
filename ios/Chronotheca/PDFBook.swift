@@ -23,6 +23,8 @@ enum PDFBook {
     private struct Day {
         let date: Date
         let tasks: [PlanRow]
+        /// Дела и события Календаря по порядку страницы (P1483).
+        let plan: [PlanRow]
         let title: String
         let text: String
         let answers: [String: String]
@@ -31,7 +33,7 @@ enum PDFBook {
 
         var isEmpty: Bool {
             tasks.isEmpty && title.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                && strip.isEmpty
+                && strip.isEmpty && !answers.values.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
     }
 
@@ -43,30 +45,109 @@ enum PDFBook {
                height: page.height - margin * 2 - 18)
     }
 
+    /// Что вышло (P1485).
+    enum Made {
+        /// Файл и слова о том, чего в нём нет; всё вошло — `nil`.
+        case done(URL, String?)
+        case empty
+        /// Книги нет, и сказано почему.
+        case failed(String)
+
+        var url: URL? { if case .done(let url, _) = self { return url } else { return nil } }
+    }
+
+    /// Чего ждали из iCloud и не дождались. Ждать можно всей книге вместе,
+    /// а не каждому снимку.
+    private final class Cloud {
+        var days = 0
+        var photos = 0
+        private let until: Date
+
+        init(wait: TimeInterval) { until = Date().addingTimeInterval(wait) }
+
+        /// Подождать ещё полсекунды; `false` — ждать больше нельзя.
+        func wait() -> Bool {
+            guard Date() < until, !Thread.isMainThread else { return false }
+            Thread.sleep(forTimeInterval: 0.5)
+            return true
+        }
+
+        var words: String? {
+            guard days + photos > 0 else { return nil }
+            return T("Ещё не скачались из iCloud и не вошли: дней — \(days), снимков — \(photos). Можно собрать ещё раз чуть позже.",
+                     "Not downloaded from iCloud yet and left out: days — \(days), photos — \(photos). You can make it again a little later.")
+        }
+    }
+
+    /// Снимок; он ещё в iCloud — попросить и подождать.
+    private static func photo(_ url: URL, side: CGFloat, cloud: Cloud) -> UIImage? {
+        if let got = Photo.load(url, side: side) { return got }
+        let fm = FileManager.default
+        func away() -> Bool {
+            if fm.fileExists(atPath: url.deletingLastPathComponent()
+                .appendingPathComponent("." + url.lastPathComponent + ".icloud").path) { return true }
+            var fresh = url
+            fresh.removeAllCachedResourceValues()
+            return (try? fresh.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?
+                .ubiquitousItemDownloadingStatus == .notDownloaded
+        }
+        guard away() else { return nil }
+        try? fm.startDownloadingUbiquitousItem(at: url)
+        while away() {
+            guard cloud.wait() else { cloud.photos += 1; return nil }
+        }
+        return Photo.load(url, side: side)
+    }
+
     /// Собрать книгу. Пустых дней в ней нет. Нет ни одного дня с записью —
-    /// книги нет.
-    static func make(_ o: Options, vault: Vault) -> URL? {
+    /// книги нет. Дней и снимков из iCloud ждёт не дольше `wait` секунд.
+    static func make(_ o: Options, vault: Vault, wait: TimeInterval = 0) -> Made {
         let cal = Calendar.current
+        let cloud = Cloud(wait: wait)
         var days: [Day] = []
+        var late: [Date] = []
         var date = cal.startOfDay(for: min(o.from, o.to))
         let end = cal.startOfDay(for: max(o.from, o.to))
         while date <= end {
-            let day = read(date, vault: vault)
-            if !day.isEmpty { days.append(day) }
+            if let day = read(date, vault: vault) {
+                if !day.isEmpty { days.append(day) }
+            } else {
+                late.append(date)
+            }
             guard let next = cal.date(byAdding: .day, value: 1, to: date) else { break }
             date = next
         }
-        guard !days.isEmpty, let root = vault.root else { return nil }
+        while !late.isEmpty, cloud.wait() {
+            late = late.filter { date in
+                guard let day = read(date, vault: vault) else { return true }
+                if !day.isEmpty { days.append(day) }
+                return false
+            }
+        }
+        cloud.days = late.count
+        days.sort { $0.date < $1.date }
+        guard let root = vault.root else { return .empty }
+        guard !days.isEmpty else { return cloud.words.map { Made.failed($0) } ?? Made.empty }
 
         let format = UIGraphicsPDFRendererFormat()
         format.documentInfo = [kCGPDFContextTitle as String: title(o),
                                kCGPDFContextCreator as String: T("RollingDays", "RollingDays")]
-        let data = UIGraphicsPDFRenderer(bounds: page, format: format).pdfData { ctx in
-            cover(o, days: days, ctx: ctx)
-            for day in days {
-                layOut(dayText(day, o: o, vault: vault), footer: Ru.longDate(day.date), ctx: ctx)
+        // Сразу в файл и по дню за раз (P1485): книга за годы со снимками в
+        // памяти не помещалась. Пишем в стороне, в папку — готовое.
+        let draft = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pdf")
+        defer { try? FileManager.default.removeItem(at: draft) }
+        let full = T("PDF не записался — может быть, на \(Device.word) нет места.",
+                     "The PDF couldn’t be written — the \(Device.word) may be out of space.")
+        do {
+            try UIGraphicsPDFRenderer(bounds: page, format: format).writePDF(to: draft) { ctx in
+                cover(o, days: days, ctx: ctx)
+                for day in days {
+                    autoreleasepool {
+                        layOut(dayText(day, o: o, vault: vault, cloud: cloud), footer: Ru.longDate(day.date), ctx: ctx)
+                    }
+                }
             }
-        }
+        } catch { return .failed(full) }
 
         let dir = root.appendingPathComponent("PDF")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -77,20 +158,25 @@ enum PDFBook {
             url = dir.appendingPathComponent(name + " (\(n)).pdf")
             n += 1
         }
-        do { try data.write(to: url, options: .withoutOverwriting) } catch { return nil }
-        return url
+        do { try FileManager.default.copyItem(at: draft, to: url) } catch { return .failed(full) }
+        return .done(url, cloud.words)
     }
 
     private static func title(_ o: Options) -> String {
         T("RollingDays: ", "RollingDays: ") + Ru.longDate(min(o.from, o.to)) + " — " + Ru.longDate(max(o.from, o.to))
     }
 
-    private static func read(_ date: Date, vault: Vault) -> Day {
-        let rows = Plan.rows(from: DayFile(text: vault.read(.planner, for: date)).body)
-        let file = DayFile(text: vault.read(.diary, for: date))
+    /// День из файлов; `nil` — он ещё в iCloud.
+    private static func read(_ date: Date, vault: Vault) -> Day? {
+        let planned = vault.reading(.planner, for: date), written = vault.reading(.diary, for: date)
+        guard planned != .away, written != .away else { return nil }
+        let rows = Plan.rows(from: DayFile(text: planned.text).body)
+        let events = DayEvents.shown(DayEvents.items(for: date), marks: DayEvents.marks(in: rows))
+        let file = DayFile(text: written.text)
         let diary = Diary(body: file.body, known: rows.map(\.text))
         return Day(date: date,
                    tasks: rows.filter(\.isTask),
+                   plan: PlanOrder.rows(rows, events: events),
                    title: file.value("title") ?? "",
                    text: diary.text,
                    answers: diary.answers,
@@ -144,7 +230,7 @@ enum PDFBook {
 
     // MARK: - День
 
-    private static func dayText(_ day: Day, o: Options, vault: Vault) -> NSAttributedString {
+    private static func dayText(_ day: Day, o: Options, vault: Vault, cloud: Cloud) -> NSAttributedString {
         let out = NSMutableAttributedString()
         let serif = { (size: CGFloat) in UIFont(name: "Georgia", size: size) ?? .systemFont(ofSize: size) }
         let ink = UIColor(white: 0.12, alpha: 1)
@@ -158,7 +244,7 @@ enum PDFBook {
         }
         func image(_ link: String, width: CGFloat) -> NSAttributedString? {
             guard let url = vault.mediaURL(link, for: day.date),
-                  let picture = Photo.load(url, side: 1400) else { return nil }
+                  let picture = photo(url, side: 1400, cloud: cloud) else { return nil }
             let scale = min(width / picture.size.width, 360 / picture.size.height)
             let attachment = NSTextAttachment()
             attachment.image = picture
@@ -175,9 +261,9 @@ enum PDFBook {
             add("", .systemFont(ofSize: 4), after: 10)
         }
 
-        if o.plan, !day.tasks.isEmpty {
+        if o.plan, !day.plan.isEmpty {
             add(T("ПЛАН", "PLAN"), .systemFont(ofSize: 10, weight: .semibold), soft, after: 4)
-            for task in day.tasks {
+            for task in day.plan {
                 let mark = task.done ? "☑" : "☐"
                 let time = task.time.map { Clock.show($0) + "  " } ?? ""
                 add(mark + "  " + time + Geo.stripped(task.text), .systemFont(ofSize: 12.5), after: 3)
@@ -188,19 +274,15 @@ enum PDFBook {
         let asked = day.answers.filter { !$0.value.trimmingCharacters(in: .whitespaces).isEmpty }
         if !asked.isEmpty {
             add(T("КАК ПРОШЛО?", "HOW DID IT GO?"), .systemFont(ofSize: 10, weight: .semibold), soft, after: 4)
-            for task in day.tasks where asked[task.text] != nil {
+            // И ответы, чьё дело потом переименовали или убрали (P1483).
+            let known = day.plan.map(\.text).filter { asked[$0] != nil }
+            let names = known.enumerated().filter { known.firstIndex(of: $1) == $0 }.map(\.element)
+            for name in names + asked.keys.filter({ !known.contains($0) }).sorted() {
                 // Снимки в ответе (P407) — картинками под строкой, голос и
                 // файлы — словом, точки — без координат.
-                let said = asked[task.text] ?? ""
+                let said = asked[name] ?? ""
                 let shots = Diary.anywhere(in: said).filter { Diary.kind(of: $0.link) == .photo }
-                var words = said as NSString
-                for piece in shots.reversed() { words = words.replacingCharacters(in: piece.range, with: "") as NSString }
-                let line = Geo.stripped(words as String)
-                    .replacingOccurrences(of: #"\[([^\]\n]*)\]\((<[^>\n]+>|[^)\s]+)\)"#, with: "[$1]",
-                                          options: .regularExpression)
-                    .replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
-                    .trimmingCharacters(in: .whitespaces)
-                add(Geo.stripped(task.text) + ": " + line, serif(12.5), after: 3)
+                add(Geo.stripped(name) + ": " + Diary.worded(said), serif(12.5), after: 3)
                 if o.photos {
                     for piece in shots {
                         if let picture = image(piece.link, width: body.width) {
@@ -253,7 +335,7 @@ enum PDFBook {
                 let side = (body.width - 16) / 3
                 for (i, link) in pictures.enumerated() {
                     guard let url = vault.mediaURL(link, for: day.date),
-                          let picture = Photo.load(url, side: 600) else { continue }
+                          let picture = photo(url, side: 600, cloud: cloud) else { continue }
                     let attachment = NSTextAttachment()
                     attachment.image = PhotoAttachment.square(picture, side: side)
                     attachment.bounds = CGRect(x: 0, y: 0, width: side, height: side)
@@ -338,6 +420,9 @@ struct PDFSheet: View {
     @State private var photos = true
     @State private var working = false
     @State private var nothing = false
+    /// Почему книги нет и чего в готовой не хватает (P1485).
+    @State private var failed: String?
+    @State private var missed: String?
     /// Собранный файл: пока он не пуст, человек видит не кнопку «Собрать»,
     /// а готовый результат — где файл лежит, и «Поделиться» ещё раз, если
     /// системное окно не открылось само (решение P304).
@@ -376,7 +461,8 @@ struct PDFSheet: View {
                     Section {
                         Button(T("Поделиться", "Share")) { Share.present([result]) }
                     } footer: {
-                        Text(T("Готово: «\(result.lastPathComponent)» лежит в папке записей, в «PDF».", "Done: “\(result.lastPathComponent)” is in your entries folder, in “PDF”."))
+                        Text(T("Готово: «\(result.lastPathComponent)» лежит в папке записей, в «PDF».", "Done: “\(result.lastPathComponent)” is in your entries folder, in “PDF”.")
+                             + (missed.map { "\n\n" + $0 } ?? ""))
                     }
                 } else {
                     Section {
@@ -403,6 +489,9 @@ struct PDFSheet: View {
             }
             .alert(T("За этот срок записей нет", "No entries in this period"), isPresented: $nothing) {
                 Button(T("Понятно", "OK")) { nothing = false }
+            }
+            .alert(failed ?? "", isPresented: Binding(get: { failed != nil }, set: { if !$0 { failed = nil } })) {
+                Button(T("Понятно", "OK")) { failed = nil }
             }
         }
     }
@@ -435,10 +524,15 @@ struct PDFSheet: View {
         let options = PDFBook.Options(from: range.0, to: range.1, plan: plan, photos: photos)
         let vault = vault
         DispatchQueue.global(qos: .userInitiated).async {
-            let url = PDFBook.make(options, vault: vault)
+            let made = PDFBook.make(options, vault: vault, wait: 40)
             DispatchQueue.main.async {
                 working = false
-                guard let url else { nothing = true; return }
+                let url: URL
+                switch made {
+                case .empty: nothing = true; return
+                case .failed(let why): failed = why; return
+                case .done(let file, let left): url = file; missed = left
+                }
                 Feel.done()
                 // Лист не закрываем: закрыть и тут же открыть поверх него
                 // системное окно «Поделиться» — гонка, из-за которой оно

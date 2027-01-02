@@ -166,6 +166,20 @@ struct Diary: Equatable {
         return found
     }
 
+    /// Ответ словами — для PDF и «Поделиться»: без снимков, голос и файлы —
+    /// названием, точки — без координат.
+    static func worded(_ text: String) -> String {
+        var out = text
+        for piece in anywhere(in: text).reversed() {
+            out = (out as NSString).replacingCharacters(in: piece.range, with: "")
+        }
+        return Geo.stripped(out)
+            .replacingOccurrences(of: #"\[([^\]\n]*)\]\((<[^>\n]+>|[^)\s]+)\)"#, with: "[$1]",
+                                  options: .regularExpression)
+            .replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+    }
+
     /// Снимки где угодно в тексте — и посреди фразы (P357). Сюда снимок
     /// мог попасть при переносе; показывать его буквами нельзя, и вернуть
     /// его в полоску нужно уметь, где бы он ни стоял.

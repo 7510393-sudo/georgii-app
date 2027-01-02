@@ -20,10 +20,17 @@ enum WidgetShare {
         else { return }
         // Пустые дела (только начатые) виджету не нужны (P470). Время — как
         // у телефона, «9:30 PM» или «21:30» (P1006): виджет его только показывает.
-        let tasks = rows.filter { $0.isTask && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }.map { Shared.Task(text: $0.text, time: $0.time.map(Clock.show), done: $0.done) }
+        // С событиями Календаря, как на странице (P1483).
+        let events = DayEvents.shown(DayEvents.cachedItems(for: day), marks: DayEvents.marks(in: rows))
+        let tasks = PlanOrder.rows(rows, events: events).filter { $0.isTask && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }.map { Shared.Task(text: $0.text, time: $0.time.map(Clock.show), done: $0.done) }
         let shared = Shared(day: Vault.stamp(day), tasks: tasks)
-        guard let data = try? JSONEncoder().encode(shared) else { return }
-        try? data.write(to: dir.appendingPathComponent("today.json"), options: .atomic)
+        let coder = JSONEncoder()
+        coder.outputFormatting = .sortedKeys
+        guard let data = try? coder.encode(shared) else { return }
+        let url = dir.appendingPathComponent("today.json")
+        // То же самое — виджет не будим.
+        guard (try? Data(contentsOf: url)) != data else { return }
+        try? data.write(to: url, options: .atomic)
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

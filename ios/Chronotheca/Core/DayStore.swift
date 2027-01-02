@@ -434,8 +434,26 @@ final class DayStore: ObservableObject {
     /// Каким дело серии было, когда день читали или когда о нём спросили в
     /// последний раз: по нему видно, что его поправили.
     private var seriesSeen: [UUID: PlanRow] = [:]
+    /// Как дело называлось, когда по нему искали ответ «Как прошло?».
+    private var named: [UUID: String] = [:]
+
+    /// Дело переименовали — его ответ «Как прошло?» идёт за ним (P1484):
+    /// ответ в файле привязан к названию и прежде терялся из виду.
+    func renamed(_ id: UUID) {
+        guard let i = index(of: id) else { return }
+        let old = named[id] ?? "", now = planRows[i].text
+        named[id] = now
+        guard canEditDiary, old != now, !Repeats.blank(old), !Repeats.blank(now),
+              let said = answers[old], !said.isEmpty, (answers[now] ?? "").isEmpty,
+              !planRows.contains(where: { $0.isTask && $0.text == old }) else { return }
+        var moved = answers
+        moved[now] = said
+        moved[old] = nil
+        answers = moved
+    }
 
     private func noteSeries() {
+        named = Dictionary(planRows.map { ($0.id, $0.text) }, uniquingKeysWith: { a, _ in a })
         seriesSeen = Dictionary(uniqueKeysWithValues:
             planRows.filter { $0.repeats != nil }.map { ($0.id, $0) })
     }
@@ -624,12 +642,19 @@ final class DayStore: ObservableObject {
     /// они ничего не скажут; точки — словами и координатами.
     func shareText() -> String {
         var out = Ru.weekday(date).capitalized + ", " + Ru.longDate(date)
-        let plan = tasks.filter { !$0.text.isEmpty }
+        // Вместе с событиями Календаря — как на странице (P1483).
+        let events = DayEvents.shown(DayEvents.cachedItems(for: date), marks: DayEvents.marks(in: planRows))
+        let plan = PlanOrder.rows(planRows, events: events).filter { !$0.text.isEmpty }
         if !plan.isEmpty {
             out += T("\n\nПлан:\n", "\n\nPlan:\n") + plan.map { row in
                 (row.done ? "✓ " : "• ") + (row.time.map { Clock.show($0) + " " } ?? "") + row.text
             }.joined(separator: "\n")
         }
+        let went = plan.compactMap { row -> String? in
+            guard let said = answers[row.text].map({ Diary.worded($0) }), !said.isEmpty else { return nil }
+            return Geo.stripped(row.text) + ": " + said
+        }
+        if !went.isEmpty { out += "\n\n" + T("Как прошло?", "How did it go?") + "\n" + went.joined(separator: "\n") }
         let lines = diaryText.components(separatedBy: "\n").compactMap { line -> String? in
             if !Diary.links(in: line).isEmpty { return nil }
             if let point = Geo.point(in: line) { return "📍 " + point.label }
@@ -1492,21 +1517,41 @@ final class DayStore: ObservableObject {
             || answers.values.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
     }
 
-    /// Расставить напоминания на две недели вперёд — по файлам: колокольчик
-    /// могли поставить на другом устройстве или в редакторе на Mac.
-    func syncUpcomingReminders() {
+    /// Чтение ближайших дней — в стороне от экрана и по очереди.
+    private static let bellQueue = DispatchQueue(label: "chronotheca.bells", qos: .utility)
+
+    /// Расставить напоминания на два месяца вперёд (P1480, прежде — две
+    /// недели) — по файлам: колокольчик могли поставить на другом устройстве
+    /// или в редакторе на Mac. Заодно — дела сегодняшнего дня виджету, даже
+    /// если открыт другой день (P1483). `bells` — колокольчики есть.
+    func syncUpcomingReminders(bells: (() -> Void)? = nil) {
         guard vault.root != nil else { return }
-        let cal = Calendar.current
-        for k in 0..<14 {
-            guard let day = cal.date(byAdding: .day, value: k, to: DayStore.today()) else { continue }
-            let reading = vault.reading(.planner, for: day)
-            if reading == .away { continue }
-            Reminders.sync(day: day, rows: Plan.rows(from: DayFile(text: reading.text).body))
+        let vault = vault
+        let today = DayStore.today()
+        Self.bellQueue.async {
+            let cal = Calendar.current
+            var days: [(Date, [PlanRow])] = []
+            var away: [Date] = []
+            for k in 0..<Reminders.ahead {
+                guard let day = cal.date(byAdding: .day, value: k, to: today) else { continue }
+                let reading = vault.reading(.planner, for: day)
+                if reading == .away { away.append(day); continue }
+                days.append((day, Plan.rows(from: DayFile(text: reading.text).body)))
+            }
+            Reminders.spread(days, away: away)
+            let any = days.contains { $0.1.contains { $0.isTask && !$0.done && $0.bell != nil } }
+            let now = days.first { $0.0 == today }?.1
+            DispatchQueue.main.async {
+                if let now { WidgetShare.publish(day: today, rows: now) }
+                if any { bells?() }
+            }
         }
     }
 
     /// Человек вернулся в приложение: сверить день с диском заново.
     func comeBack(newDay: Bool) {
+        // Календарь могли поправить, пока приложение стояло (P1483).
+        DayEvents.forgetCache()
         retries = 0
         // Пока приложение стояло, дни могли поправить в другом месте (P679).
         ReadyPages.shared.forget()

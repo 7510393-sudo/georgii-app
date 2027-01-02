@@ -154,8 +154,18 @@ enum Repeats {
         let from = cal.startOfDay(for: after)
         let to = cal.startOfDay(for: through)
         var out: [Date] = []
-        var k = 1
-        while k < 2000 {
+        // Счёт — сразу около `after` (P1481): от первого дня серии повторы
+        // кончались на двухтысячном, ежедневные — через пять с половиной лет.
+        let gone: Int
+        switch every {
+        case .day:   gone = cal.dateComponents([.day], from: start, to: from).day ?? 0
+        case .week:  gone = (cal.dateComponents([.day], from: start, to: from).day ?? 0) / 7
+        case .month: gone = cal.dateComponents([.month], from: start, to: from).month ?? 0
+        case .year:  gone = cal.dateComponents([.year], from: start, to: from).year ?? 0
+        }
+        let first = max(1, gone - 1)
+        var k = first
+        while k < first + 2000 {
             let next: Date?
             switch every {
             case .day:   next = cal.date(byAdding: .day, value: k, to: start)

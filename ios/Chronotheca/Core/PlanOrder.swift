@@ -39,6 +39,19 @@ enum PlanOrder {
         return out
     }
 
+    /// Дела и события строками, как на странице, — для PDF, «Поделиться» и
+    /// виджета (P1483).
+    static func rows(_ rows: [PlanRow], events: [DayEvents.Shown]) -> [PlanRow] {
+        let tasks = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let shown = Dictionary(events.map { ($0.key, $0.row) }, uniquingKeysWith: { a, _ in a })
+        return items(rows: rows, events: events).compactMap { item in
+            switch item {
+            case .task(let id): return tasks[id]
+            case .event(let key): return shown[key]
+            }
+        }
+    }
+
     /// Какие события уже поставлены на место. Смотрится и сам файл плана:
     /// сразу после переноса события ещё не перечитаны из Календаря, и без
     /// этого перенесённое возвращалось наверх (P1250).
