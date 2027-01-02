@@ -26,6 +26,8 @@ struct Place: Identifiable, Equatable {
     var text: String = ""
     /// Значок на карте — словом, как он лежит в шапке файла (P234).
     var mark: String = Glyph.standard
+    /// Чужие строки шапки (P1476): остаются в файле при правке места.
+    var foreign: [MetaLine] = []
     /// Имя файла, если место уже лежит в папке.
     var file: String?
 
@@ -49,6 +51,7 @@ struct Place: Identifiable, Equatable {
         self.init(name: parsed.value("name") ?? fallback, coordinate: where_,
                   text: parsed.body, file: file)
         mark = parsed.value("icon").flatMap(Glyph.fromFile) ?? Glyph.standard
+        foreign = parsed.foreign(besides: ["name", "place", "icon"])
     }
 
     /// Файл места таким, каким он ляжет в папку.
@@ -57,6 +60,7 @@ struct Place: Identifiable, Equatable {
         out.set("name", name)
         out.set("place", Geo.text(coordinate))
         out.set("icon", Glyph.fileWord(mark))
+        out.meta += foreign
         return out.text
     }
 

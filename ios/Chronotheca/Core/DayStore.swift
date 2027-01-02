@@ -1338,6 +1338,8 @@ final class DayStore: ObservableObject {
         }
         let ownPlan = own(.planner, plan.text)
         let ownDiary = own(.diary, diaryFile.text)
+        foreign = [.planner: DayFile(text: shown[.planner] ?? "").foreign(besides: Self.planKeys),
+                   .diary: DayFile(text: shown[.diary] ?? "").foreign(besides: Self.diaryKeys)]
         loadedDate = date
         loadedRoot = vault.root
         DayStore.trace("день перечитан" + (merge ? " (вторая версия)" : "")
@@ -1521,9 +1523,17 @@ final class DayStore: ObservableObject {
     }
 
     /// План дня таким, каким он ляжет в файл.
+    /// Чужие строки шапки открытого дня (P1476): метки из Obsidian и прочее.
+    /// Прежде шапка собиралась заново из своих ключей, и при первой правке
+    /// дня они стирались.
+    private var foreign: [Vault.Folder: [MetaLine]] = [:]
+    private static let planKeys = ["date"]
+    private static let diaryKeys = ["date", "title", "place", "weather", "edited"]
+
     private func planFile() -> DayFile {
         var plan = DayFile(body: Plan.body(from: planRows))
         plan.set("date", Vault.stamp(date))
+        plan.meta += foreign[.planner] ?? []
         return plan
     }
 
@@ -1540,6 +1550,7 @@ final class DayStore: ObservableObject {
         if let place { diary.set("place", place) }
         if let weather { diary.set("weather", weather) }
         if let lastEdit { diary.set("edited", DayStore.moment(lastEdit)) }
+        diary.meta += foreign[.diary] ?? []
         return diary
     }
 

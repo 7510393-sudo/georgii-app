@@ -76,7 +76,8 @@ enum DayOneImport {
             do { data = try Data(contentsOf: folder.appendingPathComponent(name)) } catch {
                 throw Failure.unreadable(error.localizedDescription)
             }
-            out += try entries(from: data)
+            // Посторонний .json рядом с выгрузкой переносу не мешает (P1477).
+            out += (try? entries(from: data)) ?? []
         }
         guard !out.isEmpty else { throw Failure.noEntries }
         return out.sorted { $0.date < $1.date }
@@ -171,24 +172,6 @@ enum DayOneImport {
 
     // MARK: - Перенос
 
-    private static var doneURL: URL? {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("import-dayone.json")
-    }
-
-    static func alreadyDone() -> Set<String> {
-        guard let url = doneURL, let data = try? Data(contentsOf: url),
-              let list = try? JSONDecoder().decode([String].self, from: data) else { return [] }
-        return Set(list)
-    }
-
-    private static func remember(_ done: Set<String>) {
-        guard let url = doneURL else { return }
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
-                                                 withIntermediateDirectories: true)
-        if let data = try? JSONEncoder().encode(done.sorted()) { try? data.write(to: url, options: .atomic) }
-    }
-
     /// Перенести выгрузку в архив. Работает в стороне от главного потока;
     /// `step` — сколько дней из скольких пройдено.
     static func run(folder: URL, vault: Vault, step: @escaping (Int, Int) -> Void) -> Result<Report, Failure> {
@@ -197,12 +180,10 @@ enum DayOneImport {
             return .failure(.unreadable(error.localizedDescription))
         }
         guard let root = vault.root else { return .failure(.unreadable("—")) }
-        var done = alreadyDone()
+        var log = ImportLog("import-dayone")
         var report = Report()
-        let fresh = list.filter { e in
-            if done.contains(e.uuid) { report.again += 1; return false }
-            return true
-        }
+        let (fresh, again) = log.split(list, vault: vault, key: { $0.uuid }, day: { $0.day }, stands: stands)
+        report.again = again.count
         let byDay = Dictionary(grouping: fresh, by: \.day)
         let days = byDay.keys.sorted()
         // Где лежат файлы выгрузки: имя без расширения → файл.
@@ -257,13 +238,27 @@ enum DayOneImport {
             if Vault.write(file.text, to: url) == nil {
                 report.days += 1
                 report.entries += entries.count
-                for e in entries { done.insert(e.uuid) }
+                log.add(entries.map(\.uuid))
             } else {
                 report.skipped += entries.count
             }
         }
-        remember(done)
+        log.save()
         return .success(report)
+    }
+
+    /// Запись уже стоит в файле дня: её время и первая строка на месте.
+    static func stands(_ e: Entry, in body: String) -> Bool {
+        let first = e.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            .components(separatedBy: "\n").first ?? ""
+        // Начинается со снимка — ссылка у нас своя.
+        let picture = first.isEmpty || first.hasPrefix("![")
+        if picture && e.media.isEmpty { return false }
+        let head = e.time + " " + (picture ? "" : first)
+        return body.components(separatedBy: "\n").contains { line in
+            picture ? line.hasPrefix(head + "![") || line.hasPrefix(head + "[")
+                    : line.trimmingCharacters(in: .whitespaces) == head.trimmingCharacters(in: .whitespaces)
+        }
     }
 
     static func kind(for folder: String) -> Vault.Folder {
@@ -450,6 +445,8 @@ struct DayOneImportView: View {
         }
         store.save()
         progress = (0, 0)
+        // Экран не гаснет, пока идёт перенос (P1477).
+        UIApplication.shared.isIdleTimerDisabled = true
         DispatchQueue.global(qos: .userInitiated).async {
             let opened = url.startAccessingSecurityScopedResource()
             defer { if opened { url.stopAccessingSecurityScopedResource() } }
@@ -458,6 +455,7 @@ struct DayOneImportView: View {
             }
             DispatchQueue.main.async {
                 progress = nil
+                UIApplication.shared.isIdleTimerDisabled = false
                 switch outcome {
                 case .failure(let f):
                     problem = f.text

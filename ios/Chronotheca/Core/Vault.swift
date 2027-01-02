@@ -1154,8 +1154,12 @@ final class Vault: ObservableObject {
                       log: EditLog = EditLog(), day: String? = nil, newer: Bool? = nil) -> String {
         var file = DayFile(text: current)
         let theirs = DayFile(text: other)
-        for line in theirs.meta where (file.value(line.key) ?? "").isEmpty && !line.value.isEmpty {
-            file.set(line.key, line.value)
+        for line in theirs.meta where !(line.value.isEmpty && line.more.isEmpty) {
+            if let i = file.meta.firstIndex(where: { $0.key == line.key }) {
+                if file.meta[i].value.isEmpty && file.meta[i].more.isEmpty { file.meta[i] = line }
+            } else {
+                file.meta.append(line)
+            }
         }
         guard diary else {
             let mine = Plan.rows(from: file.body)

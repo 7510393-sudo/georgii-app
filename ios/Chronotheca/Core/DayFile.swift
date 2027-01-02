@@ -4,6 +4,10 @@ import Foundation
 struct MetaLine: Equatable {
     var key: String
     var value: String
+    /// Строки под ключом, как они стоят в файле (P1476): список меток
+    /// Obsidian — «  - работа» под «tags:», примечание. У строк до первого
+    /// ключа он пустой.
+    var more: [String] = []
 }
 
 /// Разбор и сборка файла записи.
@@ -46,7 +50,15 @@ struct DayFile: Equatable {
            let close = lines.dropFirst().firstIndex(where: {
                $0.trimmingCharacters(in: .whitespaces) == DayFile.fence }) {
             for line in lines[1..<close] {
-                guard let colon = line.firstIndex(of: ":") else { continue }
+                // Строка с отступом, пункт списка, примечание или без
+                // двоеточия — не ключ: хранится под прежним как есть (P1476).
+                let mark = line.drop(while: { $0 == " " || $0 == "\t" }).first
+                let under = !meta.isEmpty && (line.first == " " || line.first == "\t")
+                guard !under, mark != "-", mark != "#", let colon = line.firstIndex(of: ":") else {
+                    if meta.isEmpty { meta.append(MetaLine(key: "", value: "")) }
+                    meta[meta.count - 1].more.append(line)
+                    continue
+                }
                 let key = String(line[line.startIndex..<colon]).trimmingCharacters(in: .whitespaces)
                 let value = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
                 if !key.isEmpty { meta.append(MetaLine(key: key, value: value)) }
@@ -62,12 +74,27 @@ struct DayFile: Equatable {
         var out = ""
         if !meta.isEmpty {
             out += DayFile.fence + "\n"
-            for line in meta { out += "\(line.key): \(line.value)\n" }
+            for line in meta {
+                if !line.key.isEmpty {
+                    out += line.value.isEmpty && !line.more.isEmpty ? line.key + ":\n" : "\(line.key): \(line.value)\n"
+                }
+                for raw in line.more { out += raw + "\n" }
+            }
             out += DayFile.fence + "\n\n"
         }
         out += body
         if !out.hasSuffix("\n") { out += "\n" }
         return out
+    }
+
+    /// Шапка без своих ключей приложения (P1476): метки и прочее, что
+    /// положил туда человек или другая программа.
+    func foreign(besides own: [String]) -> [MetaLine] {
+        meta.compactMap { line in
+            guard own.contains(line.key) else { return line }
+            // Примечание под своим ключом — тоже чужое.
+            return line.more.isEmpty ? nil : MetaLine(key: "", value: "", more: line.more)
+        }
     }
 
     func value(_ key: String) -> String? {

@@ -56,9 +56,25 @@ enum JsonImport {
         if let list = node as? [Any] { return list.flatMap { records(in: $0) } }
         guard let dict = node as? [String: Any] else { return [] }
         if date(in: dict) != nil, !text(in: dict).isEmpty { return [dict] }
-        return dict.values.flatMap { value -> [[String: Any]] in
+        let inside = dict.values.flatMap { value -> [[String: Any]] in
             value is [Any] || value is [String: Any] ? records(in: value) : []
         }
+        // Запись из одного снимка, без слов, — тоже запись (P1477).
+        if inside.isEmpty, date(in: dict) != nil, !files(in: dict).isEmpty { return [dict] }
+        return inside
+    }
+
+    /// Имена снимков и файлов записи: строки или словари с именем.
+    private static func files(in e: [String: Any]) -> [String] {
+        ["photos", "images", "attachments", "media", "pictures"].flatMap { key in
+            ((e[key] as? [Any]) ?? []).compactMap { item -> String? in
+                (item as? String)
+                    ?? ((item as? [String: Any]).flatMap { d in
+                        (d["filename"] ?? d["fileName"] ?? d["file"] ?? d["name"] ?? d["path"]) as? String })
+            }
+        }
+        .filter { !$0.isEmpty }
+        .map { ($0 as NSString).lastPathComponent }
     }
 
     private static let dateKeys = ["date_journal", "dateJournal", "date", "datetime", "dateTime",
@@ -127,7 +143,8 @@ enum JsonImport {
     private static func entry(_ e: [String: Any], app: String) -> Entry? {
         guard let date = date(in: e) else { return nil }
         let body = text(in: e)
-        guard !body.isEmpty else { return nil }
+        let names = files(in: e)
+        guard !body.isEmpty || !names.isEmpty else { return nil }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = ["timezone", "timeZone", "time_zone"].compactMap { e[$0] as? String }
             .compactMap(TimeZone.init(identifier:)).first ?? .current
@@ -145,18 +162,9 @@ enum JsonImport {
 
         // Снимки: имена файлов или словари с именем.
         var media: [String: (folder: String, file: String)] = [:]
-        for key in ["photos", "images", "attachments", "media", "pictures"] {
-            for item in (e[key] as? [Any]) ?? [] {
-                let name = (item as? String)
-                    ?? ((item as? [String: Any]).flatMap { d in
-                        (d["filename"] ?? d["fileName"] ?? d["file"] ?? d["name"] ?? d["path"]) as? String })
-                guard let name, !name.isEmpty else { continue }
-                let file = (name as NSString).lastPathComponent
-                media[file] = (folder(for: file), file)
-            }
-        }
+        for file in names { media[file] = (folder(for: file), file) }
 
-        var id = "\(Int(date.timeIntervalSince1970))-\(stableHash(body))"
+        var id = "\(Int(date.timeIntervalSince1970))-\(stableHash(body.isEmpty ? names.joined(separator: "|") : body))"
         for key in ["id", "uuid", "ID", "guid"] {
             if let value = e[key] { id = "\(value)"; break }
         }
@@ -203,24 +211,6 @@ enum JsonImport {
     }
 
     // MARK: - Перенос
-
-    private static var doneURL: URL? {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("import-json.json")
-    }
-
-    private static func alreadyDone() -> Set<String> {
-        guard let url = doneURL, let data = try? Data(contentsOf: url),
-              let list = try? JSONDecoder().decode([String].self, from: data) else { return [] }
-        return Set(list)
-    }
-
-    private static func remember(_ done: Set<String>) {
-        guard let url = doneURL else { return }
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
-                                                 withIntermediateDirectories: true)
-        if let data = try? JSONEncoder().encode(done.sorted()) { try? data.write(to: url, options: .atomic) }
-    }
 
     /// Починить снимки уже перенесённой записи: тот же файл, что лёг в
     /// прошлый раз по имени, если он не открывается как картинка (P487).
@@ -271,19 +261,18 @@ enum JsonImport {
             }
         }
         guard let root = vault.root else { return .failure(.unreadable("—")) }
-        var done = alreadyDone()
+        var log = ImportLog("import-json")
         var report = DayOneImport.Report()
         // Снимки прежнего переноса без расширения — чинятся сами (P489).
         if app == "Diarium" { report.fixed += DiariumFix.run(root: root) }
-        let fresh = list.filter { e in
-            if done.contains(e.uuid) {
-                report.again += 1
-                // Тексты уже на месте, а снимки в прошлый раз могли лечь
-                // испорченными (P487) — чиним только их.
-                if let reader { repair(e, reader: reader, root: root, tag: app.lowercased().replacingOccurrences(of: " ", with: ""), report: &report) }
-                return false
+        let (fresh, again) = log.split(list, vault: vault, key: { $0.uuid }, day: { $0.day }, stands: DayOneImport.stands)
+        report.again = again.count
+        // Тексты уже на месте, а снимки в прошлый раз могли лечь
+        // испорченными (P487) — чиним только их.
+        if let reader {
+            for e in again {
+                repair(e, reader: reader, root: root, tag: app.lowercased().replacingOccurrences(of: " ", with: ""), report: &report)
             }
-            return true
         }
         // Файлы выгрузки по имени — где бы в папке они ни лежали.
         var files: [String: URL] = [:]
@@ -340,12 +329,12 @@ enum JsonImport {
             if Vault.write(day.text, to: file) == nil {
                 report.days += 1
                 report.entries += entries.count
-                for e in entries { done.insert(e.uuid) }
+                log.add(entries.map(\.uuid))
             } else {
                 report.skipped += entries.count
             }
         }
-        remember(done)
+        log.save()
         return .success(report)
     }
 }
@@ -435,6 +424,8 @@ struct JsonImportView: View {
         result = nil
         store.save()
         progress = (0, 0)
+        // Экран не гаснет, пока идёт перенос (P1477).
+        UIApplication.shared.isIdleTimerDisabled = true
         let app = app
         DispatchQueue.global(qos: .userInitiated).async {
             let opened = url.startAccessingSecurityScopedResource()
@@ -444,6 +435,7 @@ struct JsonImportView: View {
             }
             DispatchQueue.main.async {
                 progress = nil
+                UIApplication.shared.isIdleTimerDisabled = false
                 switch outcome {
                 case .failure(let f):
                     let none: Bool
