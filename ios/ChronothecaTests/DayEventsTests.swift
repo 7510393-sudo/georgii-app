@@ -30,6 +30,27 @@ final class DayEventsTests: XCTestCase {
         XCTAssertEqual(DayEvents.marks(in: rows).first?.key, "k3f9a2c1")
     }
 
+    /// Поиск в будущем видит события Календаря (P1475): длинное — в каждом
+    /// своём дне, сегодняшнее и дальше срока — нет.
+    func testПоискНаходитДниССобытием() throws {
+        let cal = Calendar.current
+        let today = try XCTUnwrap(cal.date(from: DateComponents(year: 2027, month: 1, day: 2)))
+        func at(_ day: Int, _ hour: Int = 0) throws -> Date {
+            try XCTUnwrap(cal.date(byAdding: DateComponents(day: day, hour: hour), to: today))
+        }
+        let spans = [
+            DayEvents.Span(title: "Стоматолог", start: try at(0, 10), end: try at(0, 11)),
+            DayEvents.Span(title: "Звонок стоматологу", start: try at(3, 10), end: try at(3, 10)),
+            DayEvents.Span(title: "Отпуск", start: try at(-1), end: try at(3)),
+            DayEvents.Span(title: "Отпуск", start: try at(9), end: try at(20)),
+            DayEvents.Span(title: "Встреча", start: try at(5, 9), end: try at(5, 10)),
+        ]
+        XCTAssertEqual(DayEvents.days(with: "стоматолог", in: spans, after: today, days: 10), [try at(3)])
+        XCTAssertEqual(DayEvents.days(with: "отпуск", in: spans, after: today, days: 10),
+                       [try at(1), try at(2), try at(9), try at(10)])
+        XCTAssertEqual(DayEvents.days(with: "поезд", in: spans, after: today, days: 10), [])
+    }
+
     func testСделанноеИУбранное() {
         let items = [
             DayEvents.Item(key: "aaaa1111", title: "Стоматолог", time: "10:00", bell: "09:45",

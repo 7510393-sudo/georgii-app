@@ -21,8 +21,9 @@ final class MovementTests: XCTestCase {
     /// `slow` — медленная лента (P921): замеры ячеек картотеки доходят с
     /// опозданием, как на телефоне.
     private func launch(_ screen: String = "", trace: String = "", slow: Bool = false, noPaper: Bool = false,
-                        flight: Bool = false) {
+                        flight: Bool = false, events: Bool = false) {
         app = XCUIApplication()
+        if events { app.launchEnvironment["CHRONOTHECA_FAKE_EVENTS"] = "1" }
         if noPaper { app.launchEnvironment["CHRONOTHECA_NO_PAPER"] = "1" }
         app.launchEnvironment["CHRONOTHECA_PREVIEW"] = "1"
         app.launchEnvironment["CHRONOTHECA_UITEST"] = "1"
@@ -1250,6 +1251,36 @@ final class MovementTests: XCTestCase {
         note("поиск с клавиатурой", "нижняя карточка до поиска \(Int(before)), после «Отменить» \(Int(after))")
         XCTAssertLessThan(abs(after - before), 6, "после поиска картотека встала не там, где была")
         save("28-поиск-после-отмены")
+    }
+
+    /// Поиск в будущем находит событие Календаря (P1475): «Dentist» робота
+    /// есть в каждом дне, а в записях образцов его нет.
+    func testSearchFindsCalendarEvent() {
+        launch(events: true)
+        for _ in 0..<4 { app.swipeUp() }
+        sleep(1)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            .press(forDuration: 0.05,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)),
+                   withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(wait(4) { openScreen == "search" }, "картотека не открылась: \(openScreen)")
+        sleep(2)
+        let loupe = app.buttons.matching(NSPredicate(format: "label IN %@", ["Поиск", "Search"])).firstMatch
+        XCTAssertTrue(loupe.waitForExistence(timeout: 5), "лупы нет")
+        loupe.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "клавиатура поиска не поднялась")
+        sleep(1)
+        app.typeText("dentist")
+        sleep(3)
+        save("44-поиск-событие-календаря")
+        // Без поиска по событиям здесь было «ничего не нашлось».
+        let none = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "Ничего не нашлось", "Nothing found")).firstMatch
+        let cards = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Dentist")).count
+        note("поиск по событиям", "строк с событием \(cards), «ничего не нашлось»: \(none.exists ? "да" : "нет")")
+        XCTAssertFalse(none.exists, "событие Календаря не нашлось")
+        XCTAssertGreaterThan(cards, 0, "карточек с событием не видно")
     }
 
     /// Вложения в конце записи — рядом внизу страницы (P665): снимок

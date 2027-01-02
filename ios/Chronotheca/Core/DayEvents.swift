@@ -55,9 +55,7 @@ enum DayEvents {
 
     /// События этого дня из Календаря, по времени: сперва на весь день.
     static func items(for day: Date) -> [Item] {
-        if Vault.isUITest, ProcessInfo.processInfo.environment["CHRONOTHECA_FAKE_EVENTS"] == "1" {
-            return fakeItems(for: day)
-        }
+        if faked { return fakeItems(for: day) }
         guard on, allowed, !Vault.isPreview else { return [] }
         let cal = Calendar.current
         let start = cal.startOfDay(for: day)
@@ -73,7 +71,7 @@ enum DayEvents {
             used[key, default: 0] += 1
             if let n = used[key], n > 1 { key += "\(n)" }
             return Item(key: key,
-                        title: e.title?.isEmpty == false ? e.title! : T("Без названия", "No title"),
+                        title: title(of: e),
                         time: e.isAllDay || e.startDate < start ? nil : clock(e.startDate),
                         bell: bell(of: e),
                         repeats: e.hasRecurrenceRules,
@@ -88,6 +86,14 @@ enum DayEvents {
             default: return a.start < b.start
             }
         }
+    }
+
+    private static func title(of e: EKEvent) -> String {
+        e.title?.isEmpty == false ? e.title! : T("Без названия", "No title")
+    }
+
+    private static var faked: Bool {
+        Vault.isUITest && ProcessInfo.processInfo.environment["CHRONOTHECA_FAKE_EVENTS"] == "1"
     }
 
     /// Два события на каждый день — только роботу (P1248): в симуляторе
@@ -115,7 +121,67 @@ enum DayEvents {
         return found
     }
 
-    static func forgetCache() { cache = [:] }
+    static func forgetCache() {
+        cache = [:]
+        coming = nil
+    }
+
+    // MARK: - Поиск по событиям (P1475)
+
+    /// Событие для поиска: название и время от начала до конца.
+    struct Span: Equatable {
+        let title: String
+        let start: Date
+        let end: Date
+    }
+
+    /// События вперёд, одним вопросом Календарю: спрашивать о каждом дне
+    /// года на каждую букву — долго. Помнится, как и `cache`.
+    private static var coming: (key: String, spans: [Span])?
+
+    private static func spans(after today: Date, days: Int) -> [Span] {
+        let cal = Calendar.current
+        guard let from = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: today)),
+              let to = cal.date(byAdding: .day, value: days, to: from) else { return [] }
+        if faked {
+            return (0..<days).compactMap { cal.date(byAdding: .day, value: $0, to: from) }
+                .flatMap { day in fakeItems(for: day).map { Span(title: $0.title, start: $0.start, end: $0.start) } }
+        }
+        guard on, allowed, !Vault.isPreview else { return [] }
+        let key = "\(Vault.stamp(from)) \(days) \(holidays)"
+        if let coming, coming.key == key { return coming.spans }
+        let calendars = store.calendars(for: .event).filter { holidays || !isHolidays($0) }
+        guard !calendars.isEmpty else { return [] }
+        let found = store.events(matching: store.predicateForEvents(withStart: from, end: to, calendars: calendars))
+            .map { Span(title: title(of: $0), start: $0.startDate, end: $0.endDate) }
+        coming = (key, found)
+        return found
+    }
+
+    /// Дни после `today`, где есть событие со словом `needle`.
+    static func days(with needle: String, after today: Date, days: Int) -> [Date] {
+        self.days(with: needle, in: spans(after: today, days: days), after: today, days: days)
+    }
+
+    /// Событие на несколько дней — в каждом из них, как и в плане. Слово —
+    /// строчными буквами.
+    static func days(with needle: String, in spans: [Span], after today: Date, days: Int) -> [Date] {
+        let cal = Calendar.current
+        let now = cal.startOfDay(for: today)
+        guard let first = cal.date(byAdding: .day, value: 1, to: now),
+              let last = cal.date(byAdding: .day, value: days, to: now) else { return [] }
+        var out = Set<Date>()
+        for span in spans where span.title.lowercased().contains(needle) {
+            let begins = cal.startOfDay(for: span.start)
+            var day = max(begins, first)
+            while day <= last, day < span.end || day == begins {
+                out.insert(day)
+                guard let next = cal.date(byAdding: .day, value: 1, to: day) else { break }
+                day = next
+            }
+        }
+        return out.sorted()
+    }
 
     /// Само событие — чтобы открыть его или удалить.
     static func event(_ key: String, on day: Date) -> EKEvent? {

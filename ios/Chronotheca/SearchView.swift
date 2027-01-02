@@ -104,10 +104,13 @@ struct SearchView: View {
         }
     }
 
+    /// Что ищут — без пробелов по краям, строчными.
+    private var needle: String { query.trimmingCharacters(in: .whitespaces).lowercased() }
+
     /// Ответы «Как прошло?» — часть дневника: их пишут там, а не в плане.
     private var found: [Archive.Day] {
         let days = archive.newestFirst.filter(kept)
-        let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let needle = self.needle
         // Пока ничего не набрано — все дни, и прошлые, и будущие с делами:
         // в картотеке они стоят ниже сегодняшнего (P768, отменяет P426).
         guard !needle.isEmpty else { return days }
@@ -125,6 +128,25 @@ struct SearchView: View {
             }
             return false
         }
+    }
+
+    /// Будущие находки вместе с днями, где слово — в событии Календаря
+    /// (P1475): события стоят на карточках будущего, но в записях их нет.
+    /// Убранное из плана событие не находка — решает сама карточка (`plan`).
+    private func withEvents(_ days: [Archive.Day], from today: Date) -> [Archive.Day] {
+        let needle = self.needle
+        guard !needle.isEmpty, search.scope != .diary else { return days }
+        let have = Set(days.map(\.stamp))
+        let more = DayEvents.days(with: needle, after: today, days: Search.horizon)
+            .map { date -> Archive.Day in
+                let stamp = Vault.stamp(date)
+                return archive.day(stamp) ?? Archive.Day(stamp: stamp, date: date)
+            }
+            .filter { day in
+                !have.contains(day.stamp) && kept(day)
+                    && plan(day).contains { $0.text.lowercased().contains(needle) }
+            }
+        return more.isEmpty ? days : (days + more).sorted { $0.stamp < $1.stamp }
     }
 
     /// Строка ленты (P777): поле сверху, прошлое, место дня, будущее, поле
@@ -166,7 +188,6 @@ struct SearchView: View {
     /// последнего дня с делами (не дальше `Search.horizon`); пустые потом
     /// лягут корешками. Когда ищут — только находки.
     private func ahead(_ days: [Archive.Day], from today: Date) -> [Archive.Day] {
-        let needle = query.trimmingCharacters(in: .whitespaces)
         guard needle.isEmpty, search.find == .all else { return days }
         let byStamp = Dictionary(days.map { ($0.stamp, $0) }, uniquingKeysWith: { first, _ in first })
         let lastPlanned = days.map(\.stamp).max() ?? ""
@@ -198,7 +219,7 @@ struct SearchView: View {
         // пустой стороне (P934, ответ автора: «писать подсказку, но не
         // переходить без пользователя»): прежде экран был пуст, будто не
         // нашлось ничего.
-        let asked = !query.trimmingCharacters(in: .whitespaces).isEmpty
+        let asked = !needle.isEmpty
         if asked && past.isEmpty {
             out.append(future.isEmpty ? Entry(id: "note", kind: .note)
                                       : Entry(id: "hint-past", kind: .hint(.past)))
@@ -297,7 +318,7 @@ struct SearchView: View {
         // На снимке CI «лента поиска» находки повторены, чтобы было что
         // листать (P717).
         if Search.deep { past = Array(repeating: past, count: 12).flatMap { $0 } }
-        let future = ahead(all.filter { $0.stamp > todayStamp }, from: today)
+        let future = ahead(withEvents(all.filter { $0.stamp > todayStamp }, from: today), from: today)
         // Столбец времени у будущих карточек один на всю стопку, как в
         // «Списке» календаря (P756): по самому длинному виду времени.
         let times = future.flatMap { plan($0).compactMap(\.time) }
@@ -881,7 +902,14 @@ struct SearchView: View {
         // Есть запись — ей последняя из четырёх строк; дел меньше — запись
         // занимает и их место (P1459).
         let words = written(day)
-        let shown = Array(tasks.prefix(words.isEmpty ? 4 : 3))
+        var shown = Array(tasks.prefix(words.isEmpty ? 4 : 3))
+        // Ищут слово, а оно в деле под «ещё N» — это дело последней строкой
+        // (P1475): иначе не видно, почему день нашёлся.
+        let needle = self.needle
+        if !needle.isEmpty, !shown.contains(where: { $0.text.lowercased().contains(needle) }),
+           let hit = tasks.first(where: { $0.text.lowercased().contains(needle) }) {
+            shown[shown.count - 1] = hit
+        }
         return Button {
             openCard(day.date, tab: .plan)
         } label: {
