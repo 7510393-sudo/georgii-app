@@ -104,49 +104,56 @@ struct SearchView: View {
         }
     }
 
-    /// Что ищут — без пробелов по краям, строчными.
-    private var needle: String { query.trimmingCharacters(in: .whitespaces).lowercased() }
+    /// Что ищут (P1478): слова по отдельности, без мелких различий письма.
+    private var needle: Needle { Needle(query) }
 
-    /// Ответы «Как прошло?» — часть дневника: их пишут там, а не в плане.
+    /// Где искать в записях дня. Ответы «Как прошло?» — часть дневника: их
+    /// пишут там, а не в плане.
+    private func words(_ day: Archive.Day) -> [String] {
+        var out: [String] = []
+        if search.scope != .plan { out += [day.title, day.text] + day.answers.values }
+        if search.scope != .diary { out += day.tasks.map(\.text) }
+        return out
+    }
+
     private var found: [Archive.Day] {
         let days = archive.newestFirst.filter(kept)
         let needle = self.needle
         // Пока ничего не набрано — все дни, и прошлые, и будущие с делами:
         // в картотеке они стоят ниже сегодняшнего (P768, отменяет P426).
         guard !needle.isEmpty else { return days }
-        let scope = search.scope
-        return days.filter { day in
-            if scope != .plan {
-                if day.title.lowercased().contains(needle) { return true }
-                if day.text.lowercased().contains(needle) { return true }
-                if day.answers.values.contains(where: { $0.lowercased().contains(needle) }) {
-                    return true
-                }
-            }
-            if scope != .diary {
-                return day.tasks.contains { $0.text.lowercased().contains(needle) }
-            }
-            return false
-        }
+        return days.filter { needle.all(in: words($0)) }
     }
 
-    /// Будущие находки вместе с днями, где слово — в событии Календаря
-    /// (P1475): события стоят на карточках будущего, но в записях их нет.
-    /// Убранное из плана событие не находка — решает сама карточка (`plan`).
-    private func withEvents(_ days: [Archive.Day], from today: Date) -> [Archive.Day] {
+    /// Находки вместе с днями, где слово — в событии Календаря (P1475) — и
+    /// в будущем, и в прошлом (P1478): `span` дней после `start`. В записях
+    /// событий нет. Убранное из плана событие не находка — решает сама
+    /// карточка (`plan`).
+    private func withEvents(_ days: [Archive.Day], after start: Date, _ span: Int) -> [Archive.Day] {
         let needle = self.needle
         guard !needle.isEmpty, search.scope != .diary else { return days }
         let have = Set(days.map(\.stamp))
-        let more = DayEvents.days(with: needle, after: today, days: Search.horizon)
+        let more = DayEvents.days(with: needle, after: start, days: span)
             .map { date -> Archive.Day in
                 let stamp = Vault.stamp(date)
                 return archive.day(stamp) ?? Archive.Day(stamp: stamp, date: date)
             }
             .filter { day in
                 !have.contains(day.stamp) && kept(day)
-                    && plan(day).contains { $0.text.lowercased().contains(needle) }
+                    && needle.all(in: words(day) + plan(day).map(\.text))
             }
         return more.isEmpty ? days : (days + more).sorted { $0.stamp < $1.stamp }
+    }
+
+    /// Слово есть и на сегодняшней странице (P1478): карточки у неё нет, и
+    /// прежде экран говорил «ничего не нашлось».
+    private func todayHit(_ all: [Archive.Day], _ today: Date) -> Bool {
+        let stamp = Vault.stamp(today)
+        guard !needle.isEmpty else { return false }
+        if all.contains(where: { $0.stamp == stamp }) { return true }
+        guard search.scope != .diary else { return false }
+        let day = archive.day(stamp) ?? Archive.Day(stamp: stamp, date: today)
+        return kept(day) && needle.all(in: words(day) + plan(day).map(\.text))
     }
 
     /// Строка ленты (P777): поле сверху, прошлое, место дня, будущее, поле
@@ -157,6 +164,8 @@ struct SearchView: View {
             case note
             /// С этой стороны от «Сегодня» не нашлось, а с другой — есть (P934).
             case hint(Deck.Side)
+            /// Нашлось только на сегодняшней странице (P1478).
+            case today
             case past(Archive.Day)
             case slot
             /// Будущий день с делами и пустые дни перед ним — стопкой над его
@@ -209,7 +218,7 @@ struct SearchView: View {
     /// завтра и дальше. Сегодняшней карточки нет: на её месте сам день.
     /// Лента всегда собрана вокруг сегодня (P923): открытый с карточки день
     /// её не пересобирает.
-    private func entries(_ past: [Archive.Day], _ future: [Archive.Day]) -> [Entry] {
+    private func entries(_ past: [Archive.Day], _ future: [Archive.Day], _ todayHit: Bool) -> [Entry] {
         var out: [Entry] = []
         // Над самой старой — место под строку поиска; в коротком архиве —
         // стол до верха экрана, чтобы лента могла встать вчерашним днём
@@ -221,7 +230,8 @@ struct SearchView: View {
         // нашлось ничего.
         let asked = !needle.isEmpty
         if asked && past.isEmpty {
-            out.append(future.isEmpty ? Entry(id: "note", kind: .note)
+            out.append(todayHit ? Entry(id: "hint-today", kind: .today)
+                       : future.isEmpty ? Entry(id: "note", kind: .note)
                                       : Entry(id: "hint-past", kind: .hint(.past)))
         }
         for (i, day) in past.enumerated() {
@@ -314,17 +324,18 @@ struct SearchView: View {
         let todayStamp = Vault.stamp(today)
         // Опись читается один раз за перерисовку (P771): старые сверху.
         let all = Array(found.reversed())
-        var past = all.filter { $0.stamp < todayStamp }
+        let before = Calendar.current.date(byAdding: .day, value: -Search.eventsBack - 1, to: today) ?? today
+        var past = withEvents(all.filter { $0.stamp < todayStamp }, after: before, Search.eventsBack)
         // На снимке CI «лента поиска» находки повторены, чтобы было что
         // листать (P717).
         if Search.deep { past = Array(repeating: past, count: 12).flatMap { $0 } }
-        let future = ahead(withEvents(all.filter { $0.stamp > todayStamp }, from: today), from: today)
+        let future = ahead(withEvents(all.filter { $0.stamp > todayStamp }, after: today, Search.horizon), from: today)
         // Столбец времени у будущих карточек один на всю стопку, как в
         // «Списке» календаря (P756): по самому длинному виду времени.
         let times = future.flatMap { plan($0).compactMap(\.time) }
         // Время — как у телефона, тем же `Clock.show`, что в плане (P1006).
         let sample: String? = times.isEmpty ? nil : Clock.twelve ? "00:00 PM" : "00:00"
-        let items = entries(past, future)
+        let items = entries(past, future, todayHit(all, today))
         // Запас над экраном (P861) — поле сверху, за верхним краем.
         let above = Afar.above(height)
         let ribbon = shell.ribbon
@@ -744,6 +755,10 @@ struct SearchView: View {
                     T("По запросу «\(query)» \(whereNot)записей нет.",
                       "No entries \(whereNot)match “\(query)”."))
                 .frame(height: 160)
+        case .today:
+            message(T("Это есть на сегодняшней странице.", "It’s on today’s page."),
+                    T("Она ниже — коснитесь или потяните вверх.", "It’s just below — tap it or pull up."))
+                .frame(height: 120)
         case .hint(let side):
             message(side == .past ? T("В прошлых днях такого нет.", "Nothing like that in the past days.")
                                   : T("В будущих днях такого нет.", "Nothing like that in the days ahead."),
@@ -883,6 +898,13 @@ struct SearchView: View {
         return events + archive.tasks(day.stamp)
     }
 
+    /// Событие, из-за которого нашёлся прошедший день.
+    private func eventHit(_ day: Archive.Day) -> PlanRow? {
+        let needle = self.needle
+        guard !needle.isEmpty, search.scope != .diary, !needle.all(in: words(day)) else { return nil }
+        return plan(day).first { needle.any(in: $0.text) }
+    }
+
     /// Что написано в дневнике будущего дня (P1459): заголовок и начало
     /// записи одной строкой. Пусто — ничего.
     private func written(_ day: Archive.Day) -> String {
@@ -906,8 +928,8 @@ struct SearchView: View {
         // Ищут слово, а оно в деле под «ещё N» — это дело последней строкой
         // (P1475): иначе не видно, почему день нашёлся.
         let needle = self.needle
-        if !needle.isEmpty, !shown.contains(where: { $0.text.lowercased().contains(needle) }),
-           let hit = tasks.first(where: { $0.text.lowercased().contains(needle) }) {
+        if !needle.isEmpty, !shown.contains(where: { needle.any(in: $0.text) }),
+           let hit = tasks.first(where: { needle.any(in: $0.text) }) {
             shown[shown.count - 1] = hit
         }
         return Button {
@@ -1027,7 +1049,7 @@ struct SearchView: View {
 
     /// Искали в плане — туда и открываем: там нашлось искомое.
     private func openPast(_ day: Archive.Day) {
-        openCard(day.date, tab: search.scope == .plan || day.date > DayStore.today()
+        openCard(day.date, tab: search.scope == .plan || day.date > DayStore.today() || eventHit(day) != nil
                  || (day.text.isEmpty && !day.tasks.isEmpty) ? .plan : .diary)
     }
 
@@ -1040,6 +1062,14 @@ struct SearchView: View {
                     // Дата — на корешке карточки (P695): год, месяц, число —
                     // в этом порядке, при поиске по архиву сначала выбирают
                     // время, а не день недели (P282).
+                    // Слово — в событии Календаря (P1478): оно первой строкой,
+                    // иначе не видно, почему день нашёлся.
+                    if let event = eventHit(day) {
+                        Text((event.time.map { Clock.show($0) + " " } ?? "") + event.text)
+                            .font(Look.sans(13))
+                            .foregroundStyle(Look.ink)
+                            .lineLimit(1)
+                    }
                     if !day.title.isEmpty {
                         Text(Geo.stripped(day.title))
                             .font(Look.serif(15, weight: .semibold))
@@ -1132,6 +1162,8 @@ enum Search {
     static let ahead = 30
     /// Дальше всего вперёд лента идёт подряд — год (P983).
     static let horizon = 366
+    /// Насколько назад искать по событиям Календаря (P1478).
+    static let eventsBack = 730
     /// Сколько видно от пустой карточки (P990, автор по 314: «торчит не на
     /// две ширины линии, а на три»; вместо 3 точек P983): линия края и три
     /// раза по столько бумаги.

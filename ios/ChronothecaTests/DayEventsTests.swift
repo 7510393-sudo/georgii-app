@@ -45,10 +45,10 @@ final class DayEventsTests: XCTestCase {
             DayEvents.Span(title: "Отпуск", start: try at(9), end: try at(20)),
             DayEvents.Span(title: "Встреча", start: try at(5, 9), end: try at(5, 10)),
         ]
-        XCTAssertEqual(DayEvents.days(with: "стоматолог", in: spans, after: today, days: 10), [try at(3)])
-        XCTAssertEqual(DayEvents.days(with: "отпуск", in: spans, after: today, days: 10),
+        XCTAssertEqual(DayEvents.days(with: Needle("стоматолог"), in: spans, after: today, days: 10), [try at(3)])
+        XCTAssertEqual(DayEvents.days(with: Needle("отпуск"), in: spans, after: today, days: 10),
                        [try at(1), try at(2), try at(9), try at(10)])
-        XCTAssertEqual(DayEvents.days(with: "поезд", in: spans, after: today, days: 10), [])
+        XCTAssertEqual(DayEvents.days(with: Needle("поезд"), in: spans, after: today, days: 10), [])
     }
 
     func testСделанноеИУбранное() {

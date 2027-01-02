@@ -123,7 +123,7 @@ enum DayEvents {
 
     static func forgetCache() {
         cache = [:]
-        coming = nil
+        coming = [:]
     }
 
     // MARK: - Поиск по событиям (P1475)
@@ -137,7 +137,7 @@ enum DayEvents {
 
     /// События вперёд, одним вопросом Календарю: спрашивать о каждом дне
     /// года на каждую букву — долго. Помнится, как и `cache`.
-    private static var coming: (key: String, spans: [Span])?
+    private static var coming: [String: [Span]] = [:]
 
     private static func spans(after today: Date, days: Int) -> [Span] {
         let cal = Calendar.current
@@ -149,29 +149,29 @@ enum DayEvents {
         }
         guard on, allowed, !Vault.isPreview else { return [] }
         let key = "\(Vault.stamp(from)) \(days) \(holidays)"
-        if let coming, coming.key == key { return coming.spans }
+        if let known = coming[key] { return known }
         let calendars = store.calendars(for: .event).filter { holidays || !isHolidays($0) }
         guard !calendars.isEmpty else { return [] }
         let found = store.events(matching: store.predicateForEvents(withStart: from, end: to, calendars: calendars))
             .map { Span(title: title(of: $0), start: $0.startDate, end: $0.endDate) }
-        coming = (key, found)
+        coming[key] = found
         return found
     }
 
     /// Дни после `today`, где есть событие со словом `needle`.
-    static func days(with needle: String, after today: Date, days: Int) -> [Date] {
+    static func days(with needle: Needle, after today: Date, days: Int) -> [Date] {
         self.days(with: needle, in: spans(after: today, days: days), after: today, days: days)
     }
 
-    /// Событие на несколько дней — в каждом из них, как и в плане. Слово —
-    /// строчными буквами.
-    static func days(with needle: String, in spans: [Span], after today: Date, days: Int) -> [Date] {
+    /// Событие на несколько дней — в каждом из них, как и в плане. Хватает
+    /// одного слова из запроса: остальные могут быть в делах того же дня.
+    static func days(with needle: Needle, in spans: [Span], after today: Date, days: Int) -> [Date] {
         let cal = Calendar.current
         let now = cal.startOfDay(for: today)
         guard let first = cal.date(byAdding: .day, value: 1, to: now),
               let last = cal.date(byAdding: .day, value: days, to: now) else { return [] }
         var out = Set<Date>()
-        for span in spans where span.title.lowercased().contains(needle) {
+        for span in spans where needle.any(in: span.title) {
             let begins = cal.startOfDay(for: span.start)
             var day = max(begins, first)
             while day <= last, day < span.end || day == begins {

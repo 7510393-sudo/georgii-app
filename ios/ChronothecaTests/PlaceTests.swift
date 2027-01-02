@@ -138,6 +138,14 @@ final class PlaceTests: XCTestCase {
             XCTAssertEqual(f.at.longitude, lon, accuracy: 0.0001, line: line)
         }
         check("51.500729, -0.124625", 51.500729, -0.124625)
+        // OpenStreetMap, Яндекс (долгота первой), Bing, Waze, geo: (P1479).
+        check("https://www.openstreetmap.org/?mlat=51.5007&mlon=-0.1246#map=17/51.50/-0.12", 51.5007, -0.1246)
+        check("https://www.openstreetmap.org/#map=17/51.5007/-0.1246", 51.5007, -0.1246)
+        check("https://yandex.ru/maps/2/?ll=30.3141%2C59.9386&z=16", 59.9386, 30.3141)
+        check("https://www.bing.com/maps?cp=51.5007~-0.1246&lvl=16", 51.5007, -0.1246)
+        check("https://waze.com/ul?ll=51.5007,-0.1246&navigate=yes", 51.5007, -0.1246)
+        check("geo:51.5007,-0.1246?z=15", 51.5007, -0.1246)
+        check("geo:0,0?q=51.5007,-0.1246(Big Ben)", 51.5007, -0.1246)
         check("51.50073° N, 0.12462° W", 51.50073, -0.12462)
         check("51,50073° с. ш., 0,12462° з. д.", 51.50073, -0.12462)
         check("51°30'02.6\"N 0°07'28.7\"W", 51.50072, -0.12464)

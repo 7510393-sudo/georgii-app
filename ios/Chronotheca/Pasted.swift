@@ -49,7 +49,35 @@ enum Pasted {
         #"\x22?latitude\x22?\s*[:=]\s*\x22?(-?\d{1,3}\.\d+)[^0-9-]{1,40}\x22?longitude\x22?\s*[:=]\s*\x22?(-?\d{1,3}\.\d+)"#,
     ]
 
+    /// Карты, которые пишут места по-своему (P1479). Яндекс — наоборот,
+    /// сперва долготу: прежде его точка вставала на другом конце земли.
+    private static func others(_ text: String) -> CLLocationCoordinate2D? {
+        let n = #"(-?\d{1,3}(?:\.\d+)?)"#
+        if text.range(of: #"(?:yandex|ya)\.[a-z.]{2,6}/.*(?:maps|navi)|yandexmaps:|yandexnavi:"#, options: .regularExpression) != nil {
+            for key in ["pt", "whatshere\\[point\\]", "ll"] {
+                if let g = groups("[?&]" + key + "=" + n + #"\s*,\s*"# + n, in: text) { return coordinate(g[1], g[0]) }
+            }
+        }
+        for pattern in [
+            // OpenStreetMap: метка, потом середина карты.
+            "[?&]mlat=" + n + "&mlon=" + n,
+            #"#map=[\d.]+/"# + n + "/" + n,
+            // Bing.
+            "[?&]cp=" + n + "~" + n,
+            // geo: с приближением, точностью и подписью.
+            #"^\s*geo:0(?:\.0+)?,0(?:\.0+)?\?q="# + n + "," + n,
+            #"^\s*geo:"# + n + "," + n + "[;?]",
+        ] {
+            if let g = groups(pattern, in: text), let at = coordinate(g[0], g[1]) { return at }
+        }
+        return nil
+    }
+
     private static func fromLink(_ text: String) -> Found? {
+        if let at = others(text) {
+            let named = groups(#"^\s*geo:[^(]*\(([^)]+)\)"#, in: text)?.first
+            return Found(title: named, at: at)
+        }
         for pattern in linkCoordinates {
             guard let g = groups(pattern, in: text), g.count == 2,
                   let at = coordinate(g[0], g[1]) else { continue }
@@ -129,7 +157,8 @@ enum Pasted {
         for m in detector.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             guard let url = m.url, let host = url.host?.lowercased() else { continue }
             if host.contains("goo.gl") || host.contains("maps.app") || host.hasPrefix("maps.apple")
-                || host.contains("apple.co") || host.contains("google.") {
+                || host.contains("apple.co") || host.contains("google.")
+                || host.contains("yandex.") || host.contains("waze.com") || host.contains("osm.org") {
                 return url
             }
         }
@@ -148,6 +177,9 @@ enum Pasted {
     /// карты). Вместе с запросом ссылка открывается в невидимом браузере
     /// (`PageWalk`, P1417, P1419); числа не нашлись ни там, ни там — ищем
     /// по названию с дороги обычным поиском (`named`).
+    /// Последняя ссылка не открылась из-за связи.
+    private(set) static var offline = false
+
     static func resolve(_ url: URL, done: @escaping (Found?) -> Void,
                         named: @escaping (String) -> Void = { _ in }) {
         // Браузер — сразу, вместе с запросом (P1419, автор по 473: «находит,
@@ -188,7 +220,13 @@ enum Pasted {
                        + " · ответ \(code)" + (error.map { " · " + $0.localizedDescription } ?? "")
                        + " · страница \(page.utf8.count / 1024) КБ «\(head)»"
                        + (found != nil ? " — место найдено" : name != nil ? " — только название" : " — ничего"))
-            DispatchQueue.main.async { race.settle(found, name: name) }
+            let cut = (error as? URLError).map {
+                [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .timedOut,
+                 .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed].contains($0.code) } ?? false
+            DispatchQueue.main.async {
+                offline = cut
+                race.settle(found, name: name)
+            }
         }.resume()
     }
 

@@ -306,9 +306,9 @@ struct MapSearch: View {
     }
 
     private func own(_ text: String) -> [Found] {
-        let needle = text.trimmingCharacters(in: .whitespaces).lowercased()
+        let needle = Needle(text)
         guard !needle.isEmpty else { return [] }
-        return places.filter { $0.name.lowercased().contains(needle) || $0.text.lowercased().contains(needle) }
+        return places.filter { needle.all(in: [$0.name, $0.text]) }
             .map { Found(title: $0.name, subtitle: T("Моё место", "My place"), at: $0.coordinate, mark: $0.mark) }
     }
 
@@ -333,6 +333,10 @@ struct MapSearch: View {
                                 subtitle: "", at: f.at, named: f.title != nil))
                 } else {
                     nothing = true
+                    // Ссылку открыть не вышло — дело может быть в связи (P1479).
+                    if Pasted.offline {
+                        trouble = T("Чтобы открыть эту ссылку, нужен интернет.", "Opening this link needs the internet.")
+                    }
                 }
             } named: { name in
                 // Ссылка привела к одному названию — искать его (P1412).
@@ -534,11 +538,9 @@ struct PlacesList: View {
 
     private var shown: [Place] {
         let sorted = places.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
-        let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let needle = Needle(query)
         guard !needle.isEmpty else { return sorted }
-        return sorted.filter {
-            $0.name.lowercased().contains(needle) || $0.text.lowercased().contains(needle)
-        }
+        return sorted.filter { needle.all(in: [$0.name, $0.text]) }
     }
 
     var body: some View {
