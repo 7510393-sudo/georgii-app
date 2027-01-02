@@ -1,0 +1,60 @@
+    2 Thread_49076   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 2 start  (in dyld) + 6992  [0x1028944e4]
+    +   2 start_sim  (in dyld_sim) + 20  [0x1027930e4]
+    +     2 __debug_main_executable_dylib_entry_point  (in Chronotheca.debug.dylib) + 12  [0x1051acd64]  ChronothecaApp.swift:0
+    +       2 static ChronothecaApp.$main()  (in Chronotheca.debug.dylib) + 40  [0x1051accb8]  /<compiler-generated>:0
+    +         2 static App.main()  (in SwiftUI) + 132  [0x1d2c5f084]
+    +           2 protocol witness for App.init() in conformance ChronothecaApp  (in Chronotheca.debug.dylib) + 12  [0x1051acd50]  /<compiler-generated>:0
+    +             2 ChronothecaApp.init()  (in Chronotheca.debug.dylib) + 796  [0x1051a841c]  ChronothecaApp.swift:33
+    +               2 Vault.__allocating_init()  (in Chronotheca.debug.dylib) + 44  [0x105a31088]  Vault.swift:0
+    +                 2 Vault.init()  (in Chronotheca.debug.dylib) + 1516  [0x105a31680]  Vault.swift:222
+    +                   2 Vault.usePreviewFolder()  (in Chronotheca.debug.dylib) + 904  [0x105a31f70]  Vault.swift:255
+    +                     2 Vault.seedPreview()  (in Chronotheca.debug.dylib) + 1608  [0x105a34948]  Vault.swift:307
+    +                       2 Vault.addPhoto(_:for:)  (in Chronotheca.debug.dylib) + 80  [0x105a37114]  Vault.swift:1281
+    +                         2 static Photo.stored(from:)  (in Chronotheca.debug.dylib) + 1616  [0x105611044]  Pictures.swift:40
+    +                           2 static Photo.shrunk(_:side:as:quality:)  (in Chronotheca.debug.dylib) + 464  [0x1056116c0]  Pictures.swift:57
+    +                             2 CGImageSourceCreateThumbnailAtIndex  (in ImageIO) + 764  [0x181ab4248]
+    +                               2 IIOImageSource::createThumbnailAtIndex(unsigned long, IIODictionary*, int*, unsigned int*)  (in ImageIO) + 5232  [0x181aafd64]
+    +                                 2 CGImageCreateCopyWithParametersNew(CGImage*, CGColor*, CGAffineTransform, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, CGColorSpace*, unsigned int, bool, CGColorRenderingIntent, CGInterpolationQuality, bool)  (in ImageIO) + 1876  [0x181ade910]
+    +                                   2 CGContextDrawImage  (in CoreGraphics) + 536  [0x18d3e40f4]
+    +                                     2 CGContextDrawImageWithOptions  (in CoreGraphics) + 1088  [0x18d3e3cc8]
+    +                                       2 ripc_DrawImage  (in CoreGraphics) + 752  [0x18d3ffd00]
+    +                                         2 ripc_AcquireRIPImageData  (in CoreGraphics) + 836  [0x18d174a40]
+    +                                           2 CGSImageDataLock  (in CoreGraphics) + 1164  [0x18d3d7adc]
+    +                                             2 img_data_lock  (in CoreGraphics) + 7864  [0x18d3db1cc]
+    +                                               2 img_interpolate_read  (in CoreGraphics) + 588  [0x18d3d6964]
+    +                                                 2 img_decode_read  (in CoreGraphics) + 1052  [0x18d3d2ed0]
+    +                                                   2 get_access_session  (in CoreGraphics) + 48  [0x18d3d33f8]
+    +                                                     2 CGAccessSessionCreate  (in CoreGraphics) + 120  [0x18d52a388]
+    +                                                       2 CGDataProviderRetainData  (in CoreGraphics) + 72  [0x18d2d3670]
+    +                                                         2 provider_for_destination_retain_data  (in CoreGraphics) + 24  [0x18d488024]
+    +                                                           2 CGDataProviderRetainData  (in CoreGraphics) + 72  [0x18d2d3670]
+    +                                                             2 imageProvider_retain_data  (in CoreGraphics) + 92  [0x18d541b5c]
+    +                                                               2 IIOImageProviderInfo::CopyImageBlockSetWithOptions(void*, CGImageProvider*, CGRect, CGSize, __CFDictionary const*)  (in ImageIO) + 904  [0x181ad8a90]
+    +                                                                 2 IIOImageProviderInfo::copyImageBlockSetWithOptions(CGImageProvider*, CGRect, CGSize, __CFDictionary const*)  (in ImageIO) + 724  [0x181adb620]
+    +                                                                   2 IIO_Reader::CopyImageBlockSetProc(void*, CGImageProvider*, CGRect, CGSize, __CFDictionary const*)  (in ImageIO) + 688  [0x181acad08]
+    +                                                                     2 IIOReadPlugin::callDecodeImage(IIODecodeParameter*, IIOImageType, __IOSurface**, __CVBuffer**, CGImageBlockSet**)  (in ImageIO) + 956  [0x181b0d0cc]
+    +                                                                       2 AppleJPEGReadPlugin::decodeImageImp(IIODecodeParameter*, IIOImageType, __IOSurface**, __CVBuffer**, CGImageBlockSet**)  (in ImageIO) + 524  [0x181bace3c]
+    +                                                                         2 AppleJPEGReadPlugin::copyImageBlockSetImp(InfoRec*, CGImageProvider*, CGRect, CGSize, __CFDictionary const*)  (in ImageIO) + 1868  [0x181bad688]
+    +                                                                           2 AppleJPEGReadPlugin::createImageBlockSetWithHardwareDecode(InfoRec*, CGImageProvider*, CGSize, __CFDictionary const*, int*)  (in ImageIO) + 264  [0x181badfdc]
+    +                                                                             2 AppleJPEGReadPlugin::copyIOSurfaceImp(CGImageProvider*, __CFDictionary const*, __IOSurface**, __CFDictionary const**)  (in ImageIO) + 976  [0x181bae574]
+    +                                                                               2 CMPhotoDecompressionContainerCreateImageForIndex  (in CMPhoto) + 136  [0x1d820567c]
+    +                                                                                 2 ???  (in CMPhoto)  load address 0x1d812b000 + 0x1020a8  [0x1d822d0a8]
+    +                                                                                   1 ???  (in CMPhoto)  load address 0x1d812b000 + 0x47228  [0x1d8172228]
+    +                                                                                   ! 1 ???  (in CMPhoto)  load address 0x1d812b000 + 0x110a58  [0x1d823ba58]
+    +                                                                                   !   1 applejpeg_decode_image_all  (in AppleJPEG) + 692  [0x1c401c048]
+    +                                                                                   !     1 perform_decode  (in AppleJPEG) + 248  [0x1c401c200]
+    +                                                                                   !       1 aj_decode_all  (in AppleJPEG) + 296  [0x1c3ff5838]
+    +                                                                                   !         1 aj_bufferproc_crop  (in AppleJPEG) + 468  [0x1c400e348]
+    +                                                                                   !           1 aj_icol_mcurow_semiplanar4X0  (in AppleJPEG) + 640  [0x1c4010c5c]
+    +                                                                                   !             1 aj_icol_row_420_to_biplanar  (in AppleJPEG) + 520  [0x1c400ef64]
+    +                                                                                   1 ???  (in CMPhoto)  load address 0x1d812b000 + 0x47380  [0x1d8172380]
+    +                                                                                     1 CMPhotoCreateScaleAndRotateOptionsWithHWIfNeeded  (in CMPhoto) + 80  [0x1d820bb1c]
+    +                                                                                       1 ???  (in CMPhoto)  load address 0x1d812b000 + 0xfd280  [0x1d8228280]
+    +                                                                                         1 -[__NSDictionaryM __setObject:forKey:]  (in CoreFoundation) + 388  [0x180530854]
+    +                                                                                           1 objc_msgSend  (in libobjc.A.dylib) + 52  [0x18003ac34]
+
+Sort by top of stack, same collapsed (when >= 5):
+
+Binary images description not available
+
